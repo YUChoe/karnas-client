@@ -3,31 +3,30 @@
 [ext_resource type="Script" path="res://scenes/main/social_bar.gd" id="1_social"]
 
 [node name="SocialBar" type="VBoxContainer"]
-offset_right = 220.0
-offset_bottom = 100.0
-theme_override_constants/separation = 4
+offset_right = 640.0
+offset_bottom = 40.0
 script = ExtResource("1_social")
 
-[node name="UnfollowButton" type="Button" parent="."]
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="UnfollowButton" type="Button" parent="Row"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Stop following"
 
-[node name="Row2" type="HBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="GroupOptions" type="OptionButton" parent="Row2"]
+[node name="GroupOptions" type="OptionButton" parent="Row"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EmoteOptions" type="OptionButton" parent="Row2"]
+[node name="EmoteOptions" type="OptionButton" parent="Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="EmoteButton" type="Button" parent="Row2"]
+[node name="EmoteButton" type="Button" parent="Row"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Emote"

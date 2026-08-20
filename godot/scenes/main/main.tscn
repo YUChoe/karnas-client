@@ -146,11 +146,11 @@ text = "South"
 [node name="PadBottomRight" type="Control" parent="Body/Right/ExitsGrid"]
 layout_mode = 2
 
-[node name="SocialBar" parent="Body/Right" instance=ExtResource("4_social")]
+[node name="EventLog" parent="." instance=ExtResource("6_log")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EventLog" parent="." instance=ExtResource("6_log")]
+[node name="SocialBar" parent="." instance=ExtResource("4_social")]
 unique_name_in_owner = true
 layout_mode = 2
 
