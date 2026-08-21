@@ -11,8 +11,13 @@ extends RefCounted
 ## 어긋나면 `NOT_APPLICABLE` 로 거절한다. 그 거절은 정상 동작 범위다.
 ##
 ## 서버가 보낸 속성만 판단 근거로 쓴다. 파생 계산을 하지 않는다.
+##
+## `examine` 은 목록에 없다. 그 verb 는 대상 엔티티를 `entity_update` 로 다시
+## 보내 사본을 갱신하는 경로이고, 값이 같으면 화면에 아무 변화가 없다. 눌러도
+## 반응이 없는 버튼이었다. 이름과 설명, HP 는 대상을 고르면 팝오버가 이미
+## 보여준다. 계약에는 남아 있으므로 사본이 오래되는 문제가 실제로 드러나면 그때
+## 다시 쓴다.
 
-const EXAMINE := "examine"
 const ATTACK := "attack"
 const TALK := "talk"
 const GET := "get"
@@ -59,14 +64,14 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 상인 구분이 없다. 거래는 대화 안에서 이루어지므로 `talk` 하나로 닿는다.
 static func for_monster(entity: Dictionary) -> Array[String]:
 	if not Protocol.as_bool(entity.get("is_alive"), true):
-		return [EXAMINE]
+		return []
 
-	return [EXAMINE, ATTACK, TALK]
+	return [ATTACK, TALK]
 
 
 ## 방에 놓인 오브젝트
 static func for_room_object(entity: Dictionary) -> Array[String]:
-	var verbs: Array[String] = [EXAMINE, GET]
+	var verbs: Array[String] = [GET]
 	if Protocol.as_bool(entity.get("is_container")):
 		verbs.append(OPEN)
 	if Protocol.as_bool(entity.get("is_readable")):
@@ -79,7 +84,7 @@ static func for_room_object(entity: Dictionary) -> Array[String]:
 ## 귓속말은 동사가 아니라 채팅 채널이므로 이 목록에 넣지 않는다. 대상 선택은
 ## 채팅 UI 가 담당한다(Task 5.7).
 static func for_room_player(_entity: Dictionary, context: Dictionary = {}) -> Array[String]:
-	var verbs: Array[String] = [EXAMINE, FOLLOW]
+	var verbs: Array[String] = [FOLLOW]
 	if Protocol.as_bool(context.get("has_inventory_items")):
 		verbs.append(GIVE)
 	return verbs
@@ -90,7 +95,7 @@ static func for_room_player(_entity: Dictionary, context: Dictionary = {}) -> Ar
 ## `context` 키:
 ##   `has_other_players` — 같은 방에 다른 플레이어가 있는가(`give`)
 static func for_inventory_item(item: Dictionary, context: Dictionary = {}) -> Array[String]:
-	var verbs: Array[String] = [EXAMINE, DROP]
+	var verbs: Array[String] = [DROP]
 
 	if Protocol.as_bool(item.get("is_usable")):
 		verbs.append(USE)

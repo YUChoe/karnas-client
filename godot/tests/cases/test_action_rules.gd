@@ -44,17 +44,17 @@ func _player(overrides: Dictionary = {}) -> Dictionary:
 func test_몬스터는_조사_공격_대화를_받는다() -> void:
 	# 거래는 대화 안에서 이루어지므로 별도 버튼이 없다
 	assert_eq(ActionRules.for_room_entity(_monster()),
-		["examine", "attack", "talk"])
+		["attack", "talk"])
 
 
 func test_적대_몬스터도_같은_동사를_받는다() -> void:
 	assert_eq(ActionRules.for_room_entity(_monster({"disposition": "hostile"})),
-		["examine", "attack", "talk"])
+		["attack", "talk"])
 
 
 func test_죽은_몬스터는_조사만_받는다() -> void:
 	assert_eq(ActionRules.for_room_entity(_monster({"is_alive": false})),
-		["examine"])
+		[])
 
 
 func test_can_talk_이_거짓이어도_대화를_받는다() -> void:
@@ -66,34 +66,34 @@ func test_can_talk_이_거짓이어도_대화를_받는다() -> void:
 # 오브젝트 (방)
 
 func test_방_오브젝트는_조사와_줍기를_받는다() -> void:
-	assert_eq(ActionRules.for_room_entity(_object()), ["examine", "get"])
+	assert_eq(ActionRules.for_room_entity(_object()), ["get"])
 
 
 func test_방_컨테이너는_열기를_받는다() -> void:
 	assert_eq(ActionRules.for_room_entity(_object({"is_container": true})),
-		["examine", "get", "open"])
+		["get", "open"])
 
 
 func test_방_읽을거리는_읽기를_받는다() -> void:
 	assert_eq(ActionRules.for_room_entity(_object({"is_readable": true})),
-		["examine", "get", "read"])
+		["get", "read"])
 
 
 # 오브젝트 (인벤토리)
 
 func test_인벤토리_아이템은_조사와_버리기를_받는다() -> void:
-	assert_eq(ActionRules.for_inventory_item(_object()), ["examine", "drop"])
+	assert_eq(ActionRules.for_inventory_item(_object()), ["drop"])
 
 
 func test_사용_가능한_아이템은_사용을_받는다() -> void:
 	assert_eq(ActionRules.for_inventory_item(_object({"is_usable": true})),
-		["examine", "drop", "use"])
+		["drop", "use"])
 
 
 func test_장착_슬롯이_있고_미장착이면_장착을_받는다() -> void:
 	assert_eq(
 		ActionRules.for_inventory_item(_object({"equipment_slot": "chest"})),
-		["examine", "drop", "equip"])
+		["drop", "equip"])
 
 
 func test_장착_중이면_해제를_받고_장착을_받지_않는다() -> void:
@@ -113,13 +113,13 @@ func test_같은_방에_다른_플레이어가_있으면_건네기를_받는다(
 # 플레이어 (방)
 
 func test_플레이어는_조사와_따라가기를_받는다() -> void:
-	assert_eq(ActionRules.for_room_entity(_player()), ["examine", "follow"])
+	assert_eq(ActionRules.for_room_entity(_player()), ["follow"])
 
 
 func test_인벤토리에_아이템이_있으면_건네기를_받는다() -> void:
 	assert_eq(
 		ActionRules.for_room_entity(_player(), {"has_inventory_items": true}),
-		["examine", "follow", "give"])
+		["follow", "give"])
 
 
 func test_귓속말은_동사_목록에_없다() -> void:
