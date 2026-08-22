@@ -6,6 +6,7 @@
 offset_right = 480.0
 offset_bottom = 360.0
 theme_override_constants/separation = 10
+size_flags_vertical = 3
 script = ExtResource("1_register")
 
 [node name="TitleLabel" type="Label" parent="."]

@@ -59,6 +59,9 @@ var _notice_params: Dictionary = {}
 
 
 func _ready() -> void:
+	# 창모드만 지원한다. 크기 범위를 좁혀 레이아웃이 깨지는 폭을 줄인다
+	WindowPolicy.attach(self)
+
 	_config = ClientConfig.load_or_create()
 	_store = get_node("/root/GameState") as GameStateStore
 	_translator = get_node("/root/Translator") as TranslatorService

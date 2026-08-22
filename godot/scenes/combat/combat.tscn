@@ -7,6 +7,7 @@
 offset_right = 900.0
 offset_bottom = 520.0
 theme_override_constants/separation = 8
+size_flags_vertical = 3
 script = ExtResource("1_combat")
 
 [node name="Header" type="HBoxContainer" parent="."]

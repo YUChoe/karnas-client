@@ -16,6 +16,8 @@ const CELL_EMPTY := "·"
 const CELL_SIZE := 22
 
 @onready var _title: Label = %MinimapTitle
+@onready var _time: Label = %TimeLabel
+@onready var _position: Label = %PositionLabel
 @onready var _grid: GridContainer = %MinimapGrid
 
 var _translator: TranslatorService = null
@@ -33,6 +35,17 @@ func apply_texts() -> void:
 
 
 ## `nearby_rooms` 는 좌표와 지형만 담은 배열이다. 현재 방은 별도로 받는다.
+## 시간과 좌표. 미니맵 위에 함께 둔다. 방을 가리키는 정보이므로 한자리에 모은다.
+func set_room_info(time_text: String, position_text: String) -> void:
+	_time.text = time_text
+	_position.text = position_text
+
+
+func clear_room_info() -> void:
+	_time.text = ""
+	_position.text = ""
+
+
 func render(nearby_rooms: Array, current_x: int, current_y: int) -> void:
 	for child: Node in _grid.get_children():
 		child.queue_free()

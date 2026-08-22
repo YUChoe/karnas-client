@@ -21,8 +21,6 @@ const VERB_ENTER := "enter"
 const VERB_EMOTE := "emote"
 const LABEL_CHAT := "chat"
 
-@onready var _time: Label = %TimeLabel
-@onready var _position: Label = %PositionLabel
 @onready var _description: Label = %DescriptionLabel
 @onready var _settings: Button = %SettingsButton
 @onready var _inventory: Button = %InventoryButton
@@ -147,8 +145,7 @@ func _refresh_room() -> void:
 
 	if _state.room.is_empty():
 		_description.text = ""
-		_position.text = ""
-		_time.text = ""
+		_minimap.clear_room_info()
 		_enter.visible = false
 		for direction: String in DIRECTIONS:
 			var hidden: Button = _direction_buttons[direction]
@@ -161,14 +158,15 @@ func _refresh_room() -> void:
 
 	var room_type := Protocol.as_string(
 		_state.room.get("room_type"), Terrain.UNKNOWN)
-	_position.text = _translator.t("ui.room.position", {
-		"icon": Terrain.icon_of(room_type),
-		"terrain": room_type,
-		"x": Protocol.as_int(_state.room.get("x")),
-		"y": Protocol.as_int(_state.room.get("y")),
-	})
-	_time.text = _translator.t("ui.room.time.%s" % (
-		_state.time_of_day if not _state.time_of_day.is_empty() else "day"))
+	_minimap.set_room_info(
+		_translator.t("ui.room.time.%s" % (
+			_state.time_of_day if not _state.time_of_day.is_empty() else "day")),
+		_translator.t("ui.room.position", {
+			"icon": Terrain.icon_of(room_type),
+			"terrain": room_type,
+			"x": Protocol.as_int(_state.room.get("x")),
+			"y": Protocol.as_int(_state.room.get("y")),
+		}))
 
 	_refresh_exits()
 	_minimap.render(_state.nearby_rooms,
