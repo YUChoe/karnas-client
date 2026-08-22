@@ -2,31 +2,31 @@ extends TestCase
 
 ## 창 크기 정책.
 ##
-## 창모드만 지원한다. 레이아웃을 넓은 범위에서 검증하지 않았으므로 크기 범위를
-## 좁혀 두는 편이 낫다. 그 범위를 테스트로 고정한다.
+## 크기를 하나로 고정한다. 그 값이 프로젝트 설정의 뷰포트 크기와 어긋나면 기동
+## 직후 창이 조정되며 깜빡인다. 둘을 테스트로 묶는다.
 
 
-func test_최대_크기가_요구값이다() -> void:
-	assert_eq(WindowPolicy.MAX_SIZE, Vector2i(1920, 760))
-
-
-func test_최소가_최대보다_작다() -> void:
-	assert_true(WindowPolicy.MIN_SIZE.x < WindowPolicy.MAX_SIZE.x)
-	assert_true(WindowPolicy.MIN_SIZE.y < WindowPolicy.MAX_SIZE.y)
-
-
-## 기본 뷰포트가 범위 안에 있어야 한다. 밖에 있으면 첫 실행에 창이 곧바로
-## 조정되어 깜빡인다
-func test_기본_뷰포트가_범위_안이다() -> void:
+func test_고정_크기가_뷰포트와_같다() -> void:
 	var width := int(ProjectSettings.get_setting(
 		"display/window/size/viewport_width"))
 	var height := int(ProjectSettings.get_setting(
 		"display/window/size/viewport_height"))
 
-	assert_true(width >= WindowPolicy.MIN_SIZE.x, "너비 %d" % width)
-	assert_true(width <= WindowPolicy.MAX_SIZE.x, "너비 %d" % width)
-	assert_true(height >= WindowPolicy.MIN_SIZE.y, "높이 %d" % height)
-	assert_true(height <= WindowPolicy.MAX_SIZE.y, "높이 %d" % height)
+	assert_eq(WindowPolicy.FIXED_SIZE, Vector2i(width, height))
+
+
+## 창 크기 조절을 끈다. 최대화 버튼이 사라지고 전체 화면 경로가 없어진다
+func test_창_크기_조절이_꺼져_있다() -> void:
+	assert_false(bool(ProjectSettings.get_setting(
+		"display/window/size/resizable")))
+
+
+## 늘이기는 keep 이다. 창 크기가 달라져도 비율을 지키며 축소된다
+func test_늘이기가_비율을_지킨다() -> void:
+	assert_eq(str(ProjectSettings.get_setting("display/window/stretch/aspect")),
+		"keep")
+	assert_eq(str(ProjectSettings.get_setting("display/window/stretch/mode")),
+		"canvas_items")
 
 
 ## 화면 영역이 스크롤 안에 있어야 한다. 내용이 창보다 커지면 스크롤로 닿는다.

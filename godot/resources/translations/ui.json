@@ -303,26 +303,6 @@
         "en": "{icon} {terrain} ({x}, {y})",
         "ko": "{icon} {terrain} ({x}, {y})"
     },
-    "ui.zone.people": {
-        "en": "People",
-        "ko": "인물"
-    },
-    "ui.zone.animals": {
-        "en": "Animals",
-        "ko": "동물"
-    },
-    "ui.zone.enemies": {
-        "en": "Enemies",
-        "ko": "적"
-    },
-    "ui.zone.objects": {
-        "en": "Objects",
-        "ko": "물건"
-    },
-    "ui.zone.players": {
-        "en": "In this room",
-        "ko": "이 방의 사람"
-    },
     "ui.zone.me": {
         "en": " (me)",
         "ko": " (나)"

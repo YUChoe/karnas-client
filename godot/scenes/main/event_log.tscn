@@ -4,7 +4,7 @@
 
 [node name="EventLog" type="VBoxContainer"]
 offset_right = 880.0
-offset_bottom = 160.0
+offset_bottom = 200.0
 theme_override_constants/separation = 4
 script = ExtResource("1_log")
 
@@ -16,7 +16,7 @@ theme_override_constants/v_separation = 4
 
 [node name="LogView" type="RichTextLabel" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
 size_flags_vertical = 3
 scroll_following = true

@@ -43,48 +43,58 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="Left" type="VBoxContainer" parent="Body"]
+[node name="Left" type="HBoxContainer" parent="Body"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Buttons" type="VBoxContainer" parent="Body/Left"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="DescriptionLabel" type="Label" parent="Body/Left"]
+[node name="CreaturePane" type="ScrollContainer" parent="Body/Left/Buttons"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CreatureZone" parent="Body/Left/Buttons/CreaturePane" instance=ExtResource("2_zone")]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ObjectPane" type="ScrollContainer" parent="Body/Left/Buttons"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ObjectsZone" parent="Body/Left/Buttons/ObjectPane" instance=ExtResource("2_zone")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DescriptionPane" type="ScrollContainer" parent="Body/Left"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DescriptionBox" type="VBoxContainer" parent="Body/Left/DescriptionPane"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="DescriptionLabel" type="Label" parent="Body/Left/DescriptionPane/DescriptionBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 autowrap_mode = 3
 
-[node name="PeopleZone" parent="Body/Left" instance=ExtResource("2_zone")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="AnimalsZone" parent="Body/Left" instance=ExtResource("2_zone")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="EnemiesZone" parent="Body/Left" instance=ExtResource("2_zone")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="ObjectsZone" parent="Body/Left" instance=ExtResource("2_zone")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="PlayersZone" parent="Body/Left" instance=ExtResource("2_zone")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="ActionPopover" parent="Body/Left" instance=ExtResource("8_popover")]
+[node name="ActionPopover" parent="Body/Left/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

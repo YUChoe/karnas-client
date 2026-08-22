@@ -463,11 +463,14 @@ func _clear_notice() -> void:
 	_notice_key = ""
 	_notice_params = {}
 	_notice.text = ""
+	# 빈 라벨도 줄 높이와 간격을 차지한다. 할 말이 없으면 감춘다
+	_notice.visible = false
 
 
 func _render_notice() -> void:
 	_notice.text = ("" if _notice_key.is_empty()
 		else _translator.t(_notice_key, _notice_params))
+	_notice.visible = not _notice.text.is_empty()
 
 
 func _on_closed(code: int, reason: String) -> void:

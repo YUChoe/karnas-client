@@ -28,12 +28,11 @@ const LABEL_CHAT := "chat"
 @onready var _minimap: Minimap = %Minimap
 @onready var _exits_title: Label = %ExitsTitle
 @onready var _enter: Button = %EnterButton
-@onready var _people: EntityZone = %PeopleZone
-@onready var _animals: EntityZone = %AnimalsZone
-@onready var _enemies: EntityZone = %EnemiesZone
+## 방의 생물 전부. 사람·동물·적·다른 플레이어를 한 목록에 쌓는다. 종류는
+## 버튼 아이콘이 알려준다
+@onready var _creatures: EntityZone = %CreatureZone
 @onready var _objects: EntityZone = %ObjectsZone
 ## 방의 플레이어. 물건 구역 아래에 둔다. 자신도 `(나)` 로 함께 보인다
-@onready var _players_zone: EntityZone = %PlayersZone
 @onready var _popover: ActionPopover = %ActionPopover
 @onready var _social: SocialBar = %SocialBar
 @onready var _log: EventLog = %EventLog
@@ -80,18 +79,15 @@ func bind(
 	_sender.request_timed_out.connect(_on_request_timed_out)
 
 	_minimap.bind(_translator)
-	_people.bind("ui.zone.people", _translator)
-	_animals.bind("ui.zone.animals", _translator)
-	_enemies.bind("ui.zone.enemies", _translator)
-	_objects.bind("ui.zone.objects", _translator)
-	_players_zone.bind("ui.zone.players", _translator)
+	# 제목을 달지 않는다. 종류는 버튼 아이콘으로 갈린다
+	_creatures.bind("", _translator)
+	_objects.bind("", _translator)
 	_popover.bind(_translator)
 	_social.bind(_translator)
 	_log.bind(_translator)
 	_chat.bind(_translator)
 
-	for zone: EntityZone in [
-			_people, _animals, _enemies, _objects, _players_zone]:
+	for zone: EntityZone in [_creatures, _objects]:
 		zone.entity_selected.connect(_on_entity_selected)
 
 	_popover.action_requested.connect(_on_popover_action)
@@ -124,11 +120,8 @@ func apply_texts() -> void:
 		button.text = _translator.t("ui.direction.%s" % direction)
 
 	_minimap.apply_texts()
-	_people.apply_texts()
-	_animals.apply_texts()
-	_enemies.apply_texts()
+	_creatures.apply_texts()
 	_objects.apply_texts()
-	_players_zone.apply_texts()
 
 
 func _on_player_changed() -> void:
@@ -199,11 +192,13 @@ func _on_entities_changed() -> void:
 	if _state == null:
 		return
 
+	# 순서를 고정한다. 제목이 없으므로 자리가 흔들리면 다시 누르기 어렵다.
+	# 사람 → 동물 → 적 → 플레이어 순이다
 	var people: Array = []
 	var animals: Array = []
 	var enemies: Array = []
-	var objects: Array = []
 	var players: Array = []
+	var objects: Array = []
 
 	for entity_id: Variant in _state.entities:
 		var entity: Dictionary = Protocol.as_dict(_state.entities[entity_id])
@@ -219,11 +214,14 @@ func _on_entities_changed() -> void:
 			_:
 				people.append(entity)
 
-	_people.set_entities(people)
-	_animals.set_entities(animals)
-	_enemies.set_entities(enemies)
+	var creatures: Array = []
+	creatures.append_array(people)
+	creatures.append_array(animals)
+	creatures.append_array(enemies)
+	creatures.append_array(_with_self(players))
+
+	_creatures.set_entities(creatures)
 	_objects.set_entities(objects)
-	_players_zone.set_entities(_with_self(players))
 	_refresh_chat_targets()
 
 	# 대상이 방에서 사라지면 선택을 푼다
@@ -346,7 +344,7 @@ func _on_entity_selected(entity_id: String) -> void:
 
 
 func _apply_selection() -> void:
-	for zone: EntityZone in [_people, _animals, _enemies, _objects]:
+	for zone: EntityZone in [_creatures, _objects]:
 		zone.set_selected(_selected_id)
 
 

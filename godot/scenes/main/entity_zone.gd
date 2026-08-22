@@ -1,19 +1,25 @@
 class_name EntityZone
 extends VBoxContainer
 
-## 엔티티 버튼 구역 하나. 인물, 동물, 적, 물건에 각각 하나씩 쓴다.
+## 엔티티 버튼 목록 하나. 왼쪽 칸에 둘을 쓴다. 생물과 물건이다.
 ##
-## 구역마다 스크롤을 둔다. uuid 전환으로 표시 개수 제한이 사라졌으므로 한 구역이
-## 화면을 다 먹는 것을 막아야 한다.
+## 버튼을 세로로 쌓는다. 가로로 흘리면 이름 길이에 따라 줄이 바뀌어 같은 자리를
+## 다시 누르기 어렵다. 세로로 두면 순서가 안정적이다.
 ##
-## 엔티티가 없으면 구역째 숨긴다. 빈 제목만 남는 것을 피한다.
+## 제목은 옵션이다. 사람·동물·적을 따로 묶어 제목을 달던 것을 없앴다. 종류는
+## 버튼의 아이콘이 알려주고, 제목 넉 줄이 목록보다 자리를 더 차지했다.
+##
+## 스크롤은 목록이 아니라 묶음이 갖는다. 목록마다 두면 버튼이 한 줄씩만 보이고
+## 스크롤이 겹친다.
+##
+## 엔티티가 없으면 목록째 숨긴다.
 
 signal entity_selected(entity_id: String)
 
 const BUTTON_SCENE := preload("res://scenes/main/entity_button.tscn")
 
 @onready var _title: Label = %ZoneTitle
-@onready var _buttons: HFlowContainer = %ZoneButtons
+@onready var _buttons: VBoxContainer = %ZoneButtons
 
 var _translator: TranslatorService = null
 var _title_key := ""
@@ -26,6 +32,8 @@ func bind(title_key: String, translator: TranslatorService) -> void:
 
 
 func apply_texts() -> void:
+	# 제목을 쓰지 않는 목록이다. 빈 라벨이 자리를 차지하지 않게 감춘다
+	_title.visible = not _title_key.is_empty()
 	if _translator == null or _title_key.is_empty():
 		return
 	_title.text = _translator.t(_title_key)
