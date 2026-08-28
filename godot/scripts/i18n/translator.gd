@@ -104,8 +104,12 @@ func render(message: Dictionary) -> String:
 ## 대사와 선택지는 키 형태다. 이 함수가 언어별 dict 와 문자열도 받는 것은 엔티티
 ## 이름처럼 번역 대상이 아닌 값을 같은 자리에 놓는 화면이 있기 때문이다.
 func text_of(value: Variant) -> String:
-	if value is Dictionary and (value as Dictionary).has("key"):
-		return render(value)
+	# 4.7 은 `is` 로 좁힌 뒤의 `as` 캐스트를 안전하지 않다고 본다. 지역 변수에
+	# 담아 형을 확정한다
+	if value is Dictionary:
+		var candidate: Dictionary = value
+		if candidate.has("key"):
+			return render(candidate)
 	return pick(value)
 
 
@@ -130,7 +134,12 @@ func resolve_params(params: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in params:
 		var value: Variant = params[key]
-		if value is Dictionary and (value as Dictionary).has(FALLBACK_LOCALE):
+		var localised := false
+		if value is Dictionary:
+			var candidate: Dictionary = value
+			localised = candidate.has(FALLBACK_LOCALE)
+
+		if localised:
 			out[key] = pick(value)
 		else:
 			out[key] = value

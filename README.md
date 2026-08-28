@@ -1,6 +1,6 @@
 # Karnas Chronicles: Divided Dominion — Godot 클라이언트
 
-MUD 서버 `Echoes-of-the-Fallen-Age` 에 붙는 게임 클라이언트입니다. Godot 4.2.2
+MUD 서버 `Echoes-of-the-Fallen-Age` 에 붙는 게임 클라이언트입니다. Godot 4.7.1
 로 만들었고 Windows 실행 파일과 웹(wasm)으로 내보냅니다.
 
 서버에 직접 붙지 않습니다. WebSocket 게이트웨이를 거칩니다. 게이트웨이와 랜딩
@@ -12,7 +12,7 @@ Godot 클라이언트 ──wss──▶ nginx ──▶ 게이트웨이 :3000 �
 
 ## 요구 사항
 
-- Godot 4.2.2 (`C:\Users\USER\Documents\Godot_v4.2.2-stable_win64`)
+- Godot 4.7.1 (`C:\Users\USER\Documents\Godot_v4.7.1-stable_win64`)
 - Python 3.10 이상 (계약 대조 스크립트)
 - 내보내려면 같은 버전의 내보내기 템플릿
 
@@ -21,8 +21,8 @@ Node 는 필요하지 않습니다. 스크립트를 직접 부릅니다.
 ## 검사와 테스트
 
 ```bash
-bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (62개)
-bash scripts/godot-test.sh               # 단위 테스트 (176건)
+bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (65개)
+bash scripts/godot-test.sh               # 단위 테스트 (189건)
 python scripts/check-contract-coverage.py # 계약과 메시지 타입 대조
 ```
 
@@ -46,8 +46,8 @@ bash scripts/godot-build.sh --pack-only  # 템플릿 없이 리소스 묶음만 
 디버그로 내보내므로 오류 위치가 자세합니다. 배포하지 않습니다.
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
-관리 > 다운로드` 로 받거나 `Godot_v4.2.2-stable_export_templates.tpz` 를
-`%APPDATA%/Godot/export_templates/4.2.2.stable/` 에 풉니다. 없으면 빌드
+관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
+`%APPDATA%/Godot/export_templates/4.7.1.stable/` 에 풉니다. 없으면 빌드
 스크립트가 그 경로를 알려 주고 멈춥니다.
 
 `export_presets.cfg` 는 저장소에 있습니다. 서명 자격 정보를 담지 않습니다.
@@ -88,10 +88,13 @@ Age/client.cfg` 입니다.
 sudo cp build/web/* /var/www/mud/play/
 ```
 
-Godot 4.2 의 웹 빌드는 `SharedArrayBuffer` 를 씁니다. 교차 출처 격리
-헤더(`Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`)가 없으면
-로더에서 멈춥니다. `wasm` 형식도 맞아야 합니다. 두 가지 모두 게이트웨이 저장소의
+웹 빌드가 스레드를 쓰면 `SharedArrayBuffer` 가 필요하고, 그러면 교차 출처 격리
+헤더(`Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`)가 없는 곳에서
+로더가 멈춥니다. `wasm` 형식도 맞아야 합니다. 두 가지 모두 게이트웨이 저장소의
 `nginx.conf` 가 처리합니다.
+
+4.3 부터 스레드 없는 변형이 있습니다. 그것으로 내보내면 위 헤더가 필요 없어집니다.
+엔진을 4.7 로 올렸으므로 선택할 수 있게 됐고, 내보내기 템플릿을 받은 뒤에 정합니다.
 
 ## 구조
 
