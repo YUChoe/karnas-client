@@ -13,3 +13,8 @@
 # 프리셋의 gradle_build/use_gradle_build 가 참일 때만 쓰이고 지금은 거짓이다.
 # 필요해지면 편집기에서 다시 설치한다.
 android/
+
+# MCP 애드온은 내려받은 것이다. 저장소에 담지 않는다. 설치는
+# `npx -y @satelliteoflove/godot-mcp --install-addon ./godot` 이며 버전은
+# `.mcp.json` 이 고정하지 않으므로 최신을 받는다.
+addons/

@@ -23,6 +23,9 @@
 #
 # 두 층 모두 외부 타임아웃을 걸어 멈춘 프로세스를 회수한다.
 #
+# `addons/` 는 검사하지 않는다. 내려받은 코드이며 우리 규칙(정적 타입 강제, 500행
+# 상한)을 따르지 않는다. 그것 때문에 우리 코드의 문제가 묻히면 안 된다.
+#
 # 사용법:
 #   bash scripts/godot-check.sh
 #   GODOT_BIN=/path/to/godot bash scripts/godot-check.sh
@@ -105,7 +108,7 @@ while IFS= read -r path; do
   else
     echo "OK      $rel"
   fi
-done < <(find "$PROJECT_DIR" -name '*.gd' -not -path '*/.godot/*' | sort)
+done < <(find "$PROJECT_DIR" -name '*.gd' -not -path '*/.godot/*' -not -path '*/addons/*' | sort)
 
 echo "스크립트 $script_count개"
 echo
