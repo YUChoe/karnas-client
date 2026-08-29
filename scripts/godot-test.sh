@@ -43,6 +43,9 @@ echo "$output" | grep -vE "BUG: Unreferenced|PagedAllocator|ObjectDB instances l
 
 if [ "$status" -eq 124 ]; then
   echo "TIMEOUT 테스트가 ${TEST_TIMEOUT}초 안에 끝나지 않았습니다" >&2
+  # 케이스 파일에 파스 오류가 있으면 load 단계에서 멈춘다. 러너 안에서는
+  # 막을 수 없으므로 어디를 봐야 하는지 알린다.
+  echo "케이스 파일의 파스 오류일 수 있습니다. godot-check.sh 를 먼저 돌리십시오." >&2
   exit 1
 fi
 

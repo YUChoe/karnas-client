@@ -21,8 +21,8 @@ Node 는 필요하지 않습니다. 스크립트를 직접 부릅니다.
 ## 검사와 테스트
 
 ```bash
-bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (65개)
-bash scripts/godot-test.sh               # 단위 테스트 (189건)
+bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (72개)
+bash scripts/godot-test.sh               # 단위 테스트 (205건)
 python scripts/check-contract-coverage.py # 계약과 메시지 타입 대조
 ```
 
@@ -96,6 +96,14 @@ sudo cp build/web/* /var/www/mud/play/
 4.3 부터 스레드 없는 변형이 있습니다. 그것으로 내보내면 위 헤더가 필요 없어집니다.
 엔진을 4.7 로 올렸으므로 선택할 수 있게 됐고, 내보내기 템플릿을 받은 뒤에 정합니다.
 
+## 개발 도구
+
+`godot/tools/` 는 개발용이며 게임 빌드에 넣지 않습니다(`exclude_filter`).
+
+대화 도구는 NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함께
+만듭니다. 편집기에서 `tools/dialogue/dialogue_tool.tscn` 을 열어 실행합니다.
+자세한 것은 [docs/dialogue-tool.md](docs/dialogue-tool.md) 를 보십시오.
+
 ## 구조
 
 ```
@@ -108,6 +116,7 @@ sudo cp build/web/* /var/www/mud/play/
 │   │   ├── i18n/       번역
 │   │   └── admin/      어드민 채널
 │   ├── resources/translations/   번역 파일
+│   ├── tools/          개발 도구. 빌드에 들어가지 않는다
 │   └── tests/          러너와 케이스
 ├── scripts/            검사, 테스트, 내보내기
 └── .kiro/specs/godot-client/

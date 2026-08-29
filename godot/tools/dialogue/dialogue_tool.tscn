@@ -1,0 +1,163 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/dialogue/dialogue_tool.gd" id="1_tool"]
+
+[node name="DialogueTool" type="VBoxContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_tool")
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 2
+text = "대화 도구 (개발용)"
+
+[node name="DocumentRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DocumentList" type="OptionButton" parent="DocumentRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+
+[node name="OpenButton" type="Button" parent="DocumentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "열기"
+
+[node name="SaveButton" type="Button" parent="DocumentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "저장"
+
+[node name="ValidateButton" type="Button" parent="DocumentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "검사"
+
+[node name="ExportButton" type="Button" parent="DocumentRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "내보내기"
+
+[node name="CreateRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NewSlug" type="LineEdit" parent="CreateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+placeholder_text = "슬러그 (royal_guard)"
+
+[node name="NewNpcId" type="LineEdit" parent="CreateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+placeholder_text = "NPC ID (uuid)"
+
+[node name="NewName" type="LineEdit" parent="CreateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "이름 (Royal Guard)"
+
+[node name="CreateButton" type="Button" parent="CreateRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "새로 만들기"
+
+[node name="Body" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="BranchColumn" type="VBoxContainer" parent="Body"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BranchTitle" type="Label" parent="Body/BranchColumn"]
+layout_mode = 2
+text = "분기"
+
+[node name="BranchList" type="ItemList" parent="Body/BranchColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BranchName" type="LineEdit" parent="Body/BranchColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "새 분기 이름"
+
+[node name="AddBranch" type="Button" parent="Body/BranchColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "분기 추가"
+
+[node name="EditColumn" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TextTitle" type="Label" parent="Body/EditColumn"]
+layout_mode = 2
+text = "대사"
+
+[node name="TextScroll" type="ScrollContainer" parent="Body/EditColumn"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="TextLines" type="VBoxContainer" parent="Body/EditColumn/TextScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="AddText" type="Button" parent="Body/EditColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "대사 추가"
+
+[node name="ChoiceTitle" type="Label" parent="Body/EditColumn"]
+layout_mode = 2
+text = "선택지"
+
+[node name="ChoiceScroll" type="ScrollContainer" parent="Body/EditColumn"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ChoiceLines" type="VBoxContainer" parent="Body/EditColumn/ChoiceScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="AddChoice" type="Button" parent="Body/EditColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "선택지 추가"
+
+[node name="PreviewTitle" type="Label" parent="."]
+layout_mode = 2
+text = "생성될 Lua"
+
+[node name="LuaPreview" type="TextEdit" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_vertical = 3
+editable = false
+
+[node name="ToolNotice" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3

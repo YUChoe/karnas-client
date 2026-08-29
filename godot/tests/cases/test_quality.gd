@@ -213,7 +213,10 @@ func _has_text_input(path: String) -> bool:
 
 
 func _scripts() -> Array[String]:
-	return _collect("res://scripts", ".gd") + _collect("res://scenes", ".gd")
+	# 도구도 우리가 쓴 코드이므로 길이 상한을 함께 받는다. _scenes() 에는 넣지
+	# 않는다. 그쪽은 게임 화면의 자유 입력 규칙을 보는데 편집 도구는 예외다.
+	return (_collect("res://scripts", ".gd") + _collect("res://scenes", ".gd")
+		+ _collect("res://tools", ".gd"))
 
 
 func _scenes() -> Array[String]:

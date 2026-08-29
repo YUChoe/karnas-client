@@ -23,15 +23,19 @@ func _initialize() -> void:
 	var failures: Array[String] = []
 
 	for path: String in paths:
+		# 파스 오류가 나면 load 가 null 을 돌려준다. 건너뛰면 그 파일의 테스트가
+		# 통째로 사라진 채 "전부 통과" 로 보인다. 실패로 센다.
 		var script: Resource = load(path)
 		if not (script is GDScript):
-			print("건너뜀 (GDScript 아님): %s" % path)
+			print("FAIL %s :: 불러올 수 없습니다 (파스 오류)" % path.get_file())
+			failures.append("%s :: 불러올 수 없습니다" % path.get_file())
 			continue
 
 		var case_script: GDScript = script
 		var instance: Variant = case_script.new()
 		if not (instance is TestCase):
-			print("건너뜀 (TestCase 아님): %s" % path)
+			print("FAIL %s :: TestCase 를 상속하지 않았습니다" % path.get_file())
+			failures.append("%s :: TestCase 가 아닙니다" % path.get_file())
 			continue
 
 		var test_case: TestCase = instance
