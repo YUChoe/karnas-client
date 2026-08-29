@@ -22,9 +22,15 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Refresh stats"
 
-[node name="StatsCounts" type="GridContainer" parent="."]
+[node name="CountsScroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StatsCounts" type="GridContainer" parent="CountsScroll"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/h_separation = 12
 theme_override_constants/v_separation = 2
 columns = 4
@@ -32,6 +38,7 @@ columns = 4
 [node name="StatsRawScroll" type="ScrollContainer" parent="."]
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="StatsRaw" type="Label" parent="StatsRawScroll"]
 unique_name_in_owner = true
@@ -61,14 +68,23 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ActionParams" type="GridContainer" parent="."]
+[node name="ActionScroll" type="ScrollContainer" parent="."]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionBox" type="VBoxContainer" parent="ActionScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ActionParams" type="GridContainer" parent="ActionScroll/ActionBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 4
 columns = 2
 
-[node name="ActionResult" type="Label" parent="."]
+[node name="ActionResult" type="Label" parent="ActionScroll/ActionBox"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3

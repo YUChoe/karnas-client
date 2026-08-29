@@ -75,7 +75,10 @@ if [ "$import_status" -eq 124 ]; then
   echo "TIMEOUT 임포트가 ${IMPORT_TIMEOUT}초 안에 끝나지 않았습니다"
   failed=$((failed + 1))
 else
-  errors=$(echo "$import_output" | grep -E "SCRIPT ERROR|ERROR:")
+  # godot-mcp 애드온은 편집기가 이미 떠 있으면 6550 을 잡지 못한다. 임포트와
+  # 무관하고 우리 코드의 문제도 아니므로 판정에서 뺀다.
+  raw_errors=$(echo "$import_output" | grep -E "SCRIPT ERROR|ERROR:")
+  errors=$(echo "$raw_errors" | grep -v "godot-mcp.*Failed to start server")
   if [ -n "$errors" ]; then
     echo "FAIL"
     echo "$errors" | sed 's/^/        /'
