@@ -1,6 +1,9 @@
 # 내보내기 산출물
 build/
 
+# 확인용 스크린샷
+screenshots/
+
 # Logs
 logs/
 *.log
