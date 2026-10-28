@@ -196,6 +196,7 @@ func _show_login() -> void:
 	_show_only(_login)
 	_snapshots = {}
 	_in_game = false
+	_login.focus_first()
 
 
 ## 회원가입 화면. 인증 전이므로 연결만 되어 있으면 열 수 있다.

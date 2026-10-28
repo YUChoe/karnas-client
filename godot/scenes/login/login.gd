@@ -120,6 +120,13 @@ func focus_first_empty() -> void:
 		_password.grab_focus()
 
 
+## 화면에 들어올 때 첫 입력창에 포커스를 잡는다. 포커스를 명시하지 않으면
+## 엔진이 탭 순서상 임의 컨트롤(자동로그인 체크박스)을 잡아, 바로 타이핑하려는
+## 사용자의 기대와 어긋난다.
+func focus_first() -> void:
+	_username.grab_focus()
+
+
 func _set_message(key: String, params: Dictionary = {}) -> void:
 	_message_key = key
 	_message_params = params
