@@ -1,0 +1,494 @@
+extends Node
+
+## 조립 지점이자 화면 전환의 뿌리.
+##
+## 연결, 디스패처, 액션 송신, 상태 저장소를 엮는다. 각 부품은 서로를 직접 찾지
+## 않고 이곳에서 주입받는다. autoload 식별자를 직접 참조하는 곳은 여기뿐이다.
+
+const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
+const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
+const MAIN_SCENE := preload("res://scenes/main/main.tscn")
+const INVENTORY_SCENE := preload("res://scenes/inventory/inventory.tscn")
+const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
+const DIALOGUE_SCENE := preload("res://scenes/dialogue/dialogue.tscn")
+const STATUS_SCENE := preload("res://scenes/status/status.tscn")
+const READING_SCENE := preload("res://scenes/reading/reading.tscn")
+const ADMIN_SCENE := preload("res://scenes/admin/admin.tscn")
+const SETTINGS_SCENE := preload("res://scenes/settings/settings.tscn")
+
+const LABEL_LOGOUT := "logout"
+
+## 로그인 성공 후 게임 화면을 열기 전에 기다리는 스냅샷
+const REQUIRED_SNAPSHOTS: Array[String] = [
+	Protocol.ROOM_INFO, Protocol.PLAYER_STATE, Protocol.INVENTORY,
+]
+
+
+@onready var _connection: Connection = $Connection
+@onready var _action_sender: ActionSender = $ActionSender
+@onready var _screens: Control = %Screens
+@onready var _notice: Label = %Notice
+
+var _config: ClientConfig = null
+var _dispatcher: Dispatcher = null
+var _store: GameStateStore = null
+var _translator: TranslatorService = null
+var _login: LoginScreen = null
+var _register: RegisterScreen = null
+var _register_flow: RegisterFlow = null
+var _login_flow: LoginFlow = null
+var _main: MainScreen = null
+var _inventory: InventoryScreen = null
+var _combat: CombatScreen = null
+var _dialogue: DialogueScreen = null
+var _status: StatusScreen = null
+var _reading: ReadingScreen = null
+var _admin: AdminScreen = null
+var _settings: SettingsScreen = null
+## 설정 화면이 담고 있다. 예전에는 화면 최상단 줄에 있었다
+var _indicator: ConnectionIndicator = null
+var _locale_selector: LocaleSelector = null
+## 로그인 후 도착한 스냅샷 종류
+var _snapshots: Dictionary = {}
+## 게임 화면에 한 번 들어왔는가. 화면 표시 상태로 판정하면 인벤토리나 상태
+## 화면을 보는 중에 스냅샷이 오면 탐험 화면으로 밀려난다
+var _in_game := false
+## 안내 문구를 키로 들고 있는다. locale 이 바뀌면 다시 그려야 한다
+var _notice_key := ""
+var _notice_params: Dictionary = {}
+
+
+func _ready() -> void:
+	# 창모드만 지원한다. 크기 범위를 좁혀 레이아웃이 깨지는 폭을 줄인다
+	WindowPolicy.attach(self)
+
+	_config = ClientConfig.load_or_create()
+	_store = get_node("/root/GameState") as GameStateStore
+	_translator = get_node("/root/Translator") as TranslatorService
+	_translator.set_locale(_config.locale)
+	_translator.locale_changed.connect(_on_locale_changed)
+
+	_dispatcher = Dispatcher.new()
+	_dispatcher.state = _store
+
+	_connection.set_dispatcher(_dispatcher)
+	_connection.locale = _config.locale
+
+	_action_sender.connection = _connection
+	_action_sender.set_dispatcher(_dispatcher)
+
+	_connection.state_changed.connect(_on_state_changed)
+	_connection.protocol_unsupported.connect(_on_protocol_unsupported)
+	_connection.channel_mismatch.connect(_on_channel_mismatch)
+	_connection.closed.connect(_on_closed)
+
+	_dispatcher.gateway_error.connect(_on_gateway_error)
+	_dispatcher.action_rejected.connect(_on_action_rejected)
+	_dispatcher.logout_result_received.connect(_on_logout_result)
+
+	_action_sender.request_timed_out.connect(_on_request_timed_out)
+
+	_store.resync_required.connect(_on_resync_required)
+	_store.snapshot_received.connect(_on_snapshot_received)
+
+	_build_screens()
+	_clear_notice()
+	print("접속 대상: %s (%s)" % [_config.game_url(), _config.profile])
+	_connection.open(_config.game_url())
+
+
+## 순서가 중요하다. `@onready` 변수는 노드가 트리에 들어가 `_ready` 가 돌아야
+## 채워진다. `add_child` 보다 먼저 설정 메서드를 부르면 null 접근이 된다.
+func _build_screens() -> void:
+	_login = LOGIN_SCENE.instantiate()
+	_screens.add_child(_login)
+	_login.bind(_translator)
+	_login.register_requested.connect(_show_register)
+	_login.settings_requested.connect(_show_settings)
+
+	_login_flow = LoginFlow.new()
+	_login_flow.bind(_action_sender, _login, _config)
+	_login_flow.accepted.connect(_on_login_accepted)
+	_dispatcher.login_result_received.connect(_login_flow.on_result)
+
+	_register = REGISTER_SCENE.instantiate()
+	_screens.add_child(_register)
+	_register.bind(_translator)
+	_register.cancelled.connect(_show_login)
+
+	_register_flow = RegisterFlow.new()
+	_register_flow.bind(_action_sender, _register, _login)
+	_register_flow.completed.connect(_show_login)
+	_dispatcher.register_result_received.connect(_register_flow.on_result)
+
+	_main = MAIN_SCENE.instantiate()
+	_screens.add_child(_main)
+	_main.bind(_store, _translator, _action_sender)
+	_main.settings_requested.connect(_show_settings)
+	_main.notice_requested.connect(_set_notice)
+	_main.inventory_requested.connect(_show_inventory)
+	_main.status_requested.connect(_show_status)
+
+	_inventory = INVENTORY_SCENE.instantiate()
+	_screens.add_child(_inventory)
+	_inventory.bind(_store, _translator)
+	_inventory.closed.connect(_show_main)
+	_inventory.action_requested.connect(_on_screen_action)
+	_inventory.notice_requested.connect(_set_notice)
+
+	_combat = COMBAT_SCENE.instantiate()
+	_screens.add_child(_combat)
+	_combat.bind(_store, _translator)
+	_combat.action_requested.connect(_on_screen_action)
+	_combat.notice_requested.connect(_set_notice)
+
+	_dialogue = DIALOGUE_SCENE.instantiate()
+	_screens.add_child(_dialogue)
+	_dialogue.bind(_store, _translator)
+	_dialogue.action_requested.connect(_on_screen_action)
+
+	_status = STATUS_SCENE.instantiate()
+	_screens.add_child(_status)
+	_status.bind(_store, _translator)
+	_status.closed.connect(_show_main)
+	_status.action_requested.connect(_on_screen_action)
+
+	_reading = READING_SCENE.instantiate()
+	_screens.add_child(_reading)
+	_reading.bind(_store, _translator)
+	_reading.closed.connect(_show_main)
+	_reading.action_requested.connect(_on_screen_action)
+
+	_admin = ADMIN_SCENE.instantiate()
+	_screens.add_child(_admin)
+	_admin.bind(_translator, _config)
+	_admin.closed.connect(_show_main)
+	_admin.notice_requested.connect(_set_notice)
+
+	# 설정 화면이 연결 상태와 언어 선택을 담는다. 두 컴포넌트의 배선은 여기서
+	# 한다. 화면이 트리에 들어간 뒤여야 `@onready` 가 채워져 있다
+	_settings = SETTINGS_SCENE.instantiate()
+	_screens.add_child(_settings)
+	_settings.bind(_translator)
+	_settings.closed.connect(_on_settings_closed)
+	_settings.logout_requested.connect(_on_logout_requested)
+	_settings.admin_requested.connect(_on_admin_requested)
+	_settings.quit_requested.connect(_on_quit_requested)
+
+	_indicator = _settings.connection_indicator()
+	_indicator.bind(_connection, _translator)
+	_indicator.reconnect_requested.connect(_on_reconnect_requested)
+
+	_locale_selector = _settings.locale_selector()
+	_locale_selector.bind(_translator)
+	_locale_selector.locale_selected.connect(_on_locale_selected)
+
+	_store.container_contents_received.connect(_on_container_contents)
+	_store.readable_content_received.connect(_on_readable_content)
+	_store.combat_changed.connect(_on_combat_changed)
+	_store.dialogue_changed.connect(_on_dialogue_changed)
+
+	_login_flow.prefill()
+	_show_login()
+
+
+func _show_login() -> void:
+	_show_only(_login)
+	_snapshots = {}
+	_in_game = false
+	_login.focus_first()
+
+
+## 회원가입 화면. 인증 전이므로 연결만 되어 있으면 열 수 있다.
+func _show_register() -> void:
+	_show_only(_register)
+	_clear_notice()
+	_register.reset()
+	_register.focus_first()
+
+
+## 설정 화면. 어드민과 로그아웃은 인증 상태에 따라 보인다.
+##
+## 로그인 전에도 열 수 있다. 언어 선택이 여기 있으므로 첫 실행에 화면 언어를
+## 바꿀 방법이 필요하다.
+func _show_settings() -> void:
+	_show_only(_settings)
+	_clear_notice()
+	_settings.set_logout_available(_in_game)
+	_settings.set_admin_available(
+		_in_game and Protocol.as_bool(_store.admin_channel.get("available")))
+
+
+## 열기 전 화면으로 돌아간다.
+func _on_settings_closed() -> void:
+	if _in_game:
+		_show_main()
+	else:
+		_show_login()
+
+
+func _show_main() -> void:
+	_show_only(_main)
+	_clear_notice()
+	print("게임 화면 진입. 어드민 버튼 노출=%s" % str(
+		Protocol.as_bool(_store.admin_channel.get("available"))))
+
+
+func _show_inventory() -> void:
+	_show_only(_inventory)
+	_clear_notice()
+	_inventory.on_opened()
+
+
+func _show_status() -> void:
+	_show_only(_status)
+	_clear_notice()
+	_status.on_opened()
+
+
+func _show_combat() -> void:
+	_show_only(_combat)
+	_clear_notice()
+
+
+func _show_only(screen: Control) -> void:
+	for candidate: Control in [
+			_login, _register, _main, _inventory, _combat, _dialogue, _status,
+			_reading, _admin, _settings]:
+		candidate.visible = candidate == screen
+
+
+## 대화가 시작되면 대화 화면으로, 끝나면 탐험 화면으로 돌아간다.
+## `is_active` 가 거짓이면 상태 저장소가 비우므로 비었는지로 판단한다.
+func _on_dialogue_changed() -> void:
+	if _store.dialogue.is_empty():
+		if _dialogue.visible:
+			_show_main()
+		return
+	if not _dialogue.visible:
+		_show_only(_dialogue)
+		_clear_notice()
+
+
+## 전투가 시작되면 전투 화면으로, 끝나면 탐험 화면으로 돌아간다.
+func _on_combat_changed() -> void:
+	if _store.combat.is_empty():
+		return
+	if Protocol.as_bool(_store.combat.get("is_over")):
+		if _combat.visible:
+			_show_main()
+		return
+	if not _combat.visible:
+		_show_combat()
+
+
+## 화면이 요청한 액션을 보낸다. 화면이 네트워크 계층을 알지 않게 한다.
+func _on_screen_action(verb: String, target_id: String, params: Dictionary) -> void:
+	# 소모품을 쓰면 서버는 event 만 보내고 inventory 를 다시 밀지 않는다. 다음
+	# 스냅샷까지 이미 없어진 물건이 목록에 남아 보이므로 미리 지운다. 거절되면
+	# 되돌리고, 서버 목록이 오면 그 값이 이긴다
+	if verb == "use" and _is_consumable(target_id):
+		_store.hide_inventory_item(target_id)
+
+	_action_sender.send_action(verb, target_id, params)
+
+
+## 소지품에 있는 소모품인지 본다. 목록에 없으면 감출 것도 없다.
+func _is_consumable(object_id: String) -> bool:
+	if object_id.is_empty():
+		return false
+
+	for value: Variant in Protocol.as_array(_store.inventory.get("items")):
+		var item: Dictionary = Protocol.as_dict(value)
+		if Protocol.as_string(item.get("id")) == object_id:
+			return Items.category_of(item) == "consumable"
+
+	return false
+
+
+## 본문이 도착하면 읽기 화면을 연다. 방과 소지품 어느 쪽에서 읽어도 같다.
+func _on_readable_content(payload: Dictionary) -> void:
+	_reading.show_content(payload)
+	if not _reading.visible:
+		_show_only(_reading)
+		_clear_notice()
+
+
+## 컨테이너를 열면 내용이 인벤토리 화면에 있으므로 그리로 넘긴다.
+func _on_container_contents(_container_id: String, _items: Array) -> void:
+	if not _inventory.visible:
+		_show_inventory()
+
+
+func _on_state_changed(state: Connection.State) -> void:
+	_store.set_connection_state(int(state), _connection.get_reconnect_attempt())
+	print("연결 상태: %s" % Connection.State.keys()[int(state)])
+
+	if state == Connection.State.READY:
+		_login.set_connected(true)
+		_login_flow.try_auto_login()
+		return
+
+	if state == Connection.State.DISCONNECTED:
+		# 응답이 올 수 없으므로 대기 중인 버튼을 되살린다
+		_action_sender.clear_pending()
+		# 서버 세션이 사라졌으므로 인증 상태도 버린다
+		_store.reset_session()
+		_login.set_connected(false)
+		_show_login()
+
+
+## 인증이 받아들여졌다. 계약이 이어서 보내는 스냅샷 셋을 기다린다.
+func _on_login_accepted() -> void:
+	_snapshots = {}
+	_in_game = false
+	print("로그인 성공: %s" % Protocol.as_string(_store.player.get("username"), "?"))
+
+
+func _on_snapshot_received(kind: String) -> void:
+	if not _store.authenticated or _in_game:
+		return
+	if not REQUIRED_SNAPSHOTS.has(kind):
+		return
+
+	_snapshots[kind] = true
+	print("스냅샷 도착: %s" % kind)
+	for required: String in REQUIRED_SNAPSHOTS:
+		if not _snapshots.has(required):
+			return
+	_in_game = true
+	_show_main()
+
+
+func _on_logout_requested() -> void:
+	_settings.set_logout_busy(true)
+	var seq := _action_sender.send_request(Protocol.LOGOUT, {}, LABEL_LOGOUT)
+	if seq == 0:
+		_settings.set_logout_busy(false)
+
+
+## 인증만 해제되고 연결은 유지된다. 다른 계정으로 다시 들어갈 수 있다.
+func _on_logout_result(_payload: Dictionary) -> void:
+	_settings.set_logout_busy(false)
+	_show_login()
+	_login.clear_message()
+	_login.focus_first_empty()
+
+
+## 거절 처리는 `RejectionPolicy` 가 정하고 실행만 여기서 한다.
+##
+## 낙관적 버튼 구성이므로 `NOT_APPLICABLE` 은 정상 동작이다. 오류로 표시하지
+## 않는다. 버튼 제거는 대상을 아는 화면의 몫이라 Task 5·6 에서 채운다.
+func _on_action_rejected(payload: Dictionary) -> void:
+	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
+	var verb := Protocol.as_string(payload.get("verb"))
+	var effect := RejectionPolicy.effect_for(code)
+
+	# 낙관적으로 감춘 소모품을 되돌린다. 서버가 쓰지 않았다고 답했다
+	if verb == "use":
+		_store.unhide_inventory_item(Protocol.as_string(payload.get("target")))
+
+	# 이름 변경 거절은 그 화면이 안내한다. 잔여 시간이 담겨 오기 때문이다
+	if verb == "changename" and _status.visible:
+		_status.show_rejection(payload)
+		return
+
+	match effect:
+		RejectionPolicy.Effect.RESYNC_ROOM:
+			_action_sender.send_action("look")
+		RejectionPolicy.Effect.RETURN_TO_LOGIN:
+			# 연결은 살아 있고 서버 세션만 사라졌다
+			_store.reset_session()
+			_show_login()
+			_login.show_message("ui.login.session_expired")
+		RejectionPolicy.Effect.LOG_CLIENT_BUG:
+			push_warning("클라이언트 버그: %s 가 %s 로 거절됐습니다" % [verb, code])
+		RejectionPolicy.Effect.REMOVE_BUTTON:
+			_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
+		_:
+			var key := RejectionPolicy.notice_key(code)
+			if not key.is_empty():
+				_set_notice(key, {"reason_code": code})
+
+
+## 어드민 패널은 게임 연결과 독립된 채널로 별도 접속하고 별도 인증한다.
+func _on_admin_requested() -> void:
+	_show_only(_admin)
+	_clear_notice()
+	_admin.on_opened()
+
+
+func _on_request_timed_out(_seq: int, label: String) -> void:
+	if label == RegisterFlow.LABEL:
+		_register_flow.on_timed_out(label)
+	elif label == LoginFlow.LABEL:
+		_login_flow.on_timed_out(label)
+	elif label == LABEL_LOGOUT:
+		_settings.set_logout_busy(false)
+		_set_notice("ui.notice.request_timeout", {"label": label})
+
+
+func _on_protocol_unsupported(version: int) -> void:
+	_set_notice("ui.notice.protocol_unsupported")
+	push_warning("지원하지 않는 프로토콜 버전: %d" % version)
+
+
+func _on_channel_mismatch(actual: String, expected: String) -> void:
+	_set_notice("ui.notice.channel_mismatch",
+		{"expected": expected, "actual": actual})
+
+
+func _on_gateway_error(reason: String) -> void:
+	_set_notice("ui.notice.gateway_error", {"reason": reason})
+
+
+## locale 선택을 설정에 저장한다. 재접속을 요구하지 않는다.
+func _on_locale_selected(locale: String) -> void:
+	if not _translator.set_locale(locale):
+		return
+	_config.locale = locale
+	_config.save()
+
+
+func _on_locale_changed(_locale: String) -> void:
+	_render_notice()
+
+
+func _set_notice(key: String, params: Dictionary = {}) -> void:
+	_notice_key = key
+	_notice_params = params
+	_render_notice()
+
+
+func _clear_notice() -> void:
+	_notice_key = ""
+	_notice_params = {}
+	_notice.text = ""
+	# 빈 라벨도 줄 높이와 간격을 차지한다. 할 말이 없으면 감춘다
+	_notice.visible = false
+
+
+func _render_notice() -> void:
+	_notice.text = ("" if _notice_key.is_empty()
+		else _translator.t(_notice_key, _notice_params))
+	_notice.visible = not _notice.text.is_empty()
+
+
+func _on_closed(code: int, reason: String) -> void:
+	print("연결 종료 %d %s" % [code, reason])
+
+
+## 엔티티 사본이 어긋났다. 방 전체를 다시 받는다.
+func _on_resync_required(reason: String) -> void:
+	push_warning("방 재동기화: %s" % reason)
+	_action_sender.send_action("look")
+
+
+func _on_reconnect_requested() -> void:
+	_connection.open(_config.game_url())
+
+
+## 사용자가 게임을 닫는다. 서버 세션은 연결이 끊기면서 정리된다.
+func _on_quit_requested() -> void:
+	print("사용자 종료")
+	get_tree().quit()

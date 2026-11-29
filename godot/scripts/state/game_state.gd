@@ -1,0 +1,280 @@
+class_name GameStateStore
+extends Node
+
+## 클라이언트 상태 저장소. autoload 이름은 `GameState` 다.
+##
+## 서버 메시지는 디스패처를 거쳐 이곳에만 반영되고 화면은 신호를 관찰해 갱신한다.
+## 화면이 상태를 폴링하지 않으며 화면끼리 상태를 주고받지 않는다.
+##
+## 모든 필드는 서버 페이로드를 그대로 담는다. 게임 규칙 판정은 하지 않는다.
+##
+## 클래스 이름이 autoload 이름과 다른 것은 Godot 이 둘의 충돌을 막기 때문이다.
+## 다른 스크립트는 autoload 식별자를 직접 쓰지 않고 이 타입으로 주입받는다.
+## autoload 식별자는 단일 파일 검사(`--check-only`)에서 해석되지 않으며, 주입이
+## 서버 없이 상태 반영을 검증하는 Task 12.3 의 전제이기도 하다.
+
+## 로그 보관 상한. 채팅과 이벤트에 각각 적용한다.
+const LOG_LIMIT := 500
+
+signal player_changed()
+signal room_changed()
+signal entities_changed()
+## 방에 누가 들어왔다. 로그에 남기려면 사본 변화만으로는 알 수 없다
+signal entity_entered(entity: Dictionary)
+## 방에서 누가 나갔다. 사본에서 지우기 전의 엔티티를 함께 넘긴다
+signal entity_left(entity: Dictionary)
+signal inventory_changed()
+signal combat_changed()
+signal dialogue_changed()
+signal container_contents_received(container_id: String, items: Array)
+## 읽을 수 있는 물건의 본문이 도착했다. 화면이 이 신호로 읽기 창을 연다
+signal readable_content_received(payload: Dictionary)
+signal who_result_received(players: Array)
+signal chat_received(entry: Dictionary)
+signal event_received(entry: Dictionary)
+signal connection_changed()
+## 스냅샷 메시지가 도착했다. 값은 `room_info`, `player_state`, `inventory`,
+## `combat_state` 중 하나다. 로그인 직후 셋을 모두 받았는지 세는 데 쓴다.
+signal snapshot_received(kind: String)
+
+## 보유한 엔티티 사본에 없는 대상의 갱신을 받았을 때 발신한다.
+## 연결 계층이 `look` verb 로 방 전체를 재요청한다.
+signal resync_required(reason: String)
+
+## `login_result` 와 `player_state` 가 채운다
+var player: Dictionary = {}
+## `login_result.admin_channel`. 어드민 진입 버튼 노출 조건이다
+var admin_channel: Dictionary = {}
+var authenticated := false
+
+## `room_info.room`
+var room: Dictionary = {}
+var time_of_day := ""
+## Entity_UUID 를 키로 하는 딕셔너리
+var entities: Dictionary = {}
+## 미니맵용 좌표와 지형 배열
+var nearby_rooms: Array = []
+
+var inventory: Dictionary = {}
+var equipped: Dictionary = {}
+## 낙관적으로 감춘 소지품. uuid → {index, item}. 거절되면 되돌린다
+var _hidden_items: Dictionary = {}
+
+var combat: Dictionary = {}
+var dialogue: Dictionary = {}
+
+var chat_log: Array = []
+var event_log: Array = []
+
+var connection_state: int = 0
+var reconnect_attempt := 0
+
+
+## 로그아웃과 재접속에서 게임 상태만 비운다. 연결 상태는 그대로 둔다.
+func reset_session() -> void:
+	player = {}
+	admin_channel = {}
+	authenticated = false
+	room = {}
+	time_of_day = ""
+	entities = {}
+	nearby_rooms = []
+	inventory = {}
+	equipped = {}
+	_hidden_items.clear()
+	combat = {}
+	dialogue = {}
+	player_changed.emit()
+	room_changed.emit()
+	entities_changed.emit()
+	inventory_changed.emit()
+	combat_changed.emit()
+	dialogue_changed.emit()
+
+
+func set_connection_state(state: int, attempt: int) -> void:
+	connection_state = state
+	reconnect_attempt = attempt
+	connection_changed.emit()
+
+
+func apply_login_result(payload: Dictionary) -> void:
+	authenticated = Protocol.as_bool(payload.get("success"))
+	if authenticated:
+		player = Protocol.as_dict(payload.get("player"))
+		admin_channel = Protocol.as_dict(payload.get("admin_channel"))
+	else:
+		player = {}
+		admin_channel = {}
+	player_changed.emit()
+
+
+func apply_logout_result(_payload: Dictionary) -> void:
+	reset_session()
+
+
+func apply_player_state(payload: Dictionary) -> void:
+	player = Protocol.as_dict(payload.get("player"))
+	player_changed.emit()
+	snapshot_received.emit(Protocol.PLAYER_STATE)
+
+
+func apply_room_info(payload: Dictionary) -> void:
+	room = Protocol.as_dict(payload.get("room"))
+	time_of_day = Protocol.as_string(payload.get("time_of_day"))
+	nearby_rooms = Protocol.as_array(payload.get("nearby_rooms"))
+
+	entities = {}
+	for value: Variant in Protocol.as_array(payload.get("entities")):
+		var entity: Dictionary = Protocol.as_dict(value)
+		var id := Protocol.as_string(entity.get("id"))
+		if not id.is_empty():
+			entities[id] = entity
+
+	room_changed.emit()
+	entities_changed.emit()
+	snapshot_received.emit(Protocol.ROOM_INFO)
+
+
+func apply_entity_enter(payload: Dictionary) -> void:
+	var entity: Dictionary = Protocol.as_dict(payload.get("entity"))
+	var id := Protocol.as_string(entity.get("id"))
+	if id.is_empty():
+		push_warning("entity_enter 에 id 가 없습니다")
+		return
+	var known := entities.has(id)
+	entities[id] = entity
+	entities_changed.emit()
+
+	# 이미 있던 것은 다시 들어온 것이 아니다. 방을 다시 받은 뒤의 중복 알림을
+	# 로그에 남기지 않는다
+	if not known:
+		entity_entered.emit(entity)
+
+
+func apply_entity_leave(payload: Dictionary) -> void:
+	var id := Protocol.as_string(payload.get("entity_id"))
+	if not entities.has(id):
+		return
+	var entity: Dictionary = Protocol.as_dict(entities[id])
+	entities.erase(id)
+	entities_changed.emit()
+	entity_left.emit(entity)
+
+
+## 변경된 필드만 사본에 병합한다. 대상이 없으면 방 전체를 재요청한다.
+func apply_entity_update(payload: Dictionary) -> void:
+	var id := Protocol.as_string(payload.get("entity_id"))
+	if not entities.has(id):
+		resync_required.emit("entity_update 대상 %s 가 사본에 없습니다" % id)
+		return
+
+	var entity: Dictionary = Protocol.as_dict(entities[id])
+	var changes: Dictionary = Protocol.as_dict(payload.get("changes"))
+	for key: Variant in changes:
+		entity[key] = changes[key]
+	entities[id] = entity
+	entities_changed.emit()
+
+
+func apply_inventory(payload: Dictionary) -> void:
+	inventory = {
+		"total_weight": payload.get("total_weight", 0.0),
+		"max_weight": payload.get("max_weight", 0.0),
+		# 계약 문서의 예시에는 없지만 서버가 실제로 보낸다
+		"silver": Protocol.as_int(payload.get("silver")),
+		"items": Protocol.as_array(payload.get("items")),
+	}
+	equipped = Protocol.as_dict(payload.get("equipped"))
+	# 서버 목록이 왔으므로 낙관적으로 감춘 것들은 의미가 없다
+	_hidden_items.clear()
+	inventory_changed.emit()
+	snapshot_received.emit(Protocol.INVENTORY)
+
+
+## 소지품 하나를 화면에서 감춘다. 감춘 항목은 되돌릴 수 있게 들고 있는다.
+##
+## 소모품을 쓰면 서버는 `event` 만 보내고 `inventory` 를 다시 밀지 않는다.
+## 다음 스냅샷까지 이미 없어진 물건이 목록에 남아 보이므로 여기서 지운다.
+## 서버 목록이 오면 그 값이 이긴다. 정확한 동기화가 목적이 아니다.
+func hide_inventory_item(object_id: String) -> bool:
+	if object_id.is_empty() or _hidden_items.has(object_id):
+		return false
+
+	var items := Protocol.as_array(inventory.get("items"))
+	for index: int in range(items.size()):
+		var item: Dictionary = Protocol.as_dict(items[index])
+		if Protocol.as_string(item.get("id")) != object_id:
+			continue
+
+		_hidden_items[object_id] = {"index": index, "item": item}
+		items.remove_at(index)
+		inventory["items"] = items
+		inventory_changed.emit()
+		return true
+
+	return false
+
+
+## 감췄던 소지품을 되돌린다. 요청이 거절됐을 때 부른다.
+func unhide_inventory_item(object_id: String) -> void:
+	if not _hidden_items.has(object_id):
+		return
+
+	var stashed: Dictionary = Protocol.as_dict(_hidden_items[object_id])
+	_hidden_items.erase(object_id)
+
+	var items := Protocol.as_array(inventory.get("items"))
+	var index := Protocol.as_int(stashed.get("index"))
+	items.insert(clampi(index, 0, items.size()), stashed.get("item"))
+	inventory["items"] = items
+	inventory_changed.emit()
+
+
+## 본문은 언어별 dict 이며 번역 키가 아니다. 책과 두루마리의 본문은 DB 의
+## 이중언어 컬럼에 담긴 콘텐츠라 번역 파일로 옮기지 않는다.
+func apply_readable_content(payload: Dictionary) -> void:
+	readable_content_received.emit(payload.duplicate(true))
+
+
+func apply_container_contents(payload: Dictionary) -> void:
+	container_contents_received.emit(
+		Protocol.as_string(payload.get("container_id")),
+		Protocol.as_array(payload.get("items"))
+	)
+
+
+func apply_combat_state(payload: Dictionary) -> void:
+	combat = payload.duplicate(true)
+	combat_changed.emit()
+	snapshot_received.emit(Protocol.COMBAT_STATE)
+
+
+func apply_dialogue(payload: Dictionary) -> void:
+	if Protocol.as_bool(payload.get("is_active"), true):
+		dialogue = payload.duplicate(true)
+	else:
+		dialogue = {}
+	dialogue_changed.emit()
+
+
+func apply_who_result(payload: Dictionary) -> void:
+	who_result_received.emit(Protocol.as_array(payload.get("players")))
+
+
+func apply_chat(payload: Dictionary) -> void:
+	var entry := payload.duplicate(true)
+	_append_capped(chat_log, entry)
+	chat_received.emit(entry)
+
+
+func apply_event(payload: Dictionary) -> void:
+	var entry := payload.duplicate(true)
+	_append_capped(event_log, entry)
+	event_received.emit(entry)
+
+
+func _append_capped(log_array: Array, entry: Dictionary) -> void:
+	log_array.append(entry)
+	if log_array.size() > LOG_LIMIT:
+		log_array.remove_at(0)

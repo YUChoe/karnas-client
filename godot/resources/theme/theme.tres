@@ -1,0 +1,222 @@
+[gd_resource type="Theme" load_steps=11 format=3]
+
+; 판타지 MUD 중앙 테마 초안.
+;
+; 톤: 어두운 양피지와 석조. 흙빛 바탕에 호박/금색 강조를 얹는다. Terrain.gd 의
+; 자연 톤 팔레트(흙갈 8d6e63, 석조 78909c, 숲녹 2e7d32)와 어긋나지 않게 맞췄다.
+;
+; 외부 폰트는 이 초안에 넣지 않는다. GL Compatibility 렌더러에서 폰트 임포트는
+; 별도 작업이다. 여기서는 default_font_size 와 색/StyleBox 만 정한다.
+;
+; StyleBoxFlat 서브리소스를 버튼 상태별(normal/hover/pressed/disabled)과 패널,
+; 입력창, 팝오버에 배분한다. 색 상수는 각 컨트롤 타입의 color 항목으로 둔다.
+
+; ── 버튼: 기본 ──
+[sub_resource type="StyleBoxFlat" id="btn_normal"]
+bg_color = Color(0.227, 0.188, 0.149, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.361, 0.29, 0.2, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+; ── 버튼: 호버 ──
+[sub_resource type="StyleBoxFlat" id="btn_hover"]
+bg_color = Color(0.29, 0.239, 0.18, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.831, 0.663, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+; ── 버튼: 눌림 ──
+[sub_resource type="StyleBoxFlat" id="btn_pressed"]
+bg_color = Color(0.173, 0.137, 0.098, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.831, 0.663, 0.29, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+; ── 버튼: 비활성 ──
+[sub_resource type="StyleBoxFlat" id="btn_disabled"]
+bg_color = Color(0.188, 0.169, 0.149, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.267, 0.235, 0.192, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+; ── 버튼: 포커스 테두리 ──
+[sub_resource type="StyleBoxFlat" id="btn_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.831, 0.663, 0.29, 0.69)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+; ── 입력창 ──
+[sub_resource type="StyleBoxFlat" id="input_normal"]
+bg_color = Color(0.141, 0.118, 0.094, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.361, 0.29, 0.2, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+; ── 입력창: 포커스 ──
+[sub_resource type="StyleBoxFlat" id="input_focus"]
+bg_color = Color(0.141, 0.118, 0.094, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.831, 0.663, 0.29, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
+
+; ── 패널 (화면/묶음 바탕) ──
+[sub_resource type="StyleBoxFlat" id="panel_bg"]
+bg_color = Color(0.169, 0.141, 0.114, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.302, 0.247, 0.173, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+
+; ── ProgressBar 바탕 (HP 트랙) ──
+[sub_resource type="StyleBoxFlat" id="bar_bg"]
+bg_color = Color(0.118, 0.098, 0.078, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.302, 0.247, 0.173, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+; ── ProgressBar 채움 (HP 핏빛) ──
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.698, 0.227, 0.18, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[resource]
+default_font_size = 15
+
+; ── 전역 색 ──
+Label/colors/font_color = Color(0.91, 0.867, 0.784, 1)
+Label/colors/font_shadow_color = Color(0, 0, 0, 0.35)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 1
+
+; ── 버튼 ──
+Button/colors/font_color = Color(0.91, 0.867, 0.784, 1)
+Button/colors/font_hover_color = Color(0.961, 0.898, 0.776, 1)
+Button/colors/font_pressed_color = Color(0.831, 0.663, 0.29, 1)
+Button/colors/font_disabled_color = Color(0.49, 0.455, 0.408, 1)
+Button/colors/font_focus_color = Color(0.961, 0.898, 0.776, 1)
+Button/styles/normal = SubResource("btn_normal")
+Button/styles/hover = SubResource("btn_hover")
+Button/styles/pressed = SubResource("btn_pressed")
+Button/styles/disabled = SubResource("btn_disabled")
+Button/styles/focus = SubResource("btn_focus")
+
+; ── OptionButton (채널/대상/아이템 선택) ──
+OptionButton/colors/font_color = Color(0.91, 0.867, 0.784, 1)
+OptionButton/colors/font_hover_color = Color(0.961, 0.898, 0.776, 1)
+OptionButton/colors/font_pressed_color = Color(0.831, 0.663, 0.29, 1)
+OptionButton/colors/font_disabled_color = Color(0.49, 0.455, 0.408, 1)
+OptionButton/styles/normal = SubResource("btn_normal")
+OptionButton/styles/hover = SubResource("btn_hover")
+OptionButton/styles/pressed = SubResource("btn_pressed")
+OptionButton/styles/disabled = SubResource("btn_disabled")
+OptionButton/styles/focus = SubResource("btn_focus")
+
+; ── CheckBox ──
+CheckBox/colors/font_color = Color(0.91, 0.867, 0.784, 1)
+CheckBox/colors/font_hover_color = Color(0.961, 0.898, 0.776, 1)
+CheckBox/colors/font_pressed_color = Color(0.831, 0.663, 0.29, 1)
+
+; ── LineEdit (자유 문자 입력) ──
+LineEdit/colors/font_color = Color(0.91, 0.867, 0.784, 1)
+LineEdit/colors/font_placeholder_color = Color(0.55, 0.51, 0.447, 1)
+LineEdit/colors/caret_color = Color(0.831, 0.663, 0.29, 1)
+LineEdit/colors/selection_color = Color(0.831, 0.663, 0.29, 0.35)
+LineEdit/styles/normal = SubResource("input_normal")
+LineEdit/styles/focus = SubResource("input_focus")
+
+; ── RichTextLabel (로그) ──
+RichTextLabel/colors/default_color = Color(0.863, 0.816, 0.729, 1)
+
+; ── PanelContainer / Panel ──
+PanelContainer/styles/panel = SubResource("panel_bg")
+Panel/styles/panel = SubResource("panel_bg")
+
+; ── ProgressBar (전투 HP) ──
+ProgressBar/colors/font_color = Color(0.91, 0.867, 0.784, 1)
+ProgressBar/styles/background = SubResource("bar_bg")
+ProgressBar/styles/fill = SubResource("bar_fill")

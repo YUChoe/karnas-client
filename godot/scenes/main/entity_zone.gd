@@ -1,0 +1,66 @@
+class_name EntityZone
+extends VBoxContainer
+
+## 엔티티 버튼 목록 하나. 왼쪽 칸에 둘을 쓴다. 생물과 물건이다.
+##
+## 버튼을 세로로 쌓는다. 가로로 흘리면 이름 길이에 따라 줄이 바뀌어 같은 자리를
+## 다시 누르기 어렵다. 세로로 두면 순서가 안정적이다.
+##
+## 제목은 옵션이다. 사람·동물·적을 따로 묶어 제목을 달던 것을 없앴다. 종류는
+## 버튼의 아이콘이 알려주고, 제목 넉 줄이 목록보다 자리를 더 차지했다.
+##
+## 스크롤은 목록이 아니라 묶음이 갖는다. 목록마다 두면 버튼이 한 줄씩만 보이고
+## 스크롤이 겹친다.
+##
+## 엔티티가 없으면 목록째 숨긴다.
+
+signal entity_selected(entity_id: String)
+
+const BUTTON_SCENE := preload("res://scenes/main/entity_button.tscn")
+
+@onready var _title: Label = %ZoneTitle
+@onready var _buttons: VBoxContainer = %ZoneButtons
+
+var _translator: TranslatorService = null
+var _title_key := ""
+
+
+func bind(title_key: String, translator: TranslatorService) -> void:
+	_title_key = title_key
+	_translator = translator
+	apply_texts()
+
+
+func apply_texts() -> void:
+	# 제목을 쓰지 않는 목록이다. 빈 라벨이 자리를 차지하지 않게 감춘다
+	_title.visible = not _title_key.is_empty()
+	if _translator == null or _title_key.is_empty():
+		return
+	_title.text = _translator.t(_title_key)
+
+
+## 버튼을 전부 다시 만든다. 부분 갱신은 Task 5.6 이 다룬다.
+func set_entities(entities: Array) -> void:
+	for child: Node in _buttons.get_children():
+		child.queue_free()
+
+	for value: Variant in entities:
+		var entity: Dictionary = Protocol.as_dict(value)
+		var button: EntityButton = BUTTON_SCENE.instantiate()
+		_buttons.add_child(button)
+		button.setup(entity, _translator)
+		button.selected.connect(_on_button_selected)
+
+	visible = not entities.is_empty()
+
+
+## 선택된 하나만 눌린 모습으로 둔다.
+func set_selected(entity_id: String) -> void:
+	for child: Node in _buttons.get_children():
+		if child is EntityButton:
+			var button := child as EntityButton
+			button.set_selected(button.entity_id == entity_id)
+
+
+func _on_button_selected(entity_id: String) -> void:
+	entity_selected.emit(entity_id)

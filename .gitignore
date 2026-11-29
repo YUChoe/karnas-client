@@ -1,13 +1,12 @@
-# Dependencies
-node_modules/
+# 내보내기 산출물
+build/
 
-# Build outputs
-dist/
+# 확인용 스크린샷
+screenshots/
 
 # Logs
 logs/
 *.log
-npm-debug.log*
 
 # Environment variables
 .env
@@ -23,6 +22,3 @@ npm-debug.log*
 # OS
 .DS_Store
 Thumbs.db
-
-# Test coverage
-coverage/

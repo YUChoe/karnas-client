@@ -1,0 +1,183 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/main/entity_zone.tscn" id="2_zone"]
+[ext_resource type="PackedScene" path="res://scenes/main/minimap.tscn" id="3_minimap"]
+[ext_resource type="PackedScene" path="res://scenes/main/social_bar.tscn" id="4_social"]
+[ext_resource type="PackedScene" path="res://scenes/main/event_log.tscn" id="6_log"]
+[ext_resource type="PackedScene" path="res://scenes/main/chat_bar.tscn" id="7_chat"]
+[ext_resource type="PackedScene" path="res://scenes/main/action_popover.tscn" id="8_popover"]
+
+[node name="Main" type="VBoxContainer"]
+offset_right = 900.0
+offset_bottom = 560.0
+theme_override_constants/separation = 8
+size_flags_vertical = 3
+script = ExtResource("1_main")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderSpacer" type="Control" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatusButton" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Character"
+
+[node name="InventoryButton" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Inventory"
+
+[node name="SettingsButton" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Settings"
+
+[node name="HeaderSeparator" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="Body" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="Left" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Buttons" type="VBoxContainer" parent="Body/Left"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="CreaturePane" type="ScrollContainer" parent="Body/Left/Buttons"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CreatureZone" parent="Body/Left/Buttons/CreaturePane" instance=ExtResource("2_zone")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GroupSeparator" type="HSeparator" parent="Body/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ObjectPane" type="ScrollContainer" parent="Body/Left/Buttons"]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ObjectsZone" parent="Body/Left/Buttons/ObjectPane" instance=ExtResource("2_zone")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DescriptionPane" type="ScrollContainer" parent="Body/Left"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DescriptionBox" type="VBoxContainer" parent="Body/Left/DescriptionPane"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="DescriptionLabel" type="Label" parent="Body/Left/DescriptionPane/DescriptionBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+
+[node name="ActionPopover" parent="Body/Left/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="BodySeparator" type="VSeparator" parent="Body"]
+layout_mode = 2
+
+[node name="Right" type="VBoxContainer" parent="Body"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Minimap" parent="Body/Right" instance=ExtResource("3_minimap")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ExitsTitle" type="Label" parent="Body/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Exits"
+
+[node name="ExitsGrid" type="GridContainer" parent="Body/Right"]
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="PadTopLeft" type="Control" parent="Body/Right/ExitsGrid"]
+layout_mode = 2
+
+[node name="NorthButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "North"
+
+[node name="PadTopRight" type="Control" parent="Body/Right/ExitsGrid"]
+layout_mode = 2
+
+[node name="WestButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "West"
+
+[node name="EnterButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Enter"
+
+[node name="EastButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "East"
+
+[node name="PadBottomLeft" type="Control" parent="Body/Right/ExitsGrid"]
+layout_mode = 2
+
+[node name="SouthButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "South"
+
+[node name="PadBottomRight" type="Control" parent="Body/Right/ExitsGrid"]
+layout_mode = 2
+
+[node name="LogSeparator" type="HSeparator" parent="."]
+layout_mode = 2
+
+[node name="EventLog" parent="." instance=ExtResource("6_log")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SocialBar" parent="." instance=ExtResource("4_social")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChatBar" parent="." instance=ExtResource("7_chat")]
+unique_name_in_owner = true
+layout_mode = 2

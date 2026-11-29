@@ -1,0 +1,1326 @@
+{
+    "ui.connection.disconnected": {
+        "en": "Disconnected",
+        "ko": "연결 끊김"
+    },
+    "ui.connection.connecting": {
+        "en": "Connecting…",
+        "ko": "연결 중…"
+    },
+    "ui.connection.waiting": {
+        "en": "Waiting for the server…",
+        "ko": "서버 응답 대기 중…"
+    },
+    "ui.connection.connected": {
+        "en": "Connected",
+        "ko": "연결됨"
+    },
+    "ui.connection.reconnecting": {
+        "en": "Reconnecting in {seconds}s (attempt {attempt})",
+        "ko": "{seconds}초 후 재연결 (시도 {attempt}회)"
+    },
+    "ui.connection.reconnect_cancelled": {
+        "en": "Reconnection cancelled",
+        "ko": "재연결을 취소했습니다"
+    },
+    "ui.connection.cancel": {
+        "en": "Cancel",
+        "ko": "취소"
+    },
+    "ui.connection.retry": {
+        "en": "Retry",
+        "ko": "다시 시도"
+    },
+    "ui.locale.label": {
+        "en": "Language",
+        "ko": "언어"
+    },
+    "ui.settings.title": {
+        "en": "Settings",
+        "ko": "설정"
+    },
+    "ui.settings.quit": {
+        "en": "Quit the game",
+        "ko": "게임 종료"
+    },
+    "ui.settings.close": {
+        "en": "Back",
+        "ko": "돌아가기"
+    },
+    "ui.login.title": {
+        "en": "Sign in",
+        "ko": "로그인"
+    },
+    "ui.login.username": {
+        "en": "Username",
+        "ko": "사용자명"
+    },
+    "ui.login.password": {
+        "en": "Password",
+        "ko": "비밀번호"
+    },
+    "ui.login.remember": {
+        "en": "Sign in automatically next time",
+        "ko": "다음에 자동으로 로그인"
+    },
+    "ui.login.submit": {
+        "en": "Sign in",
+        "ko": "로그인"
+    },
+    "ui.login.need_both": {
+        "en": "Enter both a username and a password.",
+        "ko": "사용자명과 비밀번호를 모두 입력하십시오."
+    },
+    "ui.login.signing_in": {
+        "en": "Signing in…",
+        "ko": "로그인 중…"
+    },
+    "ui.login.not_connected": {
+        "en": "Not connected to the server.",
+        "ko": "서버에 연결되어 있지 않습니다."
+    },
+    "ui.login.send_failed": {
+        "en": "Could not send the sign-in request.",
+        "ko": "로그인 요청을 보내지 못했습니다."
+    },
+    "ui.login.rejected.INVALID_CREDENTIALS": {
+        "en": "The username or password is incorrect.",
+        "ko": "사용자명 또는 비밀번호가 올바르지 않습니다."
+    },
+    "ui.login.rejected.ALREADY_LOGGED_IN": {
+        "en": "That account is already signed in elsewhere.",
+        "ko": "해당 계정이 다른 곳에서 이미 접속 중입니다."
+    },
+    "ui.login.rejected.ACCOUNT_LOCKED": {
+        "en": "That account is locked. Please contact an administrator.",
+        "ko": "해당 계정이 잠겨 있습니다. 관리자에게 문의하십시오."
+    },
+    "ui.login.rejected.unknown": {
+        "en": "Sign-in failed ({reason_code}).",
+        "ko": "로그인에 실패했습니다 ({reason_code})."
+    },
+    "ui.login.register": {
+        "en": "Create an account",
+        "ko": "계정 만들기"
+    },
+    "ui.register.title": {
+        "en": "Create an account",
+        "ko": "계정 만들기"
+    },
+    "ui.register.confirm": {
+        "en": "Confirm",
+        "ko": "비밀번호 확인"
+    },
+    "ui.register.email": {
+        "en": "Email (optional)",
+        "ko": "이메일 (선택)"
+    },
+    "ui.register.hint": {
+        "en": "3 to 20 characters. Letters, digits and underscores only. Password at least 8 characters.",
+        "ko": "3~20자. 영문, 숫자, 밑줄만 씁니다. 비밀번호는 8자 이상입니다."
+    },
+    "ui.register.submit": {
+        "en": "Create account",
+        "ko": "계정 만들기"
+    },
+    "ui.register.cancel": {
+        "en": "Back to sign in",
+        "ko": "로그인으로 돌아가기"
+    },
+    "ui.register.sending": {
+        "en": "Creating your account…",
+        "ko": "계정을 만들고 있습니다…"
+    },
+    "ui.register.done": {
+        "en": "Your account is ready. Sign in with it.",
+        "ko": "계정이 준비됐습니다. 이 계정으로 로그인하십시오."
+    },
+    "ui.register.send_failed": {
+        "en": "Could not send the request.",
+        "ko": "요청을 보내지 못했습니다."
+    },
+    "ui.register.need_required": {
+        "en": "Enter both a username and a password.",
+        "ko": "사용자명과 비밀번호를 모두 입력하십시오."
+    },
+    "ui.register.username_length": {
+        "en": "The username must be 3 to 20 characters.",
+        "ko": "사용자명은 3~20자여야 합니다."
+    },
+    "ui.register.username_charset": {
+        "en": "The username may contain only letters, digits and underscores.",
+        "ko": "사용자명에는 영문, 숫자, 밑줄만 쓸 수 있습니다."
+    },
+    "ui.register.password_length": {
+        "en": "The password must be at least 8 characters.",
+        "ko": "비밀번호는 8자 이상이어야 합니다."
+    },
+    "ui.register.password_bytes": {
+        "en": "The password is too long.",
+        "ko": "비밀번호가 너무 깁니다."
+    },
+    "ui.register.password_mismatch": {
+        "en": "The two passwords do not match.",
+        "ko": "두 비밀번호가 일치하지 않습니다."
+    },
+    "ui.register.email_format": {
+        "en": "That email address is not valid.",
+        "ko": "이메일 주소 형식이 올바르지 않습니다."
+    },
+    "ui.register.rejected.USERNAME_TAKEN": {
+        "en": "That username is already taken.",
+        "ko": "이미 사용 중인 사용자명입니다."
+    },
+    "ui.register.rejected.VALIDATION_FAILED": {
+        "en": "The server rejected those details.",
+        "ko": "서버가 입력을 거절했습니다."
+    },
+    "ui.register.rejected.INTERNAL_ERROR": {
+        "en": "The server could not create the account. Please try again.",
+        "ko": "서버가 계정을 만들지 못했습니다. 다시 시도하십시오."
+    },
+    "ui.register.rejected.unknown": {
+        "en": "Could not create the account ({reason_code}).",
+        "ko": "계정을 만들지 못했습니다 ({reason_code})."
+    },
+    "ui.main.sign_out": {
+        "en": "Sign out",
+        "ko": "로그아웃"
+    },
+    "ui.main.admin_panel": {
+        "en": "Admin panel",
+        "ko": "어드민 패널"
+    },
+    "ui.main.position": {
+        "en": "{terrain} ({x}, {y}) — {time_of_day}",
+        "ko": "{terrain} ({x}, {y}) — {time_of_day}"
+    },
+    "ui.notice.protocol_unsupported": {
+        "en": "This client is out of date. Please update to continue.",
+        "ko": "클라이언트가 오래되었습니다. 계속하려면 업데이트하십시오."
+    },
+    "ui.notice.channel_mismatch": {
+        "en": "Wrong channel: expected {expected} but the server reported {actual}. Check the connection settings.",
+        "ko": "채널이 다릅니다. {expected} 을(를) 기대했으나 서버는 {actual} 이라고 알렸습니다. 접속 설정을 확인하십시오."
+    },
+    "ui.notice.gateway_error": {
+        "en": "The gateway refused the connection: {reason}",
+        "ko": "게이트웨이가 연결을 거부했습니다: {reason}"
+    },
+    "ui.notice.request_timeout": {
+        "en": "The server did not answer the {label} request.",
+        "ko": "서버가 {label} 요청에 응답하지 않았습니다."
+    },
+    "ui.rejection.PERMISSION_DENIED": {
+        "en": "You do not have permission to do that.",
+        "ko": "그 동작을 수행할 권한이 없습니다."
+    },
+    "ui.rejection.WRONG_STATE": {
+        "en": "That is not possible right now.",
+        "ko": "지금은 할 수 없는 동작입니다."
+    },
+    "ui.rejection.NOT_YOUR_TURN": {
+        "en": "Wait for your turn.",
+        "ko": "자신의 턴을 기다리십시오."
+    },
+    "ui.rejection.OUT_OF_RANGE": {
+        "en": "The target is too far away.",
+        "ko": "대상이 너무 멀리 있습니다."
+    },
+    "ui.rejection.INSUFFICIENT_FUNDS": {
+        "en": "You do not have enough silver.",
+        "ko": "실버가 부족합니다."
+    },
+    "ui.rejection.INSUFFICIENT_QUANTITY": {
+        "en": "You do not have that many.",
+        "ko": "수량이 부족합니다."
+    },
+    "ui.rejection.INVENTORY_FULL": {
+        "en": "You are carrying too much.",
+        "ko": "무게가 초과되었습니다."
+    },
+    "ui.rejection.SLOT_OCCUPIED": {
+        "en": "That equipment slot is already in use. Replace what is equipped?",
+        "ko": "해당 장비 슬롯이 사용 중입니다. 장착된 것을 교체하시겠습니까?"
+    },
+    "ui.rejection.COOLDOWN": {
+        "en": "Not yet. Try again later.",
+        "ko": "아직 사용할 수 없습니다. 잠시 후 다시 시도하십시오."
+    },
+    "ui.rejection.INTERNAL_ERROR": {
+        "en": "The server ran into a problem. Please try again.",
+        "ko": "서버에 문제가 발생했습니다. 다시 시도하십시오."
+    },
+    "ui.rejection.unknown": {
+        "en": "The action was refused ({reason_code}).",
+        "ko": "액션이 거절되었습니다 ({reason_code})."
+    },
+    "ui.login.session_expired": {
+        "en": "Your session has ended. Please sign in again.",
+        "ko": "세션이 종료되었습니다. 다시 로그인하십시오."
+    },
+    "ui.direction.north": {
+        "en": "North",
+        "ko": "북"
+    },
+    "ui.direction.south": {
+        "en": "South",
+        "ko": "남"
+    },
+    "ui.direction.east": {
+        "en": "East",
+        "ko": "동"
+    },
+    "ui.direction.west": {
+        "en": "West",
+        "ko": "서"
+    },
+    "ui.room.enter": {
+        "en": "Enter",
+        "ko": "진입"
+    },
+    "ui.room.exits": {
+        "en": "Exits",
+        "ko": "출구"
+    },
+    "ui.room.minimap": {
+        "en": "Minimap",
+        "ko": "미니맵"
+    },
+    "ui.room.no_description": {
+        "en": "There is nothing to see here.",
+        "ko": "이곳에는 볼 것이 없습니다."
+    },
+    "ui.room.time.day": {
+        "en": "☀ Day",
+        "ko": "☀ 낮"
+    },
+    "ui.room.time.night": {
+        "en": "🌙 Night",
+        "ko": "🌙 밤"
+    },
+    "ui.room.position": {
+        "en": "{icon} {terrain} ({x}, {y})",
+        "ko": "{icon} {terrain} ({x}, {y})"
+    },
+    "ui.zone.me": {
+        "en": " (me)",
+        "ko": " (나)"
+    },
+    "ui.main.pending": {
+        "en": "Chat, the event log and the inventory arrive in later tasks.",
+        "ko": "채팅, 이벤트 로그, 인벤토리는 이후 작업에서 추가됩니다."
+    },
+    "ui.log.all": {
+        "en": "All",
+        "ko": "전체"
+    },
+    "ui.log.chat": {
+        "en": "Talk",
+        "ko": "대화"
+    },
+    "ui.log.party": {
+        "en": "Party",
+        "ko": "파티"
+    },
+    "ui.chat.channel_room": {
+        "en": "Say",
+        "ko": "말하기"
+    },
+    "ui.chat.channel_whisper": {
+        "en": "Whisper",
+        "ko": "귓속말"
+    },
+    "ui.chat.send": {
+        "en": "Send",
+        "ko": "전송"
+    },
+    "ui.chat.placeholder": {
+        "en": "Type a message",
+        "ko": "메시지를 입력하십시오"
+    },
+    "ui.chat.no_target": {
+        "en": "No one to whisper to",
+        "ko": "귓속말할 상대가 없습니다"
+    },
+    "ui.chat.pick_target": {
+        "en": "Choose someone to whisper to.",
+        "ko": "귓속말할 상대를 선택하십시오."
+    },
+    "ui.chat.line_room": {
+        "en": "{from}: {message}",
+        "ko": "{from}: {message}"
+    },
+    "ui.chat.line_whisper": {
+        "en": "[whisper] {from}: {message}",
+        "ko": "[귓속말] {from}: {message}"
+    },
+    "ui.social.unfollow": {
+        "en": "Stop following",
+        "ko": "따라가기 중단"
+    },
+    "ui.social.emote": {
+        "en": "Emote",
+        "ko": "감정 표현"
+    },
+    "ui.emote.wave": {
+        "en": "Wave",
+        "ko": "손 흔들기"
+    },
+    "ui.emote.bow": {
+        "en": "Bow",
+        "ko": "인사하기"
+    },
+    "ui.emote.nod": {
+        "en": "Nod",
+        "ko": "고개 끄덕이기"
+    },
+    "ui.emote.shake_head": {
+        "en": "Shake head",
+        "ko": "고개 젓기"
+    },
+    "ui.emote.smile": {
+        "en": "Smile",
+        "ko": "미소짓기"
+    },
+    "ui.emote.laugh": {
+        "en": "Laugh",
+        "ko": "웃기"
+    },
+    "ui.emote.cry": {
+        "en": "Cry",
+        "ko": "울기"
+    },
+    "ui.emote.sigh": {
+        "en": "Sigh",
+        "ko": "한숨쉬기"
+    },
+    "ui.emote.shrug": {
+        "en": "Shrug",
+        "ko": "어깨 으쓱하기"
+    },
+    "ui.emote.clap": {
+        "en": "Clap",
+        "ko": "박수치기"
+    },
+    "ui.emote.dance": {
+        "en": "Dance",
+        "ko": "춤추기"
+    },
+    "ui.emote.salute": {
+        "en": "Salute",
+        "ko": "경례하기"
+    },
+    "ui.verb.examine": {
+        "en": "Examine",
+        "ko": "조사"
+    },
+    "ui.verb.attack": {
+        "en": "Attack",
+        "ko": "공격"
+    },
+    "ui.verb.talk": {
+        "en": "Talk",
+        "ko": "대화"
+    },
+    "ui.verb.get": {
+        "en": "Pick up",
+        "ko": "줍기"
+    },
+    "ui.verb.open": {
+        "en": "Open",
+        "ko": "열기"
+    },
+    "ui.verb.read": {
+        "en": "Read",
+        "ko": "읽기"
+    },
+    "ui.verb.follow": {
+        "en": "Follow",
+        "ko": "따라가기"
+    },
+    "ui.verb.give": {
+        "en": "Give",
+        "ko": "건네기"
+    },
+    "ui.verb.drop": {
+        "en": "Drop",
+        "ko": "버리기"
+    },
+    "ui.verb.use": {
+        "en": "Use",
+        "ko": "사용"
+    },
+    "ui.verb.equip": {
+        "en": "Equip",
+        "ko": "장착"
+    },
+    "ui.verb.unequip": {
+        "en": "Unequip",
+        "ko": "해제"
+    },
+    "ui.disposition.friendly": {
+        "en": "friendly",
+        "ko": "우호"
+    },
+    "ui.disposition.neutral": {
+        "en": "neutral",
+        "ko": "중립"
+    },
+    "ui.disposition.hostile": {
+        "en": "hostile",
+        "ko": "적대"
+    },
+    "ui.target.hp": {
+        "en": "HP {hp}/{max_hp}",
+        "ko": "HP {hp}/{max_hp}"
+    },
+    "ui.target.no_description": {
+        "en": "Nothing more to note.",
+        "ko": "더 볼 것이 없습니다."
+    },
+    "ui.target.stack": {
+        "en": "Quantity {count}",
+        "ko": "수량 {count}"
+    },
+    "ui.action.needs_item": {
+        "en": "Choose an item from the inventory first.",
+        "ko": "먼저 인벤토리에서 아이템을 선택하십시오."
+    },
+    "ui.action.not_applicable": {
+        "en": "{verb} does not apply to {name}.",
+        "ko": "{name}에게 {verb}을(를) 적용할 수 없습니다."
+    },
+    "ui.inventory.title": {
+        "en": "Inventory",
+        "ko": "인벤토리"
+    },
+    "ui.inventory.open": {
+        "en": "Inventory",
+        "ko": "인벤토리"
+    },
+    "ui.inventory.close": {
+        "en": "Back",
+        "ko": "돌아가기"
+    },
+    "ui.inventory.weight": {
+        "en": "Weight {current} / {max}",
+        "ko": "무게 {current} / {max}"
+    },
+    "ui.inventory.silver": {
+        "en": "Silver {silver}",
+        "ko": "실버 {silver}"
+    },
+    "ui.inventory.empty": {
+        "en": "Nothing here.",
+        "ko": "가진 것이 없습니다."
+    },
+    "ui.inventory.row": {
+        "en": "{name}  ({weight})",
+        "ko": "{name}  ({weight})"
+    },
+    "ui.inventory.row_stacked": {
+        "en": "{name} ×{count}  ({weight})",
+        "ko": "{name} ×{count}  ({weight})"
+    },
+    "ui.filter.all": {
+        "en": "All",
+        "ko": "전체"
+    },
+    "ui.filter.weapon": {
+        "en": "Weapons",
+        "ko": "무기"
+    },
+    "ui.filter.armor": {
+        "en": "Armour",
+        "ko": "방어구"
+    },
+    "ui.filter.consumable": {
+        "en": "Consumables",
+        "ko": "소비"
+    },
+    "ui.filter.misc": {
+        "en": "Other",
+        "ko": "기타"
+    },
+    "ui.equipment.title": {
+        "en": "Equipped",
+        "ko": "장착"
+    },
+    "ui.equipment.empty_slot": {
+        "en": "—",
+        "ko": "—"
+    },
+    "ui.slot.head": {
+        "en": "Head",
+        "ko": "머리"
+    },
+    "ui.slot.shoulder": {
+        "en": "Shoulders",
+        "ko": "어깨"
+    },
+    "ui.slot.chest": {
+        "en": "Chest",
+        "ko": "몸통"
+    },
+    "ui.slot.right_arm": {
+        "en": "Right arm",
+        "ko": "오른팔"
+    },
+    "ui.slot.left_arm": {
+        "en": "Left arm",
+        "ko": "왼팔"
+    },
+    "ui.slot.right_hand": {
+        "en": "Right hand",
+        "ko": "오른손"
+    },
+    "ui.slot.left_hand": {
+        "en": "Left hand",
+        "ko": "왼손"
+    },
+    "ui.slot.waist": {
+        "en": "Waist",
+        "ko": "허리"
+    },
+    "ui.slot.legs": {
+        "en": "Legs",
+        "ko": "다리"
+    },
+    "ui.slot.feet": {
+        "en": "Feet",
+        "ko": "발"
+    },
+    "ui.slot.back": {
+        "en": "Back",
+        "ko": "등"
+    },
+    "ui.slot.ring": {
+        "en": "Ring",
+        "ko": "반지"
+    },
+    "ui.container.title": {
+        "en": "Container",
+        "ko": "컨테이너"
+    },
+    "ui.container.empty": {
+        "en": "It is empty.",
+        "ko": "비어 있습니다."
+    },
+    "ui.container.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.verb.put": {
+        "en": "Put in",
+        "ko": "넣기"
+    },
+    "ui.verb.take_from": {
+        "en": "Take out",
+        "ko": "꺼내기"
+    },
+    "ui.verb.unequip_all": {
+        "en": "Unequip all",
+        "ko": "전체 해제"
+    },
+    "ui.quantity.label": {
+        "en": "Quantity",
+        "ko": "수량"
+    },
+    "ui.give.target": {
+        "en": "Give to",
+        "ko": "받을 사람"
+    },
+    "ui.give.no_target": {
+        "en": "No one is here to receive it.",
+        "ko": "받을 사람이 이 방에 없습니다."
+    },
+    "ui.combat.title": {
+        "en": "⚔ In combat",
+        "ko": "⚔ 전투 중"
+    },
+    "ui.combat.round": {
+        "en": "Round {round}",
+        "ko": "라운드 {round}"
+    },
+    "ui.combat.your_turn": {
+        "en": "▶ Your turn",
+        "ko": "▶ 당신의 턴입니다"
+    },
+    "ui.combat.waiting": {
+        "en": "Waiting for {name}",
+        "ko": "{name}의 턴입니다"
+    },
+    "ui.combat.enemies": {
+        "en": "Enemies",
+        "ko": "적"
+    },
+    "ui.combat.allies": {
+        "en": "Allies",
+        "ko": "우리 편"
+    },
+    "ui.combat.turn_order": {
+        "en": "Turn order",
+        "ko": "턴 순서"
+    },
+    "ui.combat.hp": {
+        "en": "{hp}/{max_hp}",
+        "ko": "{hp}/{max_hp}"
+    },
+    "ui.combat.stats": {
+        "en": "ATK {attack}  DEF {defense}",
+        "ko": "공격 {attack}  방어 {defense}"
+    },
+    "ui.combat.defending": {
+        "en": "defending",
+        "ko": "방어 중"
+    },
+    "ui.combat.fallen": {
+        "en": "down",
+        "ko": "쓰러짐"
+    },
+    "ui.combat.attack": {
+        "en": "⚔ Attack ({key})",
+        "ko": "⚔ 공격 ({key})"
+    },
+    "ui.combat.use_item": {
+        "en": "🎒 Item ({key})",
+        "ko": "🎒 아이템 ({key})"
+    },
+    "ui.combat.flee": {
+        "en": "🏃 Flee ({key})",
+        "ko": "🏃 도주 ({key})"
+    },
+    "ui.combat.end_turn": {
+        "en": "⏭ End turn ({key})",
+        "ko": "⏭ 턴 종료 ({key})"
+    },
+    "ui.combat.no_target": {
+        "en": "Choose an enemy first.",
+        "ko": "먼저 적을 선택하십시오."
+    },
+    "ui.combat.no_item": {
+        "en": "No usable item.",
+        "ko": "사용할 수 있는 아이템이 없습니다."
+    },
+    "ui.combat.log": {
+        "en": "Combat log",
+        "ko": "전투 기록"
+    },
+    "ui.dialogue.title": {
+        "en": "Conversation",
+        "ko": "대화"
+    },
+    "ui.dialogue.end": {
+        "en": "End conversation",
+        "ko": "대화 끝내기"
+    },
+    "ui.dialogue.no_choices": {
+        "en": "There is nothing to say.",
+        "ko": "할 말이 없습니다."
+    },
+    "ui.status.title": {
+        "en": "Character",
+        "ko": "상태"
+    },
+    "ui.status.open": {
+        "en": "Character",
+        "ko": "상태"
+    },
+    "ui.status.close": {
+        "en": "Back",
+        "ko": "돌아가기"
+    },
+    "ui.status.identity": {
+        "en": "{display_name} ({username})",
+        "ko": "{display_name} ({username})"
+    },
+    "ui.status.faction": {
+        "en": "Faction {faction}",
+        "ko": "종족 {faction}"
+    },
+    "ui.status.no_faction": {
+        "en": "No faction",
+        "ko": "종족 없음"
+    },
+    "ui.status.hp": {
+        "en": "HP {hp} / {max_hp}",
+        "ko": "HP {hp} / {max_hp}"
+    },
+    "ui.status.stamina": {
+        "en": "Stamina {stamina} / {max_stamina}",
+        "ko": "스태미나 {stamina} / {max_stamina}"
+    },
+    "ui.status.stats": {
+        "en": "Abilities",
+        "ko": "능력치"
+    },
+    "ui.status.bonuses": {
+        "en": "Equipment bonuses",
+        "ko": "장비 보너스"
+    },
+    "ui.status.effects": {
+        "en": "Temporary effects",
+        "ko": "임시 효과"
+    },
+    "ui.status.none": {
+        "en": "None",
+        "ko": "없음"
+    },
+    "ui.status.rename": {
+        "en": "Change display name",
+        "ko": "표시 이름 변경"
+    },
+    "ui.status.rename_placeholder": {
+        "en": "New name",
+        "ko": "새 이름"
+    },
+    "ui.stat.strength": {
+        "en": "Strength",
+        "ko": "힘"
+    },
+    "ui.stat.dexterity": {
+        "en": "Dexterity",
+        "ko": "민첩"
+    },
+    "ui.stat.constitution": {
+        "en": "Constitution",
+        "ko": "체력"
+    },
+    "ui.stat.intelligence": {
+        "en": "Intelligence",
+        "ko": "지능"
+    },
+    "ui.stat.wisdom": {
+        "en": "Wisdom",
+        "ko": "지혜"
+    },
+    "ui.stat.charisma": {
+        "en": "Charisma",
+        "ko": "매력"
+    },
+    "ui.admin.title": {
+        "en": "Admin panel",
+        "ko": "어드민 패널"
+    },
+    "ui.admin.close": {
+        "en": "Back to game",
+        "ko": "게임으로"
+    },
+    "ui.admin.connect": {
+        "en": "Connect",
+        "ko": "접속"
+    },
+    "ui.admin.login": {
+        "en": "Sign in",
+        "ko": "로그인"
+    },
+    "ui.admin.username": {
+        "en": "Username",
+        "ko": "사용자명"
+    },
+    "ui.admin.password": {
+        "en": "Password",
+        "ko": "비밀번호"
+    },
+    "ui.admin.connecting": {
+        "en": "Connecting…",
+        "ko": "접속 중…"
+    },
+    "ui.admin.connected": {
+        "en": "Connected. Sign in to continue.",
+        "ko": "접속했습니다. 로그인하십시오."
+    },
+    "ui.admin.disconnected": {
+        "en": "Not connected",
+        "ko": "연결 끊김"
+    },
+    "ui.admin.signed_in": {
+        "en": "Signed in as {name}",
+        "ko": "{name}(으)로 접속"
+    },
+    "ui.admin.session_expires": {
+        "en": "Session expires at {expires_at}",
+        "ko": "세션 만료 {expires_at}"
+    },
+    "ui.admin.session_expired": {
+        "en": "The admin session expired. Sign in again.",
+        "ko": "어드민 세션이 만료되었습니다. 다시 로그인하십시오."
+    },
+    "ui.admin.tab_map": {
+        "en": "World map",
+        "ko": "월드 맵"
+    },
+    "ui.admin.tab_table": {
+        "en": "Resources",
+        "ko": "리소스"
+    },
+    "ui.admin.map_refresh": {
+        "en": "Refresh",
+        "ko": "새로 고침"
+    },
+    "ui.admin.map_auto": {
+        "en": "Auto refresh",
+        "ko": "자동 갱신"
+    },
+    "ui.admin.map_bounds": {
+        "en": "x {min_x}…{max_x}  y {min_y}…{max_y}  rooms {count}",
+        "ko": "x {min_x}…{max_x}  y {min_y}…{max_y}  방 {count}개"
+    },
+    "ui.admin.map_no_selection": {
+        "en": "Select a room.",
+        "ko": "방을 선택하십시오."
+    },
+    "ui.admin.map_detail": {
+        "en": "({x}, {y}) {room_type}  creatures {creature_count}  players {player_count}  items {item_count}",
+        "ko": "({x}, {y}) {room_type}  몬스터 {creature_count}  플레이어 {player_count}  아이템 {item_count}"
+    },
+    "ui.admin.map_blocked": {
+        "en": "Blocked {exits}",
+        "ko": "막힌 출구 {exits}"
+    },
+    "ui.admin.map_factions": {
+        "en": "Factions {factions}",
+        "ko": "종족 {factions}"
+    },
+    "ui.admin.table_resource": {
+        "en": "Resource",
+        "ko": "리소스"
+    },
+    "ui.admin.table_page": {
+        "en": "Page {page} of {pages}  ({total} rows)",
+        "ko": "{page} / {pages} 페이지  (총 {total}행)"
+    },
+    "ui.admin.table_prev": {
+        "en": "Previous",
+        "ko": "이전"
+    },
+    "ui.admin.table_next": {
+        "en": "Next",
+        "ko": "다음"
+    },
+    "ui.admin.table_filter": {
+        "en": "Filter column=value",
+        "ko": "필터 컬럼=값"
+    },
+    "ui.admin.table_sort": {
+        "en": "Sort column",
+        "ko": "정렬 컬럼"
+    },
+    "ui.admin.table_apply": {
+        "en": "Apply",
+        "ko": "적용"
+    },
+    "ui.admin.table_empty": {
+        "en": "No rows.",
+        "ko": "행이 없습니다."
+    },
+    "ui.admin.table_sort_asc": {
+        "en": "ascending",
+        "ko": "오름차순"
+    },
+    "ui.admin.table_sort_desc": {
+        "en": "descending",
+        "ko": "내림차순"
+    },
+    "ui.admin.rejection.USERNAME_TAKEN": {
+        "en": "That username is already taken.",
+        "ko": "이미 사용 중인 사용자명입니다."
+    },
+    "ui.admin.rejection.REFERENCED": {
+        "en": "Other records still reference this row.",
+        "ko": "다른 레코드가 이 행을 참조하고 있습니다."
+    },
+    "ui.admin.rejection.PLAYER_NOT_ONLINE": {
+        "en": "That player has no active game session.",
+        "ko": "해당 플레이어의 게임 세션이 없습니다."
+    },
+    "ui.admin.rejection.VALIDATION_FAILED": {
+        "en": "The input failed validation.",
+        "ko": "입력 값 검증에 실패했습니다."
+    },
+    "ui.admin.rejection.SESSION_EXPIRED": {
+        "en": "The admin session expired.",
+        "ko": "어드민 세션이 만료되었습니다."
+    },
+    "ui.admin.rejection.unknown": {
+        "en": "The request was refused ({reason_code}).",
+        "ko": "요청이 거절되었습니다 ({reason_code})."
+    },
+    "ui.admin.detail": {
+        "en": "Detail: {detail}",
+        "ko": "상세: {detail}"
+    },
+    "ui.admin.rejection.NOT_AUTHENTICATED": {
+        "en": "Sign in to the admin channel first.",
+        "ko": "먼저 어드민 채널에 로그인하십시오."
+    },
+    "ui.admin.rejection.NOT_FOUND": {
+        "en": "No such row or target.",
+        "ko": "해당 행이나 대상이 없습니다."
+    },
+    "ui.admin.rejection.NOT_APPLICABLE": {
+        "en": "That message does not belong to this channel.",
+        "ko": "이 채널에서 다룰 수 없는 메시지입니다."
+    },
+    "ui.admin.rejection.INVALID_PARAMS": {
+        "en": "The request had invalid parameters.",
+        "ko": "요청 인자가 올바르지 않습니다."
+    },
+    "ui.admin.rejection.TARGET_REQUIRED": {
+        "en": "The request needs a target.",
+        "ko": "대상이 필요한 요청입니다."
+    },
+    "ui.admin.tab_stats": {
+        "en": "Stats & actions",
+        "ko": "통계와 액션"
+    },
+    "ui.admin.tab_player": {
+        "en": "Player",
+        "ko": "플레이어"
+    },
+    "ui.admin.form_title": {
+        "en": "Edit row",
+        "ko": "행 편집"
+    },
+    "ui.admin.form_new": {
+        "en": "New row",
+        "ko": "새 행"
+    },
+    "ui.admin.form_create": {
+        "en": "Create",
+        "ko": "생성"
+    },
+    "ui.admin.form_update": {
+        "en": "Update",
+        "ko": "수정"
+    },
+    "ui.admin.form_delete": {
+        "en": "Delete",
+        "ko": "삭제"
+    },
+    "ui.admin.form_confirm_delete": {
+        "en": "Delete this row? Press delete again to confirm.",
+        "ko": "이 행을 삭제하시겠습니까? 삭제를 다시 누르면 실행됩니다."
+    },
+    "ui.admin.form_no_row": {
+        "en": "Select a row, or start a new one.",
+        "ko": "행을 선택하거나 새로 만드십시오."
+    },
+    "ui.admin.form_key_missing": {
+        "en": "Fill in every primary key column.",
+        "ko": "기본키 컬럼을 모두 채우십시오."
+    },
+    "ui.admin.form_key_generated": {
+        "en": "The server generates the key for this resource.",
+        "ko": "이 리소스의 기본키는 서버가 만듭니다."
+    },
+    "ui.admin.form_saved": {
+        "en": "Saved.",
+        "ko": "저장했습니다."
+    },
+    "ui.admin.form_deleted": {
+        "en": "Deleted.",
+        "ko": "삭제했습니다."
+    },
+    "ui.admin.references": {
+        "en": "Still referenced by:",
+        "ko": "다음이 아직 참조합니다:"
+    },
+    "ui.admin.reference_row": {
+        "en": "{resource}.{columns} — {count} row(s)",
+        "ko": "{resource}.{columns} — {count}행"
+    },
+    "ui.admin.reference_samples": {
+        "en": "samples {samples}",
+        "ko": "예시 {samples}"
+    },
+    "ui.admin.stats_title": {
+        "en": "Counts",
+        "ko": "집계"
+    },
+    "ui.admin.stats_refresh": {
+        "en": "Refresh stats",
+        "ko": "통계 새로 고침"
+    },
+    "ui.admin.stats_row": {
+        "en": "{name} {count}",
+        "ko": "{name} {count}"
+    },
+    "ui.admin.stats_empty": {
+        "en": "No stats yet.",
+        "ko": "통계가 없습니다."
+    },
+    "ui.admin.action_title": {
+        "en": "Live actions",
+        "ko": "실시간 액션"
+    },
+    "ui.admin.action_run": {
+        "en": "Run",
+        "ko": "실행"
+    },
+    "ui.admin.action_no_params": {
+        "en": "This action takes no parameters.",
+        "ko": "인자가 없는 액션입니다."
+    },
+    "ui.admin.action_needs_online": {
+        "en": "The target player must be online.",
+        "ko": "대상 플레이어가 접속 중이어야 합니다."
+    },
+    "ui.admin.action_result": {
+        "en": "{action} succeeded. {data}",
+        "ko": "{action} 성공. {data}"
+    },
+    "ui.admin.player_title": {
+        "en": "Player detail",
+        "ko": "플레이어 상세"
+    },
+    "ui.admin.player_id": {
+        "en": "Player id or username",
+        "ko": "플레이어 id 또는 사용자명"
+    },
+    "ui.admin.player_load": {
+        "en": "Load",
+        "ko": "조회"
+    },
+    "ui.admin.player_stats": {
+        "en": "Row",
+        "ko": "행"
+    },
+    "ui.admin.player_inventory": {
+        "en": "Inventory",
+        "ko": "인벤토리"
+    },
+    "ui.admin.player_empty": {
+        "en": "Nothing loaded.",
+        "ko": "조회한 것이 없습니다."
+    },
+    "ui.admin.player_no_items": {
+        "en": "No items.",
+        "ko": "아이템이 없습니다."
+    },
+    "ui.reading.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.reading.previous": {
+        "en": "Previous page",
+        "ko": "이전 쪽"
+    },
+    "ui.reading.next": {
+        "en": "Next page",
+        "ko": "다음 쪽"
+    },
+    "ui.reading.page": {
+        "en": "Page {page} of {total}",
+        "ko": "{total}쪽 중 {page}쪽"
+    },
+    "ui.room.player_entered": {
+        "en": "{name} has arrived.",
+        "ko": "{name} 이(가) 들어왔습니다."
+    },
+    "ui.room.player_left": {
+        "en": "{name} has left.",
+        "ko": "{name} 이(가) 나갔습니다."
+    },
+    "ui.emote.group.action": {
+        "en": "Gestures",
+        "ko": "동작"
+    },
+    "ui.emote.group.report": {
+        "en": "Reports",
+        "ko": "전황"
+    },
+    "ui.emote.group.request": {
+        "en": "Requests",
+        "ko": "요청"
+    },
+    "ui.emote.group.order": {
+        "en": "Orders",
+        "ko": "지시"
+    },
+    "ui.emote.group.reply": {
+        "en": "Replies",
+        "ko": "응답"
+    },
+    "ui.emote.group.role": {
+        "en": "Roles",
+        "ko": "역할"
+    },
+    "ui.emote.path_cleared": {
+        "en": "Path cleared",
+        "ko": "길 열림"
+    },
+    "ui.emote.enemy_weakened": {
+        "en": "Enemy weakened",
+        "ko": "적 약화"
+    },
+    "ui.emote.all_clear": {
+        "en": "All clear",
+        "ko": "이상 없음"
+    },
+    "ui.emote.incoming": {
+        "en": "Incoming",
+        "ko": "적 접근"
+    },
+    "ui.emote.fire_set": {
+        "en": "Fire set",
+        "ko": "불 지름"
+    },
+    "ui.emote.holding": {
+        "en": "Holding",
+        "ko": "수비 중"
+    },
+    "ui.emote.advancing": {
+        "en": "Advancing",
+        "ko": "진격 중"
+    },
+    "ui.emote.under_attack": {
+        "en": "Under attack",
+        "ko": "피격 중"
+    },
+    "ui.emote.traps_cleared": {
+        "en": "Traps cleared",
+        "ko": "함정 제거"
+    },
+    "ui.emote.enemy_disguised": {
+        "en": "Enemy in disguise",
+        "ko": "변장한 적"
+    },
+    "ui.emote.need_healing": {
+        "en": "Need healing",
+        "ko": "치료 요청"
+    },
+    "ui.emote.need_arrows": {
+        "en": "Need arrows",
+        "ko": "화살 요청"
+    },
+    "ui.emote.need_help": {
+        "en": "Need help",
+        "ko": "지원 요청"
+    },
+    "ui.emote.need_smith": {
+        "en": "Need a smith",
+        "ko": "장인 요청"
+    },
+    "ui.emote.cover_me": {
+        "en": "Cover me",
+        "ko": "엄호 요청"
+    },
+    "ui.emote.hold": {
+        "en": "Hold",
+        "ko": "공격 중지"
+    },
+    "ui.emote.where_to": {
+        "en": "Where to",
+        "ko": "행선지"
+    },
+    "ui.emote.need_scout": {
+        "en": "Need a scout",
+        "ko": "정찰 요청"
+    },
+    "ui.emote.follow_me": {
+        "en": "Follow me",
+        "ko": "따라오기"
+    },
+    "ui.emote.lets_go": {
+        "en": "Let us go",
+        "ko": "출발"
+    },
+    "ui.emote.make_way": {
+        "en": "Make way",
+        "ko": "비켜서기"
+    },
+    "ui.emote.clear_path": {
+        "en": "Clear the path",
+        "ko": "길 열기"
+    },
+    "ui.emote.defend_here": {
+        "en": "Defend here",
+        "ko": "이곳 방어"
+    },
+    "ui.emote.disarm_trap": {
+        "en": "Disarm the trap",
+        "ko": "함정 해제"
+    },
+    "ui.emote.reinforce_attack": {
+        "en": "Reinforce the attack",
+        "ko": "공격 지원"
+    },
+    "ui.emote.reinforce_defence": {
+        "en": "Reinforce the defence",
+        "ko": "수비 지원"
+    },
+    "ui.emote.yes": {
+        "en": "Yes",
+        "ko": "예"
+    },
+    "ui.emote.no": {
+        "en": "No",
+        "ko": "아니오"
+    },
+    "ui.emote.thanks": {
+        "en": "Thanks",
+        "ko": "감사"
+    },
+    "ui.emote.welcome": {
+        "en": "You are welcome",
+        "ko": "천만에"
+    },
+    "ui.emote.sorry": {
+        "en": "Sorry",
+        "ko": "사과"
+    },
+    "ui.emote.oops": {
+        "en": "Oops",
+        "ko": "실수"
+    },
+    "ui.emote.hail": {
+        "en": "Hail",
+        "ko": "인사"
+    },
+    "ui.emote.farewell": {
+        "en": "Farewell",
+        "ko": "작별"
+    },
+    "ui.emote.well_struck": {
+        "en": "Well struck",
+        "ko": "훌륭한 일격"
+    },
+    "ui.emote.cheer": {
+        "en": "Cheer",
+        "ko": "환호"
+    },
+    "ui.emote.well_fought": {
+        "en": "Well fought",
+        "ko": "잘 싸움"
+    },
+    "ui.emote.acknowledged": {
+        "en": "Acknowledged",
+        "ko": "알겠음"
+    },
+    "ui.emote.declined": {
+        "en": "Declined",
+        "ko": "거절"
+    },
+    "ui.emote.done": {
+        "en": "Done",
+        "ko": "완료"
+    },
+    "ui.emote.i_will_fight": {
+        "en": "I will fight up front",
+        "ko": "전열"
+    },
+    "ui.emote.i_will_heal": {
+        "en": "I will tend the wounded",
+        "ko": "치료"
+    },
+    "ui.emote.i_will_scout": {
+        "en": "I will scout ahead",
+        "ko": "정찰"
+    },
+    "ui.emote.i_will_carry": {
+        "en": "I will carry the load",
+        "ko": "운반"
+    }
+}

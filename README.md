@@ -1,280 +1,146 @@
-# Karnas Chronicles: Divided Dominion - Browser Telnet Terminal
+# Karnas Chronicles: Divided Dominion — Godot 클라이언트
 
-브라우저 기반 텔넷 터미널 클라이언트 - MUD 서버 연결용
+MUD 서버 `karnas-server` 에 붙는 게임 클라이언트입니다. Godot 4.7.1
+로 만들었고 Windows 실행 파일과 웹(wasm)으로 내보냅니다.
 
-웹 브라우저를 통해 텔넷 기반 MUD(Multi-User Dungeon) 게임 서버에 접속할 수 있는 현대적인 터미널 클라이언트입니다. 별도의 텔넷 클라이언트 설치 없이 브라우저만으로 Karnas Chronicles: Divided Dominion 게임을 즐길 수 있습니다.
+서버에 직접 붙지 않습니다. WebSocket 게이트웨이를 거칩니다. 게이트웨이와 랜딩
+사이트는 별도 저장소인 `karnas-gateway` 에 있습니다.
 
-## 주요 기능
+```
+Godot 클라이언트 ──wss──▶ nginx ──▶ 게이트웨이 :3000 ──TCP──▶ MUD 서버 :4000
+```
 
-- 🖥️ **xterm.js 기반 터미널**: 120x60 크기의 고품질 터미널 에뮬레이터
-- 🎨 **ANSI 색상 지원**: 풀 컬러 ANSI 이스케이프 코드 렌더링
-- 🔄 **자동 재연결**: 네트워크 중단 시 지수 백오프를 사용한 자동 재연결
-- ⚡ **고성능**: WebGL 가속 렌더링 지원
-- 🔒 **보안**: XSS 방지 및 입력 검증
-- 📊 **확장성**: 최대 200개의 동시 연결 지원
-- 🎯 **특수 키 지원**: Backspace, 화살표 키, Ctrl+C 등 완벽 지원
+## 요구 사항
 
-## 시스템 요구사항
+- Godot 4.7.1 (`C:\Users\USER\Documents\Godot_v4.7.1-stable_win64`)
+- Python 3.10 이상 (계약 대조 스크립트)
+- 내보내려면 같은 버전의 내보내기 템플릿
 
-- Node.js 20.x LTS 이상
-- npm 또는 pnpm
-- 텔넷 서버 (localhost:4000에서 실행 중이어야 함)
+Node 는 필요하지 않습니다. 스크립트를 직접 부릅니다.
 
-## 설치
+## 검사와 테스트
 
 ```bash
-# 저장소 클론
-git clone <repository-url>
-cd karnas-chronicles-terminal
-
-# 의존성 설치
-npm install
+bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (72개)
+bash scripts/godot-test.sh               # 단위 테스트 (205건)
+python scripts/check-contract-coverage.py # 계약과 메시지 타입 대조
 ```
 
-## 실행 방법
+`check-contract-coverage.py` 는 서버 저장소를 형제 디렉터리에서 찾습니다. 다른
+곳에 있으면 `SERVER_REPO` 로 지정합니다.
 
-### 개발 모드
-
-개발 모드에서는 클라이언트와 서버를 별도의 터미널에서 실행해야 합니다.
-
-**터미널 1 - 클라이언트 개발 서버:**
-```bash
-npm run dev:client
-```
-브라우저에서 http://localhost:5173 접속
-
-**터미널 2 - WebSocket Gateway 서버:**
-```bash
-npm run dev:server
-```
-WebSocket Gateway가 포트 3000에서 실행됩니다.
-
-**터미널 3 - 텔넷 서버 (별도 준비 필요):**
-```bash
-# 예시: 텔넷 서버가 포트 4000에서 실행되어야 함
-# 실제 MUD 서버 실행 명령어 사용
-```
-
-### 프로덕션 빌드
+## 내보내기
 
 ```bash
-# 클라이언트와 서버 빌드
-npm run build
-
-# 빌드된 서버 실행
-node dist/server/start.js
-
-# 빌드된 클라이언트는 dist/client 디렉토리에 생성됨
-# 정적 파일 서버로 제공 (예: nginx, Apache, CDN)
+bash scripts/godot-build.sh              # 상용 데스크톱. build/windows/
+bash scripts/godot-build.sh --dev        # 개발 데스크톱. build/windows-dev/
+bash scripts/godot-build.sh --web        # 웹(wasm). build/web/
+bash scripts/godot-build.sh --pack-only  # 템플릿 없이 리소스 묶음만 확인
 ```
 
-### Docker 배포
+배포하는 것은 `build/windows/` 입니다. `embed_pck=true` 라 실행 파일 하나이며
+그것만 올리면 됩니다.
 
-Gateway 서버를 Docker로 배포할 수 있습니다:
+개발 빌드는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
+자신을 개발 빌드로 알고 `ws://localhost:3000` 을 봅니다. 콘솔 창이 함께 뜨고
+디버그로 내보내므로 오류 위치가 자세합니다. 배포하지 않습니다.
+
+내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
+관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
+`%APPDATA%/Godot/export_templates/4.7.1.stable/` 에 풉니다. 없으면 빌드
+스크립트가 그 경로를 알려 주고 멈춥니다.
+
+`export_presets.cfg` 는 저장소에 있습니다. 서명 자격 정보를 담지 않습니다.
+
+## 접속 대상
+
+`user://client.cfg` 의 `[network] profile` 이 정합니다.
+
+| 프로파일 | 주소 | 기본으로 쓰이는 때 |
+|---|---|---|
+| `dev` | `ws://localhost:3000/ws` | 편집기 실행과 개발 빌드 |
+| `production` | `wss://mud.noizze.net/ws` | 상용 빌드와 웹 빌드 |
+| `custom` | `host`·`port`·`secure` 를 파일에서 읽는다 | 그 밖의 대상 |
+
+우선순위는 명령줄 > `client.cfg` > 위 기본값입니다.
 
 ```bash
-# Docker 이미지 빌드
-./scripts/build-docker.sh
-
-# Docker 컨테이너 실행
-docker run -d \
-  --name telnet-gateway \
-  -p 3000:3000 \
-  -v $(pwd)/logs:/app/logs \
-  --env-file .env \
-  karnas-chronicles-terminal:latest
-
-# 또는 docker-compose 사용
-docker-compose up -d
+"build/windows/Echoes of the Fallen Age.exe" --profile=dev
+godot --path godot -- --profile=production
 ```
 
-**참고**: 클라이언트 정적 파일(`dist/client`)은 별도의 웹 서버(nginx, Apache, CDN 등)에서 서빙하세요. 자세한 내용은 [DEPLOYMENT.md](./DEPLOYMENT.md)를 참조하세요.
+편집기로 한 번 돌린 기계에는 `profile="dev"` 가 적힌 `client.cfg` 가 남습니다.
+상용 빌드를 확인할 때는 그 파일을 지우거나 `--profile=production` 을 붙이십시오.
+Windows 에서 그 파일은 `%APPDATA%/Godot/app_userdata/Echoes of the Fallen
+Age/client.cfg` 입니다.
 
-## 설정 옵션
+접속이 되지 않으면 그 파일과 기동 로그의 `접속 대상:` 줄을 먼저 봅니다.
 
-### 환경 변수
+도메인이나 포트를 바꾸려면 `godot/scripts/net/client_config.gd` 의 `PROFILES`
+를 고칩니다. `godot/tests/cases/test_client_config.gd` 가 그 값을 검증하므로
+함께 고쳐야 합니다.
 
-서버 설정을 위한 환경 변수를 `.env` 파일에 정의할 수 있습니다:
+## 웹 배포
+
+`build/web/` 을 게이트웨이 저장소가 관리하는 nginx 의 `/play/` 로 복사합니다.
 
 ```bash
-# WebSocket Gateway 포트
-WS_PORT=3000
-
-# 텔넷 서버 주소
-TELNET_HOST=localhost
-TELNET_PORT=4000
-
-# 최대 동시 연결 수
-MAX_CONNECTIONS=200
-
-# 로그 레벨 (error, warn, info, debug)
-LOG_LEVEL=info
-
-# Node 환경
-NODE_ENV=production
+sudo cp build/web/* /var/www/mud/play/
 ```
 
-### 클라이언트 설정
+웹 빌드가 스레드를 쓰면 `SharedArrayBuffer` 가 필요하고, 그러면 교차 출처 격리
+헤더(`Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`)가 없는 곳에서
+로더가 멈춥니다. `wasm` 형식도 맞아야 합니다. 두 가지 모두 게이트웨이 저장소의
+`nginx.conf` 가 처리합니다.
 
-클라이언트 설정은 `src/client/main.ts`에서 수정할 수 있습니다:
+4.3 부터 스레드 없는 변형이 있습니다. 그것으로 내보내면 위 헤더가 필요 없어집니다.
+엔진을 4.7 로 올렸으므로 선택할 수 있게 됐고, 내보내기 템플릿을 받은 뒤에 정합니다.
 
-```typescript
-const config = {
-  wsUrl: 'ws://localhost:3000',  // WebSocket Gateway URL
-  terminalWidth: 120,             // 터미널 너비
-  terminalHeight: 60,             // 터미널 높이
-  reconnectDelay: 1000,           // 초기 재연결 지연 (ms)
-  maxReconnectAttempts: 10        // 최대 재연결 시도 횟수
-};
+## 개발 도구
+
+`godot/tools/` 는 개발용이며 게임 빌드에 넣지 않습니다(`exclude_filter`).
+
+대화 도구는 NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함께
+만듭니다. 편집기에서 `tools/dialogue/dialogue_tool.tscn` 을 열어 실행합니다.
+자세한 것은 [docs/dialogue-tool.md](docs/dialogue-tool.md) 를 보십시오.
+
+## 구조
+
+```
+├── godot/
+│   ├── scenes/         화면. boot 가 조립 지점이다
+│   ├── scripts/
+│   │   ├── net/        연결, 디스패처, 액션 송신, 접속 설정
+│   │   ├── state/      상태 저장소
+│   │   ├── rules/      액션 규칙과 거절 처리
+│   │   ├── i18n/       번역
+│   │   └── admin/      어드민 채널
+│   ├── resources/translations/   번역 파일
+│   ├── tools/          개발 도구. 빌드에 들어가지 않는다
+│   └── tests/          러너와 케이스
+└── scripts/            검사, 테스트, 내보내기
 ```
 
-## 프로젝트 구조
+## 계약
 
-```
-karnas-chronicles-terminal/
-├── src/
-│   ├── client/                    # 브라우저 클라이언트
-│   │   ├── index.html            # HTML 엔트리 포인트
-│   │   ├── main.ts               # 클라이언트 메인 로직
-│   │   ├── terminal-manager.ts   # 터미널 관리자
-│   │   └── __tests__/            # 클라이언트 테스트
-│   ├── server/                    # WebSocket Gateway
-│   │   ├── start.ts              # 서버 엔트리 포인트
-│   │   ├── gateway.ts            # Gateway 메인 로직
-│   │   ├── telnet-client.ts      # 텔넷 클라이언트
-│   │   ├── connection-pool.ts    # 연결 풀 관리
-│   │   ├── sanitizer.ts          # XSS 방지
-│   │   ├── logger.ts             # 로깅 설정
-│   │   └── __tests__/            # 서버 테스트
-│   ├── shared/                    # 공유 코드
-│   │   └── types.ts              # 공유 타입 정의
-│   └── __tests__/                 # E2E 및 부하 테스트
-├── dist/                          # 빌드 출력
-├── logs/                          # 로그 파일
-├── .kiro/                         # 프로젝트 스펙 및 설계
-└── package.json
-```
+프로토콜 계약은 서버 저장소의 `docs/protocol/` 이 유일한 기준입니다. 세
+저장소가 그것을 기준으로 삼습니다. 계약이 바뀌면
+`godot/scripts/net/protocol.gd` 를 먼저 고칩니다.
 
-## 테스트
+## 기획 문서
 
-```bash
-# 모든 테스트 실행
-npm test
+클라이언트 spec(요구사항, 설계, 작업 목록)은 기획 위키 저장소에 있습니다.
 
-# 서버 테스트만 실행
-npm run test:server
+- 위키: https://github.com/YUChoe/karnas-codex (비공개)
+- 클라이언트 spec: `pages/spec/client/<spec 이름>/`, 캡처 이미지: `pages/_attachments/`
 
-# E2E 테스트 실행
-npm run test:e2e
+## 저장소
 
-# 부하 테스트 실행
-npm run test:load
+| 저장소 | 내용 |
+|---|---|
+| `karnas-server` | MUD 서버. 프로토콜 계약 |
+| `karnas-gateway` | WebSocket 게이트웨이, 랜딩, nginx 설정, 배포 |
+| 이 저장소 | Godot 클라이언트 |
 
-# 타입 체크
-npm run type-check
-```
-
-## 문제 해결 가이드
-
-### 연결 문제
-
-**문제: "연결 실패" 오류 메시지**
-
-해결 방법:
-1. 텔넷 서버가 localhost:4000에서 실행 중인지 확인
-   ```bash
-   telnet localhost 4000
-   ```
-2. WebSocket Gateway가 실행 중인지 확인
-3. 방화벽 설정 확인
-
-**문제: 자동 재연결이 작동하지 않음**
-
-해결 방법:
-1. 브라우저 콘솔에서 에러 로그 확인
-2. 네트워크 탭에서 WebSocket 연결 상태 확인
-3. 서버 로그 확인 (`logs/combined.log`)
-
-### 렌더링 문제
-
-**문제: 터미널 텍스트가 깨져 보임**
-
-해결 방법:
-1. Cascadia Mono 폰트가 설치되어 있는지 확인
-2. 브라우저 캐시 삭제 후 새로고침
-3. WebGL 지원 여부 확인 (브라우저 콘솔에서 경고 확인)
-
-**문제: ANSI 색상이 표시되지 않음**
-
-해결 방법:
-1. xterm.js가 올바르게 로드되었는지 확인
-2. 브라우저 개발자 도구에서 JavaScript 에러 확인
-3. 서버에서 올바른 ANSI 코드를 전송하는지 확인
-
-### 성능 문제
-
-**문제: 터미널이 느리게 반응함**
-
-해결 방법:
-1. WebGL 애드온이 활성화되어 있는지 확인
-2. 브라우저 하드웨어 가속 활성화
-3. 동시 연결 수 확인 (최대 200개)
-4. 서버 리소스 사용량 확인
-
-**문제: 메모리 사용량이 계속 증가함**
-
-해결 방법:
-1. 터미널 스크롤백 설정 확인 (기본값: 0)
-2. 연결 종료 시 리소스 정리 확인
-3. 서버 로그에서 메모리 누수 경고 확인
-
-### 키보드 입력 문제
-
-**문제: 특수 키가 작동하지 않음**
-
-해결 방법:
-1. 브라우저 기본 동작 방지가 활성화되어 있는지 확인
-2. 키보드 레이아웃 확인
-3. 브라우저 콘솔에서 키 이벤트 로그 확인
-
-**문제: Ctrl+C가 작동하지 않음**
-
-해결 방법:
-1. 터미널에 포커스가 있는지 확인
-2. 브라우저 단축키와 충돌하는지 확인
-3. 서버 로그에서 인터럽트 신호 전송 확인
-
-### 로그 확인
-
-서버 로그는 `logs/` 디렉토리에 저장됩니다:
-
-```bash
-# 전체 로그 확인
-tail -f logs/combined.log
-
-# 에러 로그만 확인
-tail -f logs/error.log
-
-# 특정 연결 ID로 필터링
-grep "client-id-123" logs/combined.log
-```
-
-## 기술 스택
-
-- **클라이언트**: TypeScript, xterm.js, Vite
-- **서버**: Node.js, TypeScript, WebSocket (ws)
-- **테스트**: Vitest, fast-check (속성 기반 테스트)
-- **로깅**: Winston
-- **빌드**: Vite (클라이언트), tsc (서버)
-
-## 라이선스
-
-MIT
-
-## 기여
-
-이슈 및 풀 리퀘스트를 환영합니다.
-
-## 지원
-
-문제가 발생하면 GitHub Issues에 등록해주세요.
+2026-08-18 에 게이트웨이가 이 저장소에서 갈라져 나갔습니다. 그 이전 이력은 여기
+남아 있습니다.
