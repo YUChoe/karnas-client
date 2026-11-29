@@ -32,6 +32,8 @@ const LABEL_CHAT := "chat"
 ## 버튼 아이콘이 알려준다
 @onready var _creatures: EntityZone = %CreatureZone
 @onready var _objects: EntityZone = %ObjectsZone
+## 생물 묶음과 물건 묶음 사이의 구분선. 둘 다 보일 때만 그린다
+@onready var _group_separator: HSeparator = %GroupSeparator
 ## 방의 플레이어. 물건 구역 아래에 둔다. 자신도 `(나)` 로 함께 보인다
 @onready var _popover: ActionPopover = %ActionPopover
 @onready var _social: SocialBar = %SocialBar
@@ -222,6 +224,9 @@ func _on_entities_changed() -> void:
 
 	_creatures.set_entities(creatures)
 	_objects.set_entities(objects)
+	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨으므로
+	# 선만 남아 떠다니지 않게 한다
+	_group_separator.visible = _creatures.visible and _objects.visible
 	_refresh_chat_targets()
 
 	# 대상이 방에서 사라지면 선택을 푼다

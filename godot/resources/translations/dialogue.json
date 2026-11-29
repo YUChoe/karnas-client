@@ -1,4 +1,8 @@
 {
+    "...": {
+        "en": "...",
+        "ko": "..."
+    },
     "npc.village_tavern_keeper.intro.text.1": {
         "en": "Another stranger. {player_name}, is it? Well, you're welcome to a drink, but don't expect a warm smile. We've had enough trouble from the castle folk without adding more.",
         "ko": "또 낯선 사람이군. {player_name}이라고? 뭐, 한 잔 하고 싶으면 해. 하지만 환한 미소는 기대하지 마. 성 안 사람들 때문에 골치가 이만저만이 아니거든."

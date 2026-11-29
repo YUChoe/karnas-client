@@ -13,6 +13,10 @@ extends VBoxContainer
 
 const MARKER_CURRENT := "📍"
 const CELL_EMPTY := "·"
+## 지형 셀 글리프. 이모지 아이콘은 글리프 고유색이 있어 지형색을 입힐 수 없다
+## (GL Compatibility + 컬러 이모지 폰트). 작은 셀에서는 세부도 보이지 않으므로
+## 단색 블록을 지형색으로 칠한다. 아이콘은 툴팁이 지형 이름으로 보완한다
+const CELL_TERRAIN := "■"
 const CELL_SIZE := 22
 
 @onready var _title: Label = %MinimapTitle
@@ -91,6 +95,9 @@ func _cell(at: Vector2i, terrain_at: Dictionary, is_current: bool) -> Label:
 		return cell
 
 	var room_type := Protocol.as_string(terrain_at[at], Terrain.UNKNOWN)
-	cell.text = Terrain.icon_of(room_type)
+	cell.text = CELL_TERRAIN
+	# 지형색을 입힌다. 단색 글리프라 font_color 가 적용된다. 이모지 아이콘은
+	# 글리프 고유색이 있어 색이 먹지 않으므로 미니맵에서는 블록을 쓴다
+	cell.add_theme_color_override("font_color", Terrain.color_of(room_type))
 	cell.tooltip_text = "%s (%d, %d)" % [room_type, at.x, at.y]
 	return cell

@@ -38,6 +38,9 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Settings"
 
+[node name="HeaderSeparator" type="HSeparator" parent="."]
+layout_mode = 2
+
 [node name="Body" type="HBoxContainer" parent="."]
 layout_mode = 2
 size_flags_vertical = 3
@@ -65,6 +68,10 @@ horizontal_scroll_mode = 0
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="GroupSeparator" type="HSeparator" parent="Body/Left/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ObjectPane" type="ScrollContainer" parent="Body/Left/Buttons"]
 custom_minimum_size = Vector2(0, 72)
@@ -97,6 +104,9 @@ autowrap_mode = 3
 [node name="ActionPopover" parent="Body/Left/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
 unique_name_in_owner = true
 visible = false
+layout_mode = 2
+
+[node name="BodySeparator" type="VSeparator" parent="Body"]
 layout_mode = 2
 
 [node name="Right" type="VBoxContainer" parent="Body"]
@@ -155,6 +165,9 @@ layout_mode = 2
 text = "South"
 
 [node name="PadBottomRight" type="Control" parent="Body/Right/ExitsGrid"]
+layout_mode = 2
+
+[node name="LogSeparator" type="HSeparator" parent="."]
 layout_mode = 2
 
 [node name="EventLog" parent="." instance=ExtResource("6_log")]
