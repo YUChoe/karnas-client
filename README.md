@@ -22,7 +22,7 @@ Node 는 필요하지 않습니다. 스크립트를 직접 부릅니다.
 
 ```bash
 bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (72개)
-bash scripts/godot-test.sh               # 단위 테스트 (205건)
+bash scripts/godot-test.sh               # 단위 테스트 (211건)
 python scripts/check-contract-coverage.py # 계약과 메시지 타입 대조
 ```
 

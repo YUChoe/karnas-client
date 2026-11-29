@@ -69,3 +69,70 @@ func test_사용자에게_보이는_코드는_번역_키가_있다() -> void:
 		if key.is_empty():
 			continue
 		assert_ne(translator.t(key), key, "번역 키 없음: %s" % key)
+
+
+func test_사유_문장이_있으면_그_키와_params_로_표시한다() -> void:
+	# 서버 docs/protocol/server-to-client.md 의 도주 거절 예시
+	var notice := RejectionPolicy.notice_message({
+		"type": "action_rejected",
+		"seq": 45,
+		"verb": "flee",
+		"reason_code": Protocol.WRONG_STATE,
+		"message": {
+			"key": "combat.flee_no_stamina",
+			"params": {"required": 3.0},
+		},
+	})
+	assert_eq(notice, {
+		"key": "combat.flee_no_stamina",
+		"params": {"required": 3.0},
+	})
+
+
+func test_사유_문장은_번역된다() -> void:
+	var translator := TranslatorService.new()
+	translator.load_translations()
+	translator.set_locale("ko")
+
+	var notice := RejectionPolicy.notice_message({
+		"verb": "flee",
+		"reason_code": Protocol.WRONG_STATE,
+		"message": {"key": "combat.flee_no_stamina", "params": {"required": 3}},
+	})
+	var key: String = notice["key"]
+	var params: Dictionary = notice["params"]
+	var text := translator.t(key, params)
+	assert_ne(text, key)
+	assert_contains(text, "3")
+
+
+func test_사유_문장이_없으면_코드별_일반_문구다() -> void:
+	var notice := RejectionPolicy.notice_message({
+		"verb": "flee",
+		"reason_code": Protocol.WRONG_STATE,
+	})
+	assert_eq(notice, {
+		"key": "ui.rejection.WRONG_STATE",
+		"params": {"reason_code": Protocol.WRONG_STATE},
+	})
+
+
+func test_사유_문장의_키가_비었으면_코드별_일반_문구다() -> void:
+	var notice := RejectionPolicy.notice_message({
+		"reason_code": Protocol.WRONG_STATE,
+		"message": {"key": "", "params": {}},
+	})
+	assert_eq(notice.get("key"), "ui.rejection.WRONG_STATE")
+
+
+func test_문구가_없는_코드는_띄울_것이_없다() -> void:
+	assert_true(RejectionPolicy.notice_message({
+		"reason_code": Protocol.NOT_APPLICABLE,
+	}).is_empty())
+
+
+func test_이름_변경_거절은_상태_화면이_안내한다() -> void:
+	assert_true(RejectionPolicy.handled_by_status("changename", true))
+	# 상태 화면이 닫혀 있으면 일반 경로로 떨어진다
+	assert_false(RejectionPolicy.handled_by_status("changename", false))
+	assert_false(RejectionPolicy.handled_by_status("flee", true))

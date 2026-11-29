@@ -56,6 +56,11 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_refresh()
 
 
+## 전투 기록에 한 줄 남긴다. `message` 는 `{"key", "params"}` 다.
+func add_log_message(message: Dictionary) -> void:
+	_log.add_event({"category": "combat", "message": message})
+
+
 func apply_texts() -> void:
 	if _translator == null:
 		return
