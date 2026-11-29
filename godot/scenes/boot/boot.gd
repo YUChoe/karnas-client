@@ -377,8 +377,7 @@ func _on_logout_result(_payload: Dictionary) -> void:
 
 ## 거절 처리는 `RejectionPolicy` 가 정하고 실행만 여기서 한다.
 ##
-## 낙관적 버튼 구성이므로 `NOT_APPLICABLE` 은 정상 동작이다. 오류로 표시하지
-## 않는다. 버튼 제거는 대상을 아는 화면의 몫이라 Task 5·6 에서 채운다.
+## `NOT_APPLICABLE` 은 낙관적 버튼 구성의 정상 동작이라 오류로 표시하지 않는다.
 func _on_action_rejected(payload: Dictionary) -> void:
 	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
 	var verb := Protocol.as_string(payload.get("verb"))
@@ -389,7 +388,7 @@ func _on_action_rejected(payload: Dictionary) -> void:
 		_store.unhide_inventory_item(Protocol.as_string(payload.get("target")))
 
 	# 이름 변경 거절은 그 화면이 안내한다. 잔여 시간이 담겨 오기 때문이다
-	if verb == "changename" and _status.visible:
+	if RejectionPolicy.handled_by_status(verb, _status.visible):
 		_status.show_rejection(payload)
 		return
 
@@ -406,9 +405,15 @@ func _on_action_rejected(payload: Dictionary) -> void:
 		RejectionPolicy.Effect.REMOVE_BUTTON:
 			_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 		_:
-			var key := RejectionPolicy.notice_key(code)
-			if not key.is_empty():
-				_set_notice(key, {"reason_code": code})
+			# 서버가 실은 사유 문장이 있으면 그것을, 없으면 코드별 일반 문구를 띄운다
+			var notice := RejectionPolicy.notice_message(payload)
+			if notice.is_empty():
+				return
+			_set_notice(Protocol.as_string(notice.get("key")),
+				Protocol.as_dict(notice.get("params")))
+			# 알림 줄은 다음 안내가 덮는다. 전투 중이면 기록에도 남긴다
+			if _combat.visible:
+				_combat.add_log_message(notice)
 
 
 ## 어드민 패널은 게임 연결과 독립된 채널로 별도 접속하고 별도 인증한다.
