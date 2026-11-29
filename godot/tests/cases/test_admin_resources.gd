@@ -17,12 +17,12 @@ func test_item_prices_는_template_id_가_기본키다() -> void:
 	assert_eq(AdminResources.key_columns("item_prices"), ["template_id"])
 
 
-func test_uuid_생성_리소스는_다섯이다() -> void:
+func test_uuid_생성_리소스는_여섯이다() -> void:
 	var generated := 0
 	for resource: String in Protocol.ADMIN_RESOURCES:
 		if AdminResources.generates_key(resource):
 			generated += 1
-	assert_eq(generated, 5)
+	assert_eq(generated, 6)
 
 
 func test_기본키는_수정에서_쓸_수_없다() -> void:

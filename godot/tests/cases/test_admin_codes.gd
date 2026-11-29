@@ -47,8 +47,8 @@ func test_모르는_코드는_어드민_unknown_으로_떨어진다() -> void:
 		"ui.admin.rejection.unknown")
 
 
-func test_리소스가_여덟이다() -> void:
-	assert_eq(Protocol.ADMIN_RESOURCES.size(), 8)
+func test_리소스가_아홉이다() -> void:
+	assert_eq(Protocol.ADMIN_RESOURCES.size(), 9)
 
 
 func test_어드민_응답_타입이_모두_목록에_있다() -> void:

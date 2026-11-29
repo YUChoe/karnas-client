@@ -20,6 +20,7 @@ const KEYS := {
 	"item_prices": ["template_id"],
 	"factions": ["id"],
 	"faction_relations": ["faction_a_id", "faction_b_id"],
+	"spawn_sources": ["id"],
 }
 
 ## 서버가 기본키를 생성하는 리소스
@@ -32,6 +33,7 @@ const GENERATED := {
 	"item_prices": false,
 	"factions": false,
 	"faction_relations": false,
+	"spawn_sources": true,
 }
 
 ## 어느 리소스에서도 쓸 수 없는 컬럼. 서버가 `VALIDATION_FAILED` 로 거절한다.
