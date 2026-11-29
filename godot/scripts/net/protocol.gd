@@ -92,10 +92,11 @@ const ADMIN_SERVER_TYPES: Array[String] = [
 	ADMIN_REJECTED,
 ]
 
-## 어드민 리소스 8종과 대상 테이블
+## 어드민 리소스 9종과 대상 테이블
 const ADMIN_RESOURCES: Array[String] = [
 	"players", "rooms", "room_connections", "monsters",
 	"objects", "item_prices", "factions", "faction_relations",
+	"spawn_sources",
 ]
 
 ## 어드민 채널에만 있는 사유 코드. 게임 채널의 코드에 더해진다.
