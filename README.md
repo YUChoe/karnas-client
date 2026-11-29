@@ -118,8 +118,7 @@ sudo cp build/web/* /var/www/mud/play/
 │   ├── resources/translations/   번역 파일
 │   ├── tools/          개발 도구. 빌드에 들어가지 않는다
 │   └── tests/          러너와 케이스
-├── scripts/            검사, 테스트, 내보내기
-└── .kiro/specs/godot-client/
+└── scripts/            검사, 테스트, 내보내기
 ```
 
 ## 계약
@@ -127,6 +126,13 @@ sudo cp build/web/* /var/www/mud/play/
 프로토콜 계약은 서버 저장소의 `docs/protocol/` 이 유일한 기준입니다. 세
 저장소가 그것을 기준으로 삼습니다. 계약이 바뀌면
 `godot/scripts/net/protocol.gd` 를 먼저 고칩니다.
+
+## 기획 문서
+
+클라이언트 spec(요구사항, 설계, 작업 목록)은 기획 위키 저장소에 있습니다.
+
+- 위키: https://github.com/YUChoe/karnas-codex (비공개)
+- 클라이언트 spec: `pages/spec/client/<spec 이름>/`, 캡처 이미지: `pages/_attachments/`
 
 ## 저장소
 
