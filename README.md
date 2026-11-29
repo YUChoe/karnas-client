@@ -1,6 +1,6 @@
 # Karnas Chronicles: Divided Dominion — Godot 클라이언트
 
-MUD 서버 `Echoes-of-the-Fallen-Age` 에 붙는 게임 클라이언트입니다. Godot 4.7.1
+MUD 서버 `karnas-server` 에 붙는 게임 클라이언트입니다. Godot 4.7.1
 로 만들었고 Windows 실행 파일과 웹(wasm)으로 내보냅니다.
 
 서버에 직접 붙지 않습니다. WebSocket 게이트웨이를 거칩니다. 게이트웨이와 랜딩
@@ -138,7 +138,7 @@ sudo cp build/web/* /var/www/mud/play/
 
 | 저장소 | 내용 |
 |---|---|
-| `Echoes-of-the-Fallen-Age` | MUD 서버. 프로토콜 계약 |
+| `karnas-server` | MUD 서버. 프로토콜 계약 |
 | `karnas-gateway` | WebSocket 게이트웨이, 랜딩, nginx 설정, 배포 |
 | 이 저장소 | Godot 클라이언트 |
 

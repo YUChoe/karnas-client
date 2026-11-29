@@ -13,7 +13,7 @@ const DOCUMENT_DIR := "res://tools/dialogue/documents"
 const TRANSLATION_PATH := "res://resources/translations/dialogue.json"
 
 ## 서버 저장소를 형제 경로에서 찾는다. check-contract-coverage.py 와 같은 규칙이다.
-const SERVER_REPO_NAME := "Echoes-of-the-Fallen-Age"
+const SERVER_REPO_NAME := "karnas-server"
 
 ## 서버 저장소 안에서 Lua 가 놓이는 곳
 const LUA_SUBDIR := "configs/dialogues"

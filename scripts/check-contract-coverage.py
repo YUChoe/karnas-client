@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 CLIENT_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SERVER = CLIENT_ROOT.parent / "Echoes-of-the-Fallen-Age"
+DEFAULT_SERVER = CLIENT_ROOT.parent / "karnas-server"
 
 # 어드민 요청 타입은 절 제목에 나온다
 ADMIN_HEADING = re.compile(
