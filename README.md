@@ -21,13 +21,33 @@ Node 는 필요하지 않습니다. 스크립트를 직접 부릅니다.
 ## 검사와 테스트
 
 ```bash
-bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (72개)
-bash scripts/godot-test.sh               # 단위 테스트 (211건)
-python scripts/check-contract-coverage.py # 계약과 메시지 타입 대조
+bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (73개)
+bash scripts/godot-test.sh               # 단위 테스트 (224건)
+python scripts/check-contract-coverage.py <서버 저장소 경로>  # 계약·서버 번역 키 대조
 ```
 
-`check-contract-coverage.py` 는 서버 저장소를 형제 디렉터리에서 찾습니다. 다른
-곳에 있으면 `SERVER_REPO` 로 지정합니다.
+`godot-check.sh` 의 임포트 단계는 `godot/addons/godot_mcp` 가 있어야 통과합니다.
+`project.godot` 가 그 애드온을 자동 로드로 등록하지만 애드온은 저장소에 없습니다.
+
+`check-contract-coverage.py` 는 서버 저장소 경로를 인자로 받습니다. 인자가 없으면
+`SERVER_REPO`, 그것도 없으면 형제 디렉터리 `karnas-server` 를 봅니다. 대조하는
+서버 브랜치(보통 `dev-phase3`)를 체크아웃한 사본을 주십시오.
+
+다음을 대조합니다.
+
+- 계약 문서(`docs/protocol/`)의 메시지 타입과 `protocol.gd`
+- 서버와 클라이언트의 감정 표현·빠른 대화 목록
+- 서버 `src/` 의 Python 코드가 보내는 번역 키와 `godot/resources/translations/`
+
+번역 키는 서버 코드를 AST 로 읽어 뽑습니다. `message_key=`·`key=` 인자,
+`{"key": ...}` 값, `*_KEY` 상수에 놓인 문자열과, 첫 마디가 번역 파일의
+이름공간(`combat.`, `obj.` 등)인 문자열을 키로 봅니다. f-string 은
+`emote.*.self` 같은 패턴으로 보이며 번역 키 하나 이상과 맞으면 통과입니다.
+번역이 필요 없는 키나 패턴은 `scripts/server-key-allowlist.txt` 에 적습니다.
+변수로 넘기는 키(`shown.get("key")` 등)와 Lua·데이터 파일의 키는 보지 않습니다.
+
+서버 저장소는 비공개입니다. 서버 코드나 거기서 뽑은 키 목록을 이 저장소에
+커밋하지 않습니다. 검사는 실행할 때마다 로컬 사본을 읽습니다.
 
 ## 내보내기
 
