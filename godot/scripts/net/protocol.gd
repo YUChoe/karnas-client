@@ -193,6 +193,13 @@ static func as_int(value: Variant, fallback: int = 0) -> int:
 	return fallback
 
 
+## 값이 숫자면 float 으로, 아니면 기본값을 돌려준다.
+static func as_float(value: Variant, fallback: float = 0.0) -> float:
+	if value is int or value is float:
+		return float(value)
+	return fallback
+
+
 ## 값이 bool 이면 그대로, 아니면 기본값을 돌려준다.
 static func as_bool(value: Variant, fallback: bool = false) -> bool:
 	if value is bool:
