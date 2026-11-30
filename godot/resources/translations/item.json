@@ -131,6 +131,14 @@
         "en": "An error occurred whilst using the item.",
         "ko": "아이템을 사용하는 중 오류가 발생했습니다."
     },
+    "obj.use.used": {
+        "en": "You use {name}.",
+        "ko": "{name}을(를) 사용했습니다."
+    },
+    "obj.use.hp_restored": {
+        "en": "You use {name} and recover {amount} HP.",
+        "ko": "{name}을(를) 사용해 HP를 {amount} 회복했습니다."
+    },
     "obj.use.stamina_restored": {
         "en": "You use {name} and recover {amount:.1f} stamina.",
         "ko": "{name}을(를) 사용해 스태미나를 {amount:.1f} 회복했습니다."
