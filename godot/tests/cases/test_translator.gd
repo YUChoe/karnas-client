@@ -133,3 +133,71 @@ func test_text_of_는_언어별_dict_를_고른다() -> void:
 
 func test_text_of_는_문자열을_그대로_돌려준다() -> void:
 	assert_eq(_translator.text_of("plain"), "plain")
+
+
+func _fixture(template: String, params: Dictionary) -> String:
+	_translator._messages["fixture.number"] = {"en": template}
+	return _translator.t("fixture.number", params)
+
+
+func test_JSON_숫자는_정수로_보인다() -> void:
+	# JSON 파서는 3 을 3.0 으로 읽는다
+	var params: Dictionary = JSON.parse_string('{"round": 3, "damage": 12}')
+	assert_eq(_translator.t("combat.round", params), "⚔️ Turn 3")
+	assert_contains(_translator.t("combat.hit", params), "12 damage")
+
+
+func test_정수_반올림은_절반에서_0_의_반대쪽이다() -> void:
+	assert_eq(_fixture("{v}", {"v": 2.5}), "3")
+	assert_eq(_fixture("{v}", {"v": 2.4}), "2")
+	assert_eq(_fixture("{v}", {"v": -2.5}), "-3")
+	assert_eq(_fixture("{v}", {"v": -0.4}), "0")
+	assert_eq(_fixture("{v}", {"v": 7}), "7")
+
+
+func test_소수_형식은_자리_수를_고정한다() -> void:
+	assert_eq(_fixture("{v:.1f}", {"v": 3}), "3.0")
+	assert_eq(_fixture("{v:.1f}", {"v": 2.46}), "2.5")
+	assert_eq(_fixture("{v:.2f}", {"v": 0.3}), "0.30")
+	assert_eq(_fixture("{v:.0f}", {"v": 2.5}), "3")
+
+
+func test_숫자가_아니면_형식을_무시한다() -> void:
+	assert_eq(_fixture("{v:.1f}kg", {"v": "0.5"}), "0.5kg")
+	assert_eq(_fixture("{v}", {"v": true}), "true")
+
+
+func test_params_에_없는_자리는_남는다() -> void:
+	assert_eq(_fixture("{a} {b:.1f}", {"a": 1}), "1 {b:.1f}")
+
+
+func test_치환된_값의_자리표시자는_다시_바꾸지_않는다() -> void:
+	assert_eq(_fixture("{a} {b}", {"a": "{b}", "b": 2}), "{b} 2")
+
+
+func test_도주_거절의_필요_기력은_소수_한_자리다() -> void:
+	assert_eq(_translator.t("combat.flee_no_stamina", {"required": 3.0}),
+		"Not enough stamina to flee (need 3.0).")
+
+
+func test_pick_은_숫자를_정수로_보인다() -> void:
+	assert_eq(_translator.pick(3.0), "3")
+
+
+func test_번역_자리표시자는_문법을_따르고_locale_끼리_같다() -> void:
+	var any := RegEx.create_from_string(r"\{([^{}]*)\}")
+	var valid := RegEx.create_from_string("^" + TranslatorService.PLACEHOLDER_PATTERN + "$")
+	for key: String in _translator._messages:
+		var by_locale: Dictionary = _translator._messages[key]
+		var expected: Variant = null
+		for locale: String in by_locale:
+			var found: Array[String] = []
+			for match: RegExMatch in any.search_all(str(by_locale[locale])):
+				var slot := match.get_string()
+				assert_true(valid.search(slot) != null,
+					"지원하지 않는 자리표시자 %s: %s/%s" % [slot, key, locale])
+				found.append(slot)
+			found.sort()
+			if expected == null:
+				expected = found
+			assert_eq(found, expected, "locale 별 자리표시자가 다름: %s" % key)

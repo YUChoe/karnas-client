@@ -161,9 +161,9 @@ func _item_row(entry: Dictionary) -> Button:
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var name := _translator.pick(item.get("name"))
 	button.text = (_translator.t("ui.inventory.row", {
-			"name": name, "weight": snappedf(weight, 0.01),
+			"name": name, "weight": weight,
 		}) if count <= 1 else _translator.t("ui.inventory.row_stacked", {
-			"name": name, "count": count, "weight": snappedf(weight, 0.01),
+			"name": name, "count": count, "weight": weight,
 		}))
 
 	var item_id := Protocol.as_string(item.get("id"))

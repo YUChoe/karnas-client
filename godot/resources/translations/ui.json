@@ -504,8 +504,8 @@
         "ko": "돌아가기"
     },
     "ui.inventory.weight": {
-        "en": "Weight {current} / {max}",
-        "ko": "무게 {current} / {max}"
+        "en": "Weight {current:.1f} / {max:.1f}",
+        "ko": "무게 {current:.1f} / {max:.1f}"
     },
     "ui.inventory.silver": {
         "en": "Silver {silver}",
@@ -516,12 +516,12 @@
         "ko": "가진 것이 없습니다."
     },
     "ui.inventory.row": {
-        "en": "{name}  ({weight})",
-        "ko": "{name}  ({weight})"
+        "en": "{name}  ({weight:.1f})",
+        "ko": "{name}  ({weight:.1f})"
     },
     "ui.inventory.row_stacked": {
-        "en": "{name} ×{count}  ({weight})",
-        "ko": "{name} ×{count}  ({weight})"
+        "en": "{name} ×{count}  ({weight:.1f})",
+        "ko": "{name} ×{count}  ({weight:.1f})"
     },
     "ui.filter.all": {
         "en": "All",
@@ -748,8 +748,8 @@
         "ko": "HP {hp} / {max_hp}"
     },
     "ui.status.stamina": {
-        "en": "Stamina {stamina} / {max_stamina}",
-        "ko": "스태미나 {stamina} / {max_stamina}"
+        "en": "Stamina {stamina:.1f} / {max_stamina:.1f}",
+        "ko": "스태미나 {stamina:.1f} / {max_stamina:.1f}"
     },
     "ui.status.stats": {
         "en": "Abilities",

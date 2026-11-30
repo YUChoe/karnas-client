@@ -107,8 +107,8 @@ func _refresh() -> void:
 		"max_hp": Protocol.as_int(player.get("max_hp")),
 	})
 	_stamina.text = _translator.t("ui.status.stamina", {
-		"stamina": Protocol.as_int(player.get("stamina")),
-		"max_stamina": Protocol.as_int(player.get("max_stamina")),
+		"stamina": Protocol.as_float(player.get("stamina")),
+		"max_stamina": Protocol.as_float(player.get("max_stamina")),
 	})
 
 	_refresh_stats(Protocol.as_dict(player.get("stats")))
