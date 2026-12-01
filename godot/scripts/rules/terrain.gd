@@ -23,7 +23,7 @@ const NAME_KEY_PREFIX := "ui.terrain."
 ## `hedge` 가 `grassland` 와 같은 아이콘인 것은 design.md 의 표를 따른 것이다.
 const TYPES := {
 	"forest": {"icon": "🌲", "color": "2e7d32", "glyph": "♣"},
-	"grassland": {"icon": "🌿", "color": "7cb342", "glyph": "ʺ"},
+	"grassland": {"icon": "🌿", "color": "7cb342", "glyph": "″"},
 	"coast": {"icon": "🏖️", "color": "d6c187", "glyph": "~"},
 	"road": {"icon": "🛤️", "color": "8d6e63", "glyph": "="},
 	"castle": {"icon": "🏰", "color": "78909c", "glyph": "♜"},
