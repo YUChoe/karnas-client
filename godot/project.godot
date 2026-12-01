@@ -20,7 +20,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 GameState="*res://scripts/state/game_state.gd"
 Translator="*res://scripts/i18n/translator.gd"
-MCPGameBridge="res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
+MCPGameBridge="res://scripts/dev/mcp_bridge_loader.gd"
 
 [debug]
 
