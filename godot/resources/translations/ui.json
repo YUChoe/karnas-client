@@ -1322,5 +1322,53 @@
     "ui.emote.i_will_carry": {
         "en": "I will carry the load",
         "ko": "운반"
+    },
+    "ui.rest.rest": {
+        "en": "Rest",
+        "ko": "쉬기"
+    },
+    "ui.rest.stand": {
+        "en": "Stand",
+        "ko": "일어서기"
+    },
+    "ui.status.resting": {
+        "en": "Resting",
+        "ko": "휴식 중"
+    },
+    "ui.entity.resting": {
+        "en": "resting",
+        "ko": "쉬는 중"
+    },
+    "ui.status.base": {
+        "en": "Base value, without equipment",
+        "ko": "장비를 뺀 기본값"
+    },
+    "ui.status.bonus": {
+        "en": "(+{bonus})",
+        "ko": "(+{bonus})"
+    },
+    "ui.status.eol_held": {
+        "en": "Essence of Life: {held}",
+        "ko": "생명의 정수: {held}개"
+    },
+    "ui.status.absorb": {
+        "en": "Absorb ({cost})",
+        "ko": "흡수 ({cost})"
+    },
+    "ui.status.eol_maxed": {
+        "en": "At limit",
+        "ko": "상한"
+    },
+    "ui.status.eol_locked": {
+        "en": "Finish Brother Marcus's task to learn how to take in essence.",
+        "ko": "마르쿠스 수사의 일을 마치면 정수를 받아들이는 법을 배웁니다."
+    },
+    "ui.status.eol_need_sanctuary": {
+        "en": "Essence can only be taken in at a sanctuary, such as the church.",
+        "ko": "정수는 교회 같은 성소에서만 받아들일 수 있습니다."
+    },
+    "ui.log.speaker_line": {
+        "en": "{speaker}: \"{text}\"",
+        "ko": "{speaker}: \"{text}\""
     }
 }

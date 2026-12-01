@@ -222,5 +222,37 @@
     "obj.forgotten_scripture.read": {
         "en": "As {player} reads the ancient scripture, a faint golden light emanates from the text...",
         "ko": "{player}이(가) 고대 경전을 읽자, 희미한 금빛이 글자에서 흘러나옵니다..."
+    },
+    "eol.absorb.success": {
+        "en": "Your {stat} rose from {from} to {to}. You took in {spent} essence ({held} left).",
+        "ko": "{stat} 이(가) {from}에서 {to}(으)로 올랐다. 정수 {spent}개를 받아들였다(남은 정수 {held})."
+    },
+    "eol.busy": {
+        "en": "You cannot take in essence right now.",
+        "ko": "지금은 정수를 받아들일 수 없다."
+    },
+    "eol.locked_until_tutorial": {
+        "en": "You do not yet know how to take in essence. Finish Brother Marcus's task first.",
+        "ko": "정수를 받아들이는 법을 아직 모른다. 마르쿠스 수사의 일을 먼저 마쳐라."
+    },
+    "eol.need_sanctuary": {
+        "en": "Essence can only be taken in at a sanctuary.",
+        "ko": "정수는 성소에서만 받아들일 수 있다."
+    },
+    "eol.stat_maxed": {
+        "en": "Your {stat} cannot rise any further for now (limit {max}).",
+        "ko": "{stat} 은(는) 지금 더 올릴 수 없다(상한 {max})."
+    },
+    "eol.not_enough": {
+        "en": "Not enough essence. Raising {stat} needs {required} (you have {held}).",
+        "ko": "정수가 모자란다. {stat} 을(를) 올리려면 {required}개가 필요하다(가진 정수 {held})."
+    },
+    "eol.not_yours": {
+        "en": "This essence was left for someone else. You cannot take it.",
+        "ko": "다른 사람이 쓰러뜨려 남긴 정수다. 가져갈 수 없다."
+    },
+    "obj.bound": {
+        "en": "This is bound to you and cannot be parted with.",
+        "ko": "이것은 몸에 붙어 떼어 낼 수 없다."
     }
 }
