@@ -1,0 +1,154 @@
+{
+    "ui.terrain.forest": {
+        "en": "Forest",
+        "ko": "숲"
+    },
+    "ui.terrain.grassland": {
+        "en": "Grassland",
+        "ko": "초원"
+    },
+    "ui.terrain.coast": {
+        "en": "Coast",
+        "ko": "해안"
+    },
+    "ui.terrain.road": {
+        "en": "Road",
+        "ko": "길"
+    },
+    "ui.terrain.castle": {
+        "en": "Castle",
+        "ko": "성"
+    },
+    "ui.terrain.field": {
+        "en": "Field",
+        "ko": "들판"
+    },
+    "ui.terrain.pasture": {
+        "en": "Pasture",
+        "ko": "목초지"
+    },
+    "ui.terrain.wilderness": {
+        "en": "Wilderness",
+        "ko": "황야"
+    },
+    "ui.terrain.town": {
+        "en": "Town",
+        "ko": "마을"
+    },
+    "ui.terrain.water": {
+        "en": "Water",
+        "ko": "물"
+    },
+    "ui.terrain.hedge": {
+        "en": "Hedge",
+        "ko": "산울타리"
+    },
+    "ui.terrain.trail": {
+        "en": "Trail",
+        "ko": "오솔길"
+    },
+    "ui.terrain.cave": {
+        "en": "Cave",
+        "ko": "동굴"
+    },
+    "ui.terrain.crypt": {
+        "en": "Crypt",
+        "ko": "지하 묘지"
+    },
+    "ui.terrain.building": {
+        "en": "Building",
+        "ko": "건물"
+    },
+    "ui.terrain.harbour": {
+        "en": "Harbour",
+        "ko": "항구"
+    },
+    "ui.terrain.cliff": {
+        "en": "Cliff",
+        "ko": "절벽"
+    },
+    "ui.terrain.stable": {
+        "en": "Stable",
+        "ko": "마구간"
+    },
+    "ui.terrain.ruins": {
+        "en": "Ruins",
+        "ko": "폐허"
+    },
+    "ui.terrain.gate": {
+        "en": "Gate",
+        "ko": "성문"
+    },
+    "ui.terrain.farmland": {
+        "en": "Farmland",
+        "ko": "농경지"
+    },
+    "ui.terrain.unknown": {
+        "en": "Unknown terrain",
+        "ko": "알 수 없는 지형"
+    },
+    "ui.map.open_world": {
+        "en": "Map",
+        "ko": "지도"
+    },
+    "ui.map.open_world_hint": {
+        "en": "Open the large map (M)",
+        "ko": "큰 지도 열기 (M)"
+    },
+    "ui.map.world_title": {
+        "en": "Map",
+        "ko": "지도"
+    },
+    "ui.map.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.map.center": {
+        "en": "My position",
+        "ko": "내 위치"
+    },
+    "ui.map.zoom_in": {
+        "en": "Zoom in",
+        "ko": "확대"
+    },
+    "ui.map.zoom_out": {
+        "en": "Zoom out",
+        "ko": "축소"
+    },
+    "ui.map.summary": {
+        "en": "{rooms} rooms remembered, {visited} visited",
+        "ko": "기억한 방 {rooms}곳, 지나온 방 {visited}곳"
+    },
+    "ui.map.legend": {
+        "en": "Bright: visited · Faded: seen only · Red edge: blocked · ◆ passage · ✚ respawn point · ✦ sanctuary · $ shop\nWheel or pinch to zoom, drag to move.",
+        "ko": "진한 칸: 지나온 방 · 옅은 칸: 보기만 한 방 · 붉은 변: 막힌 길 · ◆ 통로 · ✚ 부활 지점 · ✦ 성소 · $ 상점\n휠이나 핀치로 확대·축소, 끌어서 이동합니다."
+    },
+    "ui.map.no_position": {
+        "en": "No coordinates here",
+        "ko": "좌표 없음"
+    },
+    "ui.map.unseen": {
+        "en": "Not seen yet",
+        "ko": "아직 모름"
+    },
+    "ui.map.passage": {
+        "en": "Passage (enter)",
+        "ko": "통로 (들어가기)"
+    },
+    "ui.map.blocked": {
+        "en": "Blocked: {directions}",
+        "ko": "막힌 길: {directions}"
+    },
+    "ui.map.facility.sanctuary": {
+        "en": "Sanctuary",
+        "ko": "성소"
+    },
+    "ui.map.facility.shop": {
+        "en": "Shop",
+        "ko": "상점"
+    },
+    "ui.map.facility.respawn": {
+        "en": "Respawn point",
+        "ko": "부활 지점"
+    }
+}

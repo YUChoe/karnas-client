@@ -300,8 +300,8 @@
         "ko": "🌙 밤"
     },
     "ui.room.position": {
-        "en": "{icon} {terrain} ({x}, {y})",
-        "ko": "{icon} {terrain} ({x}, {y})"
+        "en": "{terrain} {coords}",
+        "ko": "{terrain} {coords}"
     },
     "ui.zone.me": {
         "en": " (me)",

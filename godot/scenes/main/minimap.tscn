@@ -1,30 +1,59 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/minimap.gd" id="1_minimap"]
+[ext_resource type="Script" path="res://scenes/main/map_canvas.gd" id="2_canvas"]
+[ext_resource type="PackedScene" path="res://scenes/main/world_map_window.tscn" id="3_window"]
 
 [node name="Minimap" type="VBoxContainer"]
-offset_right = 200.0
+offset_right = 220.0
 offset_bottom = 180.0
 theme_override_constants/separation = 4
 script = ExtResource("1_minimap")
 
-[node name="MinimapTitle" type="Label" parent="."]
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ToggleButton" type="Button" parent="Header"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+text = "▾ Minimap"
+flat = true
+alignment = 0
 
-[node name="InfoRow" type="HBoxContainer" parent="."]
+[node name="WorldMapButton" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Map"
+
+[node name="MinimapBody" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="InfoRow" type="HBoxContainer" parent="MinimapBody"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="TimeLabel" type="Label" parent="InfoRow"]
+[node name="TimeLabel" type="Label" parent="MinimapBody/InfoRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PositionLabel" type="Label" parent="InfoRow"]
+[node name="PositionLabel" type="Label" parent="MinimapBody/InfoRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
 
-[node name="MinimapGrid" type="GridContainer" parent="."]
+[node name="MinimapCanvas" type="Control" parent="MinimapBody"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
-columns = 5
+size_flags_horizontal = 4
+script = ExtResource("2_canvas")
+
+[node name="WorldMapWindow" parent="." instance=ExtResource("3_window")]
+unique_name_in_owner = true
+visible = false
