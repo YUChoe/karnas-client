@@ -141,7 +141,7 @@
     },
     "npc.brother_marcus.intro.text.1": {
         "en": "Peace be with you, {player_name}. I am Brother Marcus. This chapel is my charge — a quiet place of Alva, the sun god, within these fortress walls. You are welcome here.",
-        "ko": "평화가 함께하길, {player_name}. 나는 마르쿠스 수사입니다. 이 예배당은 내가 돌보는 곳이지요 — 요새 성벽 안에 있는 태양신 알바의 조용한 공간입니다. 환영합니다."
+        "ko": "평화가 함께하길, {player_name}. 나는 마르쿠스 수도사입니다. 이 예배당은 내가 돌보는 곳이지요 — 요새 성벽 안에 있는 태양신 알바의 조용한 공간입니다. 환영합니다."
     },
     "npc.brother_marcus.intro.choice.1": {
         "en": "Tell me about this chapel.",
@@ -173,7 +173,7 @@
     },
     "npc.brother_marcus.c1.choice.4": {
         "en": "Thank you, Brother.",
-        "ko": "감사합니다, 수사님."
+        "ko": "감사합니다, 수도사님."
     },
     "npc.brother_marcus.c2.text.1": {
         "en": "Alva is the sun god — the gentle light of dawn, not the scorching heat of midday. The name comes from an old word meaning 'white' or 'bright'. Over the centuries, the faith settled into everyday life; there are no sabbaths or grand gatherings any longer. I chose to live apart from the world to study the god in solitude — in a quiet place like this, away from the bustle. That is the way of those who wish to understand Alva more deeply. We advise, we reflect, and we keep the old knowledge alive.",
@@ -1145,7 +1145,7 @@
     },
     "npc.veteran_guard.shout.tutorial": {
         "en": "If you are looking for work, find Brother Marcus in the church garden. It is two steps east of the square.",
-        "ko": "할 일을 찾는 자는 교회 마당의 마르쿠스 수사를 찾아가라. 광장에서 동쪽으로 두 걸음이다."
+        "ko": "할 일을 찾는 자는 교회 마당의 마르쿠스 수도사를 찾아가라. 광장에서 동쪽으로 두 걸음이다."
     },
     "npc.veteran_guard.intro.choice.2": {
         "en": "Where should I go?",
@@ -1157,7 +1157,7 @@
     },
     "npc.veteran_guard.c2.text.1": {
         "en": "If you're new, go to Brother Marcus first. Walk east twice from the square and you'll reach the church garden.",
-        "ko": "새로 왔으면 먼저 마르쿠스 수사에게 가라. 광장에서 동쪽으로 두 번 걸으면 교회 마당이다."
+        "ko": "새로 왔으면 먼저 마르쿠스 수도사에게 가라. 광장에서 동쪽으로 두 번 걸으면 교회 마당이다."
     },
     "npc.veteran_guard.c2.text.2": {
         "en": "You choose your way by the exits from each place. A blocked way cannot be passed.",
@@ -1165,7 +1165,7 @@
     },
     "npc.brother_marcus.intro.choice.5": {
         "en": "The guard told me to come to you.",
-        "ko": "경비병이 수사님을 찾아가라 하더군요."
+        "ko": "경비병이 수도사님을 찾아가라 하더군요."
     },
     "npc.brother_marcus.tutorial.offer.text.1": {
         "en": "I see. Those who have just come through the gate are usually empty-handed. The order gives equipment to those who have shown they can work.",
