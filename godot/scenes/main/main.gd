@@ -62,8 +62,11 @@ func _ready() -> void:
 		button.pressed.connect(_on_direction_pressed.bind(direction))
 
 
+## map_scope: 접속 프로파일. 지도 기억을 프로파일별로 나눠 개발 서버(DB 사본)의
+## 기억이 상용 서버 기억에 섞이지 않게 한다.
 func bind(
-	state: GameStateStore, translator: TranslatorService, sender: ActionSender
+	state: GameStateStore, translator: TranslatorService, sender: ActionSender,
+	map_scope: String = ""
 ) -> void:
 	_state = state
 	_translator = translator
@@ -81,6 +84,7 @@ func bind(
 	_sender.request_timed_out.connect(_on_request_timed_out)
 
 	_minimap.bind(_translator)
+	_minimap.set_scope(map_scope)
 	# 제목을 달지 않는다. 종류는 버튼 아이콘으로 갈린다
 	_creatures.bind("", _translator)
 	_objects.bind("", _translator)
@@ -132,6 +136,7 @@ func _on_player_changed() -> void:
 
 	_social.set_following(
 		not Protocol.as_string(_state.player.get("following")).is_empty())
+	_minimap.set_account(Protocol.as_string(_state.player.get("id")))
 
 
 func _refresh_room() -> void:
@@ -140,36 +145,26 @@ func _refresh_room() -> void:
 
 	if _state.room.is_empty():
 		_description.text = ""
-		_minimap.clear_room_info()
-		_enter.visible = false
+		_minimap.clear_room()
+		_set_slot(_enter, false, true)
 		for direction: String in DIRECTIONS:
-			var hidden: Button = _direction_buttons[direction]
-			hidden.visible = false
+			var slot: Button = _direction_buttons[direction]
+			_set_slot(slot, false, true)
 		return
 
 	var description := _translator.pick(_state.room.get("description"))
 	_description.text = (description if not description.is_empty()
 		else _translator.t("ui.room.no_description"))
 
-	var room_type := Protocol.as_string(
-		_state.room.get("room_type"), Terrain.UNKNOWN)
-	_minimap.set_room_info(
-		_translator.t("ui.room.time.%s" % (
-			_state.time_of_day if not _state.time_of_day.is_empty() else "day")),
-		_translator.t("ui.room.position", {
-			"icon": Terrain.icon_of(room_type),
-			"terrain": room_type,
-			"x": Protocol.as_int(_state.room.get("x")),
-			"y": Protocol.as_int(_state.room.get("y")),
-		}))
-
 	_refresh_exits()
-	_minimap.render(_state.nearby_rooms,
-		Protocol.as_int(_state.room.get("x")),
-		Protocol.as_int(_state.room.get("y")))
+	_minimap.show_room(_state.room, _state.nearby_rooms, _state.nearby_radius,
+		_state.time_of_day)
 
 
-## 이동 가능한 출구는 활성, 막힌 출구는 비활성, 그 밖의 방향은 숨긴다.
+## 이동 가능한 출구는 활성, 막힌 출구는 비활성, 그 밖의 방향은 자리만 지킨다.
+##
+## 버튼을 숨기면 GridContainer 가 칸을 당겨 다른 방향 자리에 그려진다(U2, 결함 D5).
+## 숨기지 않고 투명하게 둔다.
 func _refresh_exits() -> void:
 	var exits := Protocol.as_array(_state.room.get("exits"))
 	var blocked := Protocol.as_array(_state.room.get("blocked_exits"))
@@ -177,17 +172,22 @@ func _refresh_exits() -> void:
 	for direction: String in DIRECTIONS:
 		var button: Button = _direction_buttons[direction]
 		if exits.has(direction):
-			button.visible = true
-			button.disabled = _nav_busy
-		elif blocked.has(direction):
-			button.visible = true
-			button.disabled = true
+			_set_slot(button, true, _nav_busy)
 		else:
-			button.visible = false
+			_set_slot(button, blocked.has(direction), true)
 
 	# `enter` 는 `room_connections` 기반이라 대상 엔티티가 없다
-	_enter.visible = Protocol.as_bool(_state.room.get("has_passage"))
-	_enter.disabled = _nav_busy
+	_set_slot(_enter, Protocol.as_bool(_state.room.get("has_passage")), _nav_busy)
+
+
+## 격자 칸을 지키며 버튼을 보이거나 감춘다. 감춘 버튼은 누를 수 없다.
+static func _set_slot(button: Button, shown: bool, disabled: bool) -> void:
+	button.visible = true
+	button.modulate.a = 1.0 if shown else 0.0
+	button.disabled = disabled or not shown
+	button.mouse_filter = (Control.MOUSE_FILTER_STOP if shown
+		else Control.MOUSE_FILTER_IGNORE)
+	button.focus_mode = Control.FOCUS_ALL if shown else Control.FOCUS_NONE
 
 
 func _on_entities_changed() -> void:
