@@ -78,5 +78,13 @@
     "system.kicked": {
         "en": "🚫 An administrator removed you from the server. Reason: {reason}",
         "ko": "🚫 관리자에 의해 서버에서 추방되었습니다. 사유: {reason}"
+    },
+    "death.respawned": {
+        "en": "✨ You return from death and awaken.",
+        "ko": "✨ 죽음에서 돌아와 깨어났습니다."
+    },
+    "death.other": {
+        "en": "💀 {name} has fallen.",
+        "ko": "💀 {name}이(가) 쓰러졌습니다."
     }
 }
