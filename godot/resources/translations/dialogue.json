@@ -1107,6 +1107,26 @@
         "en": "Sell more",
         "ko": "더 판매"
     },
+    "npc.quartermaster_volk.intro": {
+        "en": "I hand out only what the ledger says, {player_name}. Pay for a weapon, or show me what you mean to turn in.",
+        "ko": "장부에 적힌 것만 내준다, {player_name}. 무기가 필요하면 값을 치르고, 넘길 게 있으면 보여 봐."
+    },
+    "npc.tailor_britta.intro": {
+        "en": "Come in, {player_name}. If you need something against the sea wind, take a look.",
+        "ko": "어서 와요, {player_name}. 바닷바람 막을 옷이 필요하면 골라 봐요."
+    },
+    "npc.general_store_nell.intro": {
+        "en": "Heading outside the walls, {player_name}? Got rope and a torch?",
+        "ko": "성 밖으로 나가요, {player_name}? 밧줄이랑 횃불은 챙겼어요?"
+    },
+    "npc.healer_idel.intro": {
+        "en": "Are you hurt, {player_name}? I sell bandages, but only rest heals a wound.",
+        "ko": "다친 데는 없나요, {player_name}? 붕대는 팔지만 상처는 쉬어야 낫습니다."
+    },
+    "npc.banker_goldwin.pawn_intro": {
+        "en": "Something to pawn, {player_name}? I don't pay generously. Few ever come back for their things.",
+        "ko": "맡길 물건이 있소, {player_name}? 값은 후하지 않소. 찾으러 오는 사람도 드물고."
+    },
     "npc.dialogue.farewell": {
         "en": "Bye.",
         "ko": "안녕히."

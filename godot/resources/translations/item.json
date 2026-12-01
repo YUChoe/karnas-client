@@ -51,6 +51,10 @@
         "en": "Cannot pick up the object.",
         "ko": "객체를 획득할 수 없습니다."
     },
+    "obj.get.fixed": {
+        "en": "{name} is fixed in place and cannot be taken.",
+        "ko": "{name}은(는) 단단히 고정되어 있어 가져갈 수 없습니다."
+    },
     "obj.get.success": {
         "en": "📦 Picked up {name}.",
         "ko": "📦 {name}을(를) 획득했습니다."
