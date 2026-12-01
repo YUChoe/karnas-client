@@ -51,8 +51,9 @@ const EFFECTS := {
 
 const NOTICE_PREFIX := "ui.rejection."
 
-## 거절 안내를 그 화면이 직접 하는 verb. 이름 변경은 잔여 시간이 담겨 온다.
-const STATUS_SCREEN_VERBS: Array[String] = ["changename"]
+## 거절 안내를 그 화면이 직접 하는 verb. 이름 변경은 잔여 시간이 담겨 오고,
+## EoL 흡수는 버튼이 그 화면에 있어 안내도 그 자리에 둔다.
+const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb"]
 
 ## 사용자에게 보일 문구가 없는 코드. 처리만 하고 말한다.
 const SILENT_CODES: Array[String] = [

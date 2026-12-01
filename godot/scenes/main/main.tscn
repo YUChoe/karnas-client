@@ -164,8 +164,10 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "South"
 
-[node name="PadBottomRight" type="Control" parent="Body/Right/ExitsGrid"]
+[node name="RestButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
 layout_mode = 2
+text = "Rest"
 
 [node name="LogSeparator" type="HSeparator" parent="."]
 layout_mode = 2

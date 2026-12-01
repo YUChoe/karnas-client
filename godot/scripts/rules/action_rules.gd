@@ -94,8 +94,14 @@ static func for_room_player(_entity: Dictionary, context: Dictionary = {}) -> Ar
 ##
 ## `context` 키:
 ##   `has_other_players` — 같은 방에 다른 플레이어가 있는가(`give`)
+##
+## 귀속 아이템(`is_bound`, 생명의 정수)은 서버가 `drop`·`give`·`put` 을 거절하므로
+## 그 버튼을 넣지 않는다. `put` 은 인벤토리 화면이 `can_part_with` 로 거른다.
 static func for_inventory_item(item: Dictionary, context: Dictionary = {}) -> Array[String]:
-	var verbs: Array[String] = [DROP]
+	var parting := can_part_with(item)
+	var verbs: Array[String] = []
+	if parting:
+		verbs.append(DROP)
 
 	if Protocol.as_bool(item.get("is_usable")):
 		verbs.append(USE)
@@ -109,12 +115,17 @@ static func for_inventory_item(item: Dictionary, context: Dictionary = {}) -> Ar
 
 	if Protocol.as_bool(item.get("is_readable")):
 		verbs.append(READ)
-	if Protocol.as_bool(context.get("has_other_players")):
+	if parting and Protocol.as_bool(context.get("has_other_players")):
 		verbs.append(GIVE)
 	if Protocol.as_bool(item.get("is_container")):
 		verbs.append(OPEN)
 
 	return verbs
+
+
+## 손에서 놓을 수 있는가(`drop`, `give`, `put`). 귀속이면 거짓이다.
+static func can_part_with(item: Dictionary) -> bool:
+	return not Protocol.as_bool(item.get("is_bound"))
 
 
 ## 전투 참가자에게 적용할 동사.

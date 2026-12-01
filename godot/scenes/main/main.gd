@@ -28,6 +28,9 @@ const LABEL_CHAT := "chat"
 @onready var _minimap: Minimap = %Minimap
 @onready var _exits_title: Label = %ExitsTitle
 @onready var _enter: Button = %EnterButton
+## 휴식 토글. 쉬는 중이면 일어서기, 아니면 쉬기. 대화 중에는 끈다. 출구 격자의
+## 오른쪽 아래 빈칸에 둔다. 새 줄을 더하면 탐험 화면이 세로로 넘친다
+@onready var _rest: Button = %RestButton
 ## 방의 생물 전부. 사람·동물·적·다른 플레이어를 한 목록에 쌓는다. 종류는
 ## 버튼 아이콘이 알려준다
 @onready var _creatures: EntityZone = %CreatureZone
@@ -48,6 +51,8 @@ var _direction_buttons: Dictionary = {}
 var _nav_busy := false
 ## 선택한 대상. 비어 있으면 선택 없음
 var _selected_id := ""
+## 마지막으로 그린 자신의 휴식 여부
+var _self_resting := false
 
 
 func _ready() -> void:
@@ -55,6 +60,7 @@ func _ready() -> void:
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
 	_enter.pressed.connect(_on_enter_pressed)
+	_rest.pressed.connect(_on_rest_pressed)
 
 	for direction: String in DIRECTIONS:
 		var button: Button = get_node("%%%sButton" % direction.capitalize())
@@ -120,6 +126,7 @@ func apply_texts() -> void:
 	_status.text = _translator.t("ui.status.open")
 	_exits_title.text = _translator.t("ui.room.exits")
 	_enter.text = _translator.t("ui.room.enter")
+	_refresh_rest()
 
 	for direction: String in DIRECTIONS:
 		var button: Button = _direction_buttons[direction]
@@ -137,6 +144,24 @@ func _on_player_changed() -> void:
 	_social.set_following(
 		not Protocol.as_string(_state.player.get("following")).is_empty())
 	_minimap.set_account(Protocol.as_string(_state.player.get("id")))
+	_refresh_rest()
+	# 자신의 "쉬는 중" 표시는 player_state 에서 온다. 휴식 틱마다 오므로 바뀔 때만 다시 그린다
+	var resting := Protocol.as_bool(_state.player.get("resting"))
+	if resting != _self_resting:
+		_self_resting = resting
+		_on_entities_changed()
+
+
+## 휴식 버튼 글자와 활성. 결과는 서버의 `player_state.resting` 으로만 바뀐다.
+func _refresh_rest() -> void:
+	if _state == null or _translator == null:
+		return
+	_rest.text = _translator.t(RestRules.label_key(_state.player))
+	_rest.disabled = RestRules.disabled(_state.player)
+
+
+func _on_rest_pressed() -> void:
+	_sender.send_action(RestRules.verb_for(_state.player))
 
 
 func _refresh_room() -> void:
@@ -265,6 +290,7 @@ func _with_self(players: Array) -> Array:
 		"id": my_id,
 		"kind": ActionRules.KIND_PLAYER,
 		"is_me": true,
+		"resting": Protocol.as_bool(_state.player.get("resting")),
 		"name": {
 			"en": Protocol.as_string(_state.player.get("display_name"), "?"),
 			"ko": Protocol.as_string(_state.player.get("display_name"), "?"),

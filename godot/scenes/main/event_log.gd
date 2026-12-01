@@ -158,7 +158,15 @@ func _line_of(entry: Dictionary) -> String:
 			"from": Protocol.as_string(entry.get("from")),
 			"message": Protocol.as_string(entry.get("message")),
 		})
-	return _translator.render(Protocol.as_dict(entry.get("message")))
+	var message: Dictionary = Protocol.as_dict(entry.get("message"))
+	var text := _translator.render(message)
+	# NPC 외침(category dialogue)은 말한 이를 `params.speaker` 로 싣는다
+	var speaker: Variant = Protocol.as_dict(message.get("params")).get("speaker")
+	if speaker == null or text.is_empty():
+		return text
+	return _translator.t("ui.log.speaker_line", {
+		"speaker": _translator.pick(speaker), "text": text,
+	})
 
 
 func _on_filter_pressed(channel: String) -> void:

@@ -68,6 +68,10 @@ func refresh() -> void:
 	if Protocol.as_bool(_entity.get("is_me")):
 		label = "%s%s" % [label, _translator.t("ui.zone.me")]
 
+	# 플레이어만 쉰다. `entity_update` 의 `resting` 이 사본에 병합된다
+	if Protocol.as_bool(_entity.get("resting")):
+		label = "%s · %s" % [label, _translator.t("ui.entity.resting")]
+
 	text = "%s %s" % [_icon(), label]
 	tooltip_text = _translator.pick(_entity.get("description"))
 
