@@ -1361,7 +1361,7 @@
     },
     "ui.status.eol_locked": {
         "en": "Finish Brother Marcus's task to learn how to take in essence.",
-        "ko": "마르쿠스 수사의 일을 마치면 정수를 받아들이는 법을 배웁니다."
+        "ko": "마르쿠스 수도사의 일을 마치면 정수를 받아들이는 법을 배웁니다."
     },
     "ui.status.eol_need_sanctuary": {
         "en": "Essence can only be taken in at a sanctuary, such as the church.",
