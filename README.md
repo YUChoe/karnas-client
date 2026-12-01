@@ -26,8 +26,9 @@ bash scripts/godot-test.sh               # 단위 테스트 (224건)
 python scripts/check-contract-coverage.py <서버 저장소 경로>  # 계약·서버 번역 키 대조
 ```
 
-`godot-check.sh` 의 임포트 단계는 `godot/addons/godot_mcp` 가 있어야 통과합니다.
-`project.godot` 가 그 애드온을 자동 로드로 등록하지만 애드온은 저장소에 없습니다.
+`godot/addons/godot_mcp` 는 저장소에 없습니다. 자동 로드 `MCPGameBridge` 는 저장소의
+`scripts/dev/mcp_bridge_loader.gd` 를 가리키며, 편집기에서 띄운 실행에서 애드온이 있을 때만
+브리지를 붙입니다. 내보내기는 `addons/*` 를 빼므로 배포 빌드에는 들어가지 않습니다.
 
 `check-contract-coverage.py` 는 서버 저장소 경로를 인자로 받습니다. 인자가 없으면
 `SERVER_REPO`, 그것도 없으면 형제 디렉터리 `karnas-server` 를 봅니다. 대조하는

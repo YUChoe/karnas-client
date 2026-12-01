@@ -53,6 +53,12 @@ npx -y @satelliteoflove/godot-mcp --install-addon ./godot
 `godot/addons/godot_mcp/` 가 생긴다. `project.godot` 의 `[editor_plugins]` 가
 이미 그것을 켜 두었으므로 편집기를 열면 바로 붙는다.
 
+게임 쪽 브리지는 자동 로드 `MCPGameBridge` 로 붙는다. 이 자동 로드는 애드온 파일이
+아니라 `scripts/dev/mcp_bridge_loader.gd` 를 가리킨다. 로더는 디버거가 붙어 있고
+애드온이 있을 때만 브리지를 자식으로 만든다. 애드온 플러그인은 자동 로드 이름만
+확인하므로 이 경로를 덮어쓰지 않는다. 내보내기 프리셋은 `addons/*` 를 빼므로 애드온이
+있는 체크아웃에서 빌드해도 배포본에 브리지가 들어가지 않는다.
+
 애드온은 저장소에 있어야 하는 것이 아니므로 이 명령은 기계마다 한 번 실행한다.
 위의 `claude mcp add` 와 짝이다.
 
