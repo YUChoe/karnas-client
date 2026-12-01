@@ -34,6 +34,9 @@ const FALLBACK_LOCALE := "en"
 const SUPPORTED_LOCALES: Array[String] = ["en", "ko"]
 ## 자리표시자 문법. 1 번 그룹이 이름, 2 번 그룹이 소수 자리 수다.
 const PLACEHOLDER_PATTERN := r"\{(\w+)(?::\.(\d)f)?\}"
+## 스탯 식별자로 오는 param 이름과 그 이름 키 접두어
+const PARAM_STAT := "stat"
+const STAT_KEY_PREFIX := "ui.stat."
 
 ## 키 → {locale → 문장}
 var _messages: Dictionary = {}
@@ -158,6 +161,9 @@ static func format_value(value: Variant, decimals: int = -1) -> String:
 
 
 ## params 값이 언어별 dict 면 현재 locale 값을 고르고 스칼라면 그대로 둔다.
+##
+## `stat` 은 서버가 스탯 식별자(`strength`)로 보낸다(EoL 흡수 이벤트·거절).
+## `ui.stat.<id>` 가 있으면 그 이름으로 바꾼다.
 func resolve_params(params: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in params:
@@ -169,6 +175,8 @@ func resolve_params(params: Dictionary) -> Dictionary:
 
 		if localised:
 			out[key] = pick(value)
+		elif key == PARAM_STAT and value is String and _messages.has(STAT_KEY_PREFIX + str(value)):
+			out[key] = t(STAT_KEY_PREFIX + str(value))
 		else:
 			out[key] = value
 	return out

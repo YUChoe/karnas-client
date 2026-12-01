@@ -6,3 +6,11 @@
 
 # 설정 파일 이름이다. 번역 키가 아니다(death 이름공간과 겹친다)
 death.json
+
+# 퀘스트 Lua API 호출 이름이다. 오류 로그에 쓰고 클라이언트로 보내지 않는다
+quest.start
+quest.advance
+quest.check
+quest.fail
+quest.status
+quest.requires_status

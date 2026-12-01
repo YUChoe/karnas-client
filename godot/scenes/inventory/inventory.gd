@@ -201,7 +201,7 @@ func _refresh_detail() -> void:
 	_detail.text = _translator.pick(item.get("name"))
 
 	var verbs := ActionRules.for_inventory_item(item, _action_context())
-	if _container.is_open():
+	if _container.is_open() and ActionRules.can_part_with(item):
 		verbs.append("put")
 
 	for verb: String in verbs:

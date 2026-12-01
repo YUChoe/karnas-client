@@ -7,11 +7,15 @@ extends VBoxContainer
 ##
 ## 레벨은 없다. 서버에 level 개념이 없고 `Player` 와 `Monster` 모두 필드가 없다.
 ## 상대적 강함은 능력치와 HP 로 나타낸다.
+##
+## 스탯 행은 `이름  기본값  (+보너스)  [흡수 (비용)]` 이다. 판정은 `EolRules` 가
+## 하고 이 화면은 그리기만 한다. 방을 옮기면 성소 여부가 바뀌므로 다시 그린다.
 
 signal closed()
 signal action_requested(verb: String, target_id: String, params: Dictionary)
 
-## `players` 테이블의 `stat_strength` 계열 6개 컬럼에 대응한다.
+## 기본 스탯 6종. `base_stats` 는 `players.stat_*` 열, `stats` 는 장비를 더한
+## 효과 스탯이다.
 const STATS: Array[String] = [
 	"strength", "dexterity", "constitution",
 	"intelligence", "wisdom", "charisma",
@@ -23,8 +27,11 @@ const STATS: Array[String] = [
 @onready var _faction: Label = %FactionLabel
 @onready var _hp: Label = %HpLabel
 @onready var _stamina: Label = %StaminaLabel
+@onready var _resting: Label = %RestingLabel
 @onready var _stats_title: Label = %StatsTitle
+@onready var _eol: Label = %EolLabel
 @onready var _stats: GridContainer = %StatRows
+@onready var _eol_notice: Label = %EolNotice
 @onready var _bonuses_title: Label = %BonusesTitle
 @onready var _bonuses: Label = %BonusesLabel
 @onready var _effects_title: Label = %EffectsTitle
@@ -49,6 +56,8 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_translator = translator
 
 	_state.player_changed.connect(_refresh)
+	_state.room_changed.connect(_refresh)
+	_state.event_received.connect(_on_event)
 	_translator.locale_changed.connect(_on_locale_changed)
 
 	apply_texts()
@@ -111,15 +120,34 @@ func _refresh() -> void:
 		"max_stamina": Protocol.as_float(player.get("max_stamina")),
 	})
 
-	_refresh_stats(Protocol.as_dict(player.get("stats")))
+	_resting.visible = Protocol.as_bool(player.get("resting"))
+	_resting.text = _translator.t("ui.status.resting")
+
+	_refresh_eol(player)
+	_refresh_stats(player)
 	_bonuses.text = _pairs_text(Protocol.as_dict(player.get("equipment_bonuses")))
 	_effects.text = _pairs_text(Protocol.as_dict(player.get("temporary_effects")))
 
 
-func _refresh_stats(stats: Dictionary) -> void:
+func _refresh_eol(player: Dictionary) -> void:
+	var shown := EolRules.has_eol(player)
+	_eol.visible = shown
+	_eol_notice.visible = false
+	if not shown:
+		return
+	_eol.text = _translator.t("ui.status.eol_held", {"held": EolRules.held(player)})
+	var block := EolRules.screen_block(player, _state.room)
+	if block != EolRules.OK:
+		_eol_notice.visible = true
+		_eol_notice.text = _translator.t("ui.status.eol_%s" % block)
+
+
+func _refresh_stats(player: Dictionary) -> void:
 	for child: Node in _stats.get_children():
+		_stats.remove_child(child)
 		child.queue_free()
 
+	var absorbable := EolRules.has_eol(player)
 	for stat: String in STATS:
 		var name := Label.new()
 		name.custom_minimum_size = Vector2(110, 0)
@@ -127,8 +155,45 @@ func _refresh_stats(stats: Dictionary) -> void:
 		_stats.add_child(name)
 
 		var value := Label.new()
-		value.text = str(Protocol.as_int(stats.get(stat)))
+		value.text = str(EolRules.base_value(player, stat))
+		value.tooltip_text = _translator.t("ui.status.base")
+		value.mouse_filter = Control.MOUSE_FILTER_PASS
 		_stats.add_child(value)
+
+		var bonus := Label.new()
+		var extra := EolRules.bonus(player, stat)
+		bonus.text = "" if extra == 0 else _translator.t("ui.status.bonus", {"bonus": extra})
+		_stats.add_child(bonus)
+
+		if absorbable:
+			_stats.add_child(_absorb_button(player, stat))
+		else:
+			# 격자 칸을 지킨다. 숨긴 칸은 GridContainer 가 건너뛴다
+			_stats.add_child(Control.new())
+
+
+func _absorb_button(player: Dictionary, stat: String) -> Button:
+	var button := Button.new()
+	var price := EolRules.cost(player, stat)
+	button.text = (_translator.t("ui.status.eol_maxed") if price < 0
+		else _translator.t("ui.status.absorb", {"cost": price}))
+	button.disabled = EolRules.block_reason(player, _state.room, stat) != EolRules.OK
+	button.pressed.connect(_on_absorb_pressed.bind(stat))
+	return button
+
+
+func _on_absorb_pressed(stat: String) -> void:
+	_notice.text = ""
+	action_requested.emit("absorb", "", {"stat": stat})
+
+
+## 흡수 성공 이벤트를 이 화면에도 보인다. 로그는 탐험 화면에 있다.
+func _on_event(entry: Dictionary) -> void:
+	if not visible or _translator == null:
+		return
+	var message: Dictionary = Protocol.as_dict(entry.get("message"))
+	if Protocol.as_string(message.get("key")).begins_with("eol."):
+		_notice.text = _translator.render(message)
 
 
 ## 장비 보너스와 임시 효과는 자유 형태 dict 다. 서버가 형태를 고정하지 않으므로

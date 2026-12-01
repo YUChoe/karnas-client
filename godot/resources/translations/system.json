@@ -86,5 +86,49 @@
     "death.other": {
         "en": "💀 {name} has fallen.",
         "ko": "💀 {name}이(가) 쓰러졌습니다."
+    },
+    "rest.started": {
+        "en": "You sit down to catch your breath.",
+        "ko": "자리를 잡고 앉아 숨을 고릅니다."
+    },
+    "rest.stopped.stand": {
+        "en": "You get to your feet.",
+        "ko": "자리에서 일어납니다."
+    },
+    "rest.stopped.action": {
+        "en": "You stop resting.",
+        "ko": "쉬던 것을 멈춥니다."
+    },
+    "rest.stopped.moved": {
+        "en": "You leave your resting place.",
+        "ko": "쉬던 자리를 떠납니다."
+    },
+    "rest.stopped.combat": {
+        "en": "You spring to your feet as danger approaches!",
+        "ko": "적의 기척에 벌떡 일어납니다!"
+    },
+    "rest.stopped.damaged": {
+        "en": "Pain jolts you out of your rest.",
+        "ko": "고통에 휴식이 깨집니다."
+    },
+    "rest.reject.in_combat": {
+        "en": "You cannot rest in the middle of a fight.",
+        "ko": "싸우는 중에는 쉴 수 없습니다."
+    },
+    "rest.reject.in_dialogue": {
+        "en": "You cannot rest while in conversation.",
+        "ko": "대화 중에는 쉴 수 없습니다."
+    },
+    "rest.reject.already_resting": {
+        "en": "You are already resting.",
+        "ko": "이미 쉬고 있습니다."
+    },
+    "rest.reject.full": {
+        "en": "You are already fully rested.",
+        "ko": "쉴 필요가 없을 만큼 기운이 넘칩니다."
+    },
+    "rest.reject.not_resting": {
+        "en": "You are not resting.",
+        "ko": "쉬고 있지 않습니다."
     }
 }
