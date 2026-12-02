@@ -66,8 +66,8 @@ func bind(
 	_translator = translator
 	_sender = sender
 	_state.entities_moved.connect(_on_entities_moved)
-	# 서버가 경로를 포기했다. 목표와 미리보기 선을 지운다
-	_state.self_cell_reset.connect(_walker.clear)
+	# 걸음이 멈췄다(경로 포기·기력 부족). 목표와 미리보기 선을 지운다
+	_state.self_walk_stopped.connect(_walker.clear)
 	_walker.requested.connect(_on_walker_requested)
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
