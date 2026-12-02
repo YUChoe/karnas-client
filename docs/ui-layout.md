@@ -85,7 +85,7 @@
 | 로그인 | `scenes/login/` | 첫 화면. 연결이 끊기면 돌아온다 |
 | 회원가입 | `scenes/register/` | 로그인 화면의 [계정 만들기] |
 | 캐릭터 | `scenes/status/` | 머리줄 [캐릭터] |
-| 소지품 | `scenes/inventory/` | 머리줄 [소지품]. 컨테이너를 열면 내용이 여기 |
+| 소지품 | `scenes/inventory/` | 머리줄 [소지품]. 컨테이너를 열면 왼쪽에 컨테이너, 오른쪽에 내 소지품이 서고 장착 칸은 닫을 때까지 숨는다 |
 | 설정 | `scenes/settings/` | 머리줄 [설정], 로그인 화면 [설정] |
 | 전투 | `scenes/combat/` | 전투가 시작되면 자동 |
 | 대화 | `scenes/dialogue/` | NPC 와 대화하면 자동 |
