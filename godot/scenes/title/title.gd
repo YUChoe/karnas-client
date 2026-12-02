@@ -19,9 +19,11 @@ const LOGO_SIZE := 112
 ## 바닥선에서 가장 높은 글자 끝('i' 의 점)까지의 높이를 글자 크기로 나눈 값. 글꼴의
 ## ascent 는 악센트 자리까지 포함해 그것으로 가운데를 잡으면 아래로 처진다
 const LOGO_TOP := 0.8
-## 밑줄 두께와 글자 바닥선에서 떨어진 거리(px)
-const UNDERLINE_WIDTH := 7.0
-const UNDERLINE_GAP := 10.0
+## 글자를 세로로만 늘리는 배율. 폭은 그대로다(owner 결정 2026-12-02)
+const LOGO_STRETCH := 1.2
+## 밑줄 두께와 글자 바닥선에서 떨어진 거리(px). 늘린 글자 높이에 맞춘 값이다
+const UNDERLINE_WIDTH := 8.0
+const UNDERLINE_GAP := 12.0
 ## 밑줄이 'g' 아래 꼬리를 지날 때 꼬리 둘레를 비우는 폭(px). 브라우저의 skip-ink 와 같다
 const SKIP_INK := 10
 ## 빛 번짐. 테두리를 굵은 것부터 옅게 겹쳐 그린다
@@ -88,7 +90,7 @@ func _draw_screen() -> void:
 	var alpha := _timeline.logo_alpha()
 	var width := LOGO_FONT.get_string_size(
 		LOGO_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE).x
-	var top := LOGO_SIZE * LOGO_TOP
+	var top := LOGO_SIZE * LOGO_TOP * LOGO_STRETCH
 	# 글자 위끝부터 밑줄 아래끝까지를 한 덩어리로 가운데에 둔다
 	var block := top + UNDERLINE_GAP + UNDERLINE_WIDTH
 	var baseline := Vector2((_screen.size.x - width) / 2.0,
@@ -101,11 +103,15 @@ func _draw_screen() -> void:
 	for outline: int in GLOW_SIZES:
 		_screen.draw_rect(underline.grow(outline / 2.0), glow)
 	_screen.draw_rect(underline, color)
-	_screen.draw_string_outline(LOGO_FONT, baseline, LOGO_TEXT,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE, SKIP_INK, BACKGROUND_COLOR)
 
+	# 글자만 세로로 늘린다. 늘린 좌표계에서 같은 자리에 오도록 바닥선 y 를 나눈다
+	_screen.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, LOGO_STRETCH))
+	var origin := Vector2(baseline.x, baseline.y / LOGO_STRETCH)
+	_screen.draw_string_outline(LOGO_FONT, origin, LOGO_TEXT,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE, SKIP_INK, BACKGROUND_COLOR)
 	for outline: int in GLOW_SIZES:
-		_screen.draw_string_outline(LOGO_FONT, baseline, LOGO_TEXT,
+		_screen.draw_string_outline(LOGO_FONT, origin, LOGO_TEXT,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE, outline, glow)
-	_screen.draw_string(LOGO_FONT, baseline, LOGO_TEXT,
+	_screen.draw_string(LOGO_FONT, origin, LOGO_TEXT,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, LOGO_SIZE, color)
+	_screen.draw_set_transform(Vector2.ZERO)
