@@ -120,7 +120,7 @@ func test_player_state_가_플레이어를_채운다() -> void:
 		Protocol.as_dict(_state.player.get("stats")).get("dexterity")), 14)
 
 
-func test_inventory_가_무게와_골드와_장착을_채운다() -> void:
+func test_inventory_가_무게와_실버와_장착을_채운다() -> void:
 	_send({
 		"type": "inventory",
 		"seq": null,

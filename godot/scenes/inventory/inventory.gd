@@ -7,6 +7,9 @@ extends VBoxContainer
 ## 엔티티로 보내므로 묶음은 표시 규칙이다. 액션의 `target` 은 언제나 개별 uuid 다.
 ##
 ## 순서 번호로 아이템을 지정하지 않는다. 100번대 번호 체계는 사라졌다.
+##
+## 컨테이너가 열리면 왼쪽에 컨테이너, 오른쪽에 내 소지품 열을 둔다. 장착 칸은
+## 그동안 숨긴다. 1280 폭에 세 열을 두면 소지품 목록이 좁아진다. 닫으면 되돌린다.
 
 signal closed()
 signal action_requested(verb: String, target_id: String, params: Dictionary)
@@ -32,6 +35,7 @@ const FILTER_ALL := "all"
 @onready var _give_target: OptionButton = %GiveTarget
 @onready var _equipment: EquipmentPanel = %EquipmentPanel
 @onready var _container: ContainerPanel = %ContainerPanel
+@onready var _equipment_column: Control = %EquipmentColumn
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
@@ -73,6 +77,7 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_equipment.slot_selected.connect(_select_item)
 	_container.bind(_translator)
 	_container.take_requested.connect(_on_take_requested)
+	_container.closed.connect(_on_container_closed)
 
 	apply_texts()
 	_refresh()
@@ -127,7 +132,7 @@ func _refresh_header() -> void:
 		"current": _state.inventory.get("total_weight", 0.0),
 		"max": _state.inventory.get("max_weight", 0.0),
 	})
-	# 골드는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다
+	# 실버는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다
 	var silver: Variant = _state.inventory.get(
 		"silver", _state.player.get("silver", 0))
 	_silver.text = _translator.t(
@@ -292,8 +297,20 @@ func _on_take_requested(item_id: String) -> void:
 
 
 func _on_container_contents(container_id: String, items: Array) -> void:
-	_container.show_contents(container_id, items)
+	var entity: Dictionary = Protocol.as_dict(_state.entities.get(container_id))
+	_container.show_contents(container_id, items, entity.get("name"))
+	_apply_layout()
 	_refresh_detail()
+
+
+func _on_container_closed() -> void:
+	_apply_layout()
+	_refresh_detail()
+
+
+## 컨테이너가 열려 있는 동안만 장착 칸을 숨긴다
+func _apply_layout() -> void:
+	_equipment_column.visible = not _container.is_open()
 
 
 func _on_filter_pressed(filter: String) -> void:
