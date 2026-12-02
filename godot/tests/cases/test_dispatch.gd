@@ -514,3 +514,20 @@ func test_readable_content_는_신호로_전달된다() -> void:
 func test_readable_content_는_계약_타입이다() -> void:
 	# 처리하지 않으면 접속마다 "계약에 없는 type" 경고가 난다
 	assert_true(Protocol.SERVER_TYPES.has(Protocol.READABLE_CONTENT))
+
+
+func test_콘텐츠_매니페스트와_조각은_인증_전에도_신호로_나간다() -> void:
+	assert_false(_state.authenticated)
+	var got: Array[String] = []
+	_dispatcher.content_manifest_received.connect(
+		func(payload: Dictionary) -> void: got.append(Protocol.as_string(payload.get("type"))))
+	_dispatcher.content_chunk_received.connect(
+		func(payload: Dictionary) -> void: got.append(Protocol.as_string(payload.get("bundle"))))
+	var unknown: Array[String] = []
+	_dispatcher.unknown_type_received.connect(func(t: String) -> void: unknown.append(t))
+	_send({"type": "content_manifest", "bundles": []})
+	_send({"type": "content_chunk", "seq": 2, "bundle": "dialogue", "version": "v",
+		"format": 1, "index": 0, "count": 1, "data": ""})
+	assert_eq(got, ["content_manifest", "dialogue"] as Array[String])
+	assert_true(unknown.is_empty())
+	assert_true(Protocol.CLIENT_TYPES.has(Protocol.CONTENT_FETCH))

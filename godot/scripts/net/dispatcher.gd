@@ -22,6 +22,9 @@ signal protocol_error(payload: Dictionary)
 signal gateway_error(reason: String)
 ## seq 를 가진 모든 응답. 액션 송신 측이 대기 항목을 해소하는 데 쓴다.
 signal response_received(seq: int, message_type: String, payload: Dictionary)
+## 콘텐츠 매니페스트와 묶음 조각. 인증 전에도 나간다. 상태 저장소로 가지 않는다.
+signal content_manifest_received(payload: Dictionary)
+signal content_chunk_received(payload: Dictionary)
 ## 계약에 없는 type 을 받았다. 확장 감지용이며 오류가 아니다.
 signal unknown_type_received(message_type: String)
 
@@ -118,6 +121,10 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.apply_event(payload)
 		Protocol.ACTION_REJECTED:
 			action_rejected.emit(payload)
+		Protocol.CONTENT_MANIFEST:
+			content_manifest_received.emit(payload)
+		Protocol.CONTENT_CHUNK:
+			content_chunk_received.emit(payload)
 		Protocol.ERROR:
 			push_warning("프로토콜 오류 %s: %s" % [
 				Protocol.as_string(payload.get("reason_code")),

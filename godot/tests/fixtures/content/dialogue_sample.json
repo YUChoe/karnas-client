@@ -1,0 +1,10 @@
+{
+    "npc.sample_npc.greet.text.1": {
+        "en": "Hello, {player_name}.",
+        "ko": "안녕, {player_name}."
+    },
+    "npc.sample_npc.greet.choice.1": {
+        "en": "Bye.",
+        "ko": "잘 가."
+    }
+}

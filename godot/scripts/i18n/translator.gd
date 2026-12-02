@@ -38,8 +38,13 @@ const PLACEHOLDER_PATTERN := r"\{(\w+)(?::\.(\d)f)?\}"
 const PARAM_STAT := "stat"
 const STAT_KEY_PREFIX := "ui.stat."
 
+## 묶음이 없을 때 그 묶음 키 대신 보일 문장 키(R7.3)
+const BUNDLE_FALLBACK_KEYS := {"dialogue": "ui.content.dialogue_unavailable"}
+
 ## 키 → {locale → 문장}
 var _messages: Dictionary = {}
+## 묶음 이름 → 그 묶음이 더한 키 목록. 교체 때 지운다
+var _bundle_keys: Dictionary = {}
 var _locale := FALLBACK_LOCALE
 var _placeholder := RegEx.create_from_string(PLACEHOLDER_PATTERN)
 
@@ -71,6 +76,7 @@ func key_count() -> int:
 ## 번역 리소스를 읽는다. autoload 는 `_ready` 에서 호출하고 테스트는 직접 부른다.
 func load_translations(directory: String = TRANSLATION_DIR) -> int:
 	_messages = {}
+	_bundle_keys = {}
 
 	var dir := DirAccess.open(directory)
 	if dir == null:
@@ -85,12 +91,47 @@ func load_translations(directory: String = TRANSLATION_DIR) -> int:
 	return _messages.size()
 
 
+## 내려받은 묶음을 실행 파일 번역 위에 합친다. 더한 키 수를 돌려준다.
+##
+## 같은 묶음의 이전 키는 먼저 지운다. 실행 파일에 이미 있는 키는 실행 파일 값을
+## 두고 경고만 남긴다(R8.2).
+func apply_bundle(bundle_name: String, entries: Dictionary) -> int:
+	clear_bundle(bundle_name)
+	var added: Array[String] = []
+	for key: Variant in entries:
+		var key_text := Protocol.as_string(key)
+		if key_text.is_empty():
+			continue
+		if _messages.has(key_text):
+			push_warning("묶음 %s 의 키가 실행 파일 번역과 겹쳐 실행 파일 값을 씁니다: %s"
+				% [bundle_name, key_text])
+			continue
+		_messages[key_text] = Protocol.as_dict(entries[key])
+		added.append(key_text)
+	_bundle_keys[bundle_name] = added
+	return added.size()
+
+
+## 묶음이 더한 키를 모두 지운다. 실행 파일 키는 건드리지 않는다.
+func clear_bundle(bundle_name: String) -> void:
+	for key: String in Protocol.as_array(_bundle_keys.get(bundle_name)):
+		_messages.erase(key)
+	_bundle_keys.erase(bundle_name)
+
+
+func has_bundle(bundle_name: String) -> bool:
+	return _bundle_keys.has(bundle_name)
+
+
 ## 키를 현재 locale 문장으로 바꾼다.
 ##
 ## 키가 없으면 키 문자열을 그대로 돌려준다. 서버가 새 키를 쓰기 시작했는데
 ## 클라이언트가 갱신되지 않은 상황에서 화면이 비지 않게 한다.
 func t(key: String, params: Dictionary = {}) -> String:
 	if not _messages.has(key):
+		var fallback := _bundle_fallback(key)
+		if not fallback.is_empty():
+			return t(fallback)
 		push_warning("번역 키 없음: %s" % key)
 		return key
 
@@ -187,6 +228,16 @@ func resolve_params(params: Dictionary) -> Dictionary:
 		else:
 			out[key] = value
 	return out
+
+
+## 묶음이 없는 동안 그 묶음 키에 보일 대체 문장 키. 해당 없으면 빈 문자열.
+func _bundle_fallback(key: String) -> String:
+	for bundle_name: String in BUNDLE_FALLBACK_KEYS:
+		if _bundle_keys.has(bundle_name):
+			continue
+		if ContentBundle.key_matches(bundle_name, key):
+			return str(BUNDLE_FALLBACK_KEYS[bundle_name])
+	return ""
 
 
 ## 자리표시자를 한 번에 바꾼다. 치환된 값 안의 `{...}` 는 다시 보지 않는다.

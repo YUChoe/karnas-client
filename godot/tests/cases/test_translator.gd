@@ -201,3 +201,42 @@ func test_번역_자리표시자는_문법을_따르고_locale_끼리_같다() -
 			if expected == null:
 				expected = found
 			assert_eq(found, expected, "locale 별 자리표시자가 다름: %s" % key)
+
+
+func test_묶음을_실행_파일_번역_위에_합친다() -> void:
+	var before := _translator.key_count()
+	var added := _translator.apply_bundle("dialogue", {
+		"npc.sample_npc.greet.text.1": {"en": "Hello, {player_name}.", "ko": "안녕, {player_name}."},
+	})
+	assert_eq(added, 1)
+	assert_eq(_translator.key_count(), before + 1)
+	assert_true(_translator.has_bundle("dialogue"))
+	assert_eq(_translator.t("npc.sample_npc.greet.text.1", {"player_name": "Ann"}), "Hello, Ann.")
+
+
+func test_겹치는_키는_실행_파일_값이_이긴다() -> void:
+	var added := _translator.apply_bundle("dialogue", {
+		"ui.login.title": {"en": "Hijacked", "ko": "가로챔"},
+		"npc.sample_npc.x.text.1": {"en": "x", "ko": "엑스"},
+	})
+	assert_eq(added, 1)
+	assert_eq(_translator.t("ui.login.title"), "Sign in")
+	_translator.clear_bundle("dialogue")
+	assert_eq(_translator.t("ui.login.title"), "Sign in", "묶음을 지워도 실행 파일 키는 남는다")
+
+
+func test_교체하면_이전_묶음_키를_지운다() -> void:
+	_translator.apply_bundle("dialogue", {"npc.sample_npc.old.text.1": {"en": "old", "ko": "옛"}})
+	_translator.apply_bundle("dialogue", {"npc.sample_npc.new.text.1": {"en": "new", "ko": "새"}})
+	assert_eq(_translator.t("npc.sample_npc.new.text.1"), "new")
+	# 묶음이 있는 동안 묶음에 없는 키는 키 문자열 그대로다
+	assert_eq(_translator.t("npc.sample_npc.old.text.1"), "npc.sample_npc.old.text.1")
+
+
+func test_대사_묶음이_없으면_대사_키에_대체_문장을_보인다() -> void:
+	assert_eq(_translator.t("npc.sample_npc.greet.text.1"), "(This line could not be loaded.)")
+	assert_true(_translator.set_locale("ko"))
+	assert_eq(_translator.t("npc.sample_npc.greet.text.1"), "(대사를 불러오지 못했습니다.)")
+	# 시스템 문구와 퀘스트 키는 대체 문장 대상이 아니다
+	assert_eq(_translator.t("npc.talk.no_such"), "npc.talk.no_such")
+	assert_eq(_translator.t("quest.no_such.title"), "quest.no_such.title")
