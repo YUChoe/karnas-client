@@ -164,16 +164,23 @@ static func format_value(value: Variant, decimals: int = -1) -> String:
 ##
 ## `stat` 은 서버가 스탯 식별자(`strength`)로 보낸다(EoL 흡수 이벤트·거절).
 ## `ui.stat.<id>` 가 있으면 그 이름으로 바꾼다.
+##
+## 값이 `{"key": ..., "params": ...}` 이면 그 메시지를 문장으로 바꾼다. 클라이언트가
+## 남기는 행동 줄이 방향·지형 이름을 키로 담아 locale 이 바뀌면 다시 번역되게 한다.
 func resolve_params(params: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in params:
 		var value: Variant = params[key]
 		var localised := false
+		var nested := false
 		if value is Dictionary:
 			var candidate: Dictionary = value
 			localised = candidate.has(FALLBACK_LOCALE)
+			nested = candidate.has("key")
 
-		if localised:
+		if nested:
+			out[key] = render(value)
+		elif localised:
 			out[key] = pick(value)
 		elif key == PARAM_STAT and value is String and _messages.has(STAT_KEY_PREFIX + str(value)):
 			out[key] = t(STAT_KEY_PREFIX + str(value))

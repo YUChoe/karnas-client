@@ -53,6 +53,8 @@ var _nav_busy := false
 var _selected_id := ""
 ## 마지막으로 그린 자신의 휴식 여부
 var _self_resting := false
+## 보낸 행동을 로그 줄로 바꾼다
+var _action_log := ActionLog.new()
 
 
 func _ready() -> void:
@@ -88,6 +90,8 @@ func bind(
 	_translator.locale_changed.connect(_on_locale_changed)
 	_sender.request_settled.connect(_on_request_settled)
 	_sender.request_timed_out.connect(_on_request_timed_out)
+	_sender.action_sent.connect(_on_action_sent)
+	_sender.request_rejected.connect(_on_request_rejected)
 
 	_minimap.bind(_translator)
 	_minimap.set_scope(map_scope)
@@ -360,6 +364,7 @@ func _refresh_chat_targets() -> void:
 func _on_room_changed() -> void:
 	# 새 방 정보가 곧 이동 완료 신호다. 성공한 액션에는 seq 가 실려 오지 않는다.
 	_nav_busy = false
+	_log_action(_action_log.on_room_changed(_state.room))
 	_clear_selection()
 	_refresh_room()
 
@@ -445,12 +450,28 @@ func _on_chat_target_missing() -> void:
 	notice_requested.emit("ui.chat.pick_target", {})
 
 
-func _on_request_settled(_seq: int, label: String, _message_type: String) -> void:
+func _on_request_settled(seq: int, label: String, _message_type: String) -> void:
+	_action_log.forget(seq)
 	_release_nav(label)
 
 
-func _on_request_timed_out(_seq: int, label: String) -> void:
+func _on_request_timed_out(seq: int, label: String) -> void:
+	_action_log.forget(seq)
 	_release_nav(label)
+
+
+func _on_action_sent(seq: int, verb: String, target: String, params: Dictionary) -> void:
+	_log_action(_action_log.on_sent(seq, verb, target, params, _state))
+
+
+func _on_request_rejected(seq: int, payload: Dictionary) -> void:
+	_log_action(_action_log.on_rejected(seq, payload))
+
+
+## 내가 한 행동과 그 거절을 "전체" 탭에 남긴다.
+func _log_action(message: Dictionary) -> void:
+	if not message.is_empty():
+		_log.add_event({"category": ActionLog.CHANNEL, "message": message})
 
 
 ## 거절이나 무응답으로 끝난 이동은 버튼을 되살린다.
