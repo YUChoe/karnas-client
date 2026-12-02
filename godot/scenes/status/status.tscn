@@ -107,6 +107,12 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Change display name"
 
+[node name="RenameNote" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
 [node name="StatusNotice" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 2

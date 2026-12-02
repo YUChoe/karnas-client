@@ -61,7 +61,7 @@
     },
     "ui.login.username": {
         "en": "Username",
-        "ko": "사용자명"
+        "ko": "아이디"
     },
     "ui.login.password": {
         "en": "Password",
@@ -77,7 +77,7 @@
     },
     "ui.login.need_both": {
         "en": "Enter both a username and a password.",
-        "ko": "사용자명과 비밀번호를 모두 입력하십시오."
+        "ko": "아이디와 비밀번호를 모두 입력하십시오."
     },
     "ui.login.signing_in": {
         "en": "Signing in…",
@@ -93,7 +93,7 @@
     },
     "ui.login.rejected.INVALID_CREDENTIALS": {
         "en": "The username or password is incorrect.",
-        "ko": "사용자명 또는 비밀번호가 올바르지 않습니다."
+        "ko": "아이디 또는 비밀번호가 올바르지 않습니다."
     },
     "ui.login.rejected.ALREADY_LOGGED_IN": {
         "en": "That account is already signed in elsewhere.",
@@ -123,9 +123,13 @@
         "en": "Email (optional)",
         "ko": "이메일 (선택)"
     },
-    "ui.register.hint": {
-        "en": "3 to 20 characters. Letters, digits and underscores only. Password at least 8 characters.",
-        "ko": "3~20자. 영문, 숫자, 밑줄만 씁니다. 비밀번호는 8자 이상입니다."
+    "ui.register.username_rule": {
+        "en": "{min} to {max} characters: English letters, digits and underscores, starting with a letter.",
+        "ko": "{min}~{max}자. 영문, 숫자, 밑줄을 쓰고 영문으로 시작합니다."
+    },
+    "ui.register.password_rule": {
+        "en": "At least {min} characters.",
+        "ko": "{min}자 이상입니다."
     },
     "ui.register.submit": {
         "en": "Create account",
@@ -149,23 +153,7 @@
     },
     "ui.register.need_required": {
         "en": "Enter both a username and a password.",
-        "ko": "사용자명과 비밀번호를 모두 입력하십시오."
-    },
-    "ui.register.username_length": {
-        "en": "The username must be 3 to 20 characters.",
-        "ko": "사용자명은 3~20자여야 합니다."
-    },
-    "ui.register.username_charset": {
-        "en": "The username may contain only letters, digits and underscores.",
-        "ko": "사용자명에는 영문, 숫자, 밑줄만 쓸 수 있습니다."
-    },
-    "ui.register.password_length": {
-        "en": "The password must be at least 8 characters.",
-        "ko": "비밀번호는 8자 이상이어야 합니다."
-    },
-    "ui.register.password_bytes": {
-        "en": "The password is too long.",
-        "ko": "비밀번호가 너무 깁니다."
+        "ko": "아이디와 비밀번호를 모두 입력하십시오."
     },
     "ui.register.password_mismatch": {
         "en": "The two passwords do not match.",
@@ -177,7 +165,7 @@
     },
     "ui.register.rejected.USERNAME_TAKEN": {
         "en": "That username is already taken.",
-        "ko": "이미 사용 중인 사용자명입니다."
+        "ko": "이미 사용 중인 아이디입니다."
     },
     "ui.register.rejected.VALIDATION_FAILED": {
         "en": "The server rejected those details.",
@@ -782,6 +770,10 @@
     "ui.status.rename_placeholder": {
         "en": "New name",
         "ko": "새 이름"
+    },
+    "ui.status.rename_rule": {
+        "en": "{min} to {max} characters: Korean letters, English letters and digits, no spaces.",
+        "ko": "{min}~{max}자. 한글, 영문, 숫자를 띄어 쓰지 않고 씁니다."
     },
     "ui.stat.strength": {
         "en": "Strength",
