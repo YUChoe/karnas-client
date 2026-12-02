@@ -98,6 +98,11 @@ func forget(seq: int) -> void:
 	_moves.erase(seq)
 
 
+## 도착을 기다리던 이동을 모두 버린다. 걷다 멈춰 방이 바뀌지 않을 때 쓴다.
+func forget_moves() -> void:
+	_moves.clear()
+
+
 ## 동사와 대상으로 행동 줄을 만든다. 남기지 않는 동사면 빈 dict 다.
 static func line_for(
 	verb: String, target: String, params: Dictionary, state: GameStateStore

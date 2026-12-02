@@ -26,6 +26,8 @@ signal entity_left(entity: Dictionary)
 ## 방 안에서 걸음을 옮겼다(`entity_move`). 칸은 이미 반영됐다. moves 는
 ## {entity_id, from: Vector2i, to: Vector2i, ticks} 배열이다
 signal entities_moved(moves: Array, tick_ms: int)
+## 서버가 내 칸을 걸음 밖에서 정했다(경로 포기·강제 이동, `entity_update.changes.cell`)
+signal self_cell_reset()
 signal inventory_changed()
 signal combat_changed()
 signal dialogue_changed()
@@ -210,6 +212,7 @@ func apply_entity_update(payload: Dictionary) -> void:
 		if changes_in.has("cell"):
 			self_cell = IsoGrid.parse_cell(changes_in.get("cell"))
 			player_changed.emit()
+			self_cell_reset.emit()
 		return
 	if not entities.has(id):
 		resync_required.emit("entity_update 대상 %s 가 사본에 없습니다" % id)
