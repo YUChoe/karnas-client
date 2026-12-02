@@ -18,8 +18,8 @@ write_windows_readme() {
   local target_ko target_en
   case "$channel" in
     windows-dev)
-      target_ko="개발 빌드입니다. 운영 서버(wss://mud.noizze.net/ws)에서 e2e 시험을 하는 버전입니다. 로그는 %APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log 에 남습니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 붙으려면 --profile=dev 를 줍니다."
-      target_en="Development build for end-to-end testing on the live server (wss://mud.noizze.net/ws). Logs are written to %APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log. Pass --profile=dev to connect to a dev server on this PC (ws://localhost:3000/ws)."
+      target_ko="개발 빌드입니다. 운영 서버(wss://mud.noizze.net/ws)에서 e2e 시험을 하는 버전입니다. 로그는 %APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log 에 남습니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 붙으려면 --profile=dev 를 줍니다."
+      target_en="Development build for end-to-end testing on the live server (wss://mud.noizze.net/ws). Logs are written to %APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log. Pass --profile=dev to connect to a dev server on this PC (ws://localhost:3000/ws)."
       ;;
     *)
       target_ko="운영 서버(wss://mud.noizze.net/ws)에 접속합니다."
