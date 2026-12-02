@@ -100,6 +100,8 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.apply_entity_enter(payload)
 		Protocol.ENTITY_LEAVE:
 			state.apply_entity_leave(payload)
+		Protocol.ENTITY_MOVE:
+			state.apply_entity_move(payload)
 		Protocol.ENTITY_UPDATE:
 			state.apply_entity_update(payload)
 		Protocol.PLAYER_STATE:

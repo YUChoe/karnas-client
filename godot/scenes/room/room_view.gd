@@ -1,33 +1,30 @@
 class_name RoomView
 extends Control
 
-## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 읽기 전용 1단계).
-##
-## `GameState` 만 읽는 표시 계층이다. 선택은 탐험 화면이 갖고 이 화면은 선택된
-## id 를 받아 발밑 고리로 보인다. 엔티티를 누르면 목록 버튼을 누른 것과 같은
-## 신호를 낸다. 동사는 목록과 같은 팝오버·`ActionSender` 경로를 쓴다.
-##
-## 칸 이동(`move_to`)은 서버 2단계 몫이라 빈 칸을 눌러도 아무것도 보내지 않는다.
-## 출구 칸과 통로 칸은 지금의 `move`·`enter` 로 보낸다.
-##
-## 방은 고정 배율로 그리고 영역보다 크면 마우스·터치로 끌어 옮긴다. 누른 채
-## `DRAG_THRESHOLD` 보다 적게 움직이고 떼면 누르기, 그보다 많이 움직이면 끌기다.
-## 방이 바뀌거나 내 칸이 바뀌어 영역 밖에 있으면 내 칸이 가운데 오게 다시 맞춘다.
-##
-## 서버가 `room_cells` 를 알리지 않았거나 레이아웃을 읽을 수 없으면 숨는다.
-## 그때 탐험 화면은 지금의 목록형 구성 그대로다.
+## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 2.12). `GameState` 만 읽는 표시 계층이다.
+## 엔티티를 누르면 목록 버튼과 같은 선택 신호를, 빈 칸은 `move_to`, 출구·통로 칸은
+## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은
+## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 영역보다 크면
+## 끌어 옮긴다(`DRAG_THRESHOLD` 미만 움직임은 누르기). 방이 바뀌거나 내 칸이 영역
+## 밖으로 바뀌면 내 칸을 가운데로 맞춘다. `room_cells` 나 레이아웃이 없으면 숨는다.
 
 signal entity_selected(entity_id: String)
 signal exit_requested(direction: String)
 signal passage_requested()
+## 빈 칸 목표를 보냈다. sender 가 있으면 `move_to` 는 이 화면이 보낸다
+signal cell_requested(cell: Vector2i)
+## 알림 줄에 띄울 문구
+signal notice_requested(key: String, params: Dictionary)
 
 ## 그림보다 넓게 잡는 누름 영역(화면 px, design 9.3)
 const HIT_PAD := 12.0
-const LABEL_WIDTH := 160.0
 ## 이만큼(px) 움직이기 전에 떼면 누르기로 본다. 터치의 손 떨림을 넘는 값
 const DRAG_THRESHOLD := 12.0
 ## 내 칸이 영역 가장자리에서 이만큼 안쪽에 없으면 다시 맞춘다
 const SELF_MARGIN := 32.0
+## 갈 수 없는 칸 표시가 남는 시간(초)
+const REFUSED_SECONDS := 0.8
+const NOTICE_UNREACHABLE := "ui.room.cell_unreachable"
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
@@ -52,17 +49,50 @@ var _pressing := false
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _press_offset := Vector2.ZERO
+var _sender: ActionSender = null
+var _walker := RoomWalker.new()
+var _walks := WalkAnimator.new()
+## 갈 수 없다고 표시 중인 칸과 남은 시간
+var _refused_cell := Vector2i(-1, -1)
+var _refused_left := 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	resized.connect(_on_resized)
+	set_process(false)
 
 
-func bind(state: GameStateStore, translator: TranslatorService) -> void:
+## sender 가 있으면 `move_to` 를 직접 보내고 그 거절을 받는다.
+func bind(
+	state: GameStateStore, translator: TranslatorService, sender: ActionSender = null
+) -> void:
 	_state = state
 	_translator = translator
+	_sender = sender
+	_state.entities_moved.connect(_on_entities_moved)
+	_walker.requested.connect(_on_walker_requested)
+	if _sender != null:
+		_sender.request_rejected.connect(_on_request_rejected)
+
+
+## 목표 등록 요청기. 테스트가 시각을 바꾼다.
+func walker() -> RoomWalker:
+	return _walker
+
+
+## 걸음 보간을 진행한다. `_process` 가 부르고 테스트가 직접 부른다.
+func advance(delta: float) -> void:
+	_walks.advance(delta)
+	_walker.tick()
+	_refused_left = maxf(0.0, _refused_left - delta)
+	queue_redraw()
+	set_process(_walks.is_active() or _walker.has_pending() or _refused_left > 0.0)
+
+
+func is_walking(entity_id: String) -> bool:
+	return _walks.is_walking(entity_id)
 
 
 ## 이 상태로 아이소 화면을 그릴 수 있는가.
@@ -85,6 +115,9 @@ func show_room() -> void:
 	_hover_id = ""
 	_needs_centre = true
 	_last_self = null
+	_walks.clear()
+	_walker.clear()
+	_refused_left = 0.0
 	refresh_entities()
 
 
@@ -114,8 +147,83 @@ func refresh_entities() -> void:
 	if self_cell is Vector2i and not me.is_empty():
 		_actors.append(_actor(me, self_cell, EntityGroups.PLAYERS, 0))
 
-	_actors.sort_custom(_draws_before)
+	_actors.sort_custom(RoomPainter.draws_before)
+	# 서버 칸과 어긋난 걸음은 스냅한다(entity_update·room_info)
+	var cells: Dictionary = {}
+	for actor: Dictionary in _actors:
+		cells[Protocol.as_string(actor.get("id"))] = actor.get("cell")
+	_walks.keep_matching(cells)
+	_walker.arrive(self_cell)
 	_follow_self()
+	queue_redraw()
+
+
+## 엔티티가 지금 그려지는 발 위치(로컬). 걷는 중이면 보간한 자리다.
+func _foot(actor: Dictionary) -> Vector2:
+	var cell: Vector2i = actor.get("cell")
+	if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
+		return RoomPainter.object_foot(cell, Protocol.as_int(actor.get("stack")))
+	return _walks.position_of(Protocol.as_string(actor.get("id")), IsoGrid.cell_to_local(cell))
+
+
+func _on_entities_moved(moves: Array, tick_ms: int) -> void:
+	if _layout == null:
+		return
+	for value: Variant in moves:
+		var move := Protocol.as_dict(value)
+		var to: Vector2i = move.get("to")
+		var from: Variant = move.get("from")
+		var start := IsoGrid.cell_to_local(from if from is Vector2i else to)
+		var seconds := tick_ms * Protocol.as_int(move.get("ticks"), 1) / 1000.0
+		_walks.start(Protocol.as_string(move.get("entity_id")), start, to, seconds)
+	refresh_entities()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	advance(delta)
+
+
+## 방향키·WASD 는 이웃 칸 `move_to` 다. 문자 입력 칸에 초점이 있으면 무시한다.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var me := _self_actor()
+	var step := RoomWalker.step_for(event)
+	if _layout == null or me.is_empty() or step == Vector2i.ZERO 			or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	var cell: Vector2i = me.get("cell")
+	var target: Vector2i = cell + step
+	if _layout.is_blocked(target):
+		refuse(target)
+	elif IsoGrid.in_bounds(target):
+		_walker.request(target)
+	set_process(true)
+	get_viewport().set_input_as_handled()
+
+
+func _on_walker_requested(cell: Vector2i) -> void:
+	cell_requested.emit(cell)
+	if _sender != null:
+		_sender.send_action(RoomWalker.VERB_MOVE_TO, "", {"cell": [cell.x, cell.y]})
+
+
+## 서버가 그 칸으로 갈 수 없다고 했다(막힘·닿을 수 없음). 그 밖의 거절은 공통 안내가 맡는다.
+func _on_request_rejected(_seq: int, payload: Dictionary) -> void:
+	if Protocol.as_string(payload.get("verb")) != RoomWalker.VERB_MOVE_TO:
+		return
+	if Protocol.as_string(payload.get("reason_code")) == Protocol.NOT_APPLICABLE:
+		var goal: Variant = _walker.destination
+		refuse(goal if goal is Vector2i else Vector2i(-1, -1))
+	else:
+		_walker.reject()
+
+
+## 갈 수 없는 칸을 잠깐 표시하고 안내한다. 목표와 선을 지운다.
+func refuse(cell: Vector2i) -> void:
+	_walker.reject()
+	_refused_cell = cell
+	_refused_left = REFUSED_SECONDS
+	notice_requested.emit(NOTICE_UNREACHABLE, {})
+	set_process(true)
 	queue_redraw()
 
 
@@ -132,10 +240,6 @@ func actor_ids() -> Array[String]:
 	for actor: Dictionary in _actors:
 		ids.append(Protocol.as_string(actor.get("id")))
 	return ids
-
-
-func current_layout() -> RoomLayout:
-	return _layout
 
 
 ## 엔티티 칸 또는 바닥 칸의 화면 좌표(이 컨트롤 기준). 테스트와 캡처가 쓴다.
@@ -187,21 +291,6 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 	}
 
 
-## 뒤(화면 위)에서 앞으로. 같은 칸이면 물건을 먼저, 쌓인 물건은 아래부터.
-static func _draws_before(a: Dictionary, b: Dictionary) -> bool:
-	var a_cell: Vector2i = a.get("cell")
-	var b_cell: Vector2i = b.get("cell")
-	var a_depth := IsoGrid.depth(a_cell)
-	var b_depth := IsoGrid.depth(b_cell)
-	if a_depth != b_depth:
-		return a_depth < b_depth
-	var a_object := Protocol.as_string(a.get("zone")) == EntityGroups.OBJECTS
-	var b_object := Protocol.as_string(b.get("zone")) == EntityGroups.OBJECTS
-	if a_object != b_object:
-		return a_object
-	return Protocol.as_int(a.get("stack")) < Protocol.as_int(b.get("stack"))
-
-
 func _view_transform() -> Transform2D:
 	return IsoCamera.transform(_offset)
 
@@ -212,19 +301,53 @@ func _draw() -> void:
 	_xform = _view_transform()
 	draw_set_transform_matrix(_xform)
 	RoomPainter.draw_floor(self, _layout, _night, _hover_cell)
+	if _refused_left > 0.0 and IsoGrid.in_bounds(_refused_cell):
+		RoomPainter.draw_refused(self, _refused_cell, _refused_left / REFUSED_SECONDS)
+	_draw_path()
 	RoomPainter.draw_back_walls(self, _layout)
 
 	for actor: Dictionary in _actors:
-		var cell: Vector2i = actor.get("cell")
 		if Protocol.as_bool(actor.get("is_me")):
-			RoomPainter.draw_ring(self, cell, RoomPainter.SELF_RING)
+			RoomPainter.draw_ring(self, _foot(actor), RoomPainter.SELF_RING)
 		if Protocol.as_string(actor.get("id")) == _selected_id:
-			RoomPainter.draw_ring(self, cell, RoomPainter.SELECT_RING)
+			RoomPainter.draw_ring(self, _foot(actor), RoomPainter.SELECT_RING)
 
 	_draw_sprites()
 	RoomPainter.draw_front_walls(self, _layout)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	_draw_labels()
+	RoomLabels.draw(self, _label_items(), _xform)
+
+
+## 내 자리에서 목표 칸까지 미리보기 선. 실제 경로는 서버가 정한다.
+func _draw_path() -> void:
+	var goal: Variant = _walker.destination
+	if not (goal is Vector2i):
+		return
+	var me := _self_actor()
+	var points := PackedVector2Array()
+	if not me.is_empty():
+		var start: Vector2i = me.get("cell")
+		points.append(_foot(me))
+		for cell: Vector2i in RoomWalker.find_path(_layout, start, goal, _occupied()):
+			points.append(IsoGrid.cell_to_local(cell))
+	RoomPainter.draw_path(self, points, goal)
+
+
+## 다른 이동 주체가 선 칸. 물건은 막지 않는다.
+func _occupied() -> Dictionary:
+	var cells: Dictionary = {}
+	for actor: Dictionary in _actors:
+		var zone := Protocol.as_string(actor.get("zone"))
+		if zone != EntityGroups.OBJECTS and not Protocol.as_bool(actor.get("is_me")):
+			cells[actor.get("cell")] = true
+	return cells
+
+
+func _self_actor() -> Dictionary:
+	for actor: Dictionary in _actors:
+		if Protocol.as_bool(actor.get("is_me")):
+			return actor
+	return {}
 
 
 ## 장식물과 엔티티를 깊이 순서로 섞어 그린다.
@@ -234,7 +357,7 @@ func _draw_sprites() -> void:
 		items.append({"prop": prop, "cell": prop.get("cell"), "zone": "", "stack": 0})
 	for actor: Dictionary in _actors:
 		items.append(actor)
-	items.sort_custom(_draws_before)
+	items.sort_custom(RoomPainter.draws_before)
 
 	for item: Dictionary in items:
 		var cell: Vector2i = item.get("cell")
@@ -243,48 +366,32 @@ func _draw_sprites() -> void:
 		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
 			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")))
 		else:
-			RoomPainter.draw_actor(self, cell,
+			var id := Protocol.as_string(item.get("id"))
+			RoomPainter.draw_actor(self, _foot(item),
 				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")),
 					Protocol.as_bool(item.get("is_me"))),
-				Protocol.as_bool(item.get("resting")))
+				Protocol.as_bool(item.get("resting")), _walks.bob_of(id))
 
 
-## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만. 화면 배율과 무관한 글자 크기다.
-func _draw_labels() -> void:
-	var font := get_theme_font("font", "Label")
-	var font_size := maxi(11, get_theme_font_size("font_size", "Label") - 4)
-	var line := font.get_height(font_size)
-	var taken: Array[Rect2] = []
-	# 앞(아래)에 있는 엔티티부터 자리를 잡고, 겹치면 한 줄씩 올린다
+## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.
+func _label_items() -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
 	for i: int in range(_actors.size() - 1, -1, -1):
 		var actor := _actors[i]
 		var id := Protocol.as_string(actor.get("id"))
 		var is_object := Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS
 		if is_object and id != _hover_id and id != _selected_id:
 			continue
-		var text := Protocol.as_string(actor.get("name"))
-		if text.is_empty():
-			continue
-		var cell: Vector2i = actor.get("cell")
 		var height := RoomPainter.OBJECT_SIZE.y + 4.0 if is_object else RoomPainter.ACTOR_HEIGHT
-		var anchor := _xform * (IsoGrid.cell_to_local(cell) - Vector2(0, height))
-		var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-		var box := Rect2(anchor - Vector2(text_width * 0.5, line), Vector2(text_width, line))
-		for _try: int in range(3):
-			if not taken.any(func(other: Rect2) -> bool: return other.intersects(box)):
-				break
-			box.position.y -= line
-		taken.append(box)
-		var origin := Vector2(anchor.x - LABEL_WIDTH * 0.5, box.end.y - 2.0)
-		var colour := RoomPainter.SELECT_RING if id == _selected_id else Color.WHITE
-		draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
-			LABEL_WIDTH, font_size, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
-			LABEL_WIDTH, font_size, colour)
+		items.append({
+			"text": Protocol.as_string(actor.get("name")),
+			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),
+			"selected": id == _selected_id,
+		})
+	return items
 
 
-## 누르고 떼면 누르기, 누른 채 `DRAG_THRESHOLD` 넘게 움직이면 끌기다.
-## 터치는 마우스 에뮬레이션으로 같은 길을 탄다.
+## 누르고 떼면 누르기, 누른 채 `DRAG_THRESHOLD` 넘게 움직이면 끌기다(터치도 같다).
 func _gui_input(event: InputEvent) -> void:
 	if _layout == null:
 		return
@@ -330,21 +437,32 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
-## 누른 자리. 엔티티를 먼저 보고, 없으면 출구·통로 칸을 본다.
+## 누른 자리. 엔티티를 먼저 보고, 없으면 출구·통로 칸, 그다음 빈 칸이다.
+## 걷는 중에 자신을 누르면 그 자리에 선다(자기 칸 `move_to` 는 정지).
 func _press(point: Vector2) -> void:
 	var hit := entity_at(point)
+	var me := _self_actor()
 	if not hit.is_empty():
-		if hit != Protocol.as_string(EntityGroups.self_entity(_state.player).get("id")):
+		if me.is_empty() or hit != Protocol.as_string(me.get("id")):
 			entity_selected.emit(hit)
+		elif _walker.destination != null:
+			_walker.request(me.get("cell"))
 		return
 	var cell := IsoGrid.local_to_cell(_view_transform().affine_inverse() * point)
 	if not IsoGrid.in_bounds(cell):
 		return
 	var direction := _layout.exit_at(cell)
 	if not direction.is_empty():
+		_walker.destination = cell
 		exit_requested.emit(direction)
 	elif _layout.is_passage(cell):
 		passage_requested.emit()
+	elif _layout.is_blocked(cell):
+		refuse(cell)
+	elif not me.is_empty():
+		_walker.request(cell)
+	set_process(true)
+	queue_redraw()
 
 
 ## 화면 점에 있는 엔티티 id. 앞에 그린 것부터 본다. 없으면 빈 문자열.
@@ -354,8 +472,7 @@ func entity_at(point: Vector2) -> String:
 	var local := xform.affine_inverse() * point
 	for i: int in range(_actors.size() - 1, -1, -1):
 		var actor := _actors[i]
-		var cell: Vector2i = actor.get("cell")
-		var foot := IsoGrid.cell_to_local(cell)
+		var foot := _foot(actor)
 		var box := Rect2(foot - Vector2(RoomPainter.BODY_SIZE.x * 0.5, RoomPainter.ACTOR_HEIGHT),
 			Vector2(RoomPainter.BODY_SIZE.x, RoomPainter.ACTOR_HEIGHT))
 		if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
@@ -370,7 +487,7 @@ func _update_hover(point: Vector2) -> void:
 	var hover_id := entity_at(point)
 	var cell := IsoGrid.local_to_cell(_view_transform().affine_inverse() * point)
 	var clickable := not hover_id.is_empty() or (IsoGrid.in_bounds(cell)
-		and (not _layout.exit_at(cell).is_empty() or _layout.is_passage(cell)))
+		and not _layout.is_blocked(cell))
 	mouse_default_cursor_shape = (Control.CURSOR_POINTING_HAND if clickable
 		else Control.CURSOR_ARROW)
 	if hover_id == _hover_id and cell == _hover_cell:

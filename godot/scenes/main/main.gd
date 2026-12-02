@@ -116,7 +116,8 @@ func bind(
 
 	for zone: EntityZone in [_creatures, _objects]:
 		zone.entity_selected.connect(_on_entity_selected)
-	_room_view.bind(_state, _translator)
+	_room_view.bind(_state, _translator, _sender)
+	_room_view.notice_requested.connect(notice_requested.emit)
 	_room_view.entity_selected.connect(_on_entity_selected)
 	_room_view.exit_requested.connect(
 		func(direction: String) -> void: _send_move(VERB_MOVE, {"direction": direction}))
@@ -417,7 +418,9 @@ func _send_move(verb: String, params: Dictionary) -> void:
 		return
 	_nav_busy = true
 	_refresh_exits()
-	_wipe.cover()
+	# 아이소에서는 출구 칸까지 걸어간다(2단계 서버). 방이 바뀔 때 덮는다
+	if not _room_view.visible:
+		_wipe.cover()
 	_wipe.track(_sender.send_action(verb, "", params))
 
 

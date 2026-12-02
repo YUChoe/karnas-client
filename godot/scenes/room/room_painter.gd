@@ -30,6 +30,8 @@ const SHADOW := Color(0, 0, 0, 0.35)
 const SELECT_RING := Color("fff176")
 const SELF_RING := Color("f2c14e")
 const HOVER := Color(1, 1, 1, 0.45)
+const PATH := Color(0.95, 0.85, 0.45, 0.8)
+const REFUSED := Color("ef5350")
 
 ## 묶음 → 몸통 색
 const ZONE_COLOURS := {
@@ -126,17 +128,17 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 
 
 ## 발밑 고리. 선택이면 노란색, 자신이면 금색.
-static func draw_ring(canvas: CanvasItem, cell: Vector2i, colour: Color) -> void:
-	var foot := IsoGrid.cell_to_local(cell)
+static func draw_ring(canvas: CanvasItem, foot: Vector2, colour: Color) -> void:
 	canvas.draw_polyline(_closed(ellipse(foot, 30.0, 14.0)), colour, 3.0, true)
 
 
 ## 사람 모양 자리표시자. 쉬는 중이면 몸통을 낮춘다.
+## lift: 걷는 동안 몸이 뜨는 높이. 그림자는 바닥에 남는다.
 static func draw_actor(
-	canvas: CanvasItem, cell: Vector2i, colour: Color, resting: bool
+	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, lift: float = 0.0
 ) -> void:
-	var foot := IsoGrid.cell_to_local(cell)
 	canvas.draw_colored_polygon(ellipse(foot, 18.0, 7.0), SHADOW)
+	foot.y -= lift
 	var body := BODY_SIZE
 	if resting:
 		body.y = 18.0
@@ -150,12 +152,48 @@ static func draw_actor(
 
 ## 바닥 물건. 같은 칸에 여럿이면 조금씩 비켜 쌓는다.
 static func draw_object(canvas: CanvasItem, cell: Vector2i, index: int) -> void:
-	var foot := IsoGrid.cell_to_local(cell) + Vector2(index * 6.0, -index * 5.0)
+	var foot := object_foot(cell, index)
 	var colour: Color = ZONE_COLOURS[EntityGroups.OBJECTS]
 	var rect := Rect2(foot + Vector2(-OBJECT_SIZE.x * 0.5, -OBJECT_SIZE.y), OBJECT_SIZE)
 	canvas.draw_rect(rect, colour)
 	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 4)), colour.darkened(0.3))
 	canvas.draw_rect(rect, OUTLINE, false, 1.0)
+
+
+static func object_foot(cell: Vector2i, index: int) -> Vector2:
+	return IsoGrid.cell_to_local(cell) + Vector2(index * 6.0, -index * 5.0)
+
+
+## 걸어갈 미리보기 선과 목표 칸 표시.
+static func draw_path(canvas: CanvasItem, points: PackedVector2Array, goal: Vector2i) -> void:
+	if points.size() >= 2:
+		canvas.draw_polyline(points, PATH, 3.0, true)
+	canvas.draw_polyline(_closed(IsoGrid.diamond(goal)), PATH, 2.0, true)
+	canvas.draw_circle(IsoGrid.cell_to_local(goal), 5.0, PATH)
+
+
+## 갈 수 없는 칸 표시. 잠깐 보였다가 흐려진다(alpha 1 → 0).
+static func draw_refused(canvas: CanvasItem, cell: Vector2i, alpha: float) -> void:
+	var colour := Color(REFUSED, alpha)
+	var centre := IsoGrid.cell_to_local(cell)
+	canvas.draw_polyline(_closed(IsoGrid.diamond(cell)), colour, 3.0, true)
+	canvas.draw_line(centre + Vector2(-12, -6), centre + Vector2(12, 6), colour, 3.0)
+	canvas.draw_line(centre + Vector2(-12, 6), centre + Vector2(12, -6), colour, 3.0)
+
+
+## 뒤(화면 위)에서 앞으로. 같은 칸이면 물건을 먼저, 쌓인 물건은 아래부터.
+static func draws_before(a: Dictionary, b: Dictionary) -> bool:
+	var a_cell: Vector2i = a.get("cell")
+	var b_cell: Vector2i = b.get("cell")
+	var a_depth := IsoGrid.depth(a_cell)
+	var b_depth := IsoGrid.depth(b_cell)
+	if a_depth != b_depth:
+		return a_depth < b_depth
+	var a_object := Protocol.as_string(a.get("zone")) == EntityGroups.OBJECTS
+	var b_object := Protocol.as_string(b.get("zone")) == EntityGroups.OBJECTS
+	if a_object != b_object:
+		return a_object
+	return Protocol.as_int(a.get("stack")) < Protocol.as_int(b.get("stack"))
 
 
 static func zone_colour(zone: String, is_me: bool) -> Color:

@@ -47,6 +47,8 @@ const ROOM_INFO := "room_info"
 const ENTITY_ENTER := "entity_enter"
 const ENTITY_LEAVE := "entity_leave"
 const ENTITY_UPDATE := "entity_update"
+## 아이소 2단계. 서버 이동 틱마다 방당 한 건의 걸음 묶음
+const ENTITY_MOVE := "entity_move"
 const PLAYER_STATE := "player_state"
 const INVENTORY := "inventory"
 const CONTAINER_CONTENTS := "container_contents"
@@ -63,7 +65,7 @@ const CONTENT_CHUNK := "content_chunk"
 
 const SERVER_TYPES: Array[String] = [
 	WELCOME, REGISTER_RESULT, LOGIN_RESULT, LOGOUT_RESULT, PONG,
-	ROOM_INFO, ENTITY_ENTER, ENTITY_LEAVE, ENTITY_UPDATE,
+	ROOM_INFO, ENTITY_ENTER, ENTITY_LEAVE, ENTITY_UPDATE, ENTITY_MOVE,
 	PLAYER_STATE, INVENTORY, CONTAINER_CONTENTS, READABLE_CONTENT,
 	COMBAT_STATE,
 	DIALOGUE, WHO_RESULT, CHAT, EVENT,
