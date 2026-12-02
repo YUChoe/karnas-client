@@ -65,8 +65,9 @@ bash scripts/godot-build.sh --pack-only                          # 템플릿 없
 (`--dev`, `--web`, `--debug`, `--pack-only`, 인자 없음)도 로컬 빌드로 그대로 동작합니다.
 
 개발 빌드(`windows-dev`)는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
-자신을 개발 빌드로 알고 `ws://localhost:3000` 을 봅니다. 콘솔 창이 함께 뜨고 디버그로
-내보내므로 오류 위치가 자세합니다.
+자신을 개발 빌드로 압니다. 서비스 오픈 전에는 운영 서버가 개발 서버이고 이 빌드는 그곳에서
+e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. 로컬 개발 서버에 붙으려면
+`--profile=dev` 를 줍니다. 콘솔 창이 함께 뜨고 디버그로 내보내므로 오류 위치가 자세합니다.
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
 관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
@@ -81,19 +82,21 @@ bash scripts/godot-build.sh --pack-only                          # 템플릿 없
 
 | 프로파일 | 주소 | 기본으로 쓰이는 때 |
 |---|---|---|
-| `dev` | `ws://localhost:3000/ws` | 편집기 실행과 개발 빌드 |
-| `production` | `wss://mud.noizze.net/ws` | 상용 빌드와 웹 빌드 |
+| `dev` | `ws://localhost:3000/ws` | 편집기 실행 |
+| `production` | `wss://mud.noizze.net/ws` | 개발 빌드, 상용 빌드, 웹 빌드 |
 | `custom` | `host`·`port`·`secure` 를 파일에서 읽는다 | 그 밖의 대상 |
 
-우선순위는 명령줄 > `client.cfg` > 위 기본값입니다.
+우선순위는 명령줄 > `client.cfg` > 위 기본값입니다. `client.cfg` 는 그것을 쓴 빌드와
+지금 빌드의 종류(`flavour`: 편집기 `dev`, 개발 빌드 `devbuild`, 상용 `production`, 웹 `web`)가
+같을 때만 따릅니다. 명령줄로 고른 프로파일은 그 실행에만 쓰고 저장하지 않습니다.
 
 ```bash
 "build/windows/Echoes of the Fallen Age.exe" --profile=dev
 godot --path godot -- --profile=production
 ```
 
-편집기로 한 번 돌린 기계에는 `profile="dev"` 가 적힌 `client.cfg` 가 남습니다.
-상용 빌드를 확인할 때는 그 파일을 지우거나 `--profile=production` 을 붙이십시오.
+편집기로 한 번 돌린 기계에는 `profile="dev"` 가 적힌 `client.cfg` 가 남지만 종류가 달라
+개발 빌드와 상용 빌드는 따르지 않습니다.
 Windows 에서 그 파일은 `%APPDATA%/Godot/app_userdata/Echoes of the Fallen
 Age/client.cfg` 입니다.
 

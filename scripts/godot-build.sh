@@ -7,11 +7,13 @@
 #
 #   플랫폼   채널     프리셋                 폴더                 접속 대상
 #   windows  stable   Windows Desktop        build/windows/       wss://mud.noizze.net/ws
-#   windows  dev      Windows Desktop Dev    build/windows-dev/   ws://localhost:3000/ws
+#   windows  dev      Windows Desktop Dev    build/windows-dev/   wss://mud.noizze.net/ws
 #   web      (web)    Web                    build/web/           wss://mud.noizze.net/ws
 #
 # 개발 프리셋은 `custom_features` 가 `devbuild` 라 클라이언트가 자신을 개발
-# 빌드로 알고 localhost 를 본다. 콘솔 창이 함께 뜨고 디버그로 내보낸다.
+# 빌드로 안다. 서비스 오픈 전에는 운영 서버에서 e2e 시험을 하므로 상용 대상을
+# 보고, `--profile=dev` 를 주면 localhost 를 본다. 콘솔 창이 함께 뜨고 디버그로
+# 내보낸다.
 #
 # 내보내기 직전에 godot/build_info.cfg 를 써서 클라이언트가 자기 버전과 채널을
 # 알게 하고, 끝나면 지운다. 산출물 폴더에는 version.json 을 둔다. Windows 는
@@ -197,11 +199,7 @@ echo "Godot: $engine ($GODOT_BIN)"
 echo "프리셋: $PRESET ($mode)"
 echo "채널: $channel"
 echo "버전: $client_version"
-if [ "$channel" = "windows-dev" ]; then
-  echo "접속 대상: 개발 (ws://localhost:3000)"
-else
-  echo "접속 대상: 상용 (wss://mud.noizze.net)"
-fi
+echo "접속 대상: 상용 (wss://mud.noizze.net)"
 if [ "$channel" = "web" ]; then
   # 4.2 의 웹 빌드는 SharedArrayBuffer 를 쓴다. 교차 출처 격리 헤더가 없으면
   # 브라우저가 그것을 막아 로더에서 멈춘다

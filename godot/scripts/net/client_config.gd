@@ -10,15 +10,18 @@ extends RefCounted
 ## 은 배포된 도메인이다. 프로파일이 host·port·secure 를 덮으므로 환경을 바꾸는
 ## 일이 한 줄 편집이 된다. 셋을 직접 정하려면 `custom` 을 쓴다.
 ##
-## 기본 프로파일은 실행 형태로 정한다. 편집기에서 돌리거나 개발 빌드면 `dev`,
-## 그 밖에는 `production` 이다. 배포한 실행 파일이 localhost 를 보는 사고를
-## 막는다. 개발 빌드는 내보내기 프리셋 `Windows Desktop Dev` 가 만들며 기능
-## 태그 `devbuild` 로 자신을 밝힌다.
+## 기본 프로파일은 실행 형태로 정한다. 편집기에서 돌리면 `dev`, 그 밖에는
+## `production` 이다. 배포한 실행 파일이 localhost 를 보는 사고를 막는다.
+## 개발 빌드(itch.io `windows-dev`)도 `production` 이다. 서비스 오픈 전에는
+## 운영 서버가 개발 서버이고, 그 빌드는 운영 서버에서 e2e 시험을 하는 용도다.
+## 개발 빌드는 내보내기 프리셋 `Windows Desktop Dev` 가 만들며 기능 태그
+## `devbuild` 로 자신을 밝힌다. 로컬 서버에 붙으려면 `--profile=dev` 를 준다.
 ##
 ## 파일에 적힌 프로파일은 그것을 쓴 빌드가 지금 도는 빌드와 같은 종류일 때만
 ## 따른다. 프로파일을 고르는 UI 가 없으므로 저장된 값은 사용자의 선택이 아니라
 ## 이전 실행이 남긴 메아리다. 편집기로 한 번 돌린 기계에서 상용 실행 파일이
-## localhost 를 보는 일이 실제로 있었다.
+## localhost 를 보는 일이 실제로 있었다. 명령줄로 고른 프로파일도 같은 이유로
+## 저장하지 않는다. 한 번 `--profile=dev` 로 띄운 뒤 계속 localhost 를 보게 된다.
 ##
 ## 명령줄로도 바꿀 수 있다. 한 빌드로 두 환경을 오갈 때 쓴다.
 ##
@@ -49,7 +52,11 @@ const PROFILES := {
 const FEATURE_DEV := "devbuild"
 
 ## 빌드 종류. 저장된 설정을 따를지 가르는 기준이다
+##
+## 편집기(`dev`)와 개발 빌드(`devbuild`)를 나눈다. 둘의 기본 대상이 달라
+## 편집기가 남긴 `profile="dev"` 를 개발 빌드가 물려받으면 안 된다
 const FLAVOUR_DEV := "dev"
+const FLAVOUR_DEVBUILD := "devbuild"
 const FLAVOUR_PRODUCTION := "production"
 const FLAVOUR_WEB := "web"
 
@@ -65,16 +72,23 @@ var auto_login := false
 
 ## 지금 도는 빌드의 종류.
 static func build_flavour() -> String:
-	if OS.has_feature("editor") or OS.has_feature(FEATURE_DEV):
+	if OS.has_feature("editor"):
 		return FLAVOUR_DEV
+	if OS.has_feature(FEATURE_DEV):
+		return FLAVOUR_DEVBUILD
 	if OS.has_feature("web"):
 		return FLAVOUR_WEB
 	return FLAVOUR_PRODUCTION
 
 
-## 편집기이거나 개발 빌드면 개발, 그 밖에는 상용이다.
+## 지금 빌드의 기본 프로파일.
 static func default_profile() -> String:
-	if ClientConfig.build_flavour() == FLAVOUR_DEV:
+	return ClientConfig.profile_for_flavour(ClientConfig.build_flavour())
+
+
+## 편집기면 개발, 그 밖에는 상용이다. 개발 빌드도 상용이다.
+static func profile_for_flavour(flavour: String) -> String:
+	if flavour == FLAVOUR_DEV:
 		return PROFILE_DEV
 	return PROFILE_PRODUCTION
 
@@ -116,7 +130,8 @@ static func load_or_create() -> ClientConfig:
 		stored = Protocol.as_string(
 			file.get_value(SECTION_NETWORK, "profile", ""))
 
-	var chosen := ClientConfig.profile_from_cmdline()
+	var from_cmdline := ClientConfig.profile_from_cmdline()
+	var chosen := from_cmdline
 
 	if chosen.is_empty():
 		chosen = stored
@@ -137,8 +152,8 @@ static func load_or_create() -> ClientConfig:
 		config.apply_profile(chosen)
 
 	# 다른 빌드가 쓴 파일이면 지금 값으로 덮는다. 다음 실행에 같은 판정을
-	# 되풀이하지 않는다
-	if not loaded or stored.is_empty():
+	# 되풀이하지 않는다. 명령줄로 고른 값은 이번 실행에만 쓴다
+	if (not loaded or stored.is_empty()) and from_cmdline.is_empty():
 		config.save()
 
 	return config
