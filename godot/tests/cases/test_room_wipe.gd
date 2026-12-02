@@ -133,3 +133,27 @@ func test_칸_수는_긴_변을_8에서_12칸으로_나눈다() -> void:
 	assert_eq(RoomWipe.grid_for(Vector2(480, 480)), Vector2(9, 9))
 	assert_eq(RoomWipe.grid_for(Vector2(200, 400)), Vector2(4, 8))
 	assert_eq(RoomWipe.grid_for(Vector2.ZERO), Vector2(8, 8))
+
+
+func test_마지막_이동의_거절만_효과를_거둔다() -> void:
+	var wipe := RoomWipe.new()
+	wipe.track(5)
+	wipe.timeline.start_cover()
+	wipe.settle(4)
+	assert_eq(wipe.timeline.phase, Phase.COVERING, "앞선 이동의 무응답은 무시한다")
+	wipe.settle(5)
+	assert_eq(wipe.timeline.phase, Phase.UNCOVERING)
+	wipe.free()
+
+
+func test_새_방이_오면_앞선_이동_seq_를_잊는다() -> void:
+	var wipe := RoomWipe.new()
+	wipe.show_room("a", _apply)
+	assert_eq(_applied.size(), 1, "첫 방은 바로 그린다")
+	wipe.track(7)
+	wipe.show_room("b", _apply)
+	assert_eq(_applied.size(), 2, "트리 밖이면 효과 없이 그린다")
+	wipe.timeline.start_cover()
+	wipe.settle(7)
+	assert_eq(wipe.timeline.phase, Phase.COVERING, "새 방 뒤 무응답은 거두지 않는다")
+	wipe.free()
