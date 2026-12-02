@@ -14,16 +14,20 @@ signal closed
 signal logout_requested
 signal admin_requested
 signal quit_requested
+## 미니맵 현재 칸 맥박 선택. 설정 파일에 저장한 뒤 알린다. `bind` 때 처음 값도 알린다
+signal minimap_pulse_changed(enabled: bool)
 
 @onready var _title: Label = %TitleLabel
 @onready var _indicator: ConnectionIndicator = %ConnectionIndicator
 @onready var _locale: LocaleSelector = %LocaleSelector
+@onready var _pulse: CheckButton = %MinimapPulseCheck
 @onready var _logout: Button = %LogoutButton
 @onready var _admin: Button = %AdminButton
 @onready var _quit: Button = %QuitButton
 @onready var _close: Button = %CloseButton
 
 var _translator: TranslatorService = null
+var _config: ClientConfig = null
 
 
 func _ready() -> void:
@@ -31,15 +35,19 @@ func _ready() -> void:
 	_admin.pressed.connect(func() -> void: admin_requested.emit())
 	_quit.pressed.connect(func() -> void: quit_requested.emit())
 	_close.pressed.connect(func() -> void: closed.emit())
+	_pulse.toggled.connect(_on_pulse_toggled)
 
 	# 브라우저는 스크립트가 창을 닫는 것을 막는다. 눌러도 아무 일이 없는 버튼을
 	# 두지 않는다
 	_quit.visible = not OS.has_feature("web")
 
 
-func bind(translator: TranslatorService) -> void:
+func bind(translator: TranslatorService, config: ClientConfig) -> void:
 	_translator = translator
 	_translator.locale_changed.connect(_on_locale_changed)
+	_config = config
+	_pulse.set_pressed_no_signal(config.minimap_pulse)
+	minimap_pulse_changed.emit(config.minimap_pulse)
 	apply_texts()
 
 
@@ -50,6 +58,7 @@ func apply_texts() -> void:
 	_logout.text = _translator.t("ui.main.sign_out")
 	_admin.text = _translator.t("ui.main.admin_panel")
 	_quit.text = _translator.t("ui.settings.quit")
+	_pulse.text = _translator.t("ui.settings.minimap_pulse")
 	_close.text = _translator.t("ui.settings.close")
 
 
@@ -74,6 +83,12 @@ func set_logout_available(available: bool) -> void:
 
 func set_logout_busy(busy: bool) -> void:
 	_logout.disabled = busy
+
+
+func _on_pulse_toggled(enabled: bool) -> void:
+	_config.minimap_pulse = enabled
+	_config.save()
+	minimap_pulse_changed.emit(enabled)
 
 
 func _on_locale_changed(_locale_name: String) -> void:

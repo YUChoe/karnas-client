@@ -60,6 +60,11 @@ func apply_texts() -> void:
 	_world.apply_texts()
 
 
+## 현재 칸 테두리의 맥박을 켜고 끈다.
+func set_pulse(enabled: bool) -> void:
+	_canvas.pulse = enabled
+
+
 func is_expanded() -> bool:
 	return _expanded
 
