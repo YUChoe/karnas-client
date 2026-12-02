@@ -42,6 +42,8 @@ const LABEL_CHAT := "chat"
 @onready var _social: SocialBar = %SocialBar
 @onready var _log: EventLog = %EventLog
 @onready var _chat: ChatBar = %ChatBar
+## 방을 옮길 때 가운데 설명 칸을 덮었다 걷는다
+@onready var _wipe: RoomWipe = %RoomWipe
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
@@ -61,21 +63,23 @@ func _ready() -> void:
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
-	_enter.pressed.connect(_on_enter_pressed)
+	_enter.pressed.connect(_send_move.bind(VERB_ENTER, {}))
+	_wipe.target = $Body/Left/DescriptionPane
 	_rest.pressed.connect(_on_rest_pressed)
 
 	for direction: String in DIRECTIONS:
 		var button: Button = get_node("%%%sButton" % direction.capitalize())
 		_direction_buttons[direction] = button
-		button.pressed.connect(_on_direction_pressed.bind(direction))
+		button.pressed.connect(_send_move.bind(VERB_MOVE, {"direction": direction}))
 
 
 ## map_scope: 접속 프로파일. 지도 기억을 프로파일별로 나눠 개발 서버(DB 사본)의
 ## 기억이 상용 서버 기억에 섞이지 않게 한다.
 func bind(
 	state: GameStateStore, translator: TranslatorService, sender: ActionSender,
-	map_scope: String = ""
+	map_scope: String = "", config: ClientConfig = null
 ) -> void:
+	_wipe.config = config
 	_state = state
 	_translator = translator
 	_sender = sender
@@ -365,6 +369,11 @@ func _on_room_changed() -> void:
 	# 새 방 정보가 곧 이동 완료 신호다. 성공한 액션에는 seq 가 실려 오지 않는다.
 	_nav_busy = false
 	_log_action(_action_log.on_room_changed(_state.room))
+	# 방이 바뀌었으면 다 덮인 뒤에 새 방을 그린다. 따라가기·부활도 같다
+	_wipe.show_room(Protocol.as_string(_state.room.get("id")), _show_room)
+
+
+func _show_room() -> void:
 	_clear_selection()
 	_refresh_room()
 
@@ -411,20 +420,14 @@ func on_not_applicable(verb: String, target_id: String) -> void:
 	_popover.remove_verb(verb)
 
 
-func _on_direction_pressed(direction: String) -> void:
+## 이동을 보내고 출구 버튼을 막는다. 옛 방을 덮기 시작한다.
+func _send_move(verb: String, params: Dictionary) -> void:
 	if _sender == null:
 		return
 	_nav_busy = true
 	_refresh_exits()
-	_sender.send_action(VERB_MOVE, "", {"direction": direction})
-
-
-func _on_enter_pressed() -> void:
-	if _sender == null:
-		return
-	_nav_busy = true
-	_refresh_exits()
-	_sender.send_action(VERB_ENTER)
+	_wipe.cover()
+	_wipe.track(_sender.send_action(verb, "", params))
 
 
 func _on_social_verb(verb: String) -> void:
@@ -452,12 +455,12 @@ func _on_chat_target_missing() -> void:
 
 func _on_request_settled(seq: int, label: String, _message_type: String) -> void:
 	_action_log.forget(seq)
-	_release_nav(label)
+	_release_nav(seq, label)
 
 
 func _on_request_timed_out(seq: int, label: String) -> void:
 	_action_log.forget(seq)
-	_release_nav(label)
+	_release_nav(seq, label)
 
 
 func _on_action_sent(seq: int, verb: String, target: String, params: Dictionary) -> void:
@@ -475,9 +478,10 @@ func _log_action(message: Dictionary) -> void:
 
 
 ## 거절이나 무응답으로 끝난 이동은 버튼을 되살린다.
-func _release_nav(label: String) -> void:
+func _release_nav(seq: int, label: String) -> void:
 	if label != VERB_MOVE and label != VERB_ENTER:
 		return
+	_wipe.settle(seq)
 	_nav_busy = false
 	if _state != null and not _state.room.is_empty():
 		_refresh_exits()

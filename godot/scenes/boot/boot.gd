@@ -123,7 +123,7 @@ func _build_screens() -> void:
 
 	_main = MAIN_SCENE.instantiate()
 	_screens.add_child(_main)
-	_main.bind(_store, _translator, _action_sender, _config.profile)
+	_main.bind(_store, _translator, _action_sender, _config.profile, _config)
 	_main.settings_requested.connect(_show_settings)
 	_main.notice_requested.connect(_set_notice)
 	_main.inventory_requested.connect(_show_inventory)
