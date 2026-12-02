@@ -37,8 +37,9 @@ func on_result(payload: Dictionary) -> void:
 
 	if not Protocol.as_bool(payload.get("success")):
 		var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
-		print("계정 생성 거절: %s" % code)
-		_screen.show_rejection(code)
+		var message := Protocol.as_dict(payload.get("message"))
+		print("계정 생성 거절: %s %s" % [code, Protocol.as_string(message.get("key"))])
+		_screen.show_rejection(code, message)
 		return
 
 	print("계정 생성 성공")

@@ -39,16 +39,20 @@ const STATS: Array[String] = [
 @onready var _rename_label: Label = %RenameLabel
 @onready var _rename_edit: LineEdit = %RenameEdit
 @onready var _rename_button: Button = %RenameButton
+@onready var _rename_note: Label = %RenameNote
 @onready var _notice: Label = %StatusNotice
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
+## 서버만 판정하는 이름 거절(예약어·NPC·중복). 칸을 고칠 때까지 보인다
+var _rename_server_key := ""
 
 
 func _ready() -> void:
 	_close.pressed.connect(func() -> void: closed.emit())
 	_rename_button.pressed.connect(_on_rename_pressed)
 	_rename_edit.text_submitted.connect(func(_text: String) -> void: _on_rename_pressed())
+	_rename_edit.text_changed.connect(_on_rename_changed)
 
 
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
@@ -74,6 +78,7 @@ func apply_texts() -> void:
 	_rename_label.text = _translator.t("ui.status.rename")
 	_rename_button.text = _translator.t("ui.status.rename")
 	_rename_edit.placeholder_text = _translator.t("ui.status.rename_placeholder")
+	_refresh_rename_note()
 	_refresh()
 
 
@@ -83,11 +88,17 @@ func on_opened() -> void:
 	action_requested.emit("request_state", "", {})
 
 
-## 이름 변경이 거절됐다. 서버가 보낸 문구를 그대로 보인다.
+## 이름 변경이 거절됐다. 서버가 보낸 문구를 그대로 보인다. 이름 규칙 거절은
+## 이름 칸 아래에 둔다.
 func show_rejection(payload: Dictionary) -> void:
 	if _translator == null:
 		return
 	var message: Dictionary = Protocol.as_dict(payload.get("message"))
+	var rule_key := Protocol.as_string(message.get("key"))
+	if AccountRules.field_of(rule_key) == "display_name":
+		_rename_server_key = rule_key
+		_refresh_rename_note()
+		return
 	var text := _translator.render(message)
 	# 거절에 번역 키가 없으면 코드별 안내로 떨어진다
 	if text.is_empty():
@@ -210,11 +221,35 @@ func _pairs_text(values: Dictionary) -> String:
 
 func _on_rename_pressed() -> void:
 	var name := _rename_edit.text.strip_edges()
-	if name.is_empty():
+	if not AccountRules.display_name_error(name).is_empty():
 		return
 	_notice.text = ""
 	_rename_edit.text = ""
+	_rename_server_key = ""
+	_refresh_rename_note()
 	action_requested.emit("changename", "", {"display_name": name})
+
+
+func _on_rename_changed(_text: String) -> void:
+	_rename_server_key = ""
+	_refresh_rename_note()
+
+
+## 이름 칸 아래 안내와 변경 버튼. 빈 칸은 틀린 것으로 보이지 않지만 버튼은 꺼 둔다.
+func _refresh_rename_note() -> void:
+	var name := _rename_edit.text.strip_edges()
+	var error_key := _rename_server_key
+	if error_key.is_empty() and not name.is_empty():
+		error_key = AccountRules.display_name_error(name)
+	_rename_button.disabled = not AccountRules.display_name_error(name).is_empty()
+	if _translator == null:
+		return
+	if error_key.is_empty():
+		FieldNote.show_rule(_rename_note, _translator.t("ui.status.rename_rule", {
+			"min": AccountRules.DISPLAY_NAME_MIN, "max": AccountRules.DISPLAY_NAME_MAX}))
+	else:
+		FieldNote.show_error(_rename_note,
+			_translator.t(error_key, AccountRules.params_for(error_key)))
 
 
 func _on_locale_changed(_locale: String) -> void:

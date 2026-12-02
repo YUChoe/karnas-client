@@ -6,9 +6,10 @@ extends VBoxContainer
 ## 계정 생성은 게임 채널의 `register` 로 한다. 인증 전에 보낼 수 있고 성공해도
 ## 로그인되지 않으므로, 조립 지점이 이어서 `login` 을 보낸다.
 ##
-## 검증 규칙은 서버의 `server/accounts.py` 와 같다. 여기서 걸러내는 것은 왕복을
-## 줄이려는 것이고 판정은 서버가 한다. 서버가 어느 항목이 문제인지 알려주지
-## 않으므로(`VALIDATION_FAILED` 하나뿐이다) 이 화면이 먼저 짚어 준다.
+## 아이디·비밀번호 규칙은 `AccountRules` 가 서버와 같게 들고 있다. 입력하는 동안
+## 칸 아래 한 줄에 규칙을 보이고, 틀리면 그 자리에 서버와 같은 문구 키로 사유를
+## 보인다. 틀린 동안 가입 버튼은 꺼진다. 예약어와 중복은 서버만 판정하며, 그 거절
+## 문구(`message`)도 해당 칸 아래에 띄운다.
 ##
 ## 안내 문구는 키와 params 로 들고 있는다. locale 이 바뀌면 같은 안내를 다른
 ## 언어로 다시 그려야 한다.
@@ -19,13 +20,6 @@ signal cancelled
 const MESSAGE_PREFIX := "ui.register."
 const REJECTION_PREFIX := "ui.register.rejected."
 
-## 서버와 같은 규칙. `accounts.py` 의 상수와 값을 맞춘다.
-const USERNAME_MIN := 3
-const USERNAME_MAX := 20
-const PASSWORD_MIN := 8
-## bcrypt 가 72바이트를 넘는 입력을 조용히 잘라낸다. 잘린 채 저장되면 뒷부분이
-## 다른 비밀번호로도 인증에 성공한다
-const PASSWORD_MAX_BYTES := 72
 const EMAIL_MAX := 254
 
 ## 계약이 정의한 실패 사유
@@ -42,7 +36,8 @@ const KNOWN_REASONS: Array[String] = [
 @onready var _password: LineEdit = %PasswordEdit
 @onready var _confirm: LineEdit = %ConfirmEdit
 @onready var _email: LineEdit = %EmailEdit
-@onready var _hint: Label = %HintLabel
+@onready var _username_note: Label = %UsernameNote
+@onready var _password_note: Label = %PasswordNote
 @onready var _submit: Button = %SubmitButton
 @onready var _cancel: Button = %CancelButton
 @onready var _message: Label = %MessageLabel
@@ -52,6 +47,9 @@ var _message_key := ""
 var _message_params: Dictionary = {}
 ## 계정에 저장할 언어. 조립 지점이 현재 locale 을 넣어 준다
 var _locale := "en"
+var _busy := false
+## 서버만 판정하는 거절(예약어·중복). 그 칸을 고칠 때까지 보인다
+var _server_keys: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,6 +59,8 @@ func _ready() -> void:
 	_password.text_submitted.connect(_on_text_submitted)
 	_confirm.text_submitted.connect(_on_text_submitted)
 	_email.text_submitted.connect(_on_text_submitted)
+	_username.text_changed.connect(_on_field_changed.bind("username"))
+	_password.text_changed.connect(_on_field_changed.bind("password"))
 
 
 func bind(translator: TranslatorService) -> void:
@@ -78,11 +78,11 @@ func apply_texts() -> void:
 	_password_label.text = _translator.t("ui.login.password")
 	_confirm_label.text = _translator.t("ui.register.confirm")
 	_email_label.text = _translator.t("ui.register.email")
-	_hint.text = _translator.t("ui.register.hint")
 	_submit.text = _translator.t("ui.register.submit")
 	_cancel.text = _translator.t("ui.register.cancel")
 	_message.text = ("" if _message_key.is_empty()
 		else _translator.t(_message_key, _message_params))
+	_refresh_rules()
 
 
 ## 화면을 열 때마다 입력을 비운다. 비밀번호가 화면에 남지 않게 한다.
@@ -91,12 +91,14 @@ func reset() -> void:
 	_password.text = ""
 	_confirm.text = ""
 	_email.text = ""
+	_server_keys = {}
 	clear_message()
 	set_busy(false)
 
 
 func set_busy(busy: bool) -> void:
-	_submit.disabled = busy
+	_busy = busy
+	_refresh_rules()
 	_username.editable = not busy
 	_password.editable = not busy
 	_confirm.editable = not busy
@@ -105,10 +107,23 @@ func set_busy(busy: bool) -> void:
 		_set_message("ui.register.sending")
 
 
-func show_rejection(reason_code: String) -> void:
-	set_busy(false)
+## 서버 거절. 규칙 키가 실려 오면 그 칸 아래에, 아니면 사유 코드별 문구를 보인다.
+func show_rejection(reason_code: String, message: Dictionary = {}) -> void:
 	_password.text = ""
 	_confirm.text = ""
+	var key := Protocol.as_string(message.get("key"))
+	var field := AccountRules.field_of(key)
+	if field == "username":
+		# 아이디 칸 아래에 둔다. 그 칸을 고칠 때까지 남는다
+		_server_keys[field] = key
+		clear_message()
+		set_busy(false)
+		return
+	set_busy(false)
+	if not field.is_empty():
+		# 비밀번호 칸은 방금 비웠으므로 사유를 아래 줄에 남긴다
+		_set_message(key, AccountRules.params_for(key))
+		return
 	if KNOWN_REASONS.has(reason_code):
 		_set_message(REJECTION_PREFIX + reason_code)
 	else:
@@ -130,29 +145,20 @@ func focus_first() -> void:
 	_username.grab_focus()
 
 
-## 서버와 같은 규칙으로 검증한다. 문제가 없으면 빈 문자열이다.
+## 보내기 전 검증. 문제가 없으면 빈 문자열이다.
 ##
 ## Returns:
-##   안내 문구 키. 첫 위반만 돌려준다
+##   안내 문구 키. 첫 위반만 돌려준다. 규칙 키의 치환 값은 `AccountRules.params_for`
 static func validation_key(
 	username: String, password: String, confirm: String, email: String
 ) -> String:
 	if username.is_empty() or password.is_empty():
 		return MESSAGE_PREFIX + "need_required"
-	if username.length() < USERNAME_MIN or username.length() > USERNAME_MAX:
-		return MESSAGE_PREFIX + "username_length"
-	for index: int in username.length():
-		var code := username.unicode_at(index)
-		var is_digit := code >= 48 and code <= 57
-		var is_upper := code >= 65 and code <= 90
-		var is_lower := code >= 97 and code <= 122
-		var is_underscore := code == 95
-		if not (is_digit or is_upper or is_lower or is_underscore):
-			return MESSAGE_PREFIX + "username_charset"
-	if password.length() < PASSWORD_MIN:
-		return MESSAGE_PREFIX + "password_length"
-	if password.to_utf8_buffer().size() > PASSWORD_MAX_BYTES:
-		return MESSAGE_PREFIX + "password_bytes"
+	var rule := AccountRules.username_error(username)
+	if rule.is_empty():
+		rule = AccountRules.password_error(password)
+	if not rule.is_empty():
+		return rule
 	if password != confirm:
 		return MESSAGE_PREFIX + "password_mismatch"
 	if not email.is_empty():
@@ -167,6 +173,41 @@ static func _is_email(email: String) -> bool:
 	if pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") != OK:
 		return true
 	return pattern.search(email) != null
+
+
+## 칸 아래 안내를 다시 그리고 가입 버튼을 켜고 끈다. 빈 칸은 틀린 것으로 보이지
+## 않지만 버튼은 꺼 둔다.
+func _refresh_rules() -> void:
+	var username := _username.text.strip_edges()
+	var password := _password.text
+	var username_key := Protocol.as_string(_server_keys.get("username"))
+	if username_key.is_empty() and not username.is_empty():
+		username_key = AccountRules.username_error(username)
+	var password_key := "" if password.is_empty() else AccountRules.password_error(password)
+
+	if _translator != null:
+		_show_note(_username_note, username_key, "ui.register.username_rule",
+			{"min": AccountRules.USERNAME_MIN, "max": AccountRules.USERNAME_MAX})
+		_show_note(_password_note, password_key, "ui.register.password_rule",
+			{"min": AccountRules.PASSWORD_MIN})
+
+	var valid := (AccountRules.username_error(username).is_empty()
+		and AccountRules.password_error(password).is_empty()
+		and not _server_keys.has("username"))
+	_submit.disabled = _busy or not valid
+
+
+func _show_note(label: Label, error_key: String, rule_key: String,
+		rule_params: Dictionary) -> void:
+	if error_key.is_empty():
+		FieldNote.show_rule(label, _translator.t(rule_key, rule_params))
+	else:
+		FieldNote.show_error(label, _translator.t(error_key, AccountRules.params_for(error_key)))
+
+
+func _on_field_changed(_text: String, field: String) -> void:
+	_server_keys.erase(field)
+	_refresh_rules()
 
 
 func _set_message(key: String, params: Dictionary = {}) -> void:
@@ -191,9 +232,11 @@ func _on_submit_pressed() -> void:
 	var confirm := _confirm.text
 	var email := _email.text.strip_edges()
 
+	if _busy:
+		return
 	var failure := validation_key(username, password, confirm, email)
 	if not failure.is_empty():
-		_set_message(failure)
+		_set_message(failure, AccountRules.params_for(failure))
 		return
 
 	set_busy(true)

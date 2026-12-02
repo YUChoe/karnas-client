@@ -6,5 +6,61 @@
     "account.name_change_cooldown": {
         "en": "You can change your display name again in {hours_left:.1f} hours.",
         "ko": "표시 이름은 {hours_left:.1f}시간 뒤에 다시 바꿀 수 있습니다."
+    },
+    "account.rule.username_too_short": {
+        "en": "Usernames must be {min} to {max} characters long.",
+        "ko": "아이디는 {min}~{max}자여야 합니다."
+    },
+    "account.rule.username_too_long": {
+        "en": "Usernames must be {min} to {max} characters long.",
+        "ko": "아이디는 {min}~{max}자여야 합니다."
+    },
+    "account.rule.username_invalid_chars": {
+        "en": "Usernames may use only English letters, digits and underscores.",
+        "ko": "아이디에는 영문, 숫자, 밑줄만 쓸 수 있습니다."
+    },
+    "account.rule.username_invalid_start": {
+        "en": "Usernames must start with an English letter.",
+        "ko": "아이디는 영문으로 시작해야 합니다."
+    },
+    "account.rule.username_reserved": {
+        "en": "That username contains a reserved word.",
+        "ko": "아이디에 쓸 수 없는 단어가 들어 있습니다."
+    },
+    "account.rule.username_taken": {
+        "en": "That username is already in use.",
+        "ko": "이미 쓰이는 아이디입니다."
+    },
+    "account.rule.password_too_short": {
+        "en": "Passwords must be at least {min} characters long.",
+        "ko": "비밀번호는 {min}자 이상이어야 합니다."
+    },
+    "account.rule.password_too_long": {
+        "en": "That password is too long (at most {max_bytes} bytes).",
+        "ko": "비밀번호가 너무 깁니다({max_bytes}바이트 이하)."
+    },
+    "account.rule.display_name_too_short": {
+        "en": "Names must be {min} to {max} characters long.",
+        "ko": "이름은 {min}~{max}자여야 합니다."
+    },
+    "account.rule.display_name_too_long": {
+        "en": "Names must be {min} to {max} characters long.",
+        "ko": "이름은 {min}~{max}자여야 합니다."
+    },
+    "account.rule.display_name_invalid_chars": {
+        "en": "Names may use only Korean letters, English letters and digits, with no spaces.",
+        "ko": "이름에는 한글, 영문, 숫자만 쓸 수 있고 띄어 쓸 수 없습니다."
+    },
+    "account.rule.display_name_reserved": {
+        "en": "That name contains a reserved word.",
+        "ko": "이름에 쓸 수 없는 단어가 들어 있습니다."
+    },
+    "account.rule.display_name_npc": {
+        "en": "That name belongs to a character in the world.",
+        "ko": "세계의 인물이 쓰는 이름입니다."
+    },
+    "account.rule.display_name_taken": {
+        "en": "That name is already in use.",
+        "ko": "이미 쓰이는 이름입니다."
     }
 }
