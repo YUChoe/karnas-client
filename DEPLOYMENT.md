@@ -8,7 +8,7 @@ Godot 클라이언트의 빌드, 제공, 확인, 롤백 절차입니다. 서버,
 
 | 채널 | 플랫폼 | 제공 | 프리셋 | 폴더 | 접속 대상 |
 |---|---|---|---|---|---|
-| `windows-dev` | Windows | itch.io `windows-dev`, 수시 | `Windows Desktop Dev` | `build/windows-dev/` | `ws://localhost:3000/ws` |
+| `windows-dev` | Windows | itch.io `windows-dev`, 수시 | `Windows Desktop Dev` | `build/windows-dev/` | `wss://mud.noizze.net/ws` |
 | `windows-stable` | Windows | itch.io `windows-stable`, 점검(릴리스) 때 | `Windows Desktop` | `build/windows/` | `wss://mud.noizze.net/ws` |
 | `web` | 브라우저(iPad 는 Safari) | nginx `/play/` 정적 파일 | `Web` | `build/web/` | `wss://mud.noizze.net/ws` |
 
@@ -91,7 +91,7 @@ HEAD 에 `client-vX.Y.Z` 태그가 없음, HEAD 의 `client-v*` 태그가 `proje
 
 ```
 클라이언트 버전: 0.1.0-dev.202612021530.a7d2df0 (채널 windows-dev, build_info.cfg)
-접속 대상: ws://localhost:3000/ws (dev)
+접속 대상: wss://mud.noizze.net/ws (production)
 ```
 
 `version.json`(산출물 폴더):
@@ -140,8 +140,13 @@ Windows 폴더(`build/windows-dev/` 의 예):
 
 - 용도: 개발 중인 클라이언트를 owner 가 Windows 에서 받아 쓰는 채널입니다. 처음에는 owner 혼자 씁니다.
   테스터 배포는 공개 개발 서버를 두고 그 주소를 빌드에 넣은 뒤에 합니다(spec tasks 8.1).
-- 접속 대상: 같은 PC 의 개발 서버(`ws://localhost:3000/ws`). 다른 대상은 `client.cfg` 의
-  `profile="custom"` 과 `host`, `port`, `secure` 나 명령줄 `--profile=` 로 바꿉니다(README.txt 4번).
+- 접속 대상: 운영 서버(`wss://mud.noizze.net/ws`). 서비스 오픈 전에는 운영 서버를 개발 서버로 보고, 이 채널의
+  빌드는 그곳에서 최종 e2e 시험을 하는 버전입니다(owner 지시 2026-12-02). 같은 PC 의 개발 서버
+  (`ws://localhost:3000/ws`)에 붙으려면 명령줄에 `--profile=dev` 를 줍니다. 그 밖의 대상은 `client.cfg` 의
+  `profile="custom"` 과 `host`, `port`, `secure` 로 바꿉니다(README.txt 4번).
+- 편집기가 남긴 `client.cfg`(`flavour="dev"`, `profile="dev"`)는 개발 빌드가 따르지 않습니다. 빌드 종류가
+  다르기 때문이며(`flavour="devbuild"`), 첫 실행에 운영 대상으로 덮어 씁니다. 명령줄 `--profile=` 은 그
+  실행에만 쓰고 저장하지 않습니다.
 - 언제 올리나: 수시. 확인하고 싶은 변경이 `dev-phase3` 에 머지된 뒤 그 커밋에서 빌드합니다. 점검과 무관합니다.
 - 어떻게: 깨끗한 트리에서 `bash scripts/godot-build.sh --platform windows --channel dev --push`.
   버전은 4장의 dev 규칙으로 자동으로 정해집니다. `--allow-dirty` 빌드는 올리지 않는 것을 원칙으로 합니다.

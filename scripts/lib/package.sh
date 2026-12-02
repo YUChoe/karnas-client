@@ -18,8 +18,8 @@ write_windows_readme() {
   local target_ko target_en
   case "$channel" in
     windows-dev)
-      target_ko="개발 빌드입니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 접속하며 콘솔 창이 함께 뜹니다."
-      target_en="Development build. Connects to a dev server on this PC (ws://localhost:3000/ws) and opens a console window."
+      target_ko="개발 빌드입니다. 운영 서버(wss://mud.noizze.net/ws)에서 e2e 시험을 하는 버전이며 콘솔 창이 함께 뜹니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 붙으려면 --profile=dev 를 줍니다."
+      target_en="Development build for end-to-end testing on the live server (wss://mud.noizze.net/ws); opens a console window. Pass --profile=dev to connect to a dev server on this PC (ws://localhost:3000/ws)."
       ;;
     *)
       target_ko="운영 서버(wss://mud.noizze.net/ws)에 접속합니다."
