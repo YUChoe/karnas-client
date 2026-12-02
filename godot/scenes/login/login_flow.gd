@@ -19,14 +19,18 @@ const LABEL := "login"
 var _sender: ActionSender = null
 var _screen: LoginScreen = null
 var _config: ClientConfig = null
+## 서버가 알린 선택 기능을 읽는다. 없으면 `login.features` 를 보내지 않는다
+var _state: GameStateStore = null
 
 
 func bind(
-	sender: ActionSender, screen: LoginScreen, config: ClientConfig
+	sender: ActionSender, screen: LoginScreen, config: ClientConfig,
+	state: GameStateStore = null
 ) -> void:
 	_sender = sender
 	_screen = screen
 	_config = config
+	_state = state
 	_screen.submitted.connect(submit)
 
 
@@ -69,9 +73,7 @@ func submit(username: String, password: String, remember: bool) -> void:
 		CredentialStore.clear()
 
 	var seq := _sender.send_request(
-		Protocol.LOGIN,
-		{"username": username, "password": password},
-		LABEL)
+		Protocol.LOGIN, LoginFlow.login_fields(username, password, _state), LABEL)
 	if seq == 0:
 		_screen.show_message("ui.login.send_failed")
 
@@ -91,6 +93,19 @@ func on_result(payload: Dictionary) -> void:
 	# 때까지 화면을 붙잡아 둔다
 	_screen.set_busy(true)
 	accepted.emit()
+
+
+## `login` 본문. 옛 서버(`welcome.features` 없음)에는 `features` 를 싣지 않는다.
+static func login_fields(
+	username: String, password: String, state: GameStateStore
+) -> Dictionary:
+	var fields: Dictionary = {"username": username, "password": password}
+	if state == null:
+		return fields
+	var features := state.login_features()
+	if not features.is_empty():
+		fields["features"] = features
+	return fields
 
 
 ## 응답이 오지 않았다. 화면에 안내를 남긴다.

@@ -109,7 +109,7 @@ func _build_screens() -> void:
 	_content_sync.syncing_changed.connect(_login.set_content_syncing)
 
 	_login_flow = LoginFlow.new()
-	_login_flow.bind(_action_sender, _login, _config)
+	_login_flow.bind(_action_sender, _login, _config, _store)
 	_login_flow.accepted.connect(_on_login_accepted)
 	_dispatcher.login_result_received.connect(_login_flow.on_result)
 

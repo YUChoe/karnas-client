@@ -20,6 +20,9 @@ const VERB_MOVE := "move"
 const VERB_ENTER := "enter"
 const VERB_EMOTE := "emote"
 const LABEL_CHAT := "chat"
+## 왼쪽 목록 칸 폭. 아이소가 보이면 가운데 칸에 자리를 더 준다
+const LIST_WIDTH := 240.0
+const LIST_WIDTH_ISO := 180.0
 
 @onready var _description: Label = %DescriptionLabel
 @onready var _settings: Button = %SettingsButton
@@ -42,8 +45,12 @@ const LABEL_CHAT := "chat"
 @onready var _social: SocialBar = %SocialBar
 @onready var _log: EventLog = %EventLog
 @onready var _chat: ChatBar = %ChatBar
-## 방을 옮길 때 가운데 설명 칸을 덮었다 걷는다
+## 방을 옮길 때 가운데 칸(아이소와 설명)을 덮었다 걷는다
 @onready var _wipe: RoomWipe = %RoomWipe
+## 가운데 칸의 9x9 아이소 화면. 서버가 `room_cells` 를 알릴 때만 보인다
+@onready var _room_view: RoomView = %RoomView
+@onready var _description_pane: ScrollContainer = %DescriptionPane
+@onready var _list: VBoxContainer = $Body/Left/Buttons
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
@@ -64,7 +71,7 @@ func _ready() -> void:
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
 	_enter.pressed.connect(_send_move.bind(VERB_ENTER, {}))
-	_wipe.target = $Body/Left/DescriptionPane
+	_wipe.target = %Centre
 	_rest.pressed.connect(_on_rest_pressed)
 
 	for direction: String in DIRECTIONS:
@@ -109,6 +116,11 @@ func bind(
 
 	for zone: EntityZone in [_creatures, _objects]:
 		zone.entity_selected.connect(_on_entity_selected)
+	_room_view.bind(_state, _translator)
+	_room_view.entity_selected.connect(_on_entity_selected)
+	_room_view.exit_requested.connect(
+		func(direction: String) -> void: _send_move(VERB_MOVE, {"direction": direction}))
+	_room_view.passage_requested.connect(_send_move.bind(VERB_ENTER, {}))
 
 	_popover.action_requested.connect(_on_popover_action)
 	_popover.item_required.connect(_on_popover_item_required)
@@ -123,6 +135,7 @@ func bind(
 	apply_texts()
 	_on_player_changed()
 	_refresh_room()
+	_room_view.show_room()
 	_on_entities_changed()
 
 
@@ -158,6 +171,8 @@ func _on_player_changed() -> void:
 		not Protocol.as_string(_state.player.get("following")).is_empty())
 	_minimap.set_account(Protocol.as_string(_state.player.get("id")))
 	_refresh_rest()
+	# 자신의 칸은 room_info 와 player_state 가 바꾼다
+	_room_view.refresh_entities()
 	# 자신의 "쉬는 중" 표시는 player_state 에서 온다. 휴식 틱마다 오므로 바뀔 때만 다시 그린다
 	var resting := Protocol.as_bool(_state.player.get("resting"))
 	if resting != _self_resting:
@@ -242,14 +257,14 @@ func _on_entities_changed() -> void:
 
 	for entity_id: Variant in _state.entities:
 		var entity: Dictionary = Protocol.as_dict(_state.entities[entity_id])
-		match _zone_of(entity):
-			"objects":
+		match EntityGroups.zone_of(entity):
+			EntityGroups.OBJECTS:
 				objects.append(entity)
-			"enemies":
+			EntityGroups.ENEMIES:
 				enemies.append(entity)
-			"animals":
+			EntityGroups.ANIMALS:
 				animals.append(entity)
-			"players":
+			EntityGroups.PLAYERS:
 				players.append(entity)
 			_:
 				people.append(entity)
@@ -258,7 +273,10 @@ func _on_entities_changed() -> void:
 	creatures.append_array(people)
 	creatures.append_array(animals)
 	creatures.append_array(enemies)
-	creatures.append_array(_with_self(players))
+	var me := EntityGroups.self_entity(_state.player)
+	if not me.is_empty():
+		creatures.append(me)
+	creatures.append_array(players)
 
 	_creatures.set_entities(creatures)
 	_objects.set_entities(objects)
@@ -266,53 +284,13 @@ func _on_entities_changed() -> void:
 	# 선만 남아 떠다니지 않게 한다
 	_group_separator.visible = _creatures.visible and _objects.visible
 	_refresh_chat_targets()
+	_room_view.refresh_entities()
 
 	# 대상이 방에서 사라지면 선택을 푼다
 	if not _selected_id.is_empty() and not _state.entities.has(_selected_id):
 		_clear_selection()
 	else:
 		_apply_selection()
-
-
-## 구역 분류는 서버가 계산한 `disposition` 을 따른다. 클라이언트가 판정하지 않는다.
-func _zone_of(entity: Dictionary) -> String:
-	match Protocol.as_string(entity.get("kind")):
-		ActionRules.KIND_OBJECT:
-			return "objects"
-		ActionRules.KIND_PLAYER:
-			return "players"
-		ActionRules.KIND_MONSTER:
-			match Protocol.as_string(entity.get("disposition")):
-				"hostile":
-					return "enemies"
-				"neutral":
-					return "animals"
-	return "people"
-
-
-## 자신을 플레이어 목록 앞에 붙인다.
-##
-## 서버는 방 엔티티에 관찰자 자신을 담지 않는다. 그래도 화면에는 보여야 한다.
-## 방에 누가 있는지 세는 자리이므로 자기가 빠지면 수가 맞지 않는다.
-func _with_self(players: Array) -> Array:
-	var my_id := Protocol.as_string(_state.player.get("id"))
-	if my_id.is_empty():
-		return players
-
-	var me: Dictionary = {
-		"id": my_id,
-		"kind": ActionRules.KIND_PLAYER,
-		"is_me": true,
-		"resting": Protocol.as_bool(_state.player.get("resting")),
-		"name": {
-			"en": Protocol.as_string(_state.player.get("display_name"), "?"),
-			"ko": Protocol.as_string(_state.player.get("display_name"), "?"),
-		},
-	}
-
-	var result: Array = [me]
-	result.append_array(players)
-	return result
 
 
 ## 방에 누가 들어왔다. 플레이어만 남긴다. 몬스터 로밍까지 남기면 읽을 수 없다.
@@ -376,6 +354,8 @@ func _on_room_changed() -> void:
 func _show_room() -> void:
 	_clear_selection()
 	_refresh_room()
+	_room_view.show_room()
+	_list.custom_minimum_size.x = LIST_WIDTH_ISO if _room_view.visible else LIST_WIDTH
 
 
 func _on_entity_selected(entity_id: String) -> void:
@@ -391,11 +371,22 @@ func _on_entity_selected(entity_id: String) -> void:
 			_state.inventory.get("items")).is_empty(),
 	}
 	_popover.show_target(entity, ActionRules.for_room_entity(entity, context))
+	_reveal_popover()
+
+
+## 아이소 아래 설명 칸이 좁으므로 팝오버 머리를 칸 맨 위로 내린다. 아이소 크기는
+## 그대로 두고 나머지는 설명 칸 스크롤로 본다. 팝오버 크기가 정해진 다음 프레임에 한다.
+func _reveal_popover() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if _popover.visible and _room_view.visible:
+		_description_pane.scroll_vertical = int(_popover.position.y)
 
 
 func _apply_selection() -> void:
 	for zone: EntityZone in [_creatures, _objects]:
 		zone.set_selected(_selected_id)
+	_room_view.set_selected(_selected_id)
 
 
 func _clear_selection() -> void:

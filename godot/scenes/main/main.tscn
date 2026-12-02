@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/main/entity_zone.tscn" id="2_zone"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/main/chat_bar.tscn" id="7_chat"]
 [ext_resource type="PackedScene" path="res://scenes/main/action_popover.tscn" id="8_popover"]
 [ext_resource type="Script" path="res://scenes/main/room_wipe.gd" id="9_wipe"]
+[ext_resource type="Script" path="res://scenes/room/room_view.gd" id="10_room"]
 
 [node name="Main" type="VBoxContainer"]
 offset_right = 900.0
@@ -85,24 +86,41 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DescriptionPane" type="ScrollContainer" parent="Body/Left"]
+[node name="Centre" type="VBoxContainer" parent="Body/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="RoomView" type="Control" parent="Body/Left/Centre"]
+unique_name_in_owner = true
+visible = false
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 3.0
+script = ExtResource("10_room")
+
+[node name="DescriptionPane" type="ScrollContainer" parent="Body/Left/Centre"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="DescriptionBox" type="VBoxContainer" parent="Body/Left/DescriptionPane"]
+[node name="DescriptionBox" type="VBoxContainer" parent="Body/Left/Centre/DescriptionPane"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="DescriptionLabel" type="Label" parent="Body/Left/DescriptionPane/DescriptionBox"]
+[node name="DescriptionLabel" type="Label" parent="Body/Left/Centre/DescriptionPane/DescriptionBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 autowrap_mode = 3
 
-[node name="ActionPopover" parent="Body/Left/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
+[node name="ActionPopover" parent="Body/Left/Centre/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

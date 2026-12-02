@@ -41,6 +41,11 @@ signal snapshot_received(kind: String)
 ## 연결 계층이 `look` verb 로 방 전체를 재요청한다.
 signal resync_required(reason: String)
 
+## `welcome.features`. 옛 서버는 보내지 않으므로 빈 배열이다
+var server_features: Array = []
+## `welcome.move_tick_ms`. 없으면 0
+var move_tick_ms := 0
+
 ## `login_result` 와 `player_state` 가 채운다
 var player: Dictionary = {}
 ## `login_result.admin_channel`. 어드민 진입 버튼 노출 조건이다
@@ -50,6 +55,9 @@ var authenticated := false
 ## `room_info.room`
 var room: Dictionary = {}
 var time_of_day := ""
+## 자신의 방 안 칸(Vector2i). `room_info.self_cell` 과 `player_state.player.cell`
+## 이 채운다. 칸을 모르면 null
+var self_cell: Variant = null
 ## Entity_UUID 를 키로 하는 딕셔너리
 var entities: Dictionary = {}
 ## 미니맵용 좌표와 지형 배열
@@ -80,6 +88,7 @@ func reset_session() -> void:
 	authenticated = false
 	room = {}
 	time_of_day = ""
+	self_cell = null
 	entities = {}
 	nearby_rooms = []
 	nearby_radius = null
@@ -102,6 +111,25 @@ func set_connection_state(state: int, attempt: int) -> void:
 	connection_changed.emit()
 
 
+## 연결마다 온다. 재연결한 서버가 옛 서버일 수 있으므로 매번 덮어쓴다.
+func apply_welcome(payload: Dictionary) -> void:
+	server_features = Protocol.as_array(payload.get("features")).duplicate()
+	move_tick_ms = Protocol.as_int(payload.get("move_tick_ms"))
+
+
+func has_feature(feature: String) -> bool:
+	return server_features.has(feature)
+
+
+## `login.features` 에 담을 이름. 서버가 알린 것 중 이 클라이언트가 쓰는 것만.
+func login_features() -> Array[String]:
+	var result: Array[String] = []
+	for feature: String in Protocol.CLIENT_FEATURES:
+		if has_feature(feature):
+			result.append(feature)
+	return result
+
+
 func apply_login_result(payload: Dictionary) -> void:
 	authenticated = Protocol.as_bool(payload.get("success"))
 	if authenticated:
@@ -119,6 +147,8 @@ func apply_logout_result(_payload: Dictionary) -> void:
 
 func apply_player_state(payload: Dictionary) -> void:
 	player = Protocol.as_dict(payload.get("player"))
+	if player.has("cell"):
+		self_cell = IsoGrid.parse_cell(player.get("cell"))
 	player_changed.emit()
 	snapshot_received.emit(Protocol.PLAYER_STATE)
 
@@ -128,6 +158,7 @@ func apply_room_info(payload: Dictionary) -> void:
 	time_of_day = Protocol.as_string(payload.get("time_of_day"))
 	nearby_rooms = Protocol.as_array(payload.get("nearby_rooms"))
 	nearby_radius = payload.get("nearby_radius")
+	self_cell = IsoGrid.parse_cell(payload.get("self_cell"))
 
 	entities = {}
 	for value: Variant in Protocol.as_array(payload.get("entities")):
