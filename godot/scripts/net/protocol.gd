@@ -25,9 +25,11 @@ const ACTION := "action"
 const CHAT := "chat"
 const PING := "ping"
 const CLIENT_INFO := "client_info"
+## 콘텐츠 묶음 요청. 인증 전후 모두 보낼 수 있다
+const CONTENT_FETCH := "content_fetch"
 
 const CLIENT_TYPES: Array[String] = [
-	REGISTER, LOGIN, LOGOUT, ACTION, CHAT, PING, CLIENT_INFO,
+	REGISTER, LOGIN, LOGOUT, ACTION, CHAT, PING, CLIENT_INFO, CONTENT_FETCH,
 ]
 
 # 서버 → 클라이언트
@@ -50,6 +52,9 @@ const WHO_RESULT := "who_result"
 const EVENT := "event"
 const ACTION_REJECTED := "action_rejected"
 const ERROR := "error"
+## 콘텐츠 매니페스트와 묶음 조각. 인증 전에도 온다
+const CONTENT_MANIFEST := "content_manifest"
+const CONTENT_CHUNK := "content_chunk"
 
 const SERVER_TYPES: Array[String] = [
 	WELCOME, REGISTER_RESULT, LOGIN_RESULT, LOGOUT_RESULT, PONG,
@@ -58,6 +63,7 @@ const SERVER_TYPES: Array[String] = [
 	COMBAT_STATE,
 	DIALOGUE, WHO_RESULT, CHAT, EVENT,
 	ACTION_REJECTED, ERROR,
+	CONTENT_MANIFEST, CONTENT_CHUNK,
 ]
 
 # 어드민 채널. 클라이언트 → 서버

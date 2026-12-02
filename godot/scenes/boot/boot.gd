@@ -18,11 +18,6 @@ const SETTINGS_SCENE := preload("res://scenes/settings/settings.tscn")
 
 const LABEL_LOGOUT := "logout"
 
-## 로그인 성공 후 게임 화면을 열기 전에 기다리는 스냅샷
-const REQUIRED_SNAPSHOTS: Array[String] = [
-	Protocol.ROOM_INFO, Protocol.PLAYER_STATE, Protocol.INVENTORY,
-]
-
 
 @onready var _connection: Connection = $Connection
 @onready var _action_sender: ActionSender = $ActionSender
@@ -48,8 +43,9 @@ var _settings: SettingsScreen = null
 ## 설정 화면이 담고 있다. 예전에는 화면 최상단 줄에 있었다
 var _indicator: ConnectionIndicator = null
 var _locale_selector: LocaleSelector = null
-## 로그인 후 도착한 스냅샷 종류
-var _snapshots: Dictionary = {}
+## 콘텐츠 묶음 동기화와 게임 화면 진입 시점
+var _content_sync: ContentSync = null
+var _entry_gate: EntryGate = null
 ## 게임 화면에 한 번 들어왔는가. 화면 표시 상태로 판정하면 인벤토리나 상태
 ## 화면을 보는 중에 스냅샷이 오면 탐험 화면으로 밀려난다
 var _in_game := false
@@ -70,6 +66,11 @@ func _ready() -> void:
 
 	_dispatcher = Dispatcher.new()
 	_dispatcher.state = _store
+
+	# 번역 계층이 먼저 실행 파일 번역을 읽었다. 검증된 캐시 묶음을 그 위에 합친다
+	_content_sync = ContentSync.attach(self, _connection, _dispatcher, _translator)
+	_entry_gate = EntryGate.new(_content_sync)
+	_entry_gate.opened.connect(_on_entry_opened)
 
 	_connection.set_dispatcher(_dispatcher)
 	_connection.locale = _config.locale
@@ -105,6 +106,7 @@ func _build_screens() -> void:
 	_login.bind(_translator)
 	_login.register_requested.connect(_show_register)
 	_login.settings_requested.connect(_show_settings)
+	_content_sync.syncing_changed.connect(_login.set_content_syncing)
 
 	_login_flow = LoginFlow.new()
 	_login_flow.bind(_action_sender, _login, _config)
@@ -194,7 +196,7 @@ func _build_screens() -> void:
 
 func _show_login() -> void:
 	_show_only(_login)
-	_snapshots = {}
+	_entry_gate.reset()
 	_in_game = false
 	_login.focus_first()
 
@@ -340,7 +342,7 @@ func _on_state_changed(state: Connection.State) -> void:
 
 ## 인증이 받아들여졌다. 계약이 이어서 보내는 스냅샷 셋을 기다린다.
 func _on_login_accepted() -> void:
-	_snapshots = {}
+	_entry_gate.reset()
 	_in_game = false
 	print("로그인 성공: %s" % Protocol.as_string(_store.player.get("username"), "?"))
 
@@ -348,14 +350,11 @@ func _on_login_accepted() -> void:
 func _on_snapshot_received(kind: String) -> void:
 	if not _store.authenticated or _in_game:
 		return
-	if not REQUIRED_SNAPSHOTS.has(kind):
-		return
+	_entry_gate.on_snapshot(kind)
 
-	_snapshots[kind] = true
-	print("스냅샷 도착: %s" % kind)
-	for required: String in REQUIRED_SNAPSHOTS:
-		if not _snapshots.has(required):
-			return
+
+## 스냅샷과 콘텐츠 동기화가 모두 끝났다.
+func _on_entry_opened() -> void:
 	_in_game = true
 	_show_main()
 

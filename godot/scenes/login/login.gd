@@ -39,9 +39,15 @@ const KNOWN_REASONS: Array[String] = [
 var _translator: TranslatorService = null
 var _message_key := ""
 var _message_params: Dictionary = {}
+var _content_label: Label = null
 
 
 func _ready() -> void:
+	# 콘텐츠 내려받기 진행 표시. 로그인 안내 문구와 따로 둬 서로 덮지 않는다
+	_content_label = Label.new()
+	_content_label.name = "ContentLabel"
+	_content_label.visible = false
+	_message.add_sibling(_content_label)
 	_submit.pressed.connect(_on_submit_pressed)
 	_username.text_submitted.connect(_on_text_submitted)
 	_password.text_submitted.connect(_on_text_submitted)
@@ -65,8 +71,16 @@ func apply_texts() -> void:
 	_submit.text = _translator.t("ui.login.submit")
 	_register.text = _translator.t("ui.login.register")
 	_settings.text = _translator.t("ui.settings.title")
+	_content_label.text = _translator.t("ui.content.syncing")
 	_message.text = ("" if _message_key.is_empty()
 		else _translator.t(_message_key, _message_params))
+
+
+## 서버에서 콘텐츠 묶음을 받는 중이면 작게 알린다. 입력은 막지 않는다.
+func set_content_syncing(syncing: bool) -> void:
+	_content_label.visible = syncing
+	if _translator != null:
+		_content_label.text = _translator.t("ui.content.syncing")
 
 
 ## 저장된 자격으로 폼을 채운다. 자동 로그인은 호출 측이 결정한다.
