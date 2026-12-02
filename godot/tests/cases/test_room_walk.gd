@@ -253,3 +253,68 @@ func test_방향키와_WASD_는_이웃_칸이다() -> void:
 	var released := InputEventKey.new()
 	released.keycode = KEY_W
 	assert_eq(RoomWalker.step_for(released), Vector2i.ZERO, "뗀 키")
+
+
+# 따라가기와 멈춤(item 62 후속)
+
+func _centre_gap(view: RoomView, cell_foot: Vector2) -> float:
+	var screen := IsoCamera.transform(view.view_offset()) * RoomCamera.body_of(cell_foot)
+	return screen.distance_to(view.size * 0.5)
+
+
+func test_걷는_동안_내_캐릭터를_가운데에_둔다() -> void:
+	_enter_room()
+	var view := _view()
+	_move(ME, [4, 1], [4, 2])
+	view.advance(0.1)
+	var a := IsoGrid.cell_to_local(Vector2i(4, 1))
+	var b := IsoGrid.cell_to_local(Vector2i(4, 2))
+	assert_true(_centre_gap(view, a.lerp(b, 0.5)) < 0.5, "걸음 가운데")
+	view.advance(0.2)
+	assert_true(_centre_gap(view, b) < 0.5, "걸음 끝")
+	view.free()
+
+
+func test_끌면_멈췄다가_다음_걸음에_다시_따라간다() -> void:
+	_enter_room()
+	var view := _view()
+	_move(ME, [4, 1], [4, 2])
+	view.advance(0.3)
+	for pressed: bool in [true, false]:
+		var button := InputEventMouseButton.new()
+		button.button_index = MOUSE_BUTTON_LEFT
+		button.pressed = pressed
+		button.position = Vector2(400, 200)
+		if pressed:
+			view._gui_input(button)
+			var motion := InputEventMouseMotion.new()
+			motion.position = Vector2(250, 120)
+			view._gui_input(motion)
+		else:
+			button.position = Vector2(250, 120)
+			view._gui_input(button)
+	var b := IsoGrid.cell_to_local(Vector2i(4, 2))
+	assert_true(_centre_gap(view, b) > 50.0, "끌어 둔 자리")
+	_move(ME, [4, 2], [4, 3])
+	view.advance(0.3)
+	assert_true(_centre_gap(view, IsoGrid.cell_to_local(Vector2i(4, 3))) < 0.5, "다시 가운데")
+	view.free()
+
+
+func test_막혀_멈추면_목표를_지우고_알린다() -> void:
+	_enter_room()
+	var view := _view()
+	var stopped: Array[int] = []
+	_state.self_cell_reset.connect(func() -> void: stopped.append(1))
+	_click(view, Vector2i(6, 2))
+	_send({"type": "entity_update", "entity_id": ME, "changes": {"cell": [5, 1]}})
+	assert_eq(stopped.size(), 1)
+	assert_eq(view.walker().destination, null)
+	view.free()
+
+
+func test_멈추면_기다리던_이동_기록을_버린다() -> void:
+	var log := ActionLog.new()
+	log.on_sent(3, ActionLog.VERB_MOVE, "", {"direction": "east"}, _state)
+	log.forget_moves()
+	assert_eq(log.on_room_changed({"x": 1, "y": 0, "room_type": "road"}), {})

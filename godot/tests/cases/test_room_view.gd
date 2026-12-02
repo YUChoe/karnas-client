@@ -224,8 +224,9 @@ func test_끌기는_방_밖으로_멀리_가지_않는다() -> void:
 	_click(view, Vector2(400, 200), Vector2(5000, 5000))
 	var content := IsoCamera.content_rect()
 	var screen := IsoCamera.transform(view.view_offset()) * content.position
-	# 방의 왼쪽 위 끝이 영역 왼쪽 위에서 여유 이상 안쪽으로 들어오지 않는다
-	assert_true(screen.x <= IsoCamera.SLACK + 0.01 and screen.y <= IsoCamera.SLACK + 0.01,
+	# 방의 왼쪽 위 끝이 영역 가운데를 넘어 들어오지 않는다
+	var centre := view.size * 0.5
+	assert_true(screen.x <= centre.x + 0.01 and screen.y <= centre.y + 0.01,
 		"%s" % screen)
 	view.free()
 
@@ -246,7 +247,7 @@ func test_내_칸이_화면_밖으로_바뀌면_다시_맞춘다() -> void:
 	_send(_player_state([8, 0]))
 	view.refresh_entities()
 	var me := view.cell_position(Vector2i(8, 0))
-	assert_true(Rect2(Vector2.ZERO, view.size).grow(-RoomView.SELF_MARGIN).has_point(me),
+	assert_true(Rect2(Vector2.ZERO, view.size).grow(-RoomCamera.SELF_MARGIN).has_point(me),
 		"%s" % me)
 	view.free()
 

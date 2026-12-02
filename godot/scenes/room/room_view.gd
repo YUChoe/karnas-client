@@ -20,8 +20,6 @@ signal notice_requested(key: String, params: Dictionary)
 const HIT_PAD := 12.0
 ## 이만큼(px) 움직이기 전에 떼면 누르기로 본다. 터치의 손 떨림을 넘는 값
 const DRAG_THRESHOLD := 12.0
-## 내 칸이 영역 가장자리에서 이만큼 안쪽에 없으면 다시 맞춘다
-const SELF_MARGIN := 32.0
 ## 갈 수 없는 칸 표시가 남는 시간(초)
 const REFUSED_SECONDS := 0.8
 const NOTICE_UNREACHABLE := "ui.room.cell_unreachable"
@@ -39,12 +37,8 @@ var _hover_cell := Vector2i(-1, -1)
 var _hover_id := ""
 ## 로컬(IsoGrid) → 컨트롤 좌표
 var _xform := Transform2D.IDENTITY
-## 로컬 원점의 화면 좌표. 끌기로 바뀐다
-var _offset := Vector2.ZERO
-## 이 방에서 아직 내 칸에 맞추지 않았다
-var _needs_centre := false
-## 마지막으로 맞춘 내 칸. 바뀌었을 때만 화면 밖인지 본다
-var _last_self: Variant = null
+## 화면 위치(끌기)와 내 캐릭터 맞추기
+var _camera := RoomCamera.new()
 var _pressing := false
 var _dragging := false
 var _press_at := Vector2.ZERO
@@ -72,6 +66,8 @@ func bind(
 	_translator = translator
 	_sender = sender
 	_state.entities_moved.connect(_on_entities_moved)
+	# 서버가 경로를 포기했다. 목표와 미리보기 선을 지운다
+	_state.self_cell_reset.connect(_walker.clear)
 	_walker.requested.connect(_on_walker_requested)
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -85,6 +81,11 @@ func walker() -> RoomWalker:
 ## 걸음 보간을 진행한다. `_process` 가 부르고 테스트가 직접 부른다.
 func advance(delta: float) -> void:
 	_walks.advance(delta)
+	var me := _self_actor()
+	if not me.is_empty():
+		_camera.follow(_foot(me), size)
+		# 걸음이 끝나면 따라가기를 놓는다. 다음 내 걸음이 다시 켠다
+		_camera.following = _camera.following 			and _walks.is_walking(Protocol.as_string(me.get("id")))
 	_walker.tick()
 	_refused_left = maxf(0.0, _refused_left - delta)
 	queue_redraw()
@@ -113,8 +114,7 @@ func show_room() -> void:
 	visible = _layout != null
 	_hover_cell = Vector2i(-1, -1)
 	_hover_id = ""
-	_needs_centre = true
-	_last_self = null
+	_camera.reset()
 	_walks.clear()
 	_walker.clear()
 	_refused_left = 0.0
@@ -154,7 +154,7 @@ func refresh_entities() -> void:
 		cells[Protocol.as_string(actor.get("id"))] = actor.get("cell")
 	_walks.keep_matching(cells)
 	_walker.arrive(self_cell)
-	_follow_self()
+	_camera.settle(self_cell, size)
 	queue_redraw()
 
 
@@ -175,7 +175,11 @@ func _on_entities_moved(moves: Array, tick_ms: int) -> void:
 		var from: Variant = move.get("from")
 		var start := IsoGrid.cell_to_local(from if from is Vector2i else to)
 		var seconds := tick_ms * Protocol.as_int(move.get("ticks"), 1) / 1000.0
-		_walks.start(Protocol.as_string(move.get("entity_id")), start, to, seconds)
+		var id := Protocol.as_string(move.get("entity_id"))
+		_walks.start(id, start, to, seconds)
+		# 내 걸음이면 끌어 둔 화면도 다시 나를 따라간다
+		if id == Protocol.as_string(_state.player.get("id")):
+			_camera.following = true
 	refresh_entities()
 	set_process(true)
 
@@ -249,30 +253,11 @@ func cell_position(cell: Vector2i) -> Vector2:
 
 ## 로컬 원점의 화면 좌표. 테스트가 쓴다.
 func view_offset() -> Vector2:
-	return _offset
-
-
-## 방이 바뀌었거나 내 칸이 바뀌어 화면 밖이면 내 칸을 가운데로. 칸이 없으면 방 가운데.
-func _follow_self() -> void:
-	if size.x <= 0 or size.y <= 0:
-		return
-	var self_cell: Variant = _state.self_cell if _state != null else null
-	var moved: bool = self_cell != _last_self
-	_last_self = self_cell
-	if self_cell is Vector2i:
-		var cell: Vector2i = self_cell
-		var foot := IsoGrid.cell_to_local(cell) - Vector2(0, RoomPainter.ACTOR_HEIGHT * 0.5)
-		if _needs_centre or (moved and not IsoCamera.shows(foot, _offset, size, SELF_MARGIN)):
-			_offset = IsoCamera.centre_on(foot, size)
-	elif _needs_centre:
-		_offset = IsoCamera.centre_on(IsoCamera.content_rect().get_center(), size)
-	_needs_centre = false
+	return _camera.offset
 
 
 func _on_resized() -> void:
-	if _needs_centre:
-		_follow_self()
-	_offset = IsoCamera.clamp_offset(_offset, size)
+	_camera.resized(_state.self_cell if _state != null else null, size)
 	queue_redraw()
 
 
@@ -292,7 +277,7 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 
 
 func _view_transform() -> Transform2D:
-	return IsoCamera.transform(_offset)
+	return IsoCamera.transform(_camera.offset)
 
 
 func _draw() -> void:
@@ -410,7 +395,7 @@ func _gui_input(event: InputEvent) -> void:
 			_pressing = true
 			_dragging = false
 			_press_at = button.position
-			_press_offset = _offset
+			_press_offset = _camera.offset
 		elif _pressing:
 			_pressing = false
 			if not _dragging:
@@ -426,7 +411,7 @@ func _drag_to(point: Vector2) -> void:
 	if not _dragging:
 		_dragging = true
 		mouse_default_cursor_shape = Control.CURSOR_DRAG
-	_offset = IsoCamera.clamp_offset(_press_offset + point - _press_at, size)
+	_camera.drag(_press_offset + point - _press_at, size)
 	queue_redraw()
 
 

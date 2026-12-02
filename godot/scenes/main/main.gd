@@ -93,6 +93,7 @@ func bind(
 
 	_state.player_changed.connect(_on_player_changed)
 	_state.room_changed.connect(_on_room_changed)
+	_state.self_cell_reset.connect(_on_self_stopped)
 	_state.entities_changed.connect(_on_entities_changed)
 	_state.chat_received.connect(_log.add_chat)
 	_state.event_received.connect(_log.add_event)
@@ -472,6 +473,12 @@ func _log_action(message: Dictionary) -> void:
 
 
 ## 거절이나 무응답으로 끝난 이동은 버튼을 되살린다.
+## 출구까지 걷다 막혀 멈췄다(내 칸 `entity_update`). 출구 버튼을 바로 되살린다.
+func _on_self_stopped() -> void:
+	_action_log.forget_moves()
+	_release_nav(0, VERB_MOVE)
+
+
 func _release_nav(seq: int, label: String) -> void:
 	if label != VERB_MOVE and label != VERB_ENTER:
 		return
