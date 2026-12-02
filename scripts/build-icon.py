@@ -1,7 +1,7 @@
 """앱 아이콘 생성(임시)
 
-시작 타이틀 'noizze games' 의 스타일을 따른다. 남보라 바탕에 노란 Anton 'n' 과
-밑줄, 약한 빛 번짐. 색은 `godot/scenes/title/title.gd` 의 BACKGROUND_COLOR,
+시작 타이틀 'noizze games' 의 스타일을 따른다. 남보라 바탕에 세로로 1.2배 늘린
+노란 Anton 'n' 과 밑줄, 약한 빛 번짐. 색은 `godot/scenes/title/title.gd` 의 BACKGROUND_COLOR,
 LOGO_COLOR 와 같다.
 
 글리프는 그림으로 굳혀 넣으므로 실행에 글꼴이 필요 없다. 다시 그릴 때만 Anton
@@ -35,8 +35,10 @@ LOGO = (0xFF, 0xFF, 0x00)
 LETTER = "n"
 # 크게 그려 줄인다. 작은 크기에서 가장자리가 고르다
 CANVAS = 1024
-# 글자 높이('n' 의 x-height)와 밑줄 두께·간격을 캔버스 비율로 둔다
+# 글자 높이('n' 의 x-height, 늘리기 전)와 밑줄 두께·간격을 캔버스 비율로 둔다
 LETTER_HEIGHT = 0.52
+# 글자를 세로로만 늘리는 배율. 타이틀의 LOGO_STRETCH 와 같다(owner 결정 2026-12-02)
+VERTICAL_STRETCH = 1.2
 UNDERLINE_WIDTH = 0.07
 UNDERLINE_GAP = 0.06
 # 밑줄 폭은 글자 폭보다 양옆으로 조금 길다
@@ -63,22 +65,26 @@ def render(font_path: Path) -> Image.Image:
     size = round(1000 * CANVAS * LETTER_HEIGHT / (bottom - top))
     font = load_font(font_path, size)
     left, top, right, bottom = font.getbbox(LETTER)
-    width, height = right - left, bottom - top
+    width = right - left
+    # 원래 크기로 그린 글자를 세로로만 늘린다
+    glyph = Image.new("L", (width, bottom - top), 0)
+    ImageDraw.Draw(glyph).text((-left, -top), LETTER, font=font, fill=255)
+    height = round((bottom - top) * VERTICAL_STRETCH)
+    glyph = glyph.resize((width, height), Image.LANCZOS)
 
     line_w = round(CANVAS * UNDERLINE_WIDTH)
     gap = round(CANVAS * UNDERLINE_GAP)
     overhang = round(CANVAS * UNDERLINE_OVERHANG)
     block = height + gap + line_w
-    x = (CANVAS - width) / 2 - left
-    y = (CANVAS - block) / 2 - top
+    x = round((CANVAS - width) / 2)
+    y = round((CANVAS - block) / 2)
     line_top = (CANVAS - block) / 2 + height + gap
     line = [(CANVAS - width) / 2 - overhang, line_top,
             (CANVAS + width) / 2 + overhang, line_top + line_w]
 
     mask = Image.new("L", (CANVAS, CANVAS), 0)
-    draw = ImageDraw.Draw(mask)
-    draw.text((x, y), LETTER, font=font, fill=255)
-    draw.rectangle(line, fill=255)
+    mask.paste(glyph, (x, y))
+    ImageDraw.Draw(mask).rectangle(line, fill=255)
 
     image = Image.new("RGB", (CANVAS, CANVAS), BACKGROUND)
     glow = mask.filter(ImageFilter.GaussianBlur(CANVAS * GLOW_RADIUS))
