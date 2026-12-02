@@ -414,5 +414,13 @@
     "cmd.trade.usage": {
         "en": "trade <item_name> <monster_name>",
         "ko": "trade <아이템이름> <몬스터이름>"
+    },
+    "cmd.rest.desc": {
+        "en": "Rest to recover HP and stamina.",
+        "ko": "쉬어서 HP 와 기력을 회복합니다."
+    },
+    "cmd.stand.desc": {
+        "en": "Stop resting.",
+        "ko": "쉬던 자리에서 일어납니다."
     }
 }

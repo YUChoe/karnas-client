@@ -43,6 +43,14 @@
         "en": "Quit the game",
         "ko": "게임 종료"
     },
+    "ui.settings.minimap_pulse": {
+        "en": "Pulse my position on the minimap",
+        "ko": "미니맵 내 위치 맥박 효과"
+    },
+    "ui.settings.room_transition": {
+        "en": "Room transition effect",
+        "ko": "방 전환 효과"
+    },
     "ui.settings.close": {
         "en": "Back",
         "ko": "돌아가기"
@@ -300,8 +308,8 @@
         "ko": "🌙 밤"
     },
     "ui.room.position": {
-        "en": "{icon} {terrain} ({x}, {y})",
-        "ko": "{icon} {terrain} ({x}, {y})"
+        "en": "{terrain} {coords}",
+        "ko": "{terrain} {coords}"
     },
     "ui.zone.me": {
         "en": " (me)",
@@ -504,8 +512,8 @@
         "ko": "돌아가기"
     },
     "ui.inventory.weight": {
-        "en": "Weight {current} / {max}",
-        "ko": "무게 {current} / {max}"
+        "en": "Weight {current:.1f} / {max:.1f}",
+        "ko": "무게 {current:.1f} / {max:.1f}"
     },
     "ui.inventory.silver": {
         "en": "Silver {silver}",
@@ -516,12 +524,12 @@
         "ko": "가진 것이 없습니다."
     },
     "ui.inventory.row": {
-        "en": "{name}  ({weight})",
-        "ko": "{name}  ({weight})"
+        "en": "{name}  ({weight:.1f})",
+        "ko": "{name}  ({weight:.1f})"
     },
     "ui.inventory.row_stacked": {
-        "en": "{name} ×{count}  ({weight})",
-        "ko": "{name} ×{count}  ({weight})"
+        "en": "{name} ×{count}  ({weight:.1f})",
+        "ko": "{name} ×{count}  ({weight:.1f})"
     },
     "ui.filter.all": {
         "en": "All",
@@ -748,8 +756,8 @@
         "ko": "HP {hp} / {max_hp}"
     },
     "ui.status.stamina": {
-        "en": "Stamina {stamina} / {max_stamina}",
-        "ko": "스태미나 {stamina} / {max_stamina}"
+        "en": "Stamina {stamina:.1f} / {max_stamina:.1f}",
+        "ko": "스태미나 {stamina:.1f} / {max_stamina:.1f}"
     },
     "ui.status.stats": {
         "en": "Abilities",
@@ -1322,5 +1330,101 @@
     "ui.emote.i_will_carry": {
         "en": "I will carry the load",
         "ko": "운반"
+    },
+    "ui.rest.rest": {
+        "en": "Rest",
+        "ko": "쉬기"
+    },
+    "ui.rest.stand": {
+        "en": "Stand",
+        "ko": "일어서기"
+    },
+    "ui.status.resting": {
+        "en": "Resting",
+        "ko": "휴식 중"
+    },
+    "ui.entity.resting": {
+        "en": "resting",
+        "ko": "쉬는 중"
+    },
+    "ui.status.base": {
+        "en": "Base value, without equipment",
+        "ko": "장비를 뺀 기본값"
+    },
+    "ui.status.bonus": {
+        "en": "(+{bonus})",
+        "ko": "(+{bonus})"
+    },
+    "ui.status.eol_held": {
+        "en": "Essence of Life: {held}",
+        "ko": "생명의 정수: {held}개"
+    },
+    "ui.status.absorb": {
+        "en": "Absorb ({cost})",
+        "ko": "흡수 ({cost})"
+    },
+    "ui.status.eol_maxed": {
+        "en": "At limit",
+        "ko": "상한"
+    },
+    "ui.status.eol_locked": {
+        "en": "Finish Brother Marcus's task to learn how to take in essence.",
+        "ko": "마르쿠스 수도사의 일을 마치면 정수를 받아들이는 법을 배웁니다."
+    },
+    "ui.status.eol_need_sanctuary": {
+        "en": "Essence can only be taken in at a sanctuary, such as the church.",
+        "ko": "정수는 교회 같은 성소에서만 받아들일 수 있습니다."
+    },
+    "ui.log.speaker_line": {
+        "en": "{speaker}: \"{text}\"",
+        "ko": "{speaker}: \"{text}\""
+    },
+    "ui.action_log.move.north": {
+        "en": "You head north → {position}",
+        "ko": "북쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.move.south": {
+        "en": "You head south → {position}",
+        "ko": "남쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.move.east": {
+        "en": "You head east → {position}",
+        "ko": "동쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.move.west": {
+        "en": "You head west → {position}",
+        "ko": "서쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.enter": {
+        "en": "You go through the passage → {position}",
+        "ko": "통로로 들어갑니다 → {position}"
+    },
+    "ui.action_log.talk": {
+        "en": "You talk to \"{name}\".",
+        "ko": "\"{name}\" 와(과) 대화합니다."
+    },
+    "ui.action_log.dialogue_choice": {
+        "en": "You choose \"{text}\".",
+        "ko": "\"{text}\" 을(를) 고릅니다."
+    },
+    "ui.action_log.dialogue_end": {
+        "en": "You end the conversation with \"{name}\".",
+        "ko": "\"{name}\" 와(과)의 대화를 마칩니다."
+    },
+    "ui.action_log.attack": {
+        "en": "You attack \"{name}\".",
+        "ko": "\"{name}\" 을(를) 공격합니다."
+    },
+    "ui.action_log.end_turn": {
+        "en": "You end your turn.",
+        "ko": "턴을 넘깁니다."
+    },
+    "ui.action_log.open": {
+        "en": "You open \"{name}\".",
+        "ko": "\"{name}\" 을(를) 엽니다."
+    },
+    "ui.action_log.read": {
+        "en": "You read \"{name}\".",
+        "ko": "\"{name}\" 을(를) 읽습니다."
     }
 }

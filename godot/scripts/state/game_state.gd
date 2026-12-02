@@ -54,6 +54,9 @@ var time_of_day := ""
 var entities: Dictionary = {}
 ## 미니맵용 좌표와 지형 배열
 var nearby_rooms: Array = []
+## `room_info.nearby_radius`. 정사각 창의 반경이다. 지금 형식 서버는 보내지 않고,
+## 현재 방에 좌표가 없으면 null 이다. 그대로 담는다
+var nearby_radius: Variant = null
 
 var inventory: Dictionary = {}
 var equipped: Dictionary = {}
@@ -79,6 +82,7 @@ func reset_session() -> void:
 	time_of_day = ""
 	entities = {}
 	nearby_rooms = []
+	nearby_radius = null
 	inventory = {}
 	equipped = {}
 	_hidden_items.clear()
@@ -123,6 +127,7 @@ func apply_room_info(payload: Dictionary) -> void:
 	room = Protocol.as_dict(payload.get("room"))
 	time_of_day = Protocol.as_string(payload.get("time_of_day"))
 	nearby_rooms = Protocol.as_array(payload.get("nearby_rooms"))
+	nearby_radius = payload.get("nearby_radius")
 
 	entities = {}
 	for value: Variant in Protocol.as_array(payload.get("entities")):

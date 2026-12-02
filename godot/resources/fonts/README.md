@@ -1,0 +1,20 @@
+# UI 글꼴
+
+웹 빌드는 OS 글꼴로 대체(fallback)하지 못한다. 엔진 기본 글꼴은 라틴 문자만 있어 한글과
+이모지·기호가 네모로 나왔다. 아래 서브셋을 테마(`resources/theme/theme.tres`)의 기본 글꼴과
+대체 글꼴로 건다. 데스크톱도 같은 글꼴을 먼저 쓰고, 여기 없는 글자(한자 등)만 OS 글꼴에서 찾는다.
+
+| 파일 | 원본 | 담은 글자 | 라이선스 |
+|---|---|---|---|
+| `NotoSansKR-UI.woff2` | Noto Sans KR (wght 400) | 라틴, 문장 부호, 화살표, 한글 음절 11,172자, 호환 자모 | `OFL-NotoSansKR.txt` |
+| `NotoEmoji-UI.woff2` | Noto Emoji 흑백 (wght 400) | 쓰는 이모지만 | `OFL-NotoEmoji.txt` |
+| `NotoSansSymbols2-UI.woff2` | Noto Sans Symbols 2 | 위 둘에 없는 기호만 | `OFL-NotoSansSymbols2.txt` |
+| `NotoSansSymbols-UI.woff2` | Noto Sans Symbols (wght 400) | 위 셋에 없는 기호만 | `OFL-NotoSansSymbols.txt` |
+| `Anton-Title.woff2` | Anton Regular | 타이틀 로고 'noizze games' 의 글자만 | `OFL-Anton.txt` |
+
+모두 SIL Open Font License 1.1 이다. 서브셋은 이름 테이블(저작권, 라이선스 항목)을 그대로
+유지한다. 예약 글꼴 이름은 Noto Sans KR 의 'Source' 하나이며 쓰지 않는다. Anton 은 예약 글꼴
+이름이 없다. `Anton-Title.woff2` 는 테마에 걸지 않고 타이틀 화면(`scenes/title/title.gd`)만 쓴다.
+
+번역 문구나 코드에 새 기호를 넣었으면 `scripts/build-fonts.py` 를 다시 돌린다. 어느 글꼴에도
+없는 글자가 있으면 그 스크립트가 실패한다.

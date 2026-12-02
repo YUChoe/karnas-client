@@ -20,6 +20,8 @@ signal closed()
 var _translator: TranslatorService = null
 var _container_id := ""
 var _items: Array = []
+## 방 엔티티에서 찾은 컨테이너 이름. 언어별 dict 또는 문자열이다
+var _name: Variant = null
 
 
 func _ready() -> void:
@@ -35,7 +37,10 @@ func bind(translator: TranslatorService) -> void:
 func apply_texts() -> void:
 	if _translator == null:
 		return
-	_title.text = _translator.t("ui.container.title")
+	var title := _translator.pick(_name)
+	if title.is_empty():
+		title = _translator.t("ui.container.title")
+	_title.text = title
 	_empty.text = _translator.t("ui.container.empty")
 	_close.text = _translator.t("ui.container.close")
 	_rebuild()
@@ -49,16 +54,22 @@ func is_open() -> bool:
 	return visible
 
 
-func show_contents(container_id_value: String, items: Array) -> void:
+func show_contents(container_id_value: String, items: Array,
+		display_name: Variant = null) -> void:
 	_container_id = container_id_value
 	_items = items
-	_rebuild()
+	_name = display_name
+	if _translator == null:
+		_rebuild()
+	else:
+		apply_texts()
 	visible = true
 
 
 func close() -> void:
 	_container_id = ""
 	_items = []
+	_name = null
 	visible = false
 
 

@@ -10,13 +10,20 @@
 서버 저장소의 `scripts/check_protocol_consistency.py` 가 계약과 서버 구현을
 대조하므로, 이 스크립트는 계약과 클라이언트를 대조해 남은 한 변을 덮는다.
 
+서버 Python 코드가 보내는 번역 키도 클라이언트 번역 파일과 대조한다. 계약 문서
+예시만 보면 문서에 없는 키(`obj.use.used` 등)의 누락을 놓친다. 서버 저장소는
+비공개이므로 서버 코드나 거기서 뽑은 키 목록을 이 저장소에 두지 않는다. 실행할
+때마다 로컬 사본을 읽는다.
+
 사용법:
-    python scripts/check-contract-coverage.py
+    python scripts/check-contract-coverage.py [서버 저장소 경로]
     SERVER_REPO=/path/to/server python scripts/check-contract-coverage.py
 """
 
 from __future__ import annotations
 
+import ast
+import json
 import os
 import re
 import sys
@@ -24,6 +31,8 @@ from pathlib import Path
 
 CLIENT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SERVER = CLIENT_ROOT.parent / "karnas-server"
+TRANSLATIONS = CLIENT_ROOT / "godot" / "resources" / "translations"
+KEY_ALLOWLIST = Path(__file__).resolve().parent / "server-key-allowlist.txt"
 
 # 어드민 요청 타입은 절 제목에 나온다
 ADMIN_HEADING = re.compile(
@@ -112,12 +121,135 @@ def emote_ids(server_repo: Path) -> tuple[list[str], list[str]]:
     return server_ids, client_ids
 
 
+# 번역 키 모양. 동적 부분은 `*` 로 바꾼 뒤 본다
+KEY_SHAPE = re.compile(r"^(?:[a-z][a-z0-9_]*|\*)(?:\.(?:[a-z0-9_]+|\*))+$")
+KEY_ARGS = {"key", "message_key"}
+
+
+def literal_key(node: ast.AST) -> str | None:
+    """문자열 리터럴은 그대로, f-string 은 치환 부분을 `*` 로 바꿔 돌려준다."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        text = node.value
+    elif isinstance(node, ast.JoinedStr):
+        text = "".join(
+            part.value if isinstance(part, ast.Constant) else "*"
+            for part in node.values)
+    else:
+        return None
+    return text if KEY_SHAPE.match(text) else None
+
+
+def in_key_context(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
+    """키 자리에 놓인 값인지 본다.
+
+    `message_key=`·`key=` 인자, `{"key": ...}` 값, `*_KEY = ...` 상수가 그
+    자리다. 조건식(`a if c else b`)은 바깥 자리를 따른다.
+    """
+    parent = parents.get(node)
+    while isinstance(parent, ast.IfExp):
+        node, parent = parent, parents.get(parent)
+    if isinstance(parent, ast.keyword):
+        return parent.arg in KEY_ARGS
+    if isinstance(parent, ast.Dict):
+        for k, v in zip(parent.keys, parent.values):
+            if v is node:
+                return isinstance(k, ast.Constant) and k.value in KEY_ARGS
+    if isinstance(parent, ast.Assign):
+        return any(isinstance(target, ast.Name) and target.id.endswith("_KEY")
+                   for target in parent.targets)
+    return False
+
+
+def server_keys(server_repo: Path, namespaces: set[str]
+                ) -> dict[str, list[str]]:
+    """서버 `src/` 의 Python 코드에서 번역 키와 그 위치를 뽑는다.
+
+    키 자리에 놓인 리터럴은 모두 키로 본다. 그 밖의 리터럴은 첫 마디가 번역
+    파일의 이름공간(`combat`, `obj` 등)일 때만 키로 본다. `build_event("...")`
+    처럼 위치 인자로 넘기는 키를 함수 목록 없이 잡으면서 파일명·로거 이름 같은
+    점 찍힌 문자열은 거른다. f-string 은 `emote.*.self` 같은 패턴이 된다.
+    """
+    src = server_repo / "src"
+    found: dict[str, list[str]] = {}
+    for path in sorted(src.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), str(path))
+        parents = {child: node for node in ast.walk(tree)
+                   for child in ast.iter_child_nodes(node)}
+        for node in ast.walk(tree):
+            if isinstance(parents.get(node), ast.JoinedStr):
+                continue
+            key = literal_key(node)
+            if key is None:
+                continue
+            if (key.split(".", 1)[0] in namespaces
+                    or in_key_context(node, parents)):
+                where = "%s:%d" % (path.relative_to(server_repo).as_posix(),
+                                   node.lineno)
+                found.setdefault(key, []).append(where)
+    return found
+
+
+def client_keys() -> set[str]:
+    keys: set[str] = set()
+    for path in TRANSLATIONS.glob("*.json"):
+        keys |= set(json.loads(path.read_text(encoding="utf-8")))
+    return keys
+
+
+def read_allowlist() -> set[str]:
+    if not KEY_ALLOWLIST.is_file():
+        return set()
+    lines = KEY_ALLOWLIST.read_text(encoding="utf-8").splitlines()
+    return {line.split("#", 1)[0].strip() for line in lines} - {""}
+
+
+def pattern_regex(pattern: str) -> re.Pattern[str]:
+    return re.compile(".+".join(map(re.escape, pattern.split("*"))) + "$")
+
+
+def check_server_keys(server_repo: Path) -> int:
+    """서버가 보내는 키 중 번역 파일에 없는 것을 보고하고 실패 수를 돌려준다.
+
+    정적 키는 번역 파일에 그대로 있어야 한다. 동적 패턴은 번역 키 하나 이상과
+    맞으면 통과로 보되 무엇이 들어올지는 모르므로 목록으로 보여 준다. 허용 목록
+    (`scripts/server-key-allowlist.txt`)에 적은 키·패턴은 실패로 세지 않는다.
+    """
+    known = client_keys()
+    namespaces = {key.split(".", 1)[0] for key in known if "." in key}
+    found = server_keys(server_repo, namespaces)
+    allowed = read_allowlist()
+
+    static = {k: v for k, v in found.items() if "*" not in k}
+    dynamic = {k: v for k, v in found.items() if "*" in k}
+
+    missing = sorted(k for k in static if k not in known and k not in allowed)
+    unmatched = sorted(
+        k for k in dynamic if k not in allowed
+        and not any(pattern_regex(k).match(name) for name in known))
+
+    print("%s 서버 번역 키: 정적 %d종, 동적 패턴 %d종, 누락 %d종"
+          % ("OK  " if not missing and not unmatched else "FAIL",
+             len(static), len(dynamic), len(missing) + len(unmatched)))
+    for key in missing:
+        print("       - %s  (%s)" % (key, ", ".join(static[key])))
+    for key in unmatched:
+        print("       - %s  (맞는 번역 키 없음, %s)"
+              % (key, ", ".join(dynamic[key])))
+    for key in sorted(set(dynamic) - set(unmatched)):
+        count = sum(1 for name in known if pattern_regex(key).match(name))
+        print("       ~ %s  (동적, 번역 키 %d개와 맞음)" % (key, count))
+    for key in sorted(allowed - set(found)):
+        print("       ? 허용 목록의 %s 를 서버 코드에서 찾지 못했습니다" % key)
+    return len(missing) + len(unmatched)
+
+
 def main() -> int:
-    server_repo = Path(os.environ.get("SERVER_REPO", DEFAULT_SERVER))
+    server_repo = Path(sys.argv[1] if len(sys.argv) > 1
+                       else os.environ.get("SERVER_REPO", DEFAULT_SERVER))
     docs = server_repo / "docs" / "protocol"
     if not docs.is_dir():
         print(f"계약 문서를 찾을 수 없습니다: {docs}", file=sys.stderr)
-        print("SERVER_REPO 환경 변수로 서버 저장소 경로를 지정하세요.",
+        print("인자나 SERVER_REPO 환경 변수로 서버 저장소 경로를 지정하세요.",
               file=sys.stderr)
         return 2
 
@@ -153,6 +285,8 @@ def main() -> int:
             print("       -", name)
         if set(server_emotes) == set(client_emotes):
             print("       - 순서가 다릅니다")
+
+    failures += check_server_keys(server_repo)
 
     print()
     print("전체 통과" if failures == 0 else "누락 %d종" % failures)

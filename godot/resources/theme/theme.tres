@@ -1,15 +1,26 @@
-[gd_resource type="Theme" load_steps=11 format=3]
+[gd_resource type="Theme" load_steps=16 format=3]
 
 ; 판타지 MUD 중앙 테마 초안.
 ;
 ; 톤: 어두운 양피지와 석조. 흙빛 바탕에 호박/금색 강조를 얹는다. Terrain.gd 의
 ; 자연 톤 팔레트(흙갈 8d6e63, 석조 78909c, 숲녹 2e7d32)와 어긋나지 않게 맞췄다.
 ;
-; 외부 폰트는 이 초안에 넣지 않는다. GL Compatibility 렌더러에서 폰트 임포트는
-; 별도 작업이다. 여기서는 default_font_size 와 색/StyleBox 만 정한다.
+; 기본 글꼴은 Noto Sans KR 서브셋이고 이모지와 기호를 대체 글꼴로 잇는다.
+; 웹 빌드는 OS 글꼴로 대체하지 못해 엔진 기본 글꼴만으로는 한글과 기호가 네모로
+; 나온다. 글꼴 구성과 다시 만드는 법은 resources/fonts/README.md 에 있다.
 ;
 ; StyleBoxFlat 서브리소스를 버튼 상태별(normal/hover/pressed/disabled)과 패널,
 ; 입력창, 팝오버에 배분한다. 색 상수는 각 컨트롤 타입의 color 항목으로 둔다.
+
+[ext_resource type="FontFile" uid="uid://ds21di0c8a3pk" path="res://resources/fonts/NotoSansKR-UI.woff2" id="font_kr"]
+[ext_resource type="FontFile" uid="uid://dtq2yvmnwb4t7" path="res://resources/fonts/NotoEmoji-UI.woff2" id="font_emoji"]
+[ext_resource type="FontFile" uid="uid://tikpv3ofwqo6" path="res://resources/fonts/NotoSansSymbols2-UI.woff2" id="font_sym2"]
+[ext_resource type="FontFile" uid="uid://61y16b5o3scd" path="res://resources/fonts/NotoSansSymbols-UI.woff2" id="font_sym"]
+
+; ── 글꼴: 한글 기본 + 이모지·기호 대체 ──
+[sub_resource type="FontVariation" id="ui_font"]
+base_font = ExtResource("font_kr")
+fallbacks = Array[Font]([ExtResource("font_emoji"), ExtResource("font_sym2"), ExtResource("font_sym")])
 
 ; ── 버튼: 기본 ──
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
@@ -165,6 +176,7 @@ corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
 [resource]
+default_font = SubResource("ui_font")
 default_font_size = 15
 
 ; ── 전역 색 ──

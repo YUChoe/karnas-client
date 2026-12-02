@@ -256,8 +256,7 @@ func _send_client_info() -> void:
 	send({
 		"type": Protocol.CLIENT_INFO,
 		"seq": next_seq(),
-		"client_version": Protocol.as_string(
-			ProjectSettings.get_setting("application/config/version"), "0.0.0"),
+		"client_version": BuildInfo.load_current().client_version,
 		"platform": OS.get_name().to_lower(),
 		"locale": locale,
 	})

@@ -35,6 +35,10 @@
         "en": "❌ Failed to flee!",
         "ko": "❌ 도망치지 못했습니다!"
     },
+    "combat.flee_no_stamina": {
+        "en": "Not enough stamina to flee (need {required:.1f}).",
+        "ko": "스태미나가 부족해 도망칠 수 없습니다. (필요 {required:.1f})"
+    },
     "combat.round": {
         "en": "⚔️ Turn {round}",
         "ko": "⚔️ 턴 {round}"

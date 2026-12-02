@@ -141,7 +141,7 @@
     },
     "npc.brother_marcus.intro.text.1": {
         "en": "Peace be with you, {player_name}. I am Brother Marcus. This chapel is my charge — a quiet place of Alva, the sun god, within these fortress walls. You are welcome here.",
-        "ko": "평화가 함께하길, {player_name}. 나는 마르쿠스 수사입니다. 이 예배당은 내가 돌보는 곳이지요 — 요새 성벽 안에 있는 태양신 알바의 조용한 공간입니다. 환영합니다."
+        "ko": "평화가 함께하길, {player_name}. 나는 마르쿠스 수도사입니다. 이 예배당은 내가 돌보는 곳이지요 — 요새 성벽 안에 있는 태양신 알바의 조용한 공간입니다. 환영합니다."
     },
     "npc.brother_marcus.intro.choice.1": {
         "en": "Tell me about this chapel.",
@@ -173,7 +173,7 @@
     },
     "npc.brother_marcus.c1.choice.4": {
         "en": "Thank you, Brother.",
-        "ko": "감사합니다, 수사님."
+        "ko": "감사합니다, 수도사님."
     },
     "npc.brother_marcus.c2.text.1": {
         "en": "Alva is the sun god — the gentle light of dawn, not the scorching heat of midday. The name comes from an old word meaning 'white' or 'bright'. Over the centuries, the faith settled into everyday life; there are no sabbaths or grand gatherings any longer. I chose to live apart from the world to study the god in solitude — in a quiet place like this, away from the bustle. That is the way of those who wish to understand Alva more deeply. We advise, we reflect, and we keep the old knowledge alive.",
@@ -1106,6 +1106,174 @@
     "npc.town_merchant.choice.sell_more": {
         "en": "Sell more",
         "ko": "더 판매"
+    },
+    "npc.quartermaster_volk.intro": {
+        "en": "I hand out only what the ledger says, {player_name}. Pay for a weapon, or show me what you mean to turn in.",
+        "ko": "장부에 적힌 것만 내준다, {player_name}. 무기가 필요하면 값을 치르고, 넘길 게 있으면 보여 봐."
+    },
+    "npc.tailor_britta.intro": {
+        "en": "Come in, {player_name}. If you need something against the sea wind, take a look.",
+        "ko": "어서 와요, {player_name}. 바닷바람 막을 옷이 필요하면 골라 봐요."
+    },
+    "npc.general_store_nell.intro": {
+        "en": "Heading outside the walls, {player_name}? Got rope and a torch?",
+        "ko": "성 밖으로 나가요, {player_name}? 밧줄이랑 횃불은 챙겼어요?"
+    },
+    "npc.healer_idel.intro": {
+        "en": "Are you hurt, {player_name}? I sell bandages, but only rest heals a wound.",
+        "ko": "다친 데는 없나요, {player_name}? 붕대는 팔지만 상처는 쉬어야 낫습니다."
+    },
+    "npc.banker_goldwin.pawn_intro": {
+        "en": "Something to pawn, {player_name}? I don't pay generously. Few ever come back for their things.",
+        "ko": "맡길 물건이 있소, {player_name}? 값은 후하지 않소. 찾으러 오는 사람도 드물고."
+    },
+    "npc.veteran_guard.intro.text.1": {
+        "en": "Halt! I haven't seen your face before, {player_name}. State your business.",
+        "ko": "멈춰라! {player_name}, 처음 보는 얼굴이군. 용건을 말하라."
+    },
+    "npc.veteran_guard.intro.choice.1": {
+        "en": "Who are you?",
+        "ko": "누구신가요?"
+    },
+    "npc.veteran_guard.c1.text.1": {
+        "en": "I am a veteran guard of this fortress. I've kept these walls for over twenty years. If you need anything, speak to the merchants in the square.",
+        "ko": "나는 이 요새의 베테랑 경비병이다. 스무 해 넘게 이 성벽을 지켜 왔지. 필요한 게 있으면 광장의 상인들에게 말하라."
+    },
+    "npc.veteran_guard.shout.refugee_intake": {
+        "en": "Listen, newcomers. You came through this gate as refugees, and the Ash Knights took you in. Many of you could not even say where you came from. You belong to the order now.",
+        "ko": "새로 온 자들은 들어라. 너희는 난민으로 이 성문을 넘었고 잿빛 기사단이 너희를 받아 줬다. 어디서 왔는지 적지 못한 자도 많다. 이제 너희는 기사단 사람이다."
+    },
+    "npc.veteran_guard.shout.tutorial": {
+        "en": "If you are looking for work, find Brother Marcus in the church garden. It is two steps east of the square.",
+        "ko": "할 일을 찾는 자는 교회 마당의 마르쿠스 수도사를 찾아가라. 광장에서 동쪽으로 두 걸음이다."
+    },
+    "npc.veteran_guard.intro.choice.2": {
+        "en": "Where should I go?",
+        "ko": "어디로 가야 하나요?"
+    },
+    "npc.veteran_guard.c1.choice.2": {
+        "en": "Where should I go?",
+        "ko": "어디로 가야 하나요?"
+    },
+    "npc.veteran_guard.c2.text.1": {
+        "en": "If you're new, go to Brother Marcus first. Walk east twice from the square and you'll reach the church garden.",
+        "ko": "새로 왔으면 먼저 마르쿠스 수도사에게 가라. 광장에서 동쪽으로 두 번 걸으면 교회 마당이다."
+    },
+    "npc.veteran_guard.c2.text.2": {
+        "en": "You choose your way by the exits from each place. A blocked way cannot be passed.",
+        "ko": "길은 방 옆의 출구로 고른다. 막힌 길은 지나갈 수 없다."
+    },
+    "npc.brother_marcus.intro.choice.5": {
+        "en": "The guard told me to come to you.",
+        "ko": "경비병이 수도사님을 찾아가라 하더군요."
+    },
+    "npc.brother_marcus.tutorial.offer.text.1": {
+        "en": "I see. Those who have just come through the gate are usually empty-handed. The order gives equipment to those who have shown they can work.",
+        "ko": "그렇군요. 성문을 갓 넘은 이들은 대개 빈손입니다. 기사단은 일을 해 보인 이에게 장비를 내어 주지요."
+    },
+    "npc.brother_marcus.tutorial.offer.text.2": {
+        "en": "Small rats swarm the alleys inside the fortress. When you kill one, a small, dimly glowing thing is left behind. It is an Essence of Life. Bring me ten.",
+        "ko": "요새 안 골목에 작은 쥐들이 들끓습니다. 쥐를 해치면 그 몸에서 작고 흐릿하게 빛나는 것이 남지요. 생명의 정수입니다. 열 개를 모아 오십시오."
+    },
+    "npc.brother_marcus.tutorial.rep_warning": {
+        "en": "But rats are one of the animal kind too. The more you harm, the warier the animals become of you. Take only as many as you need for the essence.",
+        "ko": "다만 쥐도 동물 무리의 하나입니다. 해칠수록 동물들이 당신을 경계하게 됩니다. 정수를 모을 만큼만 잡으십시오."
+    },
+    "npc.brother_marcus.tutorial.offer.choice.1": {
+        "en": "I'll do it.",
+        "ko": "맡겠습니다."
+    },
+    "npc.brother_marcus.tutorial.offer.choice.2": {
+        "en": "Perhaps later.",
+        "ko": "나중에 하겠습니다."
+    },
+    "npc.brother_marcus.tutorial.accepted.text.1": {
+        "en": "Thank you. When you kill a rat, open what is left of it and take the essence out. The essence stays with whoever takes it.",
+        "ko": "고맙습니다. 쥐를 잡으면 그 자리에 남은 몸을 열어 정수를 꺼내십시오. 정수는 꺼낸 사람에게만 붙습니다."
+    },
+    "npc.brother_marcus.tutorial.club.text.1": {
+        "en": "Bare hands will struggle even against a rat. Take this club. You must hold it in your hand to use it.",
+        "ko": "맨손으로는 쥐도 버겁습니다. 이 곤봉을 가져가십시오. 손에 쥐어야 쓸 수 있습니다."
+    },
+    "npc.brother_marcus.tutorial.accepted.text.2": {
+        "en": "Come back when you have ten. Then I will teach you how to take them in.",
+        "ko": "열 개가 모이면 돌아오십시오. 그때 받아들이는 법을 일러 드리지요."
+    },
+    "npc.brother_marcus.tutorial.progress.text.1": {
+        "en": "You have gathered {count} essences. Come back when you have ten.",
+        "ko": "정수를 {count}개 모으셨군요. 열 개가 되면 돌아오십시오."
+    },
+    "npc.brother_marcus.tutorial.progress.choice.1": {
+        "en": "What is the essence?",
+        "ko": "정수란 무엇인가요?"
+    },
+    "npc.brother_marcus.tutorial.progress.choice.2": {
+        "en": "Where are the rats?",
+        "ko": "쥐는 어디에 있나요?"
+    },
+    "npc.brother_marcus.tutorial.essence.text.1": {
+        "en": "It is the strength a living thing leaves behind. Since the war we have learnt to take it into ourselves and grow a little stronger. For now, only gather it. I will teach you how to take it in once the work is done.",
+        "ko": "살아 있던 것이 남기는 힘입니다. 전쟁 뒤로 우리는 그것을 몸에 받아들여 조금씩 강해지는 법을 익혔지요. 지금은 모으기만 하십시오. 받아들이는 법은 일을 마친 뒤에 일러 드립니다."
+    },
+    "npc.brother_marcus.tutorial.where.text.1": {
+        "en": "They are often seen around the square and in the southern alleys. They will not attack first, so do not be afraid.",
+        "ko": "광장 둘레와 남쪽 골목에서 자주 보입니다. 먼저 덤비지는 않으니 겁내지 마십시오."
+    },
+    "npc.brother_marcus.tutorial.back": {
+        "en": "I see.",
+        "ko": "알겠습니다."
+    },
+    "npc.brother_marcus.tutorial.ready.text.1": {
+        "en": "You have gathered ten. Will you give them to me?",
+        "ko": "열 개를 모으셨군요. 이리 주시겠습니까?"
+    },
+    "npc.brother_marcus.tutorial.ready.choice.1": {
+        "en": "Here they are.",
+        "ko": "여기 있습니다."
+    },
+    "npc.brother_marcus.tutorial.ready.choice.2": {
+        "en": "In a moment.",
+        "ko": "조금 있다 드리겠습니다."
+    },
+    "npc.brother_marcus.tutorial.done.text.1": {
+        "en": "Well done. Here are the clothes I promised. And I give back as much essence as you brought. These are yours now.",
+        "ko": "잘하셨습니다. 약속한 옷을 드리지요. 그리고 모아 온 정수만큼 다시 드립니다. 이제 이것은 당신의 몫입니다."
+    },
+    "npc.brother_marcus.tutorial.eol_guide.text.1": {
+        "en": "Let me teach you how to take in the essence. In a sanctuary, still your mind and think of the one strength you wish to grow. The essence will seep into it. The greater the strength already is, the more essence it takes.",
+        "ko": "정수를 받아들이는 법을 일러 드리지요. 성소에서 마음을 가라앉히고 키우고 싶은 힘 하나를 떠올리십시오. 정수가 그 힘으로 스며듭니다. 이미 큰 힘일수록 더 많은 정수가 듭니다."
+    },
+    "npc.brother_marcus.tutorial.eol_guide.text.2": {
+        "en": "The nearest sanctuary is the church to the south. One step south of this garden; take it in before the altar.",
+        "ko": "가까운 성소는 남쪽 교회입니다. 이 마당에서 남쪽으로 한 걸음, 제단 앞에서 받아들이십시오."
+    },
+    "npc.brother_marcus.tutorial.done.choice.1": {
+        "en": "Where is the sanctuary?",
+        "ko": "성소는 어디인가요?"
+    },
+    "npc.brother_marcus.tutorial.reward_retry.text.1": {
+        "en": "The work is done. But I could not give you what is owed just now. Speak to me again.",
+        "ko": "일은 끝났습니다. 다만 드릴 것을 지금은 드리지 못했군요. 다시 말을 걸어 주십시오."
+    },
+    "npc.brother_marcus.tutorial.reward_retry.weight": {
+        "en": "You are carrying too much to take what I owe you. Lighten your load and come back.",
+        "ko": "짐이 너무 무거워 드릴 것을 받지 못하겠군요. 짐을 덜고 다시 오십시오."
+    },
+    "npc.brother_marcus.tutorial.reward_retry.choice.1": {
+        "en": "I'll take it now.",
+        "ko": "이제 받겠습니다."
+    },
+    "npc.brother_marcus.tutorial.after.text.1": {
+        "en": "You're back, {player_name}. Are you taking in the essence well?",
+        "ko": "다시 오셨군요, {player_name}. 정수는 잘 받아들이고 계십니까?"
+    },
+    "npc.brother_marcus.tutorial.after.choice.1": {
+        "en": "Tell me again how to take it in.",
+        "ko": "받아들이는 법을 다시 알려 주세요."
+    },
+    "quest.tutorial_basic_equipment.title": {
+        "en": "Basic Equipment",
+        "ko": "기본 장비"
     },
     "npc.dialogue.farewell": {
         "en": "Bye.",

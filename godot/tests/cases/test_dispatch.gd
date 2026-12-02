@@ -66,7 +66,15 @@ func test_room_info_가_방과_엔티티를_채운다() -> void:
 	assert_eq(Protocol.as_int(_state.room.get("y")), 7)
 	assert_eq(_state.time_of_day, "day")
 	assert_eq(_state.nearby_rooms.size(), 2)
+	assert_eq(_state.nearby_radius, null, "지금 형식 서버는 보내지 않는다")
 	assert_eq(_state.entities.size(), 1)
+
+
+func test_room_info_의_nearby_radius_를_담는다() -> void:
+	var payload := _room_info()
+	payload["nearby_radius"] = 2
+	_send(payload)
+	assert_eq(Protocol.as_int(_state.nearby_radius), 2)
 
 
 func test_엔티티는_uuid_키_딕셔너리다() -> void:
@@ -112,7 +120,7 @@ func test_player_state_가_플레이어를_채운다() -> void:
 		Protocol.as_dict(_state.player.get("stats")).get("dexterity")), 14)
 
 
-func test_inventory_가_무게와_골드와_장착을_채운다() -> void:
+func test_inventory_가_무게와_실버와_장착을_채운다() -> void:
 	_send({
 		"type": "inventory",
 		"seq": null,

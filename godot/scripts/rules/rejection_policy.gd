@@ -51,6 +51,10 @@ const EFFECTS := {
 
 const NOTICE_PREFIX := "ui.rejection."
 
+## 거절 안내를 그 화면이 직접 하는 verb. 이름 변경은 잔여 시간이 담겨 오고,
+## EoL 흡수는 버튼이 그 화면에 있어 안내도 그 자리에 둔다.
+const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb"]
+
 ## 사용자에게 보일 문구가 없는 코드. 처리만 하고 말한다.
 const SILENT_CODES: Array[String] = [
 	Protocol.NOT_APPLICABLE,
@@ -81,3 +85,27 @@ static func notice_key(reason_code: String) -> String:
 	if EFFECTS.has(reason_code):
 		return NOTICE_PREFIX + reason_code
 	return NOTICE_PREFIX + "unknown"
+
+
+## 상태 화면이 그 거절을 안내하는가. 화면이 떠 있을 때만 맡긴다.
+static func handled_by_status(verb: String, status_visible: bool) -> bool:
+	return status_visible and STATUS_SCREEN_VERBS.has(verb)
+
+
+## 일반 안내 경로에서 띄울 메시지. `{"key", "params"}` 이며 띄울 것이 없으면
+## 빈 dict 다.
+##
+## 서버가 `message` 를 실었으면 그것을 쓴다. 사유 코드만으로 화면을 구성할 수
+## 없을 때만 담겨 온다(서버 `docs/protocol/server-to-client.md` 의
+## `action_rejected`). 없으면 사유 코드별 일반 문구다.
+static func notice_message(payload: Dictionary) -> Dictionary:
+	var message: Dictionary = Protocol.as_dict(payload.get("message"))
+	var key := Protocol.as_string(message.get("key"))
+	if not key.is_empty():
+		return {"key": key, "params": Protocol.as_dict(message.get("params"))}
+
+	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
+	var fallback := notice_key(code)
+	if fallback.is_empty():
+		return {}
+	return {"key": fallback, "params": {"reason_code": code}}

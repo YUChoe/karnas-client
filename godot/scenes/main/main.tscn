@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/main/entity_zone.tscn" id="2_zone"]
@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/main/event_log.tscn" id="6_log"]
 [ext_resource type="PackedScene" path="res://scenes/main/chat_bar.tscn" id="7_chat"]
 [ext_resource type="PackedScene" path="res://scenes/main/action_popover.tscn" id="8_popover"]
+[ext_resource type="Script" path="res://scenes/main/room_wipe.gd" id="9_wipe"]
 
 [node name="Main" type="VBoxContainer"]
 offset_right = 900.0
@@ -164,8 +165,10 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "South"
 
-[node name="PadBottomRight" type="Control" parent="Body/Right/ExitsGrid"]
+[node name="RestButton" type="Button" parent="Body/Right/ExitsGrid"]
+unique_name_in_owner = true
 layout_mode = 2
+text = "Rest"
 
 [node name="LogSeparator" type="HSeparator" parent="."]
 layout_mode = 2
@@ -181,3 +184,10 @@ layout_mode = 2
 [node name="ChatBar" parent="." instance=ExtResource("7_chat")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="RoomWipe" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+top_level = true
+mouse_filter = 2
+script = ExtResource("9_wipe")

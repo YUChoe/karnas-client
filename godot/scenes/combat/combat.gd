@@ -41,6 +41,7 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 
 	_state.combat_changed.connect(_refresh)
 	_state.inventory_changed.connect(_refresh_items)
+	_state.event_received.connect(_on_event_received)
 	_translator.locale_changed.connect(_on_locale_changed)
 
 	for verb: String in CombatKeys.ORDER:
@@ -54,6 +55,20 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 
 	apply_texts()
 	_refresh()
+
+
+## 전투 기록에 한 줄 남긴다. `message` 는 `{"key", "params"}` 다.
+func add_log_message(message: Dictionary) -> void:
+	_log.add_event({"category": "combat", "message": message})
+
+
+## 서버 이벤트를 전투 기록에 넣을지 정한다.
+##
+## 전투 화면이 떠 있을 때의 `combat` 이벤트만 받는다. 탐험 화면의 로그는
+## 따로 모든 이벤트를 받으므로 그쪽 표시는 이것과 무관하다.
+static func accepts_event(payload: Dictionary, screen_visible: bool) -> bool:
+	return (screen_visible
+		and Protocol.as_string(payload.get("category")) == "combat")
 
 
 func apply_texts() -> void:
@@ -251,6 +266,11 @@ func _on_action_pressed(verb: String) -> void:
 		return
 
 	action_requested.emit(verb, "", {})
+
+
+func _on_event_received(entry: Dictionary) -> void:
+	if CombatScreen.accepts_event(entry, is_visible_in_tree()):
+		_log.add_event(entry)
 
 
 func _on_locale_changed(_locale: String) -> void:

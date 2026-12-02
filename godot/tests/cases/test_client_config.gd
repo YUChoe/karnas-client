@@ -73,19 +73,39 @@ func test_기본_프로파일은_아는_이름이다() -> void:
 
 ## 저장된 설정은 그것을 쓴 빌드가 지금 빌드와 같은 종류일 때만 따른다.
 ## 프로파일을 고르는 UI 가 없어 저장된 값은 선택이 아니라 이전 실행의 메아리다
-func test_빌드_종류가_셋이다() -> void:
+func test_빌드_종류가_넷이다() -> void:
 	var flavour := ClientConfig.build_flavour()
 	assert_true([
 		ClientConfig.FLAVOUR_DEV,
+		ClientConfig.FLAVOUR_DEVBUILD,
 		ClientConfig.FLAVOUR_PRODUCTION,
 		ClientConfig.FLAVOUR_WEB,
 	].has(flavour), flavour)
 
 
-## 편집기에서 돌리는 동안은 개발 빌드로 본다
+## 편집기에서 돌리는 동안은 개발 종류로 본다
 func test_편집기는_개발_종류다() -> void:
 	assert_eq(ClientConfig.build_flavour(), ClientConfig.FLAVOUR_DEV)
 	assert_eq(ClientConfig.default_profile(), ClientConfig.PROFILE_DEV)
+
+
+## 편집기만 localhost 를 본다. itch.io 의 개발 빌드는 운영 서버에서 e2e 시험을
+## 하므로 상용 대상이다
+func test_편집기_밖의_빌드는_모두_상용_대상이다() -> void:
+	assert_eq(ClientConfig.profile_for_flavour(ClientConfig.FLAVOUR_DEV),
+		ClientConfig.PROFILE_DEV)
+	for flavour: String in [
+		ClientConfig.FLAVOUR_DEVBUILD,
+		ClientConfig.FLAVOUR_PRODUCTION,
+		ClientConfig.FLAVOUR_WEB,
+	]:
+		assert_eq(ClientConfig.profile_for_flavour(flavour),
+			ClientConfig.PROFILE_PRODUCTION, flavour)
+
+
+## 편집기가 남긴 설정을 개발 빌드가 물려받지 않게 종류 값이 달라야 한다
+func test_개발_빌드와_편집기는_다른_종류다() -> void:
+	assert_ne(ClientConfig.FLAVOUR_DEVBUILD, ClientConfig.FLAVOUR_DEV)
 
 
 func test_경로는_계약_상수를_쓴다() -> void:

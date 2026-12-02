@@ -93,7 +93,7 @@ func _ready() -> void:
 
 	_build_screens()
 	_clear_notice()
-	print("접속 대상: %s (%s)" % [_config.game_url(), _config.profile])
+	print("%s\n접속 대상: %s (%s)" % [BuildInfo.load_current().describe(), _config.game_url(), _config.profile])
 	_connection.open(_config.game_url())
 
 
@@ -123,7 +123,7 @@ func _build_screens() -> void:
 
 	_main = MAIN_SCENE.instantiate()
 	_screens.add_child(_main)
-	_main.bind(_store, _translator, _action_sender)
+	_main.bind(_store, _translator, _action_sender, _config.profile, _config)
 	_main.settings_requested.connect(_show_settings)
 	_main.notice_requested.connect(_set_notice)
 	_main.inventory_requested.connect(_show_inventory)
@@ -165,11 +165,11 @@ func _build_screens() -> void:
 	_admin.closed.connect(_show_main)
 	_admin.notice_requested.connect(_set_notice)
 
-	# 설정 화면이 연결 상태와 언어 선택을 담는다. 두 컴포넌트의 배선은 여기서
-	# 한다. 화면이 트리에 들어간 뒤여야 `@onready` 가 채워져 있다
+	# 설정 화면의 연결 상태·언어 선택은 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
 	_settings = SETTINGS_SCENE.instantiate()
 	_screens.add_child(_settings)
-	_settings.bind(_translator)
+	_settings.minimap_pulse_changed.connect(_main.set_minimap_pulse)
+	_settings.bind(_translator, _config)
 	_settings.closed.connect(_on_settings_closed)
 	_settings.logout_requested.connect(_on_logout_requested)
 	_settings.admin_requested.connect(_on_admin_requested)
@@ -377,8 +377,7 @@ func _on_logout_result(_payload: Dictionary) -> void:
 
 ## 거절 처리는 `RejectionPolicy` 가 정하고 실행만 여기서 한다.
 ##
-## 낙관적 버튼 구성이므로 `NOT_APPLICABLE` 은 정상 동작이다. 오류로 표시하지
-## 않는다. 버튼 제거는 대상을 아는 화면의 몫이라 Task 5·6 에서 채운다.
+## `NOT_APPLICABLE` 은 낙관적 버튼 구성의 정상 동작이라 오류로 표시하지 않는다.
 func _on_action_rejected(payload: Dictionary) -> void:
 	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
 	var verb := Protocol.as_string(payload.get("verb"))
@@ -389,7 +388,7 @@ func _on_action_rejected(payload: Dictionary) -> void:
 		_store.unhide_inventory_item(Protocol.as_string(payload.get("target")))
 
 	# 이름 변경 거절은 그 화면이 안내한다. 잔여 시간이 담겨 오기 때문이다
-	if verb == "changename" and _status.visible:
+	if RejectionPolicy.handled_by_status(verb, _status.visible):
 		_status.show_rejection(payload)
 		return
 
@@ -406,9 +405,15 @@ func _on_action_rejected(payload: Dictionary) -> void:
 		RejectionPolicy.Effect.REMOVE_BUTTON:
 			_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 		_:
-			var key := RejectionPolicy.notice_key(code)
-			if not key.is_empty():
-				_set_notice(key, {"reason_code": code})
+			# 서버가 실은 사유 문장이 있으면 그것을, 없으면 코드별 일반 문구를 띄운다
+			var notice := RejectionPolicy.notice_message(payload)
+			if notice.is_empty():
+				return
+			_set_notice(Protocol.as_string(notice.get("key")),
+				Protocol.as_dict(notice.get("params")))
+			# 알림 줄은 다음 안내가 덮는다. 전투 중이면 기록에도 남긴다
+			if _combat.visible:
+				_combat.add_log_message(notice)
 
 
 ## 어드민 패널은 게임 연결과 독립된 채널로 별도 접속하고 별도 인증한다.

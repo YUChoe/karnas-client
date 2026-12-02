@@ -1,0 +1,58 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/world_map_window.gd" id="1_window"]
+[ext_resource type="Script" path="res://scenes/main/map_canvas.gd" id="2_canvas"]
+
+[node name="WorldMapWindow" type="AcceptDialog"]
+title = "Map"
+size = Vector2i(720, 520)
+min_size = Vector2i(360, 280)
+exclusive = false
+popup_window = false
+script = ExtResource("1_window")
+
+[node name="Body" type="VBoxContainer" parent="."]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 712.0
+offset_bottom = 471.0
+theme_override_constants/separation = 6
+
+[node name="Toolbar" type="HBoxContainer" parent="Body"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ZoomOutButton" type="Button" parent="Body/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "−"
+
+[node name="ZoomInButton" type="Button" parent="Body/Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "+"
+
+[node name="CenterButton" type="Button" parent="Body/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "My position"
+
+[node name="MapSummary" type="Label" parent="Body/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_alignment = 2
+
+[node name="WorldCanvas" type="Control" parent="Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 200)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_canvas")
+
+[node name="MapLegend" type="Label" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12

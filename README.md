@@ -21,34 +21,59 @@ Node 는 필요하지 않습니다. 스크립트를 직접 부릅니다.
 ## 검사와 테스트
 
 ```bash
-bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (72개)
-bash scripts/godot-test.sh               # 단위 테스트 (205건)
-python scripts/check-contract-coverage.py # 계약과 메시지 타입 대조
+bash scripts/godot-check.sh              # 스크립트별 파스와 타입 (73개)
+bash scripts/godot-test.sh               # 단위 테스트 (224건)
+python scripts/check-contract-coverage.py <서버 저장소 경로>  # 계약·서버 번역 키 대조
 ```
 
-`check-contract-coverage.py` 는 서버 저장소를 형제 디렉터리에서 찾습니다. 다른
-곳에 있으면 `SERVER_REPO` 로 지정합니다.
+`godot/addons/godot_mcp` 는 저장소에 없습니다. 자동 로드 `MCPGameBridge` 는 저장소의
+`scripts/dev/mcp_bridge_loader.gd` 를 가리키며, 편집기에서 띄운 실행에서 애드온이 있을 때만
+브리지를 붙입니다. 내보내기는 `addons/*` 를 빼므로 배포 빌드에는 들어가지 않습니다.
+
+`check-contract-coverage.py` 는 서버 저장소 경로를 인자로 받습니다. 인자가 없으면
+`SERVER_REPO`, 그것도 없으면 형제 디렉터리 `karnas-server` 를 봅니다. 대조하는
+서버 브랜치(보통 `dev-phase3`)를 체크아웃한 사본을 주십시오.
+
+다음을 대조합니다.
+
+- 계약 문서(`docs/protocol/`)의 메시지 타입과 `protocol.gd`
+- 서버와 클라이언트의 감정 표현·빠른 대화 목록
+- 서버 `src/` 의 Python 코드가 보내는 번역 키와 `godot/resources/translations/`
+
+번역 키는 서버 코드를 AST 로 읽어 뽑습니다. `message_key=`·`key=` 인자,
+`{"key": ...}` 값, `*_KEY` 상수에 놓인 문자열과, 첫 마디가 번역 파일의
+이름공간(`combat.`, `obj.` 등)인 문자열을 키로 봅니다. f-string 은
+`emote.*.self` 같은 패턴으로 보이며 번역 키 하나 이상과 맞으면 통과입니다.
+번역이 필요 없는 키나 패턴은 `scripts/server-key-allowlist.txt` 에 적습니다.
+변수로 넘기는 키(`shown.get("key")` 등)와 Lua·데이터 파일의 키는 보지 않습니다.
+
+서버 저장소는 비공개입니다. 서버 코드나 거기서 뽑은 키 목록을 이 저장소에
+커밋하지 않습니다. 검사는 실행할 때마다 로컬 사본을 읽습니다.
 
 ## 내보내기
 
 ```bash
-bash scripts/godot-build.sh              # 상용 데스크톱. build/windows/
-bash scripts/godot-build.sh --dev        # 개발 데스크톱. build/windows-dev/
-bash scripts/godot-build.sh --web        # 웹(wasm). build/web/
-bash scripts/godot-build.sh --pack-only  # 템플릿 없이 리소스 묶음만 확인
+export GODOT_BIN=".../Godot_v4.7.1-stable_win64_console.exe"   # 또는 PATH 의 godot
+bash scripts/godot-build.sh --platform windows --channel dev     # build/windows-dev/
+bash scripts/godot-build.sh --platform windows --channel stable  # build/windows/
+bash scripts/godot-build.sh --platform web                       # build/web/
+bash scripts/godot-build.sh --pack-only                          # 템플릿 없이 리소스 묶음만 확인
 ```
 
-배포하는 것은 `build/windows/` 입니다. `embed_pck=true` 라 실행 파일 하나이며
-그것만 올리면 됩니다.
+채널(`windows-dev`, `windows-stable`, `web`), 버전 규칙, 산출물 구성, itch.io 업로드
+(`scripts/itch-push.sh`), 보관과 롤백은 [DEPLOYMENT.md](DEPLOYMENT.md) 에 있습니다. 기존 인자
+(`--dev`, `--web`, `--debug`, `--pack-only`, 인자 없음)도 로컬 빌드로 그대로 동작합니다.
 
-개발 빌드는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
-자신을 개발 빌드로 알고 `ws://localhost:3000` 을 봅니다. 콘솔 창이 함께 뜨고
-디버그로 내보내므로 오류 위치가 자세합니다. 배포하지 않습니다.
+개발 빌드(`windows-dev`)는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
+자신을 개발 빌드로 압니다. 서비스 오픈 전에는 운영 서버가 개발 서버이고 이 빌드는 그곳에서
+e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. 로컬 개발 서버에 붙으려면
+`--profile=dev` 를 줍니다. 상용과 같이 릴리스로 내보내므로 창 제목에 `(DEBUG)` 가 없습니다. 콘솔 창은 없고 로그는
+`%APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log` 에 남습니다.
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
 관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
-`%APPDATA%/Godot/export_templates/4.7.1.stable/` 에 풉니다. 없으면 빌드
-스크립트가 그 경로를 알려 주고 멈춥니다.
+`%APPDATA%/Godot/export_templates/4.7.1.stable/` 에 풉니다. 없거나 엔진과 버전이 다르면
+빌드 스크립트가 그 경로를 알려 주고 멈춥니다.
 
 `export_presets.cfg` 는 저장소에 있습니다. 서명 자격 정보를 담지 않습니다.
 
@@ -58,19 +83,21 @@ bash scripts/godot-build.sh --pack-only  # 템플릿 없이 리소스 묶음만 
 
 | 프로파일 | 주소 | 기본으로 쓰이는 때 |
 |---|---|---|
-| `dev` | `ws://localhost:3000/ws` | 편집기 실행과 개발 빌드 |
-| `production` | `wss://mud.noizze.net/ws` | 상용 빌드와 웹 빌드 |
+| `dev` | `ws://localhost:3000/ws` | 편집기 실행 |
+| `production` | `wss://mud.noizze.net/ws` | 개발 빌드, 상용 빌드, 웹 빌드 |
 | `custom` | `host`·`port`·`secure` 를 파일에서 읽는다 | 그 밖의 대상 |
 
-우선순위는 명령줄 > `client.cfg` > 위 기본값입니다.
+우선순위는 명령줄 > `client.cfg` > 위 기본값입니다. `client.cfg` 는 그것을 쓴 빌드와
+지금 빌드의 종류(`flavour`: 편집기 `dev`, 개발 빌드 `devbuild`, 상용 `production`, 웹 `web`)가
+같을 때만 따릅니다. 명령줄로 고른 프로파일은 그 실행에만 쓰고 저장하지 않습니다.
 
 ```bash
 "build/windows/Echoes of the Fallen Age.exe" --profile=dev
 godot --path godot -- --profile=production
 ```
 
-편집기로 한 번 돌린 기계에는 `profile="dev"` 가 적힌 `client.cfg` 가 남습니다.
-상용 빌드를 확인할 때는 그 파일을 지우거나 `--profile=production` 을 붙이십시오.
+편집기로 한 번 돌린 기계에는 `profile="dev"` 가 적힌 `client.cfg` 가 남지만 종류가 달라
+개발 빌드와 상용 빌드는 따르지 않습니다.
 Windows 에서 그 파일은 `%APPDATA%/Godot/app_userdata/Echoes of the Fallen
 Age/client.cfg` 입니다.
 

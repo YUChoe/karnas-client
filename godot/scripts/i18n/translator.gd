@@ -10,9 +10,17 @@ extends Node
 ## 문장 구조이고 서버가 보내는 `params` 값이 언어별 dict 인 경우가 있어 커스텀
 ## 계층이 어차피 필요하다. 그렇다면 리소스를 그대로 재사용하는 편이 싸다.
 ##
-## GDScript `String.format` 이 `{name}` 자리표시자를 지원하므로 번역 값을 문법
-## 변환 없이 쓴다. Python 포맷 스펙(`{v:>10}`)과 `{{` 이스케이프는 지원하지
-## 않으며 이관 시 전수 검사로 0건임을 확인했다.
+## 자리표시자는 `{name}` 과 `{name:.Nf}` 두 가지다. `String.format` 을 쓰지 않고
+## `_render_placeholders` 가 직접 바꾼다. JSON 파서가 숫자를 모두 float 으로 읽어
+## `String.format` 은 정수 3 을 "3.0" 으로 내기 때문이다.
+##
+## - `{name}`: 숫자면 정수로 보인다. 반올림은 0.5 에서 0 의 반대쪽으로 올린다
+##   (2.5 → 3, -2.5 → -3). 문자열은 그대로 둔다.
+## - `{name:.Nf}`: 숫자를 소수 N 자리(0~9)로 고정해 보인다(3 → "3.0"). 반올림은
+##   Godot `%.Nf` 를 따른다. 숫자가 아닌 값에는 형식을 무시한다.
+##
+## 그 밖의 Python 포맷 스펙(`{v:>10}`)과 `{{` 이스케이프는 지원하지 않는다. params 에
+## 없는 자리는 원문 그대로 남는다.
 ##
 ## 클래스 이름이 autoload 이름과 다른 것은 Godot 이 충돌을 막기 때문이다. 다른
 ## 스크립트는 autoload 식별자를 직접 쓰지 않고 이 타입으로 주입받는다.
@@ -24,10 +32,16 @@ const TRANSLATION_DIR := "res://resources/translations"
 const FALLBACK_LOCALE := "en"
 ## 클라이언트 UI 가 지원하는 locale. 서버의 `supported_locales` 와는 별개다.
 const SUPPORTED_LOCALES: Array[String] = ["en", "ko"]
+## 자리표시자 문법. 1 번 그룹이 이름, 2 번 그룹이 소수 자리 수다.
+const PLACEHOLDER_PATTERN := r"\{(\w+)(?::\.(\d)f)?\}"
+## 스탯 식별자로 오는 param 이름과 그 이름 키 접두어
+const PARAM_STAT := "stat"
+const STAT_KEY_PREFIX := "ui.stat."
 
 ## 키 → {locale → 문장}
 var _messages: Dictionary = {}
 var _locale := FALLBACK_LOCALE
+var _placeholder := RegEx.create_from_string(PLACEHOLDER_PATTERN)
 
 
 func _ready() -> void:
@@ -86,7 +100,7 @@ func t(key: String, params: Dictionary = {}) -> String:
 
 	if params.is_empty():
 		return text
-	return text.format(resolve_params(params))
+	return _render_placeholders(text, resolve_params(params))
 
 
 ## `{"key": ..., "params": {...}}` 형태의 서버 메시지를 문장으로 바꾼다.
@@ -126,24 +140,68 @@ func pick(value: Variant) -> String:
 		return value
 	if value == null:
 		return ""
-	return str(value)
+	return format_value(value)
+
+
+## 값을 화면 문자열로 바꾼다. 숫자는 `decimals` 가 음수면 정수로, 아니면 소수
+## `decimals` 자리로 보인다. 숫자가 아니면 `str()` 결과다.
+static func format_value(value: Variant, decimals: int = -1) -> String:
+	if value is String:
+		return value
+	if not (value is int or value is float):
+		return str(value)
+	if decimals >= 0:
+		return "%.*f" % [decimals, float(value)]
+	if value is int:
+		return str(value)
+	# `roundi` 는 int 범위를 넘으면 깨지므로 `%.0f` 로 반올림한다. 둘 다 0.5 를
+	# 0 의 반대쪽으로 올린다. -0.4 처럼 0 으로 반올림되는 음수는 "-0" 이 된다
+	var text := "%.0f" % value
+	return "0" if text == "-0" else text
 
 
 ## params 값이 언어별 dict 면 현재 locale 값을 고르고 스칼라면 그대로 둔다.
+##
+## `stat` 은 서버가 스탯 식별자(`strength`)로 보낸다(EoL 흡수 이벤트·거절).
+## `ui.stat.<id>` 가 있으면 그 이름으로 바꾼다.
+##
+## 값이 `{"key": ..., "params": ...}` 이면 그 메시지를 문장으로 바꾼다. 클라이언트가
+## 남기는 행동 줄이 방향·지형 이름을 키로 담아 locale 이 바뀌면 다시 번역되게 한다.
 func resolve_params(params: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in params:
 		var value: Variant = params[key]
 		var localised := false
+		var nested := false
 		if value is Dictionary:
 			var candidate: Dictionary = value
 			localised = candidate.has(FALLBACK_LOCALE)
+			nested = candidate.has("key")
 
-		if localised:
+		if nested:
+			out[key] = render(value)
+		elif localised:
 			out[key] = pick(value)
+		elif key == PARAM_STAT and value is String and _messages.has(STAT_KEY_PREFIX + str(value)):
+			out[key] = t(STAT_KEY_PREFIX + str(value))
 		else:
 			out[key] = value
 	return out
+
+
+## 자리표시자를 한 번에 바꾼다. 치환된 값 안의 `{...}` 는 다시 보지 않는다.
+func _render_placeholders(text: String, params: Dictionary) -> String:
+	var out := ""
+	var cursor := 0
+	for match: RegExMatch in _placeholder.search_all(text):
+		var name := match.get_string(1)
+		if not params.has(name):
+			continue
+		var digits := match.get_string(2)
+		out += text.substr(cursor, match.get_start() - cursor)
+		out += format_value(params[name], int(digits) if not digits.is_empty() else -1)
+		cursor = match.get_end()
+	return out + text.substr(cursor)
 
 
 func _merge_file(path: String) -> void:
