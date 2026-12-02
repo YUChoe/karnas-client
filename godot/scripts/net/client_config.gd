@@ -25,7 +25,7 @@ extends RefCounted
 ##
 ## 명령줄로도 바꿀 수 있다. 한 빌드로 두 환경을 오갈 때 쓴다.
 ##
-##     "Echoes of the Fallen Age.exe" --profile=dev
+##     "The Karnas Chronicles.exe" --profile=dev
 ##     godot --path godot -- --profile=production
 
 const CONFIG_PATH := "user://client.cfg"

@@ -1,4 +1,4 @@
-Echoes of the Fallen Age — Windows 클라이언트 / Windows client
+The Karnas Chronicles — Windows 클라이언트 / Windows client
 버전 / Version: @VERSION@
 채널 / Channel: @CHANNEL@
 
@@ -25,7 +25,7 @@ Echoes of the Fallen Age — Windows 클라이언트 / Windows client
    다르면 실행하지 말고 다시 받으세요.
 
 4. 접속 대상 바꾸기
-   설정 파일 %APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\client.cfg 의
+   설정 파일 %APPDATA%\Godot\app_userdata\The Karnas Chronicles\client.cfg 의
    [network] 에서 profile="custom" 으로 두고 host, port, secure 를 적거나,
    명령줄로 --profile=dev 또는 --profile=production 을 줍니다.
 
@@ -57,7 +57,7 @@ Echoes of the Fallen Age — Windows 클라이언트 / Windows client
    does not matter). If it differs, do not run it; download it again.
 
 4. Changing the server
-   In %APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\client.cfg set
+   In %APPDATA%\Godot\app_userdata\The Karnas Chronicles\client.cfg set
    profile="custom" under [network] and fill in host, port and secure, or pass
    --profile=dev or --profile=production on the command line.
 

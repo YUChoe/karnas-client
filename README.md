@@ -68,7 +68,7 @@ bash scripts/godot-build.sh --pack-only                          # 템플릿 없
 자신을 개발 빌드로 압니다. 서비스 오픈 전에는 운영 서버가 개발 서버이고 이 빌드는 그곳에서
 e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. 로컬 개발 서버에 붙으려면
 `--profile=dev` 를 줍니다. 상용과 같이 릴리스로 내보내므로 창 제목에 `(DEBUG)` 가 없습니다. 콘솔 창은 없고 로그는
-`%APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log` 에 남습니다.
+`%APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log` 에 남습니다.
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
 관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
@@ -92,14 +92,15 @@ e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. �
 같을 때만 따릅니다. 명령줄로 고른 프로파일은 그 실행에만 쓰고 저장하지 않습니다.
 
 ```bash
-"build/windows/Echoes of the Fallen Age.exe" --profile=dev
+"build/windows/The Karnas Chronicles.exe" --profile=dev
 godot --path godot -- --profile=production
 ```
 
 편집기로 한 번 돌린 기계에는 `profile="dev"` 가 적힌 `client.cfg` 가 남지만 종류가 달라
 개발 빌드와 상용 빌드는 따르지 않습니다.
-Windows 에서 그 파일은 `%APPDATA%/Godot/app_userdata/Echoes of the Fallen
-Age/client.cfg` 입니다.
+Windows 에서 그 파일은 `%APPDATA%/Godot/app_userdata/The Karnas
+Chronicles/client.cfg` 입니다. 옛 이름(Echoes of the Fallen Age) 폴더에 설정이
+있으면 첫 실행 때 새 폴더로 복사해 옵니다.
 
 접속이 되지 않으면 그 파일과 기동 로그의 `접속 대상:` 줄을 먼저 봅니다.
 

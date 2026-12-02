@@ -51,7 +51,7 @@ set -uo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT_DIR="$REPO_DIR/godot"
-EXE_NAME="${EXE_NAME:-Echoes of the Fallen Age.exe}"
+EXE_NAME="${EXE_NAME:-The Karnas Chronicles.exe}"
 IMPORT_TIMEOUT="${IMPORT_TIMEOUT:-180}"
 EXPORT_TIMEOUT="${EXPORT_TIMEOUT:-300}"
 

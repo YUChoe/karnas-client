@@ -115,12 +115,17 @@ Windows 폴더(`build/windows-dev/` 의 예):
 
 | 파일 | 내용 |
 |---|---|
-| `Echoes of the Fallen Age.exe` | 실행 파일 |
-| `Echoes of the Fallen Age.pck` | 리소스(dev 만. stable 은 exe 에 포함) |
+| `The Karnas Chronicles.exe` | 실행 파일 |
+| `The Karnas Chronicles.pck` | 리소스(dev 만. stable 은 exe 에 포함) |
 | `README.txt` | 실행, SmartScreen 경고 대응, 체크섬 확인, 접속 대상 변경(한국어, 영어) |
 | `SHA256SUMS.txt` | 폴더 안 모든 파일의 sha256 |
 | `version.json` | 4장 |
 | `licenses/` | 글꼴(Noto, SIL OFL 1.1) 라이선스 |
+
+실행 파일 이름은 프로젝트 이름(`config/name`)을 따른다. 'Echoes of the Fallen Age' 에서
+'The Karnas Chronicles' 로 바꾼 뒤(item 59, 2026-12-02) 첫 itch 업로드에서 butler 가 옛
+exe·pck 를 지우고 새 이름의 파일을 올린다. 사용자 데이터 폴더도 바뀌며, 첫 실행 때 옛
+폴더의 설정·자동 로그인 열쇠·지도 기억을 새 폴더로 복사한다(`scripts/state/legacy_user_data.gd`).
 
 폴더를 묶은 `build/karnas-client-<채널>-<버전>.zip` 과 `.zip.sha256` 이 함께 나옵니다. itch.io 없이 전달할 때
 이 zip 을 씁니다. 웹 폴더에는 `version.json`, `licenses/`, `SHA256SUMS` 가 더해집니다.
@@ -222,7 +227,7 @@ ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push
 2. 받은 파일의 체크섬이 `SHA256SUMS.txt` 와 같다(`certutil -hashfile <파일> SHA256`).
 3. 실행해 SmartScreen 안내대로 열리고, 기동 로그에 `클라이언트 버전: ... (채널 <채널>, build_info.cfg)` 와
    `접속 대상:` 줄, `연결 상태: READY` 가 나온다. 로그는
-   `%APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log`(`user://logs/godot.log`)에 남는다.
+   `%APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log`(`user://logs/godot.log`)에 남는다.
 4. 서버 로그에 `클라이언트 정보: version=<버전>, platform=windows` 가 남는다.
 
 ## 10. 롤백(Windows)
