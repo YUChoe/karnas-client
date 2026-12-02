@@ -53,23 +53,25 @@ python scripts/check-contract-coverage.py <서버 저장소 경로>  # 계약·�
 ## 내보내기
 
 ```bash
-bash scripts/godot-build.sh              # 상용 데스크톱. build/windows/
-bash scripts/godot-build.sh --dev        # 개발 데스크톱. build/windows-dev/
-bash scripts/godot-build.sh --web        # 웹(wasm). build/web/
-bash scripts/godot-build.sh --pack-only  # 템플릿 없이 리소스 묶음만 확인
+export GODOT_BIN=".../Godot_v4.7.1-stable_win64_console.exe"   # 또는 PATH 의 godot
+bash scripts/godot-build.sh --platform windows --channel dev     # build/windows-dev/
+bash scripts/godot-build.sh --platform windows --channel stable  # build/windows/
+bash scripts/godot-build.sh --platform web                       # build/web/
+bash scripts/godot-build.sh --pack-only                          # 템플릿 없이 리소스 묶음만 확인
 ```
 
-배포하는 것은 `build/windows/` 입니다. `embed_pck=true` 라 실행 파일 하나이며
-그것만 올리면 됩니다.
+채널(`windows-dev`, `windows-stable`, `web`), 버전 규칙, 산출물 구성, itch.io 업로드
+(`scripts/itch-push.sh`), 보관과 롤백은 [DEPLOYMENT.md](DEPLOYMENT.md) 에 있습니다. 기존 인자
+(`--dev`, `--web`, `--debug`, `--pack-only`, 인자 없음)도 로컬 빌드로 그대로 동작합니다.
 
-개발 빌드는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
-자신을 개발 빌드로 알고 `ws://localhost:3000` 을 봅니다. 콘솔 창이 함께 뜨고
-디버그로 내보내므로 오류 위치가 자세합니다. 배포하지 않습니다.
+개발 빌드(`windows-dev`)는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
+자신을 개발 빌드로 알고 `ws://localhost:3000` 을 봅니다. 콘솔 창이 함께 뜨고 디버그로
+내보내므로 오류 위치가 자세합니다.
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
 관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
-`%APPDATA%/Godot/export_templates/4.7.1.stable/` 에 풉니다. 없으면 빌드
-스크립트가 그 경로를 알려 주고 멈춥니다.
+`%APPDATA%/Godot/export_templates/4.7.1.stable/` 에 풉니다. 없거나 엔진과 버전이 다르면
+빌드 스크립트가 그 경로를 알려 주고 멈춥니다.
 
 `export_presets.cfg` 는 저장소에 있습니다. 서명 자격 정보를 담지 않습니다.
 
