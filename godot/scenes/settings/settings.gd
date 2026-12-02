@@ -21,6 +21,7 @@ signal minimap_pulse_changed(enabled: bool)
 @onready var _indicator: ConnectionIndicator = %ConnectionIndicator
 @onready var _locale: LocaleSelector = %LocaleSelector
 @onready var _pulse: CheckButton = %MinimapPulseCheck
+@onready var _transition: CheckButton = %RoomTransitionCheck
 @onready var _logout: Button = %LogoutButton
 @onready var _admin: Button = %AdminButton
 @onready var _quit: Button = %QuitButton
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_quit.pressed.connect(func() -> void: quit_requested.emit())
 	_close.pressed.connect(func() -> void: closed.emit())
 	_pulse.toggled.connect(_on_pulse_toggled)
+	_transition.toggled.connect(_on_transition_toggled)
 
 	# 브라우저는 스크립트가 창을 닫는 것을 막는다. 눌러도 아무 일이 없는 버튼을
 	# 두지 않는다
@@ -47,6 +49,7 @@ func bind(translator: TranslatorService, config: ClientConfig) -> void:
 	_translator.locale_changed.connect(_on_locale_changed)
 	_config = config
 	_pulse.set_pressed_no_signal(config.minimap_pulse)
+	_transition.set_pressed_no_signal(config.room_transition)
 	minimap_pulse_changed.emit(config.minimap_pulse)
 	apply_texts()
 
@@ -60,6 +63,7 @@ func apply_texts() -> void:
 	_quit.text = _translator.t("ui.settings.quit")
 	_pulse.text = _translator.t("ui.settings.minimap_pulse")
 	_close.text = _translator.t("ui.settings.close")
+	_transition.text = _translator.t("ui.settings.room_transition")
 
 
 ## 조립 지점이 공용 컴포넌트를 배선하려면 노드가 필요하다.
@@ -89,6 +93,12 @@ func _on_pulse_toggled(enabled: bool) -> void:
 	_config.minimap_pulse = enabled
 	_config.save()
 	minimap_pulse_changed.emit(enabled)
+
+
+## 탐험 화면이 같은 설정 객체를 보므로 바로 반영된다.
+func _on_transition_toggled(on: bool) -> void:
+	_config.room_transition = on
+	_config.save()
 
 
 func _on_locale_changed(_locale_name: String) -> void:

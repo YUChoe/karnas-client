@@ -70,6 +70,8 @@ var locale := DEFAULT_LOCALE
 var auto_login := false
 ## 미니맵 현재 칸 테두리의 맥박. 움직임이 거슬리면 설정에서 끈다
 var minimap_pulse := true
+## 방을 옮길 때 가운데 칸 전환 효과. 접근성 설정에서 끌 수 있다
+var room_transition := true
 
 
 ## 지금 도는 빌드의 종류.
@@ -124,6 +126,8 @@ static func load_or_create() -> ClientConfig:
 			file.get_value(SECTION_AUTH, "auto_login", false))
 		config.minimap_pulse = Protocol.as_bool(
 			file.get_value(SECTION_UI, "minimap_pulse", true))
+		config.room_transition = Protocol.as_bool(
+			file.get_value(SECTION_UI, "room_transition", true))
 
 	# 같은 종류의 빌드가 쓴 설정만 따른다. 상용 실행 파일이 편집기 실행의
 	# 잔재를 물려받으면 배포한 클라이언트가 localhost 를 본다
@@ -188,6 +192,7 @@ func save() -> void:
 	file.set_value(SECTION_NETWORK, "secure", secure)
 	file.set_value(SECTION_UI, "locale", locale)
 	file.set_value(SECTION_UI, "minimap_pulse", minimap_pulse)
+	file.set_value(SECTION_UI, "room_transition", room_transition)
 	file.set_value(SECTION_AUTH, "auto_login", auto_login)
 
 	var status := file.save(CONFIG_PATH)
