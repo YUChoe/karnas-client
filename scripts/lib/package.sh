@@ -18,8 +18,8 @@ write_windows_readme() {
   local target_ko target_en
   case "$channel" in
     windows-dev)
-      target_ko="개발 빌드입니다. 운영 서버(wss://mud.noizze.net/ws)에서 e2e 시험을 하는 버전이며 콘솔 창이 함께 뜹니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 붙으려면 --profile=dev 를 줍니다."
-      target_en="Development build for end-to-end testing on the live server (wss://mud.noizze.net/ws); opens a console window. Pass --profile=dev to connect to a dev server on this PC (ws://localhost:3000/ws)."
+      target_ko="개발 빌드입니다. 운영 서버(wss://mud.noizze.net/ws)에서 e2e 시험을 하는 버전입니다. 로그는 %APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log 에 남습니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 붙으려면 --profile=dev 를 줍니다."
+      target_en="Development build for end-to-end testing on the live server (wss://mud.noizze.net/ws). Logs are written to %APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log. Pass --profile=dev to connect to a dev server on this PC (ws://localhost:3000/ws)."
       ;;
     *)
       target_ko="운영 서버(wss://mud.noizze.net/ws)에 접속합니다."
@@ -27,7 +27,9 @@ write_windows_readme() {
       ;;
   esac
 
-  # 치환 값에 / 와 & 가 없으므로 구분자는 | 를 쓴다
+  # 치환 값에 / 와 & 가 없으므로 구분자는 | 를 쓴다. 경로의 \ 는 sed 용으로 겹친다
+  target_ko="${target_ko//\\/\\\\}"
+  target_en="${target_en//\\/\\\\}"
   sed -e "s|@VERSION@|$version|g" \
       -e "s|@CHANNEL@|$channel|g" \
       -e "s|@EXE@|$exe|g" \

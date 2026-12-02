@@ -12,8 +12,8 @@
 #
 # 개발 프리셋은 `custom_features` 가 `devbuild` 라 클라이언트가 자신을 개발
 # 빌드로 안다. 서비스 오픈 전에는 운영 서버에서 e2e 시험을 하므로 상용 대상을
-# 보고, `--profile=dev` 를 주면 localhost 를 본다. 콘솔 창이 함께 뜨고 디버그로
-# 내보낸다.
+# 보고, `--profile=dev` 를 주면 localhost 를 본다. 디버그로 내보내며 콘솔
+# 래퍼(console.exe)는 만들지 않는다. 로그는 user://logs/godot.log 에 남는다.
 #
 # 내보내기 직전에 godot/build_info.cfg 를 써서 클라이언트가 자기 버전과 채널을
 # 알게 하고, 끝나면 지운다. 산출물 폴더에는 version.json 을 둔다. Windows 는

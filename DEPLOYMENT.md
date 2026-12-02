@@ -116,7 +116,6 @@ Windows 폴더(`build/windows-dev/` 의 예):
 | 파일 | 내용 |
 |---|---|
 | `Echoes of the Fallen Age.exe` | 실행 파일 |
-| `Echoes of the Fallen Age.console.exe` | 콘솔 창으로 로그를 보는 실행 파일(dev 만) |
 | `Echoes of the Fallen Age.pck` | 리소스(dev 만. stable 은 exe 에 포함) |
 | `README.txt` | 실행, SmartScreen 경고 대응, 체크섬 확인, 접속 대상 변경(한국어, 영어) |
 | `SHA256SUMS.txt` | 폴더 안 모든 파일의 sha256 |
@@ -133,7 +132,6 @@ Windows 폴더(`build/windows-dev/` 의 예):
 | `windows-stable` 단일 exe(`embed_pck=true`) | 110,297,424 |
 | `windows-dev` exe | 103,122,944 |
 | `windows-dev` pck | 1,087,220 |
-| `windows-dev` console exe | 188,928 |
 | `web` wasm(2026-12-01 웹 배포 묶음) | 39,513,091 |
 
 ## 6. windows-dev 채널 운영
@@ -215,7 +213,8 @@ ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push
    Restricted 동안 `wharf/latest` 는 쓰지 않습니다(7장).
 2. 받은 파일의 체크섬이 `SHA256SUMS.txt` 와 같다(`certutil -hashfile <파일> SHA256`).
 3. 실행해 SmartScreen 안내대로 열리고, 기동 로그에 `클라이언트 버전: ... (채널 <채널>, build_info.cfg)` 와
-   `접속 대상:` 줄, `연결 상태: READY` 가 나온다. dev 빌드는 `console.exe` 로 실행하면 로그가 보인다.
+   `접속 대상:` 줄, `연결 상태: READY` 가 나온다. 로그는
+   `%APPDATA%\Godot\app_userdata\Echoes of the Fallen Age\logs\godot.log`(`user://logs/godot.log`)에 남는다.
 4. 서버 로그에 `클라이언트 정보: version=<버전>, platform=windows` 가 남는다.
 
 ## 10. 롤백(Windows)
