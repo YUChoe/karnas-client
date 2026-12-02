@@ -28,6 +28,11 @@ const CLIENT_INFO := "client_info"
 ## 콘텐츠 묶음 요청. 인증 전후 모두 보낼 수 있다
 const CONTENT_FETCH := "content_fetch"
 
+## 선택 기능 이름. `welcome.features` 로 받고 쓰려는 것을 `login.features` 로 보낸다
+const FEATURE_ROOM_CELLS := "room_cells"
+## 이 클라이언트가 쓸 줄 아는 선택 기능
+const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS]
+
 const CLIENT_TYPES: Array[String] = [
 	REGISTER, LOGIN, LOGOUT, ACTION, CHAT, PING, CLIENT_INFO, CONTENT_FETCH,
 ]

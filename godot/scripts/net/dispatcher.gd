@@ -81,6 +81,7 @@ func _route(message_type: String, payload: Dictionary) -> void:
 
 	match message_type:
 		Protocol.WELCOME:
+			state.apply_welcome(payload)
 			welcome_received.emit(payload)
 		Protocol.REGISTER_RESULT:
 			# 계정 생성은 인증 상태를 바꾸지 않는다. 저장소로 가지 않는다

@@ -1,0 +1,220 @@
+class_name RoomPainter
+extends RefCounted
+
+## 아이소 방의 자리표시자 그림(아이소 tasks 1.6).
+##
+## 그림 자산이 정해지기 전까지 단색 도형으로 그린다(design 10절, Q7 의 D).
+## 모든 좌표는 `IsoGrid` 의 로컬 좌표다. 화면 배율은 호출하는 쪽이
+## `draw_set_transform_matrix` 로 정한다.
+
+## 뒤쪽 벽(북·서) 높이
+const WALL_HEIGHT := 56.0
+## 앞쪽 낮은 벽(남·동) 높이
+const FRONT_HEIGHT := 12.0
+## 사람 모양의 몸통 크기와 머리 반지름. 발이 칸 중심에 온다
+const BODY_SIZE := Vector2(24, 34)
+const HEAD_RADIUS := 10.0
+## 엔티티 그림의 전체 높이. 이름표와 누름 영역이 쓴다
+const ACTOR_HEIGHT := 56.0
+const OBJECT_SIZE := Vector2(20, 14)
+
+## `unknown` 과 모르는 바닥 키의 임시 중립 바닥(owner 결정: 따로 강조하지 않는다)
+const NEUTRAL_FLOOR := Color("5e5a52")
+const EXIT_MARK := Color("e8d27a")
+const PASSAGE := Color("2a2420")
+const WALL_TOP := Color("9a9387")
+const WALL_FACE := Color("6e695f")
+const WALL_SIDE := Color("5a564d")
+const OUTLINE := Color(0, 0, 0, 0.55)
+const SHADOW := Color(0, 0, 0, 0.35)
+const SELECT_RING := Color("fff176")
+const SELF_RING := Color("f2c14e")
+const HOVER := Color(1, 1, 1, 0.45)
+
+## 묶음 → 몸통 색
+const ZONE_COLOURS := {
+	EntityGroups.PEOPLE: Color("80cbc4"),
+	EntityGroups.ANIMALS: Color("a1887f"),
+	EntityGroups.ENEMIES: Color("e57373"),
+	EntityGroups.PLAYERS: Color("64b5f6"),
+	EntityGroups.OBJECTS: Color("bcaaa4"),
+}
+const SELF_COLOUR := Color("f2c14e")
+
+
+static func floor_colour(floor_key: String) -> Color:
+	if floor_key == Terrain.UNKNOWN or not Terrain.is_known(floor_key):
+		return NEUTRAL_FLOOR
+	return Terrain.color_of(floor_key)
+
+
+## 바닥, 출구, 통로, 막힌 칸, 가리킨 칸.
+static func draw_floor(
+	canvas: CanvasItem, layout: RoomLayout, night: bool, hover: Vector2i
+) -> void:
+	var base := floor_colour(layout.floor_key)
+	if night:
+		base = base.darkened(0.35)
+	var line := base.darkened(0.3)
+
+	for cy: int in range(IsoGrid.SIZE):
+		for cx: int in range(IsoGrid.SIZE):
+			var cell := Vector2i(cx, cy)
+			var shape := IsoGrid.diamond(cell)
+			var colour := base.lightened(0.05) if (cx + cy) % 2 == 0 else base
+			var direction := layout.exit_at(cell)
+			if not direction.is_empty():
+				colour = base.lightened(0.3)
+			elif layout.blocked.has(cell):
+				colour = base.darkened(0.45)
+			canvas.draw_colored_polygon(shape, colour)
+			canvas.draw_polyline(_closed(shape), line, 1.0)
+			if not direction.is_empty():
+				_draw_exit_arrow(canvas, cell, direction)
+			elif layout.is_passage(cell):
+				_draw_passage(canvas, cell)
+
+	if IsoGrid.in_bounds(hover):
+		canvas.draw_polyline(_closed(IsoGrid.diamond(hover)), HOVER, 2.0)
+
+
+## 뒤쪽 벽. 북쪽 변(cy=8)과 서쪽 변(cx=0) 바깥 모서리에 세운다. 출구 칸은 비운다.
+static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
+	if not layout.has_walls():
+		return
+	var up := Vector2(0, -WALL_HEIGHT)
+	for i: int in range(IsoGrid.SIZE):
+		# 서쪽 변: 왼쪽 → 위 꼭짓점
+		var west := Vector2i(0, i)
+		if layout.exit_at(west).is_empty():
+			var shape := IsoGrid.diamond(west)
+			_draw_wall(canvas, shape[3], shape[0], up, WALL_SIDE)
+		# 북쪽 변: 위 → 오른쪽 꼭짓점
+		var north := Vector2i(i, IsoGrid.SIZE - 1)
+		if layout.exit_at(north).is_empty():
+			var shape := IsoGrid.diamond(north)
+			_draw_wall(canvas, shape[0], shape[1], up, WALL_FACE)
+
+
+## 앞쪽 낮은 벽. 남쪽 변(cy=0)과 동쪽 변(cx=8) 바깥 모서리. 엔티티 앞에 그린다.
+static func draw_front_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
+	if not layout.has_front_walls():
+		return
+	var up := Vector2(0, -FRONT_HEIGHT)
+	for i: int in range(IsoGrid.SIZE):
+		var south := Vector2i(i, 0)
+		if layout.exit_at(south).is_empty():
+			var shape := IsoGrid.diamond(south)
+			_draw_wall(canvas, shape[3], shape[2], up, WALL_FACE)
+		var east := Vector2i(IsoGrid.SIZE - 1, i)
+		if layout.exit_at(east).is_empty():
+			var shape := IsoGrid.diamond(east)
+			_draw_wall(canvas, shape[2], shape[1], up, WALL_SIDE)
+
+
+## 장식물. 횃불만 모양이 있고 나머지는 막는 상자 또는 작은 표식이다.
+static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
+	var cell: Vector2i = prop.get("cell")
+	var foot := IsoGrid.cell_to_local(cell)
+	if Protocol.as_string(prop.get("sprite")) == "prop/torch":
+		canvas.draw_rect(Rect2(foot + Vector2(-2, -34), Vector2(4, 34)), Color("5d4037"))
+		canvas.draw_circle(foot + Vector2(0, -38), 12.0, Color(1.0, 0.7, 0.3, 0.25))
+		canvas.draw_circle(foot + Vector2(0, -38), 6.0, Color("ffb74d"))
+		return
+	var colour := WALL_FACE if Protocol.as_bool(prop.get("blocks")) else WALL_TOP
+	canvas.draw_rect(Rect2(foot + Vector2(-10, -16), Vector2(20, 16)), colour)
+
+
+## 발밑 고리. 선택이면 노란색, 자신이면 금색.
+static func draw_ring(canvas: CanvasItem, cell: Vector2i, colour: Color) -> void:
+	var foot := IsoGrid.cell_to_local(cell)
+	canvas.draw_polyline(_closed(ellipse(foot, 30.0, 14.0)), colour, 3.0, true)
+
+
+## 사람 모양 자리표시자. 쉬는 중이면 몸통을 낮춘다.
+static func draw_actor(
+	canvas: CanvasItem, cell: Vector2i, colour: Color, resting: bool
+) -> void:
+	var foot := IsoGrid.cell_to_local(cell)
+	canvas.draw_colored_polygon(ellipse(foot, 18.0, 7.0), SHADOW)
+	var body := BODY_SIZE
+	if resting:
+		body.y = 18.0
+	var rect := Rect2(foot + Vector2(-body.x * 0.5, -body.y), body)
+	canvas.draw_rect(rect, colour)
+	canvas.draw_rect(rect, OUTLINE, false, 1.5)
+	var head := foot + Vector2(0, -body.y - HEAD_RADIUS + 2.0)
+	canvas.draw_circle(head, HEAD_RADIUS, colour.lightened(0.15))
+	canvas.draw_circle(head, HEAD_RADIUS, OUTLINE, false, 1.5, true)
+
+
+## 바닥 물건. 같은 칸에 여럿이면 조금씩 비켜 쌓는다.
+static func draw_object(canvas: CanvasItem, cell: Vector2i, index: int) -> void:
+	var foot := IsoGrid.cell_to_local(cell) + Vector2(index * 6.0, -index * 5.0)
+	var colour: Color = ZONE_COLOURS[EntityGroups.OBJECTS]
+	var rect := Rect2(foot + Vector2(-OBJECT_SIZE.x * 0.5, -OBJECT_SIZE.y), OBJECT_SIZE)
+	canvas.draw_rect(rect, colour)
+	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 4)), colour.darkened(0.3))
+	canvas.draw_rect(rect, OUTLINE, false, 1.0)
+
+
+static func zone_colour(zone: String, is_me: bool) -> Color:
+	if is_me:
+		return SELF_COLOUR
+	var value: Color = ZONE_COLOURS.get(zone, ZONE_COLOURS[EntityGroups.PEOPLE])
+	return value
+
+
+static func ellipse(centre: Vector2, rx: float, ry: float, segments: int = 24) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i: int in range(segments):
+		var angle := TAU * i / segments
+		points.append(centre + Vector2(cos(angle) * rx, sin(angle) * ry))
+	return points
+
+
+static func _draw_wall(
+	canvas: CanvasItem, from: Vector2, to: Vector2, up: Vector2, face: Color
+) -> void:
+	var quad := PackedVector2Array([from, to, to + up, from + up])
+	canvas.draw_colored_polygon(quad, face)
+	canvas.draw_line(from + up, to + up, WALL_TOP, 3.0)
+	canvas.draw_polyline(_closed(quad), OUTLINE, 1.0)
+
+
+## 출구 칸 가운데에서 바깥쪽을 가리키는 화살표.
+static func _draw_exit_arrow(canvas: CanvasItem, cell: Vector2i, direction: String) -> void:
+	var centre := IsoGrid.cell_to_local(cell)
+	var outward := Vector2i.ZERO
+	match direction:
+		"north":
+			outward = Vector2i(0, 1)
+		"south":
+			outward = Vector2i(0, -1)
+		"east":
+			outward = Vector2i(1, 0)
+		"west":
+			outward = Vector2i(-1, 0)
+	# 바깥 칸 중심 방향. 격자 밖이어도 변환은 같은 식이다
+	var dir := (IsoGrid.cell_to_local(cell + outward) - centre).normalized()
+	var side := Vector2(-dir.y, dir.x)
+	var tip := centre + dir * 16.0
+	var back := centre - dir * 8.0
+	canvas.draw_colored_polygon(PackedVector2Array([
+		tip, back + side * 10.0, back - side * 10.0,
+	]), EXIT_MARK)
+
+
+static func _draw_passage(canvas: CanvasItem, cell: Vector2i) -> void:
+	var centre := IsoGrid.cell_to_local(cell)
+	canvas.draw_colored_polygon(ellipse(centre, 26.0, 12.0), PASSAGE)
+	for i: int in range(3):
+		var y := -6.0 + i * 5.0
+		canvas.draw_line(centre + Vector2(-16 + i * 3, y), centre + Vector2(16 - i * 3, y),
+			EXIT_MARK.darkened(0.4), 2.0)
+
+
+static func _closed(points: PackedVector2Array) -> PackedVector2Array:
+	var result := points.duplicate()
+	result.append(points[0])
+	return result
