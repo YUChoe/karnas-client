@@ -13,6 +13,8 @@ OS 글꼴을 읽지 못한다. 그래서 한글과 기호를 덮는 글꼴을 �
    글꼴은 수 MB 이고 테마 색을 입힐 수 없다.
 3. Noto Sans Symbols 2, 4. Noto Sans Symbols: 1~2 에 없는 기호만(▾ ▸ ♜ ✦ ⌂ 등).
 
+따로 타이틀 화면(`scenes/title/`)의 로고 글꼴 Anton 을 로고 글자만 남겨 만든다.
+
 쓰는 글자는 `godot/` 아래 번역 JSON, .gd(주석 줄 제외), .tscn 에서 뽑는다. 어느
 글꼴에도 없는 글자가 나오면 실패한다. 문구에 새 기호를 넣었으면 이 스크립트를 다시
 돌리고 결과 파일을 함께 커밋한다.
@@ -22,6 +24,7 @@ OS 글꼴을 읽지 못한다. 그래서 한글과 기호를 덮는 글꼴을 �
   https://github.com/google/fonts/tree/main/ofl/notoemoji        NotoEmoji[wght].ttf
   https://github.com/google/fonts/tree/main/ofl/notosanssymbols2 NotoSansSymbols2-Regular.ttf
   https://github.com/google/fonts/tree/main/ofl/notosanssymbols  NotoSansSymbols[wght].ttf
+  https://github.com/google/fonts/tree/main/ofl/anton            Anton-Regular.ttf
 
 사용법(fonttools, brotli 필요):
   pip install fonttools brotli
@@ -47,6 +50,9 @@ FONTS = [
     ("NotoSansSymbols2-UI", "NotoSansSymbols2-Regular.ttf", None),
     ("NotoSansSymbols-UI", "NotoSansSymbols[wght].ttf", {"wght": 400}),
 ]
+
+# 타이틀 로고 글꼴: (출력 이름, 원본 파일, 담을 글자). `scenes/title/title.gd` 의 LOGO_TEXT 와 같다
+TITLE_FONT = ("Anton-Title", "Anton-Regular.ttf", "noizze games")
 
 # 기본 글꼴이 늘 덮을 범위. 서버 콘텐츠와 채팅에서 오는 글자를 위해 쓰는 글자보다 넓게 잡는다
 BASE_RANGES = [
@@ -153,6 +159,10 @@ def main() -> int:
             match_vertical_metrics(font, base_font)
         size = save_subset(font, codepoints, name)
         print(f"{name}.woff2: {len(codepoints)}자, {size} B")
+
+    name, file, text = TITLE_FONT
+    size = save_subset(TTFont(source / file), {ord(ch) for ch in text}, name)
+    print(f"{name}.woff2: {len(set(text))}자, {size} B")
     return 0
 
 

@@ -15,7 +15,7 @@ config/description="버튼 기반 MUD 클라이언트. 서버가 보내는 구�
 config/version="0.1.0"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.129, 0.11, 0.09, 1)
+boot_splash/bg_color=Color(0.239, 0.239, 0.467, 1)
 boot_splash/show_image=false
 
 [autoload]

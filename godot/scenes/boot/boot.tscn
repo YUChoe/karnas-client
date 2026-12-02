@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/boot/boot.gd" id="1_boot"]
 [ext_resource type="Script" path="res://scripts/net/connection.gd" id="2_connection"]
 [ext_resource type="Script" path="res://scripts/net/action_sender.gd" id="3_sender"]
+[ext_resource type="PackedScene" path="res://scenes/title/title.tscn" id="4_title"]
 
 [node name="Boot" type="Node"]
 script = ExtResource("1_boot")
@@ -43,3 +44,5 @@ size_flags_vertical = 3
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="Title" parent="." instance=ExtResource("4_title")]
