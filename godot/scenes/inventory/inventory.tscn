@@ -11,120 +11,135 @@ theme_override_constants/separation = 8
 size_flags_vertical = 3
 script = ExtResource("1_inventory")
 
-[node name="Header" type="HBoxContainer" parent="."]
+[node name="Split" type="HBoxContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="ContainerPanel" parent="Split" instance=ExtResource("3_container")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="MainColumn" type="VBoxContainer" parent="Split"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 1.4
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Split/MainColumn"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="InventoryTitle" type="Label" parent="Header"]
+[node name="InventoryTitle" type="Label" parent="Split/MainColumn/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="WeightLabel" type="Label" parent="Header"]
+[node name="WeightLabel" type="Label" parent="Split/MainColumn/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SilverLabel" type="Label" parent="Header"]
+[node name="SilverLabel" type="Label" parent="Split/MainColumn/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="UnequipAllButton" type="Button" parent="Header"]
+[node name="UnequipAllButton" type="Button" parent="Split/MainColumn/Header"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Unequip all"
 
-[node name="InventoryClose" type="Button" parent="Header"]
+[node name="InventoryClose" type="Button" parent="Split/MainColumn/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
 
-[node name="FilterButtons" type="HFlowContainer" parent="."]
+[node name="FilterButtons" type="HFlowContainer" parent="Split/MainColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 
-[node name="Body" type="HBoxContainer" parent="."]
+[node name="Body" type="HBoxContainer" parent="Split/MainColumn"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="Left" type="VBoxContainer" parent="Body"]
+[node name="Left" type="VBoxContainer" parent="Split/MainColumn/Body"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 4
 
-[node name="ItemsEmpty" type="Label" parent="Body/Left"]
+[node name="ItemsEmpty" type="Label" parent="Split/MainColumn/Body/Left"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ItemsScroll" type="ScrollContainer" parent="Body/Left"]
+[node name="ItemsScroll" type="ScrollContainer" parent="Split/MainColumn/Body/Left"]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ItemRows" type="VBoxContainer" parent="Body/Left/ItemsScroll"]
+[node name="ItemRows" type="VBoxContainer" parent="Split/MainColumn/Body/Left/ItemsScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="Right" type="VBoxContainer" parent="Body"]
+[node name="EquipmentColumn" type="VBoxContainer" parent="Split/MainColumn/Body"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="EquipmentPanel" parent="Body/Right" instance=ExtResource("2_equip")]
+[node name="EquipmentPanel" parent="Split/MainColumn/Body/EquipmentColumn" instance=ExtResource("2_equip")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ContainerPanel" parent="Body/Right" instance=ExtResource("3_container")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="Detail" type="VBoxContainer" parent="."]
+[node name="Detail" type="VBoxContainer" parent="Split/MainColumn"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="DetailName" type="Label" parent="Detail"]
+[node name="DetailName" type="Label" parent="Split/MainColumn/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="QuantityRow" type="HBoxContainer" parent="Detail"]
+[node name="QuantityRow" type="HBoxContainer" parent="Split/MainColumn/Detail"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="QuantityLabel" type="Label" parent="Detail/QuantityRow"]
+[node name="QuantityLabel" type="Label" parent="Split/MainColumn/Detail/QuantityRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="QuantitySpin" type="SpinBox" parent="Detail/QuantityRow"]
+[node name="QuantitySpin" type="SpinBox" parent="Split/MainColumn/Detail/QuantityRow"]
 unique_name_in_owner = true
 layout_mode = 2
 min_value = 1.0
 value = 1.0
 
-[node name="GiveRow" type="HBoxContainer" parent="Detail"]
+[node name="GiveRow" type="HBoxContainer" parent="Split/MainColumn/Detail"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="GiveLabel" type="Label" parent="Detail/GiveRow"]
+[node name="GiveLabel" type="Label" parent="Split/MainColumn/Detail/GiveRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="GiveTarget" type="OptionButton" parent="Detail/GiveRow"]
+[node name="GiveTarget" type="OptionButton" parent="Split/MainColumn/Detail/GiveRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 
-[node name="DetailVerbs" type="HFlowContainer" parent="Detail"]
+[node name="DetailVerbs" type="HFlowContainer" parent="Split/MainColumn/Detail"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 6
