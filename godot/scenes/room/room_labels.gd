@@ -1,0 +1,37 @@
+class_name RoomLabels
+extends RefCounted
+
+## 아이소 방의 이름표. 화면 배율과 무관한 글자 크기로 화면 좌표에 그린다.
+##
+## 앞에 있는 것부터 자리를 잡고, 앞서 놓은 이름표와 겹치면 한 줄씩 올린다.
+
+const WIDTH := 160.0
+const OUTLINE := Color(0, 0, 0, 0.8)
+const SELECTED := Color("fff176")
+
+
+## items: {text, anchor: Vector2(로컬, 머리 위), selected: bool}. 앞에서 뒤 순서다.
+static func draw(canvas: Control, items: Array[Dictionary], xform: Transform2D) -> void:
+	var font := canvas.get_theme_font("font", "Label")
+	var font_size := maxi(11, canvas.get_theme_font_size("font_size", "Label") - 4)
+	var line := font.get_height(font_size)
+	var taken: Array[Rect2] = []
+	for item: Dictionary in items:
+		var text := Protocol.as_string(item.get("text"))
+		if text.is_empty():
+			continue
+		var local: Vector2 = item.get("anchor")
+		var anchor := xform * local
+		var text_width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var box := Rect2(anchor - Vector2(text_width * 0.5, line), Vector2(text_width, line))
+		for _try: int in range(3):
+			if not taken.any(func(other: Rect2) -> bool: return other.intersects(box)):
+				break
+			box.position.y -= line
+		taken.append(box)
+		var origin := Vector2(anchor.x - WIDTH * 0.5, box.end.y - 2.0)
+		var colour := SELECTED if Protocol.as_bool(item.get("selected")) else Color.WHITE
+		canvas.draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
+			WIDTH, font_size, 4, OUTLINE)
+		canvas.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
+			WIDTH, font_size, colour)

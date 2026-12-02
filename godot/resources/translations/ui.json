@@ -279,6 +279,10 @@
         "en": "West",
         "ko": "서"
     },
+    "ui.room.cell_unreachable": {
+        "en": "You cannot get to that spot.",
+        "ko": "그 칸으로는 갈 수 없습니다."
+    },
     "ui.room.enter": {
         "en": "Enter",
         "ko": "진입"

@@ -23,6 +23,9 @@ signal entities_changed()
 signal entity_entered(entity: Dictionary)
 ## 방에서 누가 나갔다. 사본에서 지우기 전의 엔티티를 함께 넘긴다
 signal entity_left(entity: Dictionary)
+## 방 안에서 걸음을 옮겼다(`entity_move`). 칸은 이미 반영됐다. moves 는
+## {entity_id, from: Vector2i, to: Vector2i, ticks} 배열이다
+signal entities_moved(moves: Array, tick_ms: int)
 signal inventory_changed()
 signal combat_changed()
 signal dialogue_changed()
@@ -201,6 +204,13 @@ func apply_entity_leave(payload: Dictionary) -> void:
 ## 변경된 필드만 사본에 병합한다. 대상이 없으면 방 전체를 재요청한다.
 func apply_entity_update(payload: Dictionary) -> void:
 	var id := Protocol.as_string(payload.get("entity_id"))
+	var changes_in := Protocol.as_dict(payload.get("changes"))
+	# 자신은 사본에 없다. 경로 포기·강제 이동의 칸만 받는다
+	if id == Protocol.as_string(player.get("id")) and not id.is_empty():
+		if changes_in.has("cell"):
+			self_cell = IsoGrid.parse_cell(changes_in.get("cell"))
+			player_changed.emit()
+		return
 	if not entities.has(id):
 		resync_required.emit("entity_update 대상 %s 가 사본에 없습니다" % id)
 		return
@@ -211,6 +221,35 @@ func apply_entity_update(payload: Dictionary) -> void:
 		entity[key] = changes[key]
 	entities[id] = entity
 	entities_changed.emit()
+
+
+## 걸음 묶음을 반영한다. 다른 방 것이나 모르는 주체는 건너뛴다. 예측 이동은 없다.
+func apply_entity_move(payload: Dictionary) -> void:
+	if Protocol.as_string(payload.get("room_id")) != Protocol.as_string(room.get("id")):
+		return
+	var my_id := Protocol.as_string(player.get("id"))
+	var moves: Array = []
+	for value: Variant in Protocol.as_array(payload.get("moves")):
+		var move := Protocol.as_dict(value)
+		var id := Protocol.as_string(move.get("entity_id"))
+		var parsed: Variant = IsoGrid.parse_cell(move.get("to"))
+		if id.is_empty() or parsed == null:
+			continue
+		var to: Vector2i = parsed
+		var ticks := 1
+		if not my_id.is_empty() and id == my_id:
+			self_cell = to
+		elif entities.has(id):
+			var entity: Dictionary = Protocol.as_dict(entities[id])
+			entity["cell"] = [to.x, to.y]
+			ticks = maxi(1, Protocol.as_int(entity.get("move_ticks"), 1))
+		else:
+			continue
+		moves.append({"entity_id": id, "from": IsoGrid.parse_cell(move.get("from")),
+			"to": to, "ticks": ticks})
+	if not moves.is_empty():
+		var tick_ms := Protocol.as_int(payload.get("tick_ms"), move_tick_ms)
+		entities_moved.emit(moves, tick_ms if tick_ms > 0 else 300)
 
 
 func apply_inventory(payload: Dictionary) -> void:
