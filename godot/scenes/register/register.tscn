@@ -1,110 +1,119 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/register/register.gd" id="1_register"]
+[ext_resource type="PackedScene" path="res://scenes/common/title_logo.tscn" id="2_logo"]
 
 [node name="Register" type="VBoxContainer"]
 offset_right = 480.0
 offset_bottom = 360.0
-theme_override_constants/separation = 10
+theme_override_constants/separation = 24
 size_flags_horizontal = 4
 size_flags_vertical = 3
 alignment = 1
 script = ExtResource("1_register")
 
-[node name="TitleLabel" type="Label" parent="."]
+[node name="TitleLogo" parent="." instance=ExtResource("2_logo")]
+layout_mode = 2
+
+[node name="Form" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Form"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Create an account"
 
-[node name="UsernameRow" type="HBoxContainer" parent="."]
+[node name="UsernameRow" type="HBoxContainer" parent="Form"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="UsernameLabel" type="Label" parent="UsernameRow"]
+[node name="UsernameLabel" type="Label" parent="Form/UsernameRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "Username"
 
-[node name="UsernameEdit" type="LineEdit" parent="UsernameRow"]
+[node name="UsernameEdit" type="LineEdit" parent="Form/UsernameRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 max_length = 20
 
-[node name="PasswordRow" type="HBoxContainer" parent="."]
+[node name="PasswordRow" type="HBoxContainer" parent="Form"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PasswordLabel" type="Label" parent="PasswordRow"]
+[node name="PasswordLabel" type="Label" parent="Form/PasswordRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "Password"
 
-[node name="PasswordEdit" type="LineEdit" parent="PasswordRow"]
+[node name="PasswordEdit" type="LineEdit" parent="Form/PasswordRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 secret = true
 
-[node name="ConfirmRow" type="HBoxContainer" parent="."]
+[node name="ConfirmRow" type="HBoxContainer" parent="Form"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ConfirmLabel" type="Label" parent="ConfirmRow"]
+[node name="ConfirmLabel" type="Label" parent="Form/ConfirmRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "Confirm"
 
-[node name="ConfirmEdit" type="LineEdit" parent="ConfirmRow"]
+[node name="ConfirmEdit" type="LineEdit" parent="Form/ConfirmRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 secret = true
 
-[node name="EmailRow" type="HBoxContainer" parent="."]
+[node name="EmailRow" type="HBoxContainer" parent="Form"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="EmailLabel" type="Label" parent="EmailRow"]
+[node name="EmailLabel" type="Label" parent="Form/EmailRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 text = "Email (optional)"
 
-[node name="EmailEdit" type="LineEdit" parent="EmailRow"]
+[node name="EmailEdit" type="LineEdit" parent="Form/EmailRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 max_length = 254
 
-[node name="HintLabel" type="Label" parent="."]
+[node name="HintLabel" type="Label" parent="Form"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 text = "3 to 20 characters. Letters, digits and underscores only. Password at least 8 characters."
 
-[node name="ButtonRow" type="HBoxContainer" parent="."]
+[node name="ButtonRow" type="HBoxContainer" parent="Form"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SubmitButton" type="Button" parent="ButtonRow"]
+[node name="SubmitButton" type="Button" parent="Form/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Create account"
 
-[node name="CancelButton" type="Button" parent="ButtonRow"]
+[node name="CancelButton" type="Button" parent="Form/ButtonRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back to sign in"
 
-[node name="MessageLabel" type="Label" parent="."]
+[node name="MessageLabel" type="Label" parent="Form"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
