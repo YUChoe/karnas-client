@@ -5,7 +5,12 @@ extends Control
 ##
 ## 칸은 NearbyMap 형태의 딕셔너리다. 지형색 바탕에 단색 지형 기호, 막힌 길은 그
 ## 변의 굵은 선, 통로는 왼쪽 아래 작은 마름모, 고정 시설은 오른쪽 위 배지다.
-## 현재 위치는 금색 테두리다.
+##
+## 현재 위치는 어두운 띠로 감싼 금색 테두리와 플레이어 표시(어두운 고리를 두른
+## 밝은 점)다. 어두운 띠가 있어 밝은 지형에서도 테두리가 묻히지 않는다. 표시는
+## 지형 기호 자리인 가운데에 두고, 시설 배지가 있으면 배지와 겹치지 않게 왼쪽
+## 아래로 비킨다. 글꼴이 아니라 도형으로 그리므로 글꼴 번들과 무관하다.
+## `pulse` 가 켜져 있으면 테두리가 천천히 밝아졌다 어두워진다(깜빡임이 아니다).
 ##
 ## 북쪽이 y 증가 방향이므로 화면에서는 y 를 뒤집는다. 위쪽 행이 큰 y 다.
 ##
@@ -16,6 +21,13 @@ extends Control
 const WALL_COLOR := Color(0.9, 0.36, 0.28)
 ## 테마의 강조 금색(theme.tres d4a94a)
 const CURRENT_COLOR := Color(0.831, 0.663, 0.29)
+## 맥박이 가장 밝을 때의 테두리 색
+const PULSE_PEAK := Color(1.0, 0.95, 0.78)
+## 맥박 한 주기(초). 느려야 깜빡임으로 읽히지 않는다
+const PULSE_PERIOD := 2.4
+## 현재 칸 테두리와 플레이어 표시를 감싸는 어두운 띠
+const OUTLINE_COLOR := Color(0.07, 0.05, 0.03, 0.92)
+const MARKER_COLOR := Color(1.0, 0.97, 0.88)
 const UNSEEN_COLOR := Color(1, 1, 1, 0.16)
 const PASSAGE_COLOR := Color(0.95, 0.92, 0.85)
 const BADGE_BG := Color(0.1, 0.08, 0.06, 0.85)
@@ -31,6 +43,13 @@ var cell_size := 24.0
 var window_radius := -1
 var interactive := false
 var translator: TranslatorService = null
+## 현재 칸 테두리의 맥박. 끄면 금색으로 고정한다
+var pulse := false:
+	set(value):
+		pulse = value
+		_pulse_time = 0.0
+		set_process(value)
+		queue_redraw()
 
 var _cells: Dictionary = {}
 var _empty: Dictionary = {}
@@ -39,12 +58,34 @@ var _focus := Vector2i.ZERO
 var _has_focus := false
 var _pan := Vector2.ZERO
 var _dragging := false
+var _pulse_time := 0.0
 
 
 func _ready() -> void:
 	# 툴팁은 `_get_tooltip` 이 칸마다 만든다. 빈 문자열이면 뜨지 않는다
 	tooltip_text = "map"
 	clip_contents = true
+	set_process(pulse)
+
+
+func _process(delta: float) -> void:
+	if not _has_focus or not is_visible_in_tree():
+		return
+	_pulse_time = fmod(_pulse_time + delta, PULSE_PERIOD)
+	queue_redraw()
+
+
+## 맥박 밝기 0..1. 0 초에 0 에서 시작해 반 주기에 1 이 된다.
+static func pulse_level(time: float, period: float = PULSE_PERIOD) -> float:
+	return 0.5 - 0.5 * cos(TAU * time / period)
+
+
+## 플레이어 표시의 중심. 시설 배지가 있으면 배지(오른쪽 위)를 피해 왼쪽 아래로 비킨다.
+static func marker_center(rect: Rect2, has_facility: bool) -> Vector2:
+	var c := rect.get_center()
+	if has_facility:
+		c += Vector2(-0.14, 0.14) * rect.size.x
+	return c
 
 
 ## cells: Vector2i → 칸. empty: 방이 없다고 확인된 칸. dim: 옅게 그릴 칸.
@@ -121,11 +162,31 @@ func _draw() -> void:
 				_draw_cell(key)
 
 	if _has_focus:
-		draw_rect(rect_of(_focus).grow(-1.0), CURRENT_COLOR, false, 2.0)
-		# 현재 칸 테두리가 막힌 길을 덮지 않게 그 칸의 벽을 다시 그린다
-		var current: Dictionary = Protocol.as_dict(_cells.get(_focus))
-		for value: Variant in Protocol.as_array(current.get("blocked_exits")):
-			_draw_wall(rect_of(_focus), Protocol.as_string(value), 1.0)
+		_draw_focus_frame()
+
+
+## 현재 칸 테두리. 금색 선 양쪽에 어두운 띠를 둬 어떤 지형색 위에서도 대비가 난다.
+func _draw_focus_frame() -> void:
+	var rect := rect_of(_focus)
+	var band := maxf(4.0, cell_size * 0.2)
+	var edge := rect.grow(-band / 2.0 + 0.5)
+	draw_rect(edge, OUTLINE_COLOR, false, band)
+	var glow := CURRENT_COLOR
+	if pulse:
+		glow = CURRENT_COLOR.lerp(PULSE_PEAK, pulse_level(_pulse_time))
+	draw_rect(edge, glow, false, band * 0.5)
+	# 테두리가 막힌 길을 덮지 않게 그 칸의 벽을 다시 그린다
+	var current: Dictionary = Protocol.as_dict(_cells.get(_focus))
+	for value: Variant in Protocol.as_array(current.get("blocked_exits")):
+		_draw_wall(rect, Protocol.as_string(value), 1.0)
+
+
+## 플레이어 표시. 어두운 고리 안의 밝은 점이라 밝은 지형과 어두운 지형 모두에서 보인다.
+func _draw_marker(rect: Rect2, has_facility: bool) -> void:
+	var c := marker_center(rect, has_facility)
+	var r := maxf(2.5, cell_size * 0.17)
+	draw_circle(c, r + maxf(1.5, cell_size * 0.07), OUTLINE_COLOR)
+	draw_circle(c, r, MARKER_COLOR)
 
 
 func _draw_cell(at: Vector2i) -> void:
@@ -139,8 +200,12 @@ func _draw_cell(at: Vector2i) -> void:
 	bg.a = alpha
 	draw_rect(inner, bg)
 
+	var facilities: Array = Protocol.as_array(cell.get("facilities"))
+	# 현재 칸은 지형 기호 자리에 플레이어 표시를 둔다. 지형은 바탕색과 위치 줄이 알린다
 	var glyph := Terrain.glyph_of(terrain)
-	if not glyph.is_empty() and cell_size >= GLYPH_MIN_CELL:
+	if _has_focus and at == _focus:
+		_draw_marker(rect, not facilities.is_empty())
+	elif not glyph.is_empty() and cell_size >= GLYPH_MIN_CELL:
 		var ink := (bg.darkened(0.6) if bg.get_luminance() > 0.5
 			else bg.lightened(0.6))
 		ink.a = alpha
@@ -152,7 +217,6 @@ func _draw_cell(at: Vector2i) -> void:
 	if Protocol.as_bool(cell.get("has_passage")):
 		_draw_passage(inner, alpha)
 
-	var facilities: Array = Protocol.as_array(cell.get("facilities"))
 	if not facilities.is_empty():
 		_draw_facility(inner, Protocol.as_string(facilities[0]), alpha)
 

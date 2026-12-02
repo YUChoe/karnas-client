@@ -227,3 +227,30 @@ func test_감춘_출구는_자리를_지키고_누를_수_없다() -> void:
 	assert_eq(button.modulate.a, 1.0)
 	assert_false(button.disabled)
 	button.free()
+
+
+func test_현재_칸_맥박은_0_에서_1_사이를_천천히_오간다() -> void:
+	var period := MapCanvas.PULSE_PERIOD
+	assert_true(period >= 1.5, "빠르면 깜빡임으로 읽힌다")
+	assert_true(is_zero_approx(MapCanvas.pulse_level(0.0)))
+	assert_true(is_equal_approx(MapCanvas.pulse_level(period / 2.0), 1.0))
+	for i: int in range(20):
+		var level := MapCanvas.pulse_level(period * i / 20.0)
+		assert_true(level >= 0.0 and level <= 1.0)
+
+
+func test_플레이어_표시는_시설_배지를_피해_왼쪽_아래로_비킨다() -> void:
+	var rect := Rect2(0, 0, 24, 24)
+	assert_eq(MapCanvas.marker_center(rect, false), Vector2(12, 12))
+	var shifted := MapCanvas.marker_center(rect, true)
+	assert_true(shifted.x < 12.0 and shifted.y > 12.0, "배지는 오른쪽 위다")
+	assert_true(rect.has_point(shifted))
+
+
+func test_맥박을_켜고_끌_수_있다() -> void:
+	var canvas := MapCanvas.new()
+	canvas.pulse = true
+	assert_true(canvas.is_processing())
+	canvas.pulse = false
+	assert_false(canvas.is_processing())
+	canvas.free()

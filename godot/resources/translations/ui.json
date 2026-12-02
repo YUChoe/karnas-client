@@ -43,6 +43,10 @@
         "en": "Quit the game",
         "ko": "게임 종료"
     },
+    "ui.settings.minimap_pulse": {
+        "en": "Pulse my position on the minimap",
+        "ko": "미니맵 내 위치 맥박 효과"
+    },
     "ui.settings.close": {
         "en": "Back",
         "ko": "돌아가기"

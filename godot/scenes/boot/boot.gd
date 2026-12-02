@@ -165,11 +165,11 @@ func _build_screens() -> void:
 	_admin.closed.connect(_show_main)
 	_admin.notice_requested.connect(_set_notice)
 
-	# 설정 화면이 연결 상태와 언어 선택을 담는다. 두 컴포넌트의 배선은 여기서
-	# 한다. 화면이 트리에 들어간 뒤여야 `@onready` 가 채워져 있다
+	# 설정 화면의 연결 상태·언어 선택은 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
 	_settings = SETTINGS_SCENE.instantiate()
 	_screens.add_child(_settings)
-	_settings.bind(_translator)
+	_settings.minimap_pulse_changed.connect(_main.set_minimap_pulse)
+	_settings.bind(_translator, _config)
 	_settings.closed.connect(_on_settings_closed)
 	_settings.logout_requested.connect(_on_logout_requested)
 	_settings.admin_requested.connect(_on_admin_requested)

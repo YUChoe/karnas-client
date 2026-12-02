@@ -137,6 +137,11 @@ func apply_texts() -> void:
 	_objects.apply_texts()
 
 
+## 미니맵 현재 칸의 맥박. 설정 화면이 바꾼다.
+func set_minimap_pulse(enabled: bool) -> void:
+	_minimap.set_pulse(enabled)
+
+
 func _on_player_changed() -> void:
 	if _state == null:
 		return
