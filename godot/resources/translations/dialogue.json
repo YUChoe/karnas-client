@@ -55,10 +55,6 @@
         "en": "Thank you for telling me.",
         "ko": "알려줘서 감사합니다."
     },
-    "npc.village_tavern_keeper.c3.text.1": {
-        "en": "Failing? That's putting it mildly. The crops wither before they ripen, and the livestock won't breed. It's been years now — ever since they started that fool war against the so-called sorcerer. Some say it's a curse. I say it's just our rotten luck piling up. Either way, bellies are empty and tempers are short.",
-        "ko": "실패? 그건 순하게 말한 거야. 작물은 익기도 전에 시들고, 가축은 새끼를 낳지 않아. 몇 년째 이래 — 소위 마법사란 놈한테 바보 같은 전쟁을 시작한 이후로. 저주라고 하는 사람도 있어. 난 그냥 우리 불운이 쌓인 거라고 봐. 어쨌든 배는 비고 성질은 날카로워지고 있지."
-    },
     "npc.village_tavern_keeper.c3.choice.1": {
         "en": "What about the relocation order?",
         "ko": "이주 명령은 어떻게 된 건가요?"
@@ -510,10 +506,6 @@
     "npc.knight_lieutenant.intro.choice.3": {
         "en": "Farewell.",
         "ko": "안녕히 계세요."
-    },
-    "npc.knight_lieutenant.c1.text.1": {
-        "en": "We are the last knightly order standing after the empire fell. We uphold justice — though some might say our methods are harsh. Without discipline, there would be nothing left but chaos.",
-        "ko": "우리는 제국이 무너진 뒤 남은 유일한 기사단이다. 정의를 수호하지만 — 어떤 이들은 우리의 방식이 가혹하다고 하지. 규율이 없으면 혼란만 남을 뿐이다."
     },
     "npc.knight_lieutenant.c1.choice.2": {
         "en": "What about the goblins?",
