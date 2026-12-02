@@ -166,7 +166,7 @@ WS_PORT=3000 TELNET_HOST=127.0.0.1 node dist/server/server/start.js
 
 ```bash
 bash scripts/itch-push.sh build/windows-dev                                   # 확인만. 올리지 않음
-ITCH_TARGET=<계정>/<게임> bash scripts/itch-push.sh build/windows-dev --push   # 업로드
+ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push   # 업로드
 ```
 
 - `--push` 가 없으면 체크섬 확인, 실행할 명령, 가능하면 `butler push-preview` 만 보입니다.
@@ -176,6 +176,11 @@ ITCH_TARGET=<계정>/<게임> bash scripts/itch-push.sh build/windows-dev --push
 - `--hidden` 은 새 채널의 첫 푸시에만 씁니다.
 - `windows-stable` 은 점검 중(서버를 내린 뒤)에만 올립니다. 점검 전에 미리 올리지 않습니다.
 - 처리 상태: `butler status <계정>/<게임>:<채널>`.
+- 대상: `noizzegame/karnas`(https://noizzegame.itch.io/karnas, Restricted + 비밀번호).
+- itch.io 계정의 이메일 인증이 끝나야 빌드를 올릴 수 있습니다. 안 됐으면 `butler push` 가
+  `itch.io API error (400): /wharf/builds: Please verify your account's email address` 로 실패합니다.
+- `wharf/latest` 관찰(2026-12-02, Restricted, 빌드 없는 `windows-dev`): HTTP 400 `{"errors":["invalid game"]}`.
+  빌드가 있는 채널에서의 응답은 첫 푸시 뒤 확인합니다(spec tasks 0.4).
 
 시크릿: 자격 증명은 `butler login` 이 `%USERPROFILE%\.config\itch\butler_creds` 에 둡니다. CI 는
 `BUTLER_API_KEY` 환경 변수(GitHub 시크릿)를 씁니다. 스크립트는 그 값을 읽거나 출력하지 않습니다. 키가 로그에
