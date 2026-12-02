@@ -1,4 +1,4 @@
-# Karnas Chronicles: Divided Dominion — Godot 클라이언트
+# The Karnas Chronicles: Divided Dominion — Godot 클라이언트
 
 MUD 서버 `karnas-server` 에 붙는 게임 클라이언트입니다. Godot 4.7.1
 로 만들었고 Windows 실행 파일과 웹(wasm)으로 내보냅니다.
