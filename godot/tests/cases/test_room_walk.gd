@@ -305,7 +305,7 @@ func test_막혀_멈추면_목표를_지우고_알린다() -> void:
 	_enter_room()
 	var view := _view()
 	var stopped: Array[int] = []
-	_state.self_cell_reset.connect(func() -> void: stopped.append(1))
+	_state.self_walk_stopped.connect(func() -> void: stopped.append(1))
 	_click(view, Vector2i(6, 2))
 	_send({"type": "entity_update", "entity_id": ME, "changes": {"cell": [5, 1]}})
 	assert_eq(stopped.size(), 1)
@@ -318,3 +318,20 @@ func test_멈추면_기다리던_이동_기록을_버린다() -> void:
 	log.on_sent(3, ActionLog.VERB_MOVE, "", {"direction": "east"}, _state)
 	log.forget_moves()
 	assert_eq(log.on_room_changed({"x": 1, "y": 0, "room_type": "road"}), {})
+
+
+func test_기력이_모자라_멈추면_목표를_지우고_알린다() -> void:
+	_enter_room()
+	var view := _view()
+	var stopped: Array[int] = []
+	_state.self_walk_stopped.connect(func() -> void: stopped.append(1))
+	_click(view, Vector2i(4, 8))
+	_send({"type": "event", "category": "system",
+		"message": {"key": "system.stamina_exhausted", "params": {}}})
+	assert_eq(stopped.size(), 1)
+	assert_eq(view.walker().destination, null)
+	# 다른 이벤트는 걸음을 멈춘 것으로 보지 않는다
+	_send({"type": "event", "category": "movement",
+		"message": {"key": "movement.no_exit", "params": {"direction": "west"}}})
+	assert_eq(stopped.size(), 1)
+	view.free()

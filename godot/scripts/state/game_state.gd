@@ -15,6 +15,8 @@ extends Node
 
 ## 로그 보관 상한. 채팅과 이벤트에 각각 적용한다.
 const LOG_LIMIT := 500
+## 기력이 모자라 출구 앞에서 멈췄을 때 서버가 보내는 이벤트(걸음이 멈춘 신호로 쓴다)
+const EVENT_STAMINA_EXHAUSTED := "system.stamina_exhausted"
 
 signal player_changed()
 signal room_changed()
@@ -26,8 +28,9 @@ signal entity_left(entity: Dictionary)
 ## 방 안에서 걸음을 옮겼다(`entity_move`). 칸은 이미 반영됐다. moves 는
 ## {entity_id, from: Vector2i, to: Vector2i, ticks} 배열이다
 signal entities_moved(moves: Array, tick_ms: int)
-## 서버가 내 칸을 걸음 밖에서 정했다(경로 포기·강제 이동, `entity_update.changes.cell`)
-signal self_cell_reset()
+## 내 걸음이 목표 전에 멈췄다. 경로 포기·강제 이동(`entity_update.changes.cell`)이나
+## 출구 앞 기력 부족(`system.stamina_exhausted` 이벤트)이다
+signal self_walk_stopped()
 signal inventory_changed()
 signal combat_changed()
 signal dialogue_changed()
@@ -212,7 +215,7 @@ func apply_entity_update(payload: Dictionary) -> void:
 		if changes_in.has("cell"):
 			self_cell = IsoGrid.parse_cell(changes_in.get("cell"))
 			player_changed.emit()
-			self_cell_reset.emit()
+			self_walk_stopped.emit()
 		return
 	if not entities.has(id):
 		resync_required.emit("entity_update 대상 %s 가 사본에 없습니다" % id)
@@ -350,6 +353,9 @@ func apply_event(payload: Dictionary) -> void:
 	var entry := payload.duplicate(true)
 	_append_capped(event_log, entry)
 	event_received.emit(entry)
+	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))
+	if key == EVENT_STAMINA_EXHAUSTED:
+		self_walk_stopped.emit()
 
 
 func _append_capped(log_array: Array, entry: Dictionary) -> void:
