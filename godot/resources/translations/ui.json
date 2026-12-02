@@ -1374,5 +1374,53 @@
     "ui.log.speaker_line": {
         "en": "{speaker}: \"{text}\"",
         "ko": "{speaker}: \"{text}\""
+    },
+    "ui.action_log.move.north": {
+        "en": "You head north → {position}",
+        "ko": "북쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.move.south": {
+        "en": "You head south → {position}",
+        "ko": "남쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.move.east": {
+        "en": "You head east → {position}",
+        "ko": "동쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.move.west": {
+        "en": "You head west → {position}",
+        "ko": "서쪽으로 이동합니다 → {position}"
+    },
+    "ui.action_log.enter": {
+        "en": "You go through the passage → {position}",
+        "ko": "통로로 들어갑니다 → {position}"
+    },
+    "ui.action_log.talk": {
+        "en": "You talk to \"{name}\".",
+        "ko": "\"{name}\" 와(과) 대화합니다."
+    },
+    "ui.action_log.dialogue_choice": {
+        "en": "You choose \"{text}\".",
+        "ko": "\"{text}\" 을(를) 고릅니다."
+    },
+    "ui.action_log.dialogue_end": {
+        "en": "You end the conversation with \"{name}\".",
+        "ko": "\"{name}\" 와(과)의 대화를 마칩니다."
+    },
+    "ui.action_log.attack": {
+        "en": "You attack \"{name}\".",
+        "ko": "\"{name}\" 을(를) 공격합니다."
+    },
+    "ui.action_log.end_turn": {
+        "en": "You end your turn.",
+        "ko": "턴을 넘깁니다."
+    },
+    "ui.action_log.open": {
+        "en": "You open \"{name}\".",
+        "ko": "\"{name}\" 을(를) 엽니다."
+    },
+    "ui.action_log.read": {
+        "en": "You read \"{name}\".",
+        "ko": "\"{name}\" 을(를) 읽습니다."
     }
 }

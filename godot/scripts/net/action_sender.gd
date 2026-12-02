@@ -18,6 +18,10 @@ signal request_sent(seq: int, label: String)
 signal request_settled(seq: int, label: String, message_type: String)
 ## 응답이 오지 않았다. 화면은 버튼을 되살리고 경고를 표시한다.
 signal request_timed_out(seq: int, label: String)
+## 게임 액션을 보냈다. 탐험 화면이 "내가 한 행동" 줄을 로그에 남긴다.
+signal action_sent(seq: int, verb: String, target: String, params: Dictionary)
+## 요청이 `action_rejected` 로 끝났다. 행동 줄 뒤에 거절 사유를 잇는 데 쓴다.
+signal request_rejected(seq: int, payload: Dictionary)
 
 var connection: Connection = null
 
@@ -46,7 +50,10 @@ func send_action(verb: String, target: String = "", params: Dictionary = {}) -> 
 		fields["target"] = target
 	if not params.is_empty():
 		fields["params"] = params
-	return send_request(Protocol.ACTION, fields, verb)
+	var seq := send_request(Protocol.ACTION, fields, verb)
+	if seq != 0:
+		action_sent.emit(seq, verb, target, params)
+	return seq
 
 
 ## seq 를 붙여 보내고 대기 목록에 넣는다. `label` 은 화면이 버튼을 되찾는 열쇠다.
@@ -97,9 +104,11 @@ func _process(delta: float) -> void:
 			Protocol.as_int(seq), Protocol.as_string(entry.get("label")))
 
 
-func _on_response_received(seq: int, message_type: String, _payload: Dictionary) -> void:
+func _on_response_received(seq: int, message_type: String, payload: Dictionary) -> void:
 	if not _pending.has(seq):
 		return
 	var entry: Dictionary = Protocol.as_dict(_pending[seq])
 	_pending.erase(seq)
+	if message_type == Protocol.ACTION_REJECTED:
+		request_rejected.emit(seq, payload)
 	request_settled.emit(seq, Protocol.as_string(entry.get("label")), message_type)
