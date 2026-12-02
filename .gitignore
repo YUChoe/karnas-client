@@ -1,6 +1,9 @@
 # 내보내기 산출물
 build/
 
+# 빌드 스크립트가 내보내기 동안만 만드는 빌드 정보
+godot/build_info.cfg
+
 # 확인용 스크린샷
 screenshots/
 

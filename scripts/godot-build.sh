@@ -2,110 +2,224 @@
 #
 # Godot 클라이언트 내보내기
 #
+# 플랫폼과 채널을 고르면 산출물이 build/<폴더>/ 에 나온다. 절차와 채널 운영
+# 규칙은 DEPLOYMENT.md 에 있다.
+#
+#   플랫폼   채널     프리셋                 폴더                 접속 대상
+#   windows  stable   Windows Desktop        build/windows/       wss://mud.noizze.net/ws
+#   windows  dev      Windows Desktop Dev    build/windows-dev/   ws://localhost:3000/ws
+#   web      (web)    Web                    build/web/           wss://mud.noizze.net/ws
+#
+# 개발 프리셋은 `custom_features` 가 `devbuild` 라 클라이언트가 자신을 개발
+# 빌드로 알고 localhost 를 본다. 콘솔 창이 함께 뜨고 디버그로 내보낸다.
+#
+# 내보내기 직전에 godot/build_info.cfg 를 써서 클라이언트가 자기 버전과 채널을
+# 알게 하고, 끝나면 지운다. 산출물 폴더에는 version.json 을 둔다. Windows 는
+# README.txt, SHA256SUMS.txt, licenses/ 를 더하고 폴더를 zip 으로도 묶는다.
+#
 # 내보내기 전에 전역 클래스 캐시를 만든다. `class_name` 등록이 그 캐시에
 # 들어가므로, 캐시가 없으면 autoload 스크립트가 전역 클래스를 못 찾고 실제와
 # 무관한 파스 오류가 쏟아진다. `--editor --quit` 은 첫 프레임에 종료해 파일
 # 시스템 스캔이 끊기므로 캐시를 만들지 못한다. `--import` 를 쓴다.
 #
-# 내보내기 템플릿이 없으면 여기서 멈추고 설치 방법을 알린다. 템플릿은 엔진
-# 배포물에 들어 있지 않고 편집기가 따로 받는다.
+# 사용법(배포용. 작업 트리가 깨끗해야 한다):
+#   bash scripts/godot-build.sh --platform windows --channel dev
+#   bash scripts/godot-build.sh --platform windows --channel dev --push
+#   bash scripts/godot-build.sh --platform windows --channel stable   # 검사 기본 실행
+#   bash scripts/godot-build.sh --platform web                         # 검사 기본 실행
 #
-# 산출물은 상용과 개발 둘이다. 접속 대상이 다르다.
+#   --check        빌드 전에 godot-check.sh, godot-test.sh, check-contract-coverage.py
+#                  (stable 과 web 은 기본으로 실행한다)
+#   --allow-dirty  커밋하지 않은 변경이 있어도 빌드한다. 버전에 -dirty 가 붙는다
+#   --push         빌드 뒤 scripts/itch-push.sh 로 itch.io 에 올린다(Windows 만)
+#   --yes          itch-push.sh 의 stable 확인 질문을 건너뛴다
 #
-# 상용은 `Windows Desktop` 프리셋으로 만들고 `build/windows/` 에 나온다.
-# 기본 접속 대상이 `wss://mud.noizze.net/ws` 다. 배포하는 것은 이쪽이다.
-#
-# 개발은 `Windows Desktop Dev` 프리셋으로 만들고 `build/windows-dev/` 에
-# 나온다. 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가 자신을
-# 개발 빌드로 알고 `ws://localhost:3000/ws` 를 본다. 콘솔 창이 함께 뜬다.
-#
-# 웹은 `Web` 프리셋으로 만들고 `build/web/` 에 나온다. wasm 과 pck, 로더가
-# 함께 나오며 정적 파일로 서빙한다. 상용 접속 대상을 본다. 브라우저에는
-# 명령줄이 없어 프로파일을 바꿀 수 없다.
-#
-# 산출물을 다른 디렉터리에 두는 것은 어느 쪽을 배포하는지 헷갈리지 않게
-# 하려는 것이다. 실행 파일만 보고는 구별할 수 없다.
-#
-# 사용법:
+# 기존 인자(로컬 빌드. 깨끗한 트리 검사와 기본 검사를 하지 않는다):
 #   bash scripts/godot-build.sh              # 상용 릴리스 내보내기
 #   bash scripts/godot-build.sh --dev        # 개발 디버그 내보내기
 #   bash scripts/godot-build.sh --web        # 웹(wasm) 내보내기
 #   bash scripts/godot-build.sh --debug      # 상용 프리셋으로 디버그 내보내기
 #   bash scripts/godot-build.sh --pack-only  # .pck 만. 템플릿이 필요 없다
-#   GODOT_BIN=/path/to/godot bash scripts/godot-build.sh
+#
+# 환경 변수: GODOT_BIN(없으면 PATH 의 godot), GODOT_TEMPLATES_DIR, SERVER_REPO(계약 대조),
+# ITCH_TARGET(--push 때 <계정>/<게임>)
 
 set -uo pipefail
 
-GODOT_BIN="${GODOT_BIN:-/c/Users/USER/Documents/Godot_v4.7.1-stable_win64/Godot_v4.7.1-stable_win64_console.exe}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROJECT_DIR="$REPO_DIR/godot"
 EXE_NAME="${EXE_NAME:-Echoes of the Fallen Age.exe}"
 IMPORT_TIMEOUT="${IMPORT_TIMEOUT:-180}"
 EXPORT_TIMEOUT="${EXPORT_TIMEOUT:-300}"
 
+# shellcheck source=lib/build-env.sh
+. "$REPO_DIR/scripts/lib/build-env.sh"
+# shellcheck source=lib/build-version.sh
+. "$REPO_DIR/scripts/lib/build-version.sh"
+# shellcheck source=lib/package.sh
+. "$REPO_DIR/scripts/lib/package.sh"
+
+usage() { sed -n '2,46p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+platform="windows"
+channel_arg=""
 mode="release"
-flavour="prod"
-case "${1:-}" in
-  # 개발 빌드는 디버그로 낸다. 상세한 오류 위치가 필요한 쪽이다
-  --dev) flavour="dev"; mode="debug" ;;
-  --web) flavour="web" ;;
-  --debug) mode="debug" ;;
-  --pack-only) mode="pack" ;;
-  "") ;;
-  *) echo "알 수 없는 인자: $1" >&2; exit 2 ;;
+legacy=false
+run_check=""
+allow_dirty=false
+push=false
+assume_yes=false
+seen_platform=false
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --platform)
+      [ $# -ge 2 ] || { echo "--platform 에 값이 없습니다" >&2; exit 2; }
+      platform="$2"; seen_platform=true; shift ;;
+    --platform=*) platform="${1#*=}"; seen_platform=true ;;
+    --channel)
+      [ $# -ge 2 ] || { echo "--channel 에 값이 없습니다" >&2; exit 2; }
+      channel_arg="$2"; shift ;;
+    --channel=*) channel_arg="${1#*=}" ;;
+    --check) run_check=true ;;
+    --allow-dirty) allow_dirty=true ;;
+    --push) push=true ;;
+    --yes) assume_yes=true ;;
+    # 기존 인자. 개발 빌드는 디버그로 낸다. 상세한 오류 위치가 필요한 쪽이다
+    --dev) platform="windows"; channel_arg="dev"; mode="debug"; legacy=true ;;
+    --web) platform="web"; legacy=true ;;
+    --debug) mode="debug"; legacy=true ;;
+    --pack-only) mode="pack"; legacy=true ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "알 수 없는 인자: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+# 인자가 하나도 없으면 기존 기본값(상용 로컬 빌드)이다
+[ "$seen_platform" = false ] && [ -z "$channel_arg" ] && legacy=true
+
+case "$platform" in
+  windows)
+    case "${channel_arg:-stable}" in
+      dev) channel="windows-dev"; [ "$legacy" = false ] && mode="debug" ;;
+      stable) channel="windows-stable" ;;
+      *) echo "알 수 없는 채널: $channel_arg (dev|stable)" >&2; exit 2 ;;
+    esac
+    ;;
+  web)
+    if [ -n "$channel_arg" ]; then
+      echo "웹은 채널이 web 하나라 --channel 을 받지 않습니다" >&2; exit 2
+    fi
+    channel="web"
+    ;;
+  *) echo "알 수 없는 플랫폼: $platform (web|windows)" >&2; exit 2 ;;
 esac
 
-case "$flavour" in
-  dev)
+case "$channel" in
+  windows-dev)
     PRESET="${PRESET:-Windows Desktop Dev}"
-    BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/windows-dev}"
-    ;;
+    BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/windows-dev}" ;;
+  windows-stable)
+    PRESET="${PRESET:-Windows Desktop}"
+    BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/windows}" ;;
   web)
     PRESET="${PRESET:-Web}"
     BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/web}"
     # 웹은 실행 파일이 아니라 로더 HTML 이 진입점이다
-    EXE_NAME="index.html"
-    ;;
-  *)
-    PRESET="${PRESET:-Windows Desktop}"
-    BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/windows}"
-    ;;
+    EXE_NAME="index.html" ;;
 esac
 
-if [ ! -x "$GODOT_BIN" ]; then
-  echo "Godot 실행 파일을 찾을 수 없습니다: $GODOT_BIN" >&2
-  echo "GODOT_BIN 환경 변수로 경로를 지정하세요." >&2
-  exit 2
-fi
-
-if ! grep -q "^name=\"$PRESET\"$" "$PROJECT_DIR/export_presets.cfg" 2>/dev/null; then
-  if [ -f "$PROJECT_DIR/export_presets.cfg" ]; then
-    echo "'$PRESET' 프리셋이 export_presets.cfg 에 없습니다." >&2
-    echo "편집기의 프로젝트 > 내보내기에서 만들거나 저장소 사본을 받으세요." >&2
+if [ "$push" = true ]; then
+  if [ "$platform" != "windows" ] || [ "$legacy" = true ] || [ "$mode" = "pack" ]; then
+    echo "--push 는 --platform windows --channel dev|stable 빌드에만 씁니다" >&2
     exit 2
   fi
 fi
 
+# 검사 기본값: 배포용 stable 과 web 은 실행, dev 와 로컬 빌드는 --check 때만
+if [ -z "$run_check" ]; then
+  run_check=false
+  [ "$legacy" = false ] && [ "$channel" != "windows-dev" ] && run_check=true
+fi
+
+resolve_godot || exit 2
+resolve_python || exit 2
+export GODOT_BIN
+
 if [ ! -f "$PROJECT_DIR/export_presets.cfg" ]; then
   echo "내보내기 설정이 없습니다: $PROJECT_DIR/export_presets.cfg" >&2
-  echo "이 파일은 저장소에 없습니다. 편집기의 프로젝트 > 내보내기에서" >&2
-  echo "'$PRESET' 프리셋을 만들거나 다른 개발자의 설정을 받아야 합니다." >&2
+  exit 2
+fi
+if ! grep -q "^name=\"$PRESET\"$" "$PROJECT_DIR/export_presets.cfg"; then
+  echo "'$PRESET' 프리셋이 export_presets.cfg 에 없습니다." >&2
   exit 2
 fi
 
-version="$("$GODOT_BIN" --version | tr -d '\r')"
-echo "Godot: $version"
+engine="$("$GODOT_BIN" --version | tr -d '\r')"
+
+# 버전
+base="$(base_version)"
+if ! [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "project.godot 의 application/config/version 이 X.Y.Z 가 아닙니다: '$base'" >&2
+  exit 2
+fi
+
+dirty=false
+if git_is_dirty; then
+  dirty=true
+  if [ "$legacy" = false ] && [ "$allow_dirty" = false ]; then
+    echo "커밋하지 않은 변경이 있습니다. 배포용 빌드는 깨끗한 트리에서 합니다." >&2
+    git -C "$REPO_DIR" status --short >&2
+    echo "그래도 빌드하려면 --allow-dirty 를 주세요(버전에 -dirty 가 붙습니다)." >&2
+    exit 1
+  fi
+fi
+
+if [ "$dirty" = true ] && [ "$channel" = "windows-stable" ] && [ "$push" = true ]; then
+  echo "더러운 트리의 빌드는 windows-stable 에 올리지 않습니다" >&2
+  exit 1
+fi
+
+tag_policy="warn"
+[ "$legacy" = false ] && [ "$channel" = "windows-stable" ] && tag_policy="strict"
+if [ "$channel" != "windows-dev" ]; then
+  check_release_tag "$base" "$tag_policy" || exit 1
+fi
+
+epoch="$(date -u +%s)"
+built_at="$(date -u -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ)"
+stamp="$(date -u -d "@$epoch" +%Y%m%d%H%M)"
+commit="$(git_commit_full)"
+client_version="$(make_client_version "$channel" "$base" "$(git_commit_short)" "$stamp" "$dirty")"
+
+echo "Godot: $engine ($GODOT_BIN)"
 echo "프리셋: $PRESET ($mode)"
-if [ "$flavour" = "dev" ]; then
-  echo "접속 대상: 개발 (ws://localhost:3000). 배포하지 않는다"
+echo "채널: $channel"
+echo "버전: $client_version"
+if [ "$channel" = "windows-dev" ]; then
+  echo "접속 대상: 개발 (ws://localhost:3000)"
 else
   echo "접속 대상: 상용 (wss://mud.noizze.net)"
 fi
-
-if [ "$flavour" = "web" ]; then
+if [ "$channel" = "web" ]; then
   # 4.2 의 웹 빌드는 SharedArrayBuffer 를 쓴다. 교차 출처 격리 헤더가 없으면
   # 브라우저가 그것을 막아 로더에서 멈춘다
   echo "서빙할 때 COOP/COEP 헤더가 필요하다. nginx.conf 의 /play/ 를 보라"
+fi
+
+# 테스트 게이트
+if [ "$run_check" = true ]; then
+  echo
+  echo "== 검사: godot-check.sh"
+  bash "$REPO_DIR/scripts/godot-check.sh" || { echo "FAIL 정적 검사" >&2; exit 1; }
+  echo "== 검사: godot-test.sh"
+  bash "$REPO_DIR/scripts/godot-test.sh" | tail -3
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "FAIL 단위 테스트" >&2; exit 1; }
+  echo "== 검사: check-contract-coverage.py"
+  "$PYTHON_BIN" "$REPO_DIR/scripts/check-contract-coverage.py" | tail -3
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { echo "FAIL 계약 대조(SERVER_REPO 를 확인하세요)" >&2; exit 1; }
+  echo
 fi
 
 # 전역 클래스 캐시 준비
@@ -119,7 +233,22 @@ if [ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]; then
   fi
 fi
 
+if [ "$mode" != "pack" ]; then
+  check_templates "$engine" "$platform" "$mode" "$PROJECT_DIR/export_presets.cfg" || exit 1
+fi
+
+# 지난 빌드의 파일이 남아 함께 올라가지 않게 비운다. build/ 아래일 때만.
+# --pack-only 는 폴더의 실행 파일 옆에 game.pck 만 더하던 동작을 유지한다
+if [ "$mode" != "pack" ]; then
+  case "$BUILD_DIR" in
+    "$REPO_DIR"/build/*) rm -rf "$BUILD_DIR" ;;
+    *) echo "주의: $BUILD_DIR 는 build/ 밖이라 비우지 않습니다" ;;
+  esac
+fi
 mkdir -p "$BUILD_DIR"
+
+write_build_info "$client_version" "$channel" "$commit"
+trap remove_build_info EXIT
 
 if [ "$mode" = "pack" ]; then
   target="$BUILD_DIR/game.pck"
@@ -127,20 +256,6 @@ if [ "$mode" = "pack" ]; then
   output=$(timeout "$EXPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
     --export-pack "$PRESET" "$target" 2>&1)
 else
-  # 템플릿 확인. 없으면 내보내기가 설정 오류로 실패한다
-  template_dir="$APPDATA/Godot/export_templates/${version%%.stable*}.stable"
-  if [ ! -d "$template_dir" ]; then
-    echo
-    echo "내보내기 템플릿이 없습니다: $template_dir" >&2
-    echo "다음 중 하나로 설치하세요." >&2
-    echo "  1. 편집기 > 편집기 > 내보내기 템플릿 관리 > 다운로드" >&2
-    echo "  2. Godot_v${version%%.stable*}-stable_export_templates.tpz 를 받아" >&2
-    echo "     위 디렉터리에 압축을 풀기" >&2
-    echo >&2
-    echo "템플릿 없이 리소스 묶음만 확인하려면 --pack-only 를 쓰세요." >&2
-    exit 1
-  fi
-
   target="$BUILD_DIR/$EXE_NAME"
   echo "대상: $target"
   flag="--export-release"
@@ -148,8 +263,8 @@ else
   output=$(timeout "$EXPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
     "$flag" "$PRESET" "$target" 2>&1)
 fi
-
 status=$?
+remove_build_info
 
 if [ "$status" -eq 124 ]; then
   echo "TIMEOUT 내보내기가 ${EXPORT_TIMEOUT}초 안에 끝나지 않았습니다" >&2
@@ -164,6 +279,32 @@ if [ -n "$errors" ] || [ ! -e "$target" ]; then
   exit 1
 fi
 
+[ "$mode" = "pack" ] && { echo; echo "완료"; ls -la "$BUILD_DIR"; exit 0; }
+
+# 산출물 폴더 구성
+write_version_json "$BUILD_DIR/version.json" "$client_version" "$channel" "$commit" \
+  "$engine" "$built_at" "$dirty" "$platform"
+copy_licenses "$BUILD_DIR"
+
+if [ "$platform" = "windows" ]; then
+  write_windows_readme "$BUILD_DIR" "$client_version" "$channel" "$EXE_NAME"
+  write_checksums "$BUILD_DIR" "SHA256SUMS.txt"
+  bundle="karnas-client-$channel-$client_version"
+  zip_path="$(dirname "$BUILD_DIR")/$bundle.zip"
+  make_zip "$BUILD_DIR" "$zip_path" "$bundle" || { echo "FAIL zip" >&2; exit 1; }
+  write_zip_checksum "$zip_path"
+else
+  write_checksums "$BUILD_DIR" "SHA256SUMS"
+fi
+
 echo
-echo "완료"
+echo "완료: $client_version ($channel)"
 ls -la "$BUILD_DIR"
+[ -n "${zip_path:-}" ] && echo "묶음: $zip_path" && cat "$zip_path.sha256"
+
+if [ "$push" = true ]; then
+  push_args=("$BUILD_DIR" --push)
+  [ "$assume_yes" = true ] && push_args+=(--yes)
+  echo
+  bash "$REPO_DIR/scripts/itch-push.sh" "${push_args[@]}"
+fi
