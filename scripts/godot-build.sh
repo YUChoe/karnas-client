@@ -12,8 +12,9 @@
 #
 # 개발 프리셋은 `custom_features` 가 `devbuild` 라 클라이언트가 자신을 개발
 # 빌드로 안다. 서비스 오픈 전에는 운영 서버에서 e2e 시험을 하므로 상용 대상을
-# 보고, `--profile=dev` 를 주면 localhost 를 본다. 디버그로 내보내며 콘솔
-# 래퍼(console.exe)는 만들지 않는다. 로그는 user://logs/godot.log 에 남는다.
+# 보고, `--profile=dev` 를 주면 localhost 를 본다. 상용과 같이 릴리스로 내보내므로
+# 창 제목에 (DEBUG) 가 붙지 않고 디버그 기능도 빠진다. 콘솔 래퍼(console.exe)는
+# 만들지 않는다. 로그는 user://logs/godot.log 에 남는다.
 #
 # 내보내기 직전에 godot/build_info.cfg 를 써서 클라이언트가 자기 버전과 채널을
 # 알게 하고, 끝나면 지운다. 산출물 폴더에는 version.json 을 둔다. Windows 는
@@ -38,7 +39,7 @@
 #
 # 기존 인자(로컬 빌드. 깨끗한 트리 검사와 기본 검사를 하지 않는다):
 #   bash scripts/godot-build.sh              # 상용 릴리스 내보내기
-#   bash scripts/godot-build.sh --dev        # 개발 디버그 내보내기
+#   bash scripts/godot-build.sh --dev        # 개발 릴리스 내보내기
 #   bash scripts/godot-build.sh --web        # 웹(wasm) 내보내기
 #   bash scripts/godot-build.sh --debug      # 상용 프리셋으로 디버그 내보내기
 #   bash scripts/godot-build.sh --pack-only  # .pck 만. 템플릿이 필요 없다
@@ -61,7 +62,7 @@ EXPORT_TIMEOUT="${EXPORT_TIMEOUT:-300}"
 # shellcheck source=lib/package.sh
 . "$REPO_DIR/scripts/lib/package.sh"
 
-usage() { sed -n '2,46p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,47p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
 platform="windows"
 channel_arg=""
@@ -87,8 +88,8 @@ while [ $# -gt 0 ]; do
     --allow-dirty) allow_dirty=true ;;
     --push) push=true ;;
     --yes) assume_yes=true ;;
-    # 기존 인자. 개발 빌드는 디버그로 낸다. 상세한 오류 위치가 필요한 쪽이다
-    --dev) platform="windows"; channel_arg="dev"; mode="debug"; legacy=true ;;
+    # 기존 인자. 개발 빌드도 릴리스로 낸다(owner 결정 2026-12-02). 디버그가 필요하면 --debug
+    --dev) platform="windows"; channel_arg="dev"; legacy=true ;;
     --web) platform="web"; legacy=true ;;
     --debug) mode="debug"; legacy=true ;;
     --pack-only) mode="pack"; legacy=true ;;
@@ -104,7 +105,7 @@ done
 case "$platform" in
   windows)
     case "${channel_arg:-stable}" in
-      dev) channel="windows-dev"; [ "$legacy" = false ] && mode="debug" ;;
+      dev) channel="windows-dev" ;;
       stable) channel="windows-stable" ;;
       *) echo "알 수 없는 채널: $channel_arg (dev|stable)" >&2; exit 2 ;;
     esac

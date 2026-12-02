@@ -25,7 +25,7 @@ Windows 실행 파일은 코드 서명을 하지 않습니다. SmartScreen 안�
   ```
 
 - 내보내기 템플릿 4.7.1. 엔진 `--version` 에서 만든 이름(`4.7.1.stable`)의 디렉터리가 있어야 하고 프리셋이
-  쓰는 템플릿 파일(`windows_release_x86_64.exe`, `windows_debug_x86_64.exe`, `web_nothreads_release.zip`)이
+  쓰는 템플릿 파일(`windows_release_x86_64.exe`, `web_nothreads_release.zip`, `--debug` 때만 `windows_debug_x86_64.exe`)이
   있어야 합니다. 템플릿 안에 `version.txt` 가 있으면 내용도 대조합니다. `GODOT_TEMPLATES_DIR` 로 위치를 덮습니다.
 
   | OS | 기본 위치 |
@@ -125,6 +125,11 @@ Windows 폴더(`build/windows-dev/` 의 예):
 폴더를 묶은 `build/karnas-client-<채널>-<버전>.zip` 과 `.zip.sha256` 이 함께 나옵니다. itch.io 없이 전달할 때
 이 zip 을 씁니다. 웹 폴더에는 `version.json`, `licenses/`, `SHA256SUMS` 가 더해집니다.
 
+아이콘(임시, noizze games 타이틀 스타일)은 `godot/resources/icon/` 에 있고 `scripts/build-icon.py` 로 다시 그립니다.
+`icon.ico` 는 Windows 프리셋의 `application/icon`(실행 파일 아이콘, `modify_resources=true`)과
+`config/windows_native_icon`(창·작업 표시줄)에, `icon-512.png` 는 `config/icon` 으로 웹의 favicon
+(`index.icon.png`)과 `index.apple-touch-icon.png` 에 쓰입니다.
+
 4.7.1 크기(2026-12-02, 이 PC):
 
 | 산출물 | 크기(B) |
@@ -142,6 +147,9 @@ Windows 폴더(`build/windows-dev/` 의 예):
   빌드는 그곳에서 최종 e2e 시험을 하는 버전입니다(owner 지시 2026-12-02). 같은 PC 의 개발 서버
   (`ws://localhost:3000/ws`)에 붙으려면 명령줄에 `--profile=dev` 를 줍니다. 그 밖의 대상은 `client.cfg` 의
   `profile="custom"` 과 `host`, `port`, `secure` 로 바꿉니다(README.txt 4번).
+- 내보내기: 상용과 같은 릴리스 템플릿입니다(owner 결정 2026-12-02). 창 제목에 `(DEBUG)` 가 붙지 않고 디버그 기능도
+  빠집니다. 개발 빌드임은 `devbuild` 기능 태그와 `version.json` 의 채널로 압니다. 디버그 빌드가 필요하면 로컬에서
+  `--debug` 를 씁니다.
 - 편집기가 남긴 `client.cfg`(`flavour="dev"`, `profile="dev"`)는 개발 빌드가 따르지 않습니다. 빌드 종류가
   다르기 때문이며(`flavour="devbuild"`), 첫 실행에 운영 대상으로 덮어 씁니다. 명령줄 `--profile=` 은 그
   실행에만 쓰고 저장하지 않습니다.
