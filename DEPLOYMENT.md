@@ -179,8 +179,18 @@ ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push
 - 대상: `noizzegame/karnas`(https://noizzegame.itch.io/karnas, Restricted + 비밀번호).
 - itch.io 계정의 이메일 인증이 끝나야 빌드를 올릴 수 있습니다. 안 됐으면 `butler push` 가
   `itch.io API error (400): /wharf/builds: Please verify your account's email address` 로 실패합니다.
-- `wharf/latest` 관찰(2026-12-02, Restricted, 빌드 없는 `windows-dev`): HTTP 400 `{"errors":["invalid game"]}`.
-  빌드가 있는 채널에서의 응답은 첫 푸시 뒤 확인합니다(spec tasks 0.4).
+- `wharf/latest` 는 Restricted 페이지에서 응답하지 않습니다(spec tasks 0.4 결론). 2026-12-02 에 빌드가 없을 때와
+  첫 빌드가 처리된 뒤 모두 HTTP 400 `{"errors":["invalid game"]}` 였습니다. 그래서
+  - 앱의 새 버전 알림(spec 5단계)은 넣지 않습니다. 버전이 맞지 않으면 서버의 거부 안내만 씁니다.
+  - 서버의 `windows-dev` 최신은 itch 조회가 아니라 서버 설정 파일로 관리합니다(서버 spec 의 대체안).
+  - `itch-push.sh` 의 최신 비교 경고는 동작하지 않습니다. 최신 확인은 `butler status` 로 합니다.
+  - 페이지를 공개로 바꾸면 다시 확인합니다.
+
+첫 푸시 기록
+
+| 날짜 | 채널 | 버전 | 업로드 | 빌드 | 비고 |
+|---|---|---|---|---|---|
+| 2026-12-02 | `windows-dev` | `0.1.0-dev.202612020741.b4db604` | #21018386 | #2570101 | `--hidden` 없음, 99.58 MiB(패치 36.75 MiB) |
 
 시크릿: 자격 증명은 `butler login` 이 `%USERPROFILE%\.config\itch\butler_creds` 에 둡니다. CI 는
 `BUTLER_API_KEY` 환경 변수(GitHub 시크릿)를 씁니다. 스크립트는 그 값을 읽거나 출력하지 않습니다. 키가 로그에
@@ -196,8 +206,8 @@ ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push
 
 ## 9. 배포 확인(Windows)
 
-1. `wharf/latest` 가 기대 버전(페이지가 응답할 때):
-   `curl "https://api.itch.io/wharf/latest?target=<계정>/<게임>&channel_name=windows-dev"`.
+1. `butler status noizzegame/karnas:<채널>` 의 VERSION 이 기대 버전이고 BUILD 가 처리 완료(√).
+   Restricted 동안 `wharf/latest` 는 쓰지 않습니다(7장).
 2. 받은 파일의 체크섬이 `SHA256SUMS.txt` 와 같다(`certutil -hashfile <파일> SHA256`).
 3. 실행해 SmartScreen 안내대로 열리고, 기동 로그에 `클라이언트 버전: ... (채널 <채널>, build_info.cfg)` 와
    `접속 대상:` 줄, `연결 상태: READY` 가 나온다. dev 빌드는 `console.exe` 로 실행하면 로그가 보인다.
