@@ -56,6 +56,14 @@ func _hud(unique: String) -> Node:
 	return _main.get_node("%HudVitals").get_node("%" + unique)
 
 
+## 로그 본문의 마지막 줄
+func _last_line() -> String:
+	var view := _log().get_node("%LogView") as RichTextLabel
+	var lines := view.get_parsed_text().strip_edges().split("
+")
+	return lines[lines.size() - 1]
+
+
 func _text(unique: String) -> String:
 	return (_hud(unique) as Label).text
 
@@ -84,6 +92,8 @@ func test_넘나들_때만_키를_낸다() -> void:
 	assert_eq(Condition.log_keys(_player(16, 50.0), _player(15, 50.0)),
 		[Condition.KEY_WOUNDED] as Array[String])
 	assert_eq(Condition.log_keys(_player(15, 50.0), _player(16, 50.0)),
+		[Condition.KEY_HP_RECOVERED] as Array[String])
+	assert_eq(Condition.log_keys(_player(50, 10.0), _player(50, 10.1)),
 		[Condition.KEY_RECOVERED] as Array[String])
 	assert_eq(Condition.log_keys(_player(50, 10.1), _player(50, 10.0)),
 		[Condition.KEY_WINDED] as Array[String])
@@ -92,8 +102,16 @@ func test_넘나들_때만_키를_낸다() -> void:
 	assert_eq(Condition.log_keys(_player(40, 30.0), _player(20, 11.0)), [] as Array[String])
 
 
-func test_둘이_함께_돌아오면_한_줄이다() -> void:
+func test_둘이_함께_돌아오면_HP_기력_순으로_따로_남긴다() -> void:
 	assert_eq(Condition.log_keys(_player(5, 2.0), _player(40, 40.0)),
+		[Condition.KEY_HP_RECOVERED, Condition.KEY_RECOVERED] as Array[String])
+
+
+func test_문턱에서_오가면_그때마다_남긴다() -> void:
+	# 히스테리시스 없음(owner 2026-12-03)
+	assert_eq(Condition.log_keys(_player(50, 10.5), _player(50, 10.0)),
+		[Condition.KEY_WINDED] as Array[String])
+	assert_eq(Condition.log_keys(_player(50, 10.0), _player(50, 10.5)),
 		[Condition.KEY_RECOVERED] as Array[String])
 
 
@@ -133,6 +151,7 @@ func test_같은_구간_안_변화는_로그를_늘리지_않는다() -> void:
 	_apply(16, 11.0)
 	assert_eq(_log().entry_count(), base + 2)
 	assert_eq(_text("ConditionTag"), "")
+	assert_eq(_last_line(), "상처를 추스른다.")
 
 
 func test_첫_상태는_넘나듦이_아니다() -> void:

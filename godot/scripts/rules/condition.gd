@@ -4,15 +4,17 @@ extends RefCounted
 ## HP·기력 상태 서술(Condition_Text) 규칙(UI/UX R1, N4).
 ##
 ## HP 가 최대치의 30% 이하면 "상처가 깊다", 기력이 20% 이하면 "숨이 차다" 다.
-## 문턱 위로 돌아오면 "숨을 고른다" 를 한 번 남긴다. 판정은 직전 `player_state` 와
-## 비교해 클라이언트가 한다. 같은 구간 안의 변화는 로그 줄을 만들지 않는다.
-## 일반 로그에는 수치를 쓰지 않는다.
+## 문턱 위로 돌아오면 HP 는 "상처를 추스른다", 기력은 "숨을 고른다" 를 한 번 남긴다.
+## 판정은 직전 `player_state` 와 비교해 클라이언트가 한다. 같은 구간 안의 변화는 로그
+## 줄을 만들지 않는다. 문턱 근처에서 오가면 그때마다 남긴다(히스테리시스 없음,
+## owner 2026-12-03). 일반 로그에는 수치를 쓰지 않는다.
 
 const HP_RATIO := 0.3
 const STAMINA_RATIO := 0.2
 
 const KEY_WOUNDED := "ui.condition.wounded"
 const KEY_WINDED := "ui.condition.winded"
+const KEY_HP_RECOVERED := "ui.condition.hp_recovered"
 const KEY_RECOVERED := "ui.condition.recovered"
 
 ## 구간. 최대치를 모르면 판정하지 않는다
@@ -41,21 +43,18 @@ static func tag_keys(player: Dictionary) -> Array[String]:
 
 ## 직전 상태에서 지금 상태로 바뀔 때 로그에 남길 키. 문턱을 넘나든 것만 담는다.
 ## 어느 쪽이든 구간을 모르면(첫 상태, 최대치 없음) 넘나듦으로 보지 않는다.
-## "숨을 고른다" 는 한 번의 갱신에서 둘이 함께 돌아와도 한 줄이다.
 static func log_keys(previous: Dictionary, current: Dictionary) -> Array[String]:
 	var keys: Array[String] = []
 	var pairs := [
-		[hp_band(previous), hp_band(current), KEY_WOUNDED],
-		[stamina_band(previous), stamina_band(current), KEY_WINDED],
+		[hp_band(previous), hp_band(current), KEY_WOUNDED, KEY_HP_RECOVERED],
+		[stamina_band(previous), stamina_band(current), KEY_WINDED, KEY_RECOVERED],
 	]
 	for pair: Array in pairs:
 		var before: int = pair[0]
 		var after: int = pair[1]
 		if before == BAND_UNKNOWN or after == BAND_UNKNOWN or before == after:
 			continue
-		var key: String = pair[2] if after == BAND_LOW else KEY_RECOVERED
-		if not keys.has(key):
-			keys.append(key)
+		keys.append(pair[2] if after == BAND_LOW else pair[3])
 	return keys
 
 

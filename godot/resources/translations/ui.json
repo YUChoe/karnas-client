@@ -1411,6 +1411,10 @@
         "en": "You are out of breath.",
         "ko": "숨이 차다."
     },
+    "ui.condition.hp_recovered": {
+        "en": "You steady yourself against your wounds.",
+        "ko": "상처를 추스른다."
+    },
     "ui.condition.recovered": {
         "en": "You catch your breath.",
         "ko": "숨을 고른다."
