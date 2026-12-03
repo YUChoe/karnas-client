@@ -3,13 +3,19 @@ extends Control
 
 ## 대화 모달(UI/UX design "대화 모달", tasks 3.3·3.6).
 ##
-## MainArea 를 반투명 막으로 덮고 가운데에 폭 70%·높이 80% 창을 띄운다. 뒤의 탐험
+## MainArea 를 반투명 막으로 덮고 가운데에 폭 70%·높이 96% 창을 띄운다. 뒤의 탐험
 ## 화면, HUD, 로그는 남는다. 막이 마우스 입력을 받아 뒤의 아이소·목록 패널·미니맵은
 ## 누를 수 없다. 키 입력은 탐험 화면이 `is_open` 을 보고 막는다.
 ##
 ## `choices[].index` 는 대화 인스턴스 안에서만 유효한 로컬 번호다. uuid 규약의
 ## 예외이며 선택지가 엔티티가 아니라 대화 트리의 분기이기 때문이다. 그 번호를
 ## `dialogue_choice` 의 `params.choice` 로 되돌려 보낸다. 숫자키는 화면 순번이다.
+##
+## 선택지 칸은 선택지만큼 자라고 대사·선택지가 나눠 쓰는 높이의 80% 에서 멈춘다.
+## 나머지는 대사 칸이 갖는다. 상점 목록(40줄 넘음)이면 대사 칸은 최근 두세 줄만
+## 보이고 1280x720 에서 선택지가 한 번에 7줄 이상 보인다. 선택지가 두세 개인 대화는
+## 대사 칸이 넓다. 창 크기가 바뀌면 다시 맞춘다. 선택지 버튼은 위아래 안쪽 여백만
+## 줄인 테마 스타일을 쓴다.
 
 ## 열리거나 닫혔다
 signal open_changed(open: bool)
@@ -18,6 +24,11 @@ signal transcript_closed(lines: Array[Dictionary], speaker: Variant)
 
 const VERB_CHOICE := "dialogue_choice"
 const VERB_END := "dialogue_end"
+## 대사·선택지가 나눠 쓰는 높이 중 선택지 칸의 상한(대사 : 선택지 = 1 : 4)
+const CHOICE_SHARE := 0.8
+## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
+const CHOICE_PADDING_Y := 3.0
+const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", "focus"]
 
 @onready var _speaker: Label = %SpeakerLabel
 @onready var _vitals: Label = %VitalsLabel
@@ -25,6 +36,8 @@ const VERB_END := "dialogue_end"
 @onready var _lines: RichTextLabel = %DialogueLines
 @onready var _no_choices: Label = %NoChoices
 @onready var _choices: VBoxContainer = %ChoiceButtons
+@onready var _choice_scroll: ScrollContainer = %ChoiceScroll
+@onready var _frame: Control = $Frame
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
@@ -34,12 +47,24 @@ var _transcript := DialogueTranscript.new()
 var _choice_seq := 0
 ## Esc 를 한 번 눌러 끝내기를 확인하는 중
 var _confirming_end := false
+## 상태 이름 → 선택지 버튼 스타일
+var _choice_styles: Dictionary = {}
 
 
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_end.pressed.connect(_send_end)
+	for state: String in BUTTON_STATES:
+		var style: StyleBox = get_theme_stylebox(state, "Button").duplicate()
+		style.content_margin_top = CHOICE_PADDING_Y
+		style.content_margin_bottom = CHOICE_PADDING_Y
+		_choice_styles[state] = style
+	# 줄바꿈 버튼은 폭이 정해진 뒤에야 높이가 맞으므로 목록의 최소 크기가 바뀔
+	# 때마다 다시 맞춘다
+	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
+	_lines.get_parent_control().resized.connect(_fit_choices)
+	visibility_changed.connect(_fit_choices.call_deferred)
 
 
 func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSender) -> void:
@@ -148,7 +173,9 @@ func _render() -> void:
 		texts.append(line_text(line, _transcript.speaker, _translator))
 	_lines.add_text("\n".join(texts))
 
+	# 높이를 맞출 때 지울 버튼이 세어지지 않게 먼저 뗀다
 	for child: Node in _choices.get_children():
+		_choices.remove_child(child)
 		child.queue_free()
 	var enabled := _transcript.choices_enabled()
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
@@ -160,8 +187,26 @@ func _render() -> void:
 		button.text = "%d  %s" % [i + 1,
 			_translator.text_of(_transcript.choices[i].get("text"))]
 		button.disabled = not enabled
+		for state: String in _choice_styles:
+			button.add_theme_stylebox_override(state, _choice_styles[state])
 		button.pressed.connect(choose.bind(i + 1))
 		_choices.add_child(button)
+	_fit_choices.call_deferred()
+
+
+## 선택지 칸 높이를 선택지만큼, 상한까지 맞춘다. 대사 칸이 남은 높이를 채운다.
+##
+## 나눠 쓰는 높이는 창 앵커가 정한 높이에서 머리·구분선 같은 고정 몫을 뺀 값이다.
+## 고정 몫은 최소 크기로 구한다. 지금 칸 크기는 배치 시점마다 어긋나고, 그 합을
+## 쓰면 선택지 칸이 커질 때 창도 커져 상한이 같이 자란다.
+func _fit_choices() -> void:
+	var fixed := (_frame.get_combined_minimum_size().y
+		- _lines.get_combined_minimum_size().y
+		- _choice_scroll.get_combined_minimum_size().y)
+	var shared := size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed
+	var wanted := _choices.get_combined_minimum_size().y
+	var limit := maxf(0.0, shared - _lines.custom_minimum_size.y)
+	_choice_scroll.custom_minimum_size.y = minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
 
 
 func _render_end() -> void:
