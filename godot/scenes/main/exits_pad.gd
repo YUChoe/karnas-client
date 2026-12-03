@@ -2,7 +2,8 @@ class_name ExitsPad
 extends VBoxContainer
 
 ## 출구 네 방향과 들어가기 버튼. 목록형 화면의 오른쪽 칸, 아이소에서는 오른쪽 위
-## 모서리에서 미니맵 바로 아래에 있다(이슈 #46).
+## 모서리에서 미니맵 바로 아래에 있다(이슈 #46). 제목은 달지 않는다. 방향 버튼이 스스로
+## 출구임을 알려 주고 그 줄만큼 세로 공간을 아낀다(owner 결정 2026-12-03, item 76).
 ##
 ## 이동 가능한 출구는 활성, 막힌 출구는 비활성, 그 밖의 방향은 자리만 지킨다.
 ## 버튼을 숨기면 GridContainer 가 칸을 당겨 다른 방향 자리에 그려진다(U2, 결함 D5).
@@ -15,7 +16,6 @@ const DIRECTIONS: Array[String] = ["north", "south", "east", "west"]
 const VERB_MOVE := "move"
 const VERB_ENTER := "enter"
 
-@onready var _title: Label = %ExitsTitle
 @onready var _enter: Button = %EnterButton
 
 ## 방향 → 버튼
@@ -32,7 +32,6 @@ func _ready() -> void:
 
 
 func apply_texts(translator: TranslatorService) -> void:
-	_title.text = translator.t("ui.room.exits")
 	_enter.text = translator.t("ui.room.enter")
 	for direction: String in DIRECTIONS:
 		var button: Button = _buttons[direction]

@@ -38,6 +38,8 @@ signal filter_changed(channel: String)
 const LIMIT := GameStateStore.LOG_LIMIT
 ## 탐험 화면 4분할에서 본문 높이. 가운데 영역에 자리를 더 준다
 const COMPACT_HEIGHT := 96.0
+## 본문이 내줄 수 있는 하한. 한 줄은 남긴다
+const MIN_VIEW_HEIGHT := 24.0
 
 @onready var _tabs: HFlowContainer = %LogTabs
 @onready var _view: RichTextLabel = %LogView
@@ -126,9 +128,21 @@ func entry_count() -> int:
 	return _entries.size()
 
 
-## 본문 최소 높이를 바꾼다.
+## 본문 최소 높이를 바꾼다. 하한(`MIN_VIEW_HEIGHT`) 아래로는 줄이지 않는다.
 func set_view_height(height: float) -> void:
-	_view.custom_minimum_size.y = height
+	_view.custom_minimum_size.y = maxf(MIN_VIEW_HEIGHT, height)
+
+
+## 탐험 화면 4분할. 빠른 대화 줄이 한 줄보다 높아진 만큼 본문(`COMPACT_HEIGHT`)을
+## 줄여 둘의 합을 지킨다. 그러면 가운데 영역 높이가 바뀌지 않는다.
+func yield_height_to(bar: SocialBar) -> void:
+	var fit := func() -> void: set_view_height(COMPACT_HEIGHT - bar.extra_height())
+	bar.minimum_size_changed.connect(fit)
+	fit.call()
+
+
+func view_height() -> float:
+	return _view.custom_minimum_size.y
 
 
 ## 탭을 고른다. 사용자가 누른 것과 같다.
