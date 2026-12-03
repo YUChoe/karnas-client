@@ -10,7 +10,6 @@ const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
 const INVENTORY_SCENE := preload("res://scenes/inventory/inventory.tscn")
 const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
-const DIALOGUE_SCENE := preload("res://scenes/dialogue/dialogue.tscn")
 const STATUS_SCENE := preload("res://scenes/status/status.tscn")
 const READING_SCENE := preload("res://scenes/reading/reading.tscn")
 const ADMIN_SCENE := preload("res://scenes/admin/admin.tscn")
@@ -35,11 +34,12 @@ var _login_flow: LoginFlow = null
 var _main: MainScreen = null
 var _inventory: InventoryScreen = null
 var _combat: CombatScreen = null
-var _dialogue: DialogueScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
 var _admin: AdminScreen = null
 var _settings: SettingsScreen = null
+## 화면 전환과 Esc
+var _router := ScreenRouter.new()
 ## 설정 화면이 담고 있다. 예전에는 화면 최상단 줄에 있었다
 var _indicator: ConnectionIndicator = null
 var _locale_selector: LocaleSelector = null
@@ -92,6 +92,8 @@ func _ready() -> void:
 	_store.resync_required.connect(_on_resync_required)
 	_store.snapshot_received.connect(_on_snapshot_received)
 
+	KeyBindings.ensure()
+	add_child(_router)
 	_build_screens()
 	_clear_notice()
 	print("%s\n접속 대상: %s (%s)" % [BuildInfo.load_current().describe(), _config.game_url(), _config.profile])
@@ -144,11 +146,6 @@ func _build_screens() -> void:
 	_combat.action_requested.connect(_on_screen_action)
 	_combat.notice_requested.connect(_set_notice)
 
-	_dialogue = DIALOGUE_SCENE.instantiate()
-	_screens.add_child(_dialogue)
-	_dialogue.bind(_store, _translator)
-	_dialogue.action_requested.connect(_on_screen_action)
-
 	_status = STATUS_SCENE.instantiate()
 	_screens.add_child(_status)
 	_status.bind(_store, _translator)
@@ -189,6 +186,14 @@ func _build_screens() -> void:
 	_store.readable_content_received.connect(_on_readable_content)
 	_store.combat_changed.connect(_on_combat_changed)
 	_store.dialogue_changed.connect(_on_dialogue_changed)
+
+	_router.add(_login)
+	_router.add(_register, _show_login)
+	_router.add(_main, Callable(), _main.handle_escape)
+	for screen: Control in [_inventory, _status, _reading, _admin]:
+		_router.add(screen, _show_main)
+	_router.add(_combat)
+	_router.add(_settings, _on_settings_closed)
 
 	_login_flow.prefill()
 	_show_login()
@@ -254,22 +259,14 @@ func _show_combat() -> void:
 
 
 func _show_only(screen: Control) -> void:
-	for candidate: Control in [
-			_login, _register, _main, _inventory, _combat, _dialogue, _status,
-			_reading, _admin, _settings]:
-		candidate.visible = candidate == screen
+	_router.show_only(screen)
 
 
-## 대화가 시작되면 대화 화면으로, 끝나면 탐험 화면으로 돌아간다.
-## `is_active` 가 거짓이면 상태 저장소가 비우므로 비었는지로 판단한다.
+## 대화는 탐험 화면 위의 모달이다. 다른 화면을 보는 중에 대화가 시작되면 탐험
+## 화면으로 돌아온다. `is_active` 가 거짓이면 상태 저장소가 비운다.
 func _on_dialogue_changed() -> void:
-	if _store.dialogue.is_empty():
-		if _dialogue.visible:
-			_show_main()
-		return
-	if not _dialogue.visible:
-		_show_only(_dialogue)
-		_clear_notice()
+	if _in_game and not _store.dialogue.is_empty() and not _main.visible 			and not _combat.visible:
+		_show_main()
 
 
 ## 전투가 시작되면 전투 화면으로, 끝나면 탐험 화면으로 돌아간다.

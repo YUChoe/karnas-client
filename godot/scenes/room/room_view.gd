@@ -49,6 +49,8 @@ var _walks := WalkAnimator.new()
 ## 갈 수 없다고 표시 중인 칸과 남은 시간
 var _refused_cell := Vector2i(-1, -1)
 var _refused_left := 0.0
+## 거짓이면 방향키 이동을 받지 않는다(대화 모달이 열린 동안)
+var keys_enabled := true
 
 
 func _ready() -> void:
@@ -192,7 +194,7 @@ func _process(delta: float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	var me := _self_actor()
 	var step := RoomWalker.step_for(event)
-	if _layout == null or me.is_empty() or step == Vector2i.ZERO 			or not is_visible_in_tree() or get_viewport().gui_get_focus_owner() is LineEdit:
+	if _layout == null or me.is_empty() or step == Vector2i.ZERO or not keys_enabled 			or not is_visible_in_tree() or KeyBindings.is_typing(get_viewport()):
 		return
 	var cell: Vector2i = me.get("cell")
 	var target: Vector2i = cell + step
@@ -249,6 +251,14 @@ func actor_ids() -> Array[String]:
 ## 엔티티 칸 또는 바닥 칸의 화면 좌표(이 컨트롤 기준). 테스트와 캡처가 쓴다.
 func cell_position(cell: Vector2i) -> Vector2:
 	return _view_transform() * IsoGrid.cell_to_local(cell)
+
+
+## 엔티티 발의 화면 좌표(이 컨트롤 기준). 그리지 않는 엔티티면 null.
+func actor_position(entity_id: String) -> Variant:
+	for actor: Dictionary in _actors:
+		if Protocol.as_string(actor.get("id")) == entity_id:
+			return _view_transform() * _foot(actor)
+	return null
 
 
 ## 로컬 원점의 화면 좌표. 테스트가 쓴다.

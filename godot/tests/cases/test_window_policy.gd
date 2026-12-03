@@ -47,7 +47,6 @@ func test_화면_뿌리가_남은_공간을_채운다() -> void:
 			"res://scenes/main/main.tscn",
 			"res://scenes/inventory/inventory.tscn",
 			"res://scenes/combat/combat.tscn",
-			"res://scenes/dialogue/dialogue.tscn",
 			"res://scenes/status/status.tscn",
 			"res://scenes/reading/reading.tscn",
 			"res://scenes/admin/admin.tscn",

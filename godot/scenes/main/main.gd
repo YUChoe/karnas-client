@@ -1,13 +1,15 @@
 class_name MainScreen
 extends VBoxContainer
 
-## 탐험 화면.
+## 탐험 화면. HUD / MainArea / 로그 / 말하기 줄 넷으로 나눈다(UI/UX tasks 3.2).
 ##
-## 방 설명, 시간대, 좌표, 출구, 엔티티, 미니맵, 로그, 채팅을 표시한다. 방 이름은
-## 표시하지 않는다. `rooms` 테이블에 이름 컬럼이 없다.
+## MainArea 는 아이소 화면과 목록 패널, 또는 옛 서버용 목록형 화면을 담고 그 위에
+## 대화 모달을 띄운다(`MainArea`). 방 이름은 표시하지 않는다. `rooms` 테이블에 이름
+## 컬럼이 없다.
 ##
 ## 하위 패널은 각자 자기 표시만 담당하고 송신은 이 화면이 모아서 한다. 패널이
-## 네트워크 계층을 알지 않게 한다.
+## 네트워크 계층을 알지 않게 한다. 아이소 화면과 대화 모달은 `move_to`·대화 선택을
+## 직접 보낸다(그 거절을 스스로 받는다).
 
 signal settings_requested()
 signal inventory_requested()
@@ -15,53 +17,51 @@ signal status_requested()
 ## 조립 지점의 알림 영역에 문구를 띄운다
 signal notice_requested(key: String, params: Dictionary)
 
-const DIRECTIONS: Array[String] = ["north", "south", "east", "west"]
-const VERB_MOVE := "move"
-const VERB_ENTER := "enter"
+const VERB_MOVE := ExitsPad.VERB_MOVE
+const VERB_ENTER := ExitsPad.VERB_ENTER
 const VERB_EMOTE := "emote"
 const LABEL_CHAT := "chat"
-## 왼쪽 목록 칸 폭. 아이소가 보이면 가운데 칸에 자리를 더 준다
-const LIST_WIDTH := 240.0
-const LIST_WIDTH_ISO := 180.0
+## 입장 때 방 설명을 남기는 로그 분류. "전체" 탭에만 보인다
+const CHANNEL_ROOM := "room"
 
 @onready var _description: Label = %DescriptionLabel
 @onready var _settings: Button = %SettingsButton
 @onready var _inventory: Button = %InventoryButton
 @onready var _status: Button = %StatusButton
+@onready var _area: MainArea = %MainArea
 @onready var _minimap: Minimap = %Minimap
-@onready var _exits_title: Label = %ExitsTitle
-@onready var _enter: Button = %EnterButton
-## 휴식 토글. 쉬는 중이면 일어서기, 아니면 쉬기. 대화 중에는 끈다. 출구 격자의
-## 오른쪽 아래 빈칸에 둔다. 새 줄을 더하면 탐험 화면이 세로로 넘친다
+@onready var _exits: ExitsPad = %ExitsPad
+## 휴식 토글. 쉬는 중이면 일어서기, 아니면 쉬기. 대화 중에는 끈다. HUD 에 둔다.
+## 아이소에서는 출구가 목록 패널 안에 접혀 있어 그 옆에 두면 찾기 어렵다
 @onready var _rest: Button = %RestButton
 ## 방의 생물 전부. 사람·동물·적·다른 플레이어를 한 목록에 쌓는다. 종류는
 ## 버튼 아이콘이 알려준다
 @onready var _creatures: EntityZone = %CreatureZone
 @onready var _objects: EntityZone = %ObjectsZone
-## 생물 묶음과 물건 묶음 사이의 구분선. 둘 다 보일 때만 그린다
+## 생물 묶음과 물건 묶음 사이의 구분선. 둘 다 보일 때만 그린다(목록형 화면)
 @onready var _group_separator: HSeparator = %GroupSeparator
-## 방의 플레이어. 물건 구역 아래에 둔다. 자신도 `(나)` 로 함께 보인다
 @onready var _popover: ActionPopover = %ActionPopover
+@onready var _modal: DialogueModal = %DialogueModal
 @onready var _social: SocialBar = %SocialBar
 @onready var _log: EventLog = %EventLog
 @onready var _chat: ChatBar = %ChatBar
-## 방을 옮길 때 가운데 칸(아이소와 설명)을 덮었다 걷는다
+## 방을 옮길 때 가운데 영역을 덮었다 걷는다
 @onready var _wipe: RoomWipe = %RoomWipe
-## 가운데 칸의 9x9 아이소 화면. 서버가 `room_cells` 를 알릴 때만 보인다
+## 9x9 아이소 화면. 서버가 `room_cells` 를 알리고 레이아웃이 있을 때만 보인다
 @onready var _room_view: RoomView = %RoomView
-@onready var _description_pane: ScrollContainer = %DescriptionPane
-@onready var _list: VBoxContainer = $Body/Left/Buttons
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _sender: ActionSender = null
-## 방향 → 버튼
-var _direction_buttons: Dictionary = {}
 var _nav_busy := false
-## 선택한 대상. 비어 있으면 선택 없음
+## 선택한 대상. 비어 있으면 선택 없음. 목록과 아이소가 함께 쓴다
 var _selected_id := ""
 ## 마지막으로 그린 자신의 휴식 여부
 var _self_resting := false
+## 쓸 수 있는 출구 수. 목록 패널 "출구" 머리의 배지
+var _exit_count := 0
+## 방 설명을 로그에 남긴 방. 같은 방의 `look` 재동기화에 다시 남기지 않는다
+var _described_room := ""
 ## 보낸 행동을 로그 줄로 바꾼다
 var _action_log := ActionLog.new()
 
@@ -70,14 +70,10 @@ func _ready() -> void:
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
-	_enter.pressed.connect(_send_move.bind(VERB_ENTER, {}))
-	_wipe.target = %Centre
+	_exits.move_requested.connect(_send_move)
+	_wipe.target = _area
 	_rest.pressed.connect(_on_rest_pressed)
-
-	for direction: String in DIRECTIONS:
-		var button: Button = get_node("%%%sButton" % direction.capitalize())
-		_direction_buttons[direction] = button
-		button.pressed.connect(_send_move.bind(VERB_MOVE, {"direction": direction}))
+	_log.set_view_height(EventLog.COMPACT_HEIGHT)
 
 
 ## map_scope: 접속 프로파일. 지도 기억을 프로파일별로 나눠 개발 서버(DB 사본)의
@@ -105,6 +101,7 @@ func bind(
 	_sender.action_sent.connect(_on_action_sent)
 	_sender.request_rejected.connect(_on_request_rejected)
 
+	_area.bind(_translator)
 	_minimap.bind(_translator)
 	_minimap.set_scope(map_scope)
 	# 제목을 달지 않는다. 종류는 버튼 아이콘으로 갈린다
@@ -114,6 +111,7 @@ func bind(
 	_social.bind(_translator)
 	_log.bind(_translator)
 	_chat.bind(_translator)
+	_modal.bind(_state, _translator, _sender)
 
 	for zone: EntityZone in [_creatures, _objects]:
 		zone.entity_selected.connect(_on_entity_selected)
@@ -127,6 +125,8 @@ func bind(
 	_popover.action_requested.connect(_on_popover_action)
 	_popover.item_required.connect(_on_popover_item_required)
 	_popover.closed.connect(_clear_selection)
+	_modal.open_changed.connect(_on_modal_open_changed)
+	_modal.transcript_closed.connect(_log.add_transcript)
 	_social.verb_requested.connect(_on_social_verb)
 	_social.emote_requested.connect(_on_emote_requested)
 	_log.filter_changed.connect(_on_log_filter_changed)
@@ -136,8 +136,7 @@ func bind(
 
 	apply_texts()
 	_on_player_changed()
-	_refresh_room()
-	_room_view.show_room()
+	_show_room()
 	_on_entities_changed()
 
 
@@ -147,14 +146,9 @@ func apply_texts() -> void:
 	_settings.text = _translator.t("ui.settings.title")
 	_inventory.text = _translator.t("ui.inventory.open")
 	_status.text = _translator.t("ui.status.open")
-	_exits_title.text = _translator.t("ui.room.exits")
-	_enter.text = _translator.t("ui.room.enter")
+	_exits.apply_texts(_translator)
+	_area.apply_texts()
 	_refresh_rest()
-
-	for direction: String in DIRECTIONS:
-		var button: Button = _direction_buttons[direction]
-		button.text = _translator.t("ui.direction.%s" % direction)
-
 	_minimap.apply_texts()
 	_creatures.apply_texts()
 	_objects.apply_texts()
@@ -163,6 +157,51 @@ func apply_texts() -> void:
 ## 미니맵 현재 칸의 맥박. 설정 화면이 바꾼다.
 func set_minimap_pulse(enabled: bool) -> void:
 	_minimap.set_pulse(enabled)
+
+
+## Esc. 가장 위에 있는 것부터 닫는다: 대화 모달 → 팝오버 → 목록 패널.
+## 닫은 것이 있으면 참이다. 없으면 화면 라우터가 다음을 정한다.
+func handle_escape() -> bool:
+	if _modal.handle_escape():
+		return true
+	if _popover.visible:
+		_clear_selection()
+		return true
+	if _area.is_panel_open():
+		_area.set_panel_open(false)
+		return true
+	return false
+
+
+## 말하기를 연다. 채팅은 로그 "대화" 탭에서만 받으므로 그 탭으로 바꾸고 입력 칸에
+## 초점을 둔다.
+func open_speak() -> void:
+	_log.select_filter(EventLog.CHANNEL_CHAT)
+	_chat.focus_message()
+
+
+## V 는 목록 패널(아이소, 모달이 닫혀 있을 때), Enter 는 말하기. 문자 입력 중에는 받지 않는다.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or KeyBindings.is_typing(get_viewport()):
+		return
+	if event.is_action_pressed(KeyBindings.TOGGLE_LIST):
+		if not _area.is_iso() or _modal.is_open():
+			return
+		_area.toggle_panel()
+	elif event.is_action_pressed(KeyBindings.SPEAK):
+		open_speak()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## 모달이 열리면 팝오버를 닫고 뒤 화면의 키 입력(방향키, 지도 M)을 막는다.
+## 마우스는 모달의 막이 막는다.
+func _on_modal_open_changed(open: bool) -> void:
+	if open:
+		_clear_selection()
+	_room_view.keys_enabled = not open
+	_minimap.keys_enabled = not open
 
 
 func _on_player_changed() -> void:
@@ -201,10 +240,7 @@ func _refresh_room() -> void:
 	if _state.room.is_empty():
 		_description.text = ""
 		_minimap.clear_room()
-		_set_slot(_enter, false, true)
-		for direction: String in DIRECTIONS:
-			var slot: Button = _direction_buttons[direction]
-			_set_slot(slot, false, true)
+		_refresh_exits()
 		return
 
 	var description := _translator.pick(_state.room.get("description"))
@@ -216,75 +252,27 @@ func _refresh_room() -> void:
 		_state.time_of_day)
 
 
-## 이동 가능한 출구는 활성, 막힌 출구는 비활성, 그 밖의 방향은 자리만 지킨다.
-##
-## 버튼을 숨기면 GridContainer 가 칸을 당겨 다른 방향 자리에 그려진다(U2, 결함 D5).
-## 숨기지 않고 투명하게 둔다.
 func _refresh_exits() -> void:
-	var exits := Protocol.as_array(_state.room.get("exits"))
-	var blocked := Protocol.as_array(_state.room.get("blocked_exits"))
-
-	for direction: String in DIRECTIONS:
-		var button: Button = _direction_buttons[direction]
-		if exits.has(direction):
-			_set_slot(button, true, _nav_busy)
-		else:
-			_set_slot(button, blocked.has(direction), true)
-
-	# `enter` 는 `room_connections` 기반이라 대상 엔티티가 없다
-	_set_slot(_enter, Protocol.as_bool(_state.room.get("has_passage")), _nav_busy)
+	_exit_count = _exits.refresh(_state.room, _nav_busy)
+	_refresh_counts()
 
 
-## 격자 칸을 지키며 버튼을 보이거나 감춘다. 감춘 버튼은 누를 수 없다.
-static func _set_slot(button: Button, shown: bool, disabled: bool) -> void:
-	button.visible = true
-	button.modulate.a = 1.0 if shown else 0.0
-	button.disabled = disabled or not shown
-	button.mouse_filter = (Control.MOUSE_FILTER_STOP if shown
-		else Control.MOUSE_FILTER_IGNORE)
-	button.focus_mode = Control.FOCUS_ALL if shown else Control.FOCUS_NONE
+func _refresh_counts() -> void:
+	_area.panel().set_counts(
+		_creatures.entity_count(), _objects.entity_count(), _exit_count)
 
 
 func _on_entities_changed() -> void:
 	if _state == null:
 		return
 
-	# 순서를 고정한다. 제목이 없으므로 자리가 흔들리면 다시 누르기 어렵다.
-	# 사람 → 동물 → 적 → 플레이어 순이다
-	var people: Array = []
-	var animals: Array = []
-	var enemies: Array = []
-	var players: Array = []
-	var objects: Array = []
-
-	for entity_id: Variant in _state.entities:
-		var entity: Dictionary = Protocol.as_dict(_state.entities[entity_id])
-		match EntityGroups.zone_of(entity):
-			EntityGroups.OBJECTS:
-				objects.append(entity)
-			EntityGroups.ENEMIES:
-				enemies.append(entity)
-			EntityGroups.ANIMALS:
-				animals.append(entity)
-			EntityGroups.PLAYERS:
-				players.append(entity)
-			_:
-				people.append(entity)
-
-	var creatures: Array = []
-	creatures.append_array(people)
-	creatures.append_array(animals)
-	creatures.append_array(enemies)
-	var me := EntityGroups.self_entity(_state.player)
-	if not me.is_empty():
-		creatures.append(me)
-	creatures.append_array(players)
-
-	_creatures.set_entities(creatures)
-	_objects.set_entities(objects)
+	var groups := EntityGroups.list_order(_state.entities, _state.player)
+	_creatures.set_entities(groups["creatures"])
+	_objects.set_entities(groups["objects"])
 	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨으므로
 	# 선만 남아 떠다니지 않게 한다
 	_group_separator.visible = _creatures.visible and _objects.visible
+	_refresh_counts()
 	_refresh_chat_targets()
 	_room_view.refresh_entities()
 
@@ -293,6 +281,8 @@ func _on_entities_changed() -> void:
 		_clear_selection()
 	else:
 		_apply_selection()
+		if _popover.visible:
+			_area.place_popover(_selected_id)
 
 
 ## 방에 누가 들어왔다. 플레이어만 남긴다. 몬스터 로밍까지 남기면 읽을 수 없다.
@@ -353,11 +343,17 @@ func _on_room_changed() -> void:
 	_wipe.show_room(Protocol.as_string(_state.room.get("id")), _show_room)
 
 
+## 새 방을 그리고 배치를 정한다. 아이소에서는 방 설명이 접힌 패널 안에 있으므로
+## 입장 때 로그에 한 줄 남긴다(아이소 design 9.4).
 func _show_room() -> void:
 	_clear_selection()
 	_refresh_room()
 	_room_view.show_room()
-	_list.custom_minimum_size.x = LIST_WIDTH_ISO if _room_view.visible else LIST_WIDTH
+	_area.set_iso(_room_view.visible)
+	var room_id := Protocol.as_string(_state.room.get("id")) if _state != null else ""
+	if _area.is_iso() and not room_id.is_empty() and room_id != _described_room:
+		_described_room = room_id
+		_log.add_text(CHANNEL_ROOM, _state.room.get("description"))
 
 
 func _on_entity_selected(entity_id: String) -> void:
@@ -373,16 +369,7 @@ func _on_entity_selected(entity_id: String) -> void:
 			_state.inventory.get("items")).is_empty(),
 	}
 	_popover.show_target(entity, ActionRules.for_room_entity(entity, context))
-	_reveal_popover()
-
-
-## 아이소 아래 설명 칸이 좁으므로 팝오버 머리를 칸 맨 위로 내린다. 아이소 크기는
-## 그대로 두고 나머지는 설명 칸 스크롤로 본다. 팝오버 크기가 정해진 다음 프레임에 한다.
-func _reveal_popover() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	if _popover.visible and _room_view.visible:
-		_description_pane.scroll_vertical = int(_popover.position.y)
+	_area.place_popover(entity_id)
 
 
 func _apply_selection() -> void:
@@ -472,13 +459,13 @@ func _log_action(message: Dictionary) -> void:
 		_log.add_event({"category": ActionLog.CHANNEL, "message": message})
 
 
-## 거절이나 무응답으로 끝난 이동은 버튼을 되살린다.
 ## 출구까지 걷다 멈췄다(막힘·기력 부족). 출구 버튼을 바로 되살린다.
 func _on_self_stopped() -> void:
 	_action_log.forget_moves()
 	_release_nav(0, VERB_MOVE)
 
 
+## 거절이나 무응답으로 끝난 이동은 버튼을 되살린다.
 func _release_nav(seq: int, label: String) -> void:
 	if label != VERB_MOVE and label != VERB_ENTER:
 		return

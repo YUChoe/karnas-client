@@ -34,6 +34,8 @@ var _memory := MapMemory.new()
 var _memory_path := ""
 var _scope := ""
 var _account := ""
+## 거짓이면 `M` 키를 받지 않는다(대화 모달이 열린 동안)
+var keys_enabled := true
 
 
 func _ready() -> void:
@@ -191,7 +193,7 @@ func _save_memory() -> void:
 ## `M` 키로 큰 지도를 열고 닫는다. 입력 칸에 초점이 있으면 그 칸이 키를 먹으므로
 ## 여기까지 오지 않는다.
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or not (event is InputEventKey):
+	if not keys_enabled or not is_visible_in_tree() or not (event is InputEventKey):
 		return
 	var key_event := event as InputEventKey
 	if not key_event.pressed or key_event.echo or key_event.keycode != KEY_M:

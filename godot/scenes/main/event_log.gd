@@ -36,6 +36,8 @@ signal filter_changed(channel: String)
 
 ## 보관 상한. 상태 저장소와 같은 값을 쓴다.
 const LIMIT := GameStateStore.LOG_LIMIT
+## 탐험 화면 4분할에서 본문 높이. 가운데 영역에 자리를 더 준다
+const COMPACT_HEIGHT := 96.0
 
 @onready var _tabs: HFlowContainer = %LogTabs
 @onready var _view: RichTextLabel = %LogView
@@ -87,6 +89,22 @@ func add_event(payload: Dictionary) -> void:
 	})
 
 
+## 끝난 대화의 기록을 "대화" 탭으로 옮긴다(UI/UX R3.4). 모달과 같은 모양으로 그린다.
+func add_transcript(lines: Array[Dictionary], speaker: Variant) -> void:
+	for line: Dictionary in lines:
+		_append({
+			"channel": CHANNEL_DIALOGUE, "kind": "transcript",
+			"line": line, "speaker": speaker,
+		})
+
+
+## 서버 문장 그대로의 줄(언어별 dict). 입장 때 방 설명 등.
+func add_text(channel: String, text: Variant) -> void:
+	if text == null:
+		return
+	_append({"channel": channel, "kind": "text", "text": text})
+
+
 func add_chat(payload: Dictionary) -> void:
 	var from: Dictionary = Protocol.as_dict(payload.get("from"))
 	_append({
@@ -106,6 +124,23 @@ func current_filter() -> String:
 
 func entry_count() -> int:
 	return _entries.size()
+
+
+## 본문 최소 높이를 바꾼다.
+func set_view_height(height: float) -> void:
+	_view.custom_minimum_size.y = height
+
+
+## 탭을 고른다. 사용자가 누른 것과 같다.
+func select_filter(channel: String) -> void:
+	if not FILTERS.has(channel) or not _tabs.visible:
+		return
+	_filter = channel
+	for name: String in FILTERS:
+		var button: Button = _buttons[name]
+		button.button_pressed = name == channel
+	_render()
+	filter_changed.emit(channel)
 
 
 ## 채팅 입력을 받아도 되는 탭인가.
@@ -150,6 +185,12 @@ func _render() -> void:
 
 
 func _line_of(entry: Dictionary) -> String:
+	match Protocol.as_string(entry.get("kind")):
+		"transcript":
+			return DialogueModal.line_text(
+				Protocol.as_dict(entry.get("line")), entry.get("speaker"), _translator)
+		"text":
+			return _translator.pick(entry.get("text"))
 	if Protocol.as_string(entry.get("kind")) == "chat":
 		var key := ("ui.chat.line_whisper"
 			if Protocol.as_string(entry.get("chat_channel")) == Protocol.CHAT_WHISPER
@@ -170,14 +211,7 @@ func _line_of(entry: Dictionary) -> String:
 
 
 func _on_filter_pressed(channel: String) -> void:
-	if not _tabs.visible:
-		return
-	_filter = channel
-	for name: String in FILTERS:
-		var button: Button = _buttons[name]
-		button.button_pressed = name == channel
-	_render()
-	filter_changed.emit(channel)
+	select_filter(channel)
 
 
 func _on_locale_changed(_locale: String) -> void:

@@ -43,3 +43,25 @@ static func self_entity(player: Dictionary) -> Dictionary:
 		"resting": Protocol.as_bool(player.get("resting")),
 		"name": {"en": display_name, "ko": display_name},
 	}
+
+
+## 목록 순서로 나눈다. {"creatures": Array, "objects": Array}
+##
+## 제목이 없으므로 자리가 흔들리면 다시 누르기 어렵다. 생물은 사람 → 동물 → 적 →
+## 나 → 다른 플레이어 순으로 고정한다.
+static func list_order(entities: Dictionary, player: Dictionary) -> Dictionary:
+	var groups: Dictionary = {PEOPLE: [], ANIMALS: [], ENEMIES: [], PLAYERS: [], OBJECTS: []}
+	for entity_id: Variant in entities:
+		var entity: Dictionary = Protocol.as_dict(entities[entity_id])
+		var group: Array = groups[zone_of(entity)]
+		group.append(entity)
+
+	var creatures: Array = []
+	creatures.append_array(groups[PEOPLE])
+	creatures.append_array(groups[ANIMALS])
+	creatures.append_array(groups[ENEMIES])
+	var me := self_entity(player)
+	if not me.is_empty():
+		creatures.append(me)
+	creatures.append_array(groups[PLAYERS])
+	return {"creatures": creatures, "objects": groups[OBJECTS]}

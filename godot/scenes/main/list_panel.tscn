@@ -1,0 +1,64 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/list_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://scenes/main/accordion_section.gd" id="2_section"]
+
+[node name="ListPanel" type="PanelContainer"]
+offset_right = 300.0
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Box" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Head" type="HBoxContainer" parent="Margin/Box"]
+layout_mode = 2
+
+[node name="ListTitle" type="Label" parent="Margin/Box/Head"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ListClose" type="Button" parent="Margin/Box/Head"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "<"
+
+[node name="ListScroll" type="ScrollContainer" parent="Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Sections" type="VBoxContainer" parent="Margin/Box/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CreatureSection" type="VBoxContainer" parent="Margin/Box/ListScroll/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_section")
+
+[node name="ObjectSection" type="VBoxContainer" parent="Margin/Box/ListScroll/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_section")
+
+[node name="DescriptionSection" type="VBoxContainer" parent="Margin/Box/ListScroll/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_section")
+
+[node name="ExitSection" type="VBoxContainer" parent="Margin/Box/ListScroll/Sections"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_section")

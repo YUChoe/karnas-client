@@ -8,6 +8,9 @@ extends RefCounted
 ## EoL 흡수·따라가기·감정 표현·이름 변경·도주·전투 중 공격이 그렇다. 둘 다 찍으면
 ## 한 행동이 두 줄이 된다.
 ##
+## 대화 시작(`talk`)과 선택(`dialogue_choice`)도 남기지 않는다. 대화 모달이 발화와
+## 고른 문장을 기록하고 끝나면 로그 "대화" 탭으로 옮긴다(owner 결정 2026-12-03).
+##
 ## 남기는 동사는 성공해도 서버가 결과 줄을 보내지 않는 것들이다. 화면만 바뀌므로
 ## 로그에는 아무것도 남지 않았다.
 ##
@@ -27,8 +30,6 @@ const CHANNEL := "action"
 
 const VERB_MOVE := "move"
 const VERB_ENTER := "enter"
-const VERB_TALK := "talk"
-const VERB_DIALOGUE_CHOICE := "dialogue_choice"
 const VERB_DIALOGUE_END := "dialogue_end"
 const VERB_ATTACK := "attack"
 const VERB_END_TURN := "end_turn"
@@ -37,7 +38,6 @@ const VERB_READ := "read"
 
 ## 이름이 있는 대상을 찍는 동사 → 키 꼬리
 const TARGET_VERBS := {
-	VERB_TALK: "talk",
 	VERB_ATTACK: "attack",
 	VERB_OPEN: "open",
 	VERB_READ: "read",
@@ -108,8 +108,6 @@ static func line_for(
 	verb: String, target: String, params: Dictionary, state: GameStateStore
 ) -> Dictionary:
 	match verb:
-		VERB_DIALOGUE_CHOICE:
-			return _choice_line(params, state)
 		VERB_DIALOGUE_END:
 			var speaker: Dictionary = Protocol.as_dict(state.dialogue.get("speaker"))
 			return _named("dialogue_end", speaker.get("name"))
@@ -164,16 +162,6 @@ static func name_of(target: String, state: GameStateStore) -> Variant:
 		if Protocol.as_string(item.get("id")) == target:
 			return item.get("name")
 	return null
-
-
-static func _choice_line(params: Dictionary, state: GameStateStore) -> Dictionary:
-	var index := Protocol.as_int(params.get("choice"), -1)
-	for value: Variant in Protocol.as_array(state.dialogue.get("choices")):
-		var choice: Dictionary = Protocol.as_dict(value)
-		if Protocol.as_int(choice.get("index"), -2) == index:
-			return {"key": KEY_PREFIX + "dialogue_choice",
-				"params": {"text": choice.get("text")}}
-	return {}
 
 
 static func _named(tail: String, name: Variant) -> Dictionary:

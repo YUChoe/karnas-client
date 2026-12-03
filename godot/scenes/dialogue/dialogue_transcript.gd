@@ -1,0 +1,85 @@
+class_name DialogueTranscript
+extends RefCounted
+
+## 대화 한 인스턴스 동안 오간 발화와 내 선택의 누적 기록(UI/UX design "대화 모달").
+##
+## 씬 없이 테스트한다. 저장하지 않는다(Q3). 대화가 끝나면 기록을 돌려주고 그쪽이
+## 로그 "대화" 탭으로 옮긴다.
+##
+## | 상태 | 들어오는 때 |
+## |---|---|
+## | IDLE | 아직 대화가 없다 |
+## | OPEN | 새 `dialogue_id`(기록을 비우고 시작) 또는 같은 id 의 다음 응답, 거절 |
+## | WAITING | 선택지를 골랐다. 다음 응답이나 거절까지 선택지를 막는다 |
+## | CLOSED | `is_active` 거짓(상태 저장소가 비움) |
+
+enum State { IDLE, OPEN, WAITING, CLOSED }
+
+const WHO_NPC := "npc"
+const WHO_ME := "me"
+const WHO_SYSTEM := "system"
+
+var state: State = State.IDLE
+var dialogue_id := ""
+## 화자 이름(언어별 dict)
+var speaker: Variant = null
+## {"who": WHO_*, "text": Variant}. text 는 키 payload, 언어별 dict, 문자열 중 하나다
+var lines: Array[Dictionary] = []
+## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text"}
+var choices: Array[Dictionary] = []
+
+
+func is_open() -> bool:
+	return state == State.OPEN or state == State.WAITING
+
+
+## 상태 저장소의 `dialogue` 를 반영한다. 끝난 기록이 있으면 돌려준다.
+##
+## 빈 dict 는 대화가 끝났다는 뜻이다. 다른 `dialogue_id` 가 오면 앞 기록을 끝내고
+## 새로 시작한다.
+func apply(dialogue: Dictionary) -> Array[Dictionary]:
+	var id := Protocol.as_string(dialogue.get("dialogue_id"))
+	var finished: Array[Dictionary] = []
+	if is_open() and (dialogue.is_empty() or id != dialogue_id):
+		finished = lines.duplicate()
+		state = State.CLOSED
+		choices.clear()
+	if dialogue.is_empty():
+		return finished
+
+	if not is_open():
+		state = State.OPEN
+		dialogue_id = id
+		lines.clear()
+	speaker = Protocol.as_dict(dialogue.get("speaker")).get("name")
+	for value: Variant in Protocol.as_array(dialogue.get("lines")):
+		lines.append({"who": WHO_NPC, "text": value})
+	choices.clear()
+	for value: Variant in Protocol.as_array(dialogue.get("choices")):
+		choices.append(Protocol.as_dict(value))
+	state = State.OPEN
+	return finished
+
+
+## 화면 순번(1부터)의 선택지를 고른다. 보낼 서버 `index` 를 돌려준다. 고를 수 없으면 -1.
+func choose(number: int) -> int:
+	if state != State.OPEN or number < 1 or number > choices.size():
+		return -1
+	var choice := choices[number - 1]
+	lines.append({"who": WHO_ME, "text": choice.get("text")})
+	state = State.WAITING
+	return Protocol.as_int(choice.get("index"), -1)
+
+
+## 고른 선택이 거절되거나 응답이 없었다. 선택지를 되살리고 사유 한 줄을 남긴다.
+func reject(reason: Variant) -> bool:
+	if state != State.WAITING:
+		return false
+	if reason != null:
+		lines.append({"who": WHO_SYSTEM, "text": reason})
+	state = State.OPEN
+	return true
+
+
+func choices_enabled() -> bool:
+	return state == State.OPEN
