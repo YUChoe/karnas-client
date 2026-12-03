@@ -8,7 +8,10 @@ extends Control
 ## 월드 미니맵은 오른쪽 위 모서리(`MapCorner`)에 겹친다. 아니면 목록형 화면
 ## (`ListModeView`, 예전 본문 배치 그대로)이 영역을 채운다.
 ##
-## 두 배치는 같은 컴포넌트(엔티티 목록 둘, 방 설명, 출구, 미니맵, 대상 팝오버)를
+## 출구 버튼(`ExitsPad`)과 휴식 버튼은 두 배치 모두 미니맵 바로 아래에 둔다(이슈 #46).
+## 미니맵과 형제라 미니맵을 접어도 그대로 보이고 누를 수 있다.
+##
+## 두 배치는 같은 컴포넌트(엔티티 목록 둘, 방 설명, 출구, 휴식, 미니맵, 대상 팝오버)를
 ## 옮겨 담는다. 컴포넌트는 탐험 화면이 한 번 묶고, 배치가 바뀌어도 신호 연결은
 ## 그대로다. 대화 모달은 맨 위 층이며 막이 아래 층의 마우스 입력을 막는다.
 ##
@@ -29,6 +32,8 @@ const FLOAT_MARGIN := 8.0
 @onready var _panel: ListPanel = %ListPanel
 @onready var _handle: Button = %ListHandle
 @onready var _corner: Control = %MapCorner
+## 모서리 안에서 미니맵·출구·휴식을 위아래로 쌓는다
+@onready var _corner_box: Control = %CornerBox
 @onready var _popover_layer: Control = %PopoverLayer
 @onready var _popover: ActionPopover = %ActionPopover
 @onready var _creatures: EntityZone = %CreatureZone
@@ -36,6 +41,7 @@ const FLOAT_MARGIN := 8.0
 @onready var _description: Control = %DescriptionLabel
 @onready var _exits: Control = %ExitsPad
 @onready var _minimap: Control = %Minimap
+@onready var _rest: Control = %RestButton
 ## 목록형 화면에서 컴포넌트가 사는 곳
 @onready var _creature_home: Control = %CreaturePane
 @onready var _object_home: Control = %ObjectPane
@@ -96,16 +102,21 @@ func set_iso(iso: bool) -> void:
 		_adopt(_creatures, _panel.creature_body())
 		_adopt(_objects, _panel.object_body())
 		_adopt(_description, _panel.description_body())
-		_adopt(_exits, _panel.exit_body())
-		_adopt(_minimap, _corner)
+		_stack_under_minimap(_corner_box)
 	else:
 		set_panel_open(false)
 		_adopt(_creatures, _creature_home)
 		_adopt(_objects, _object_home)
 		_adopt(_description, _description_home, 0)
-		_adopt(_minimap, _right_home, 0)
-		_adopt(_exits, _right_home, 1)
+		_stack_under_minimap(_right_home)
 	place_popover("")
+
+
+## 미니맵, 출구 버튼, 휴식 버튼 순으로 쌓는다.
+func _stack_under_minimap(parent: Control) -> void:
+	_adopt(_minimap, parent, 0)
+	_adopt(_exits, parent, 1)
+	_adopt(_rest, parent, 2)
 
 
 func toggle_panel() -> void:

@@ -367,10 +367,6 @@
         "en": "Stop following",
         "ko": "따라가기 중단"
     },
-    "ui.social.emote": {
-        "en": "Emote",
-        "ko": "감정 표현"
-    },
     "ui.emote.wave": {
         "en": "Wave",
         "ko": "손 흔들기"
@@ -774,10 +770,6 @@
     "ui.list.description": {
         "en": "Room description",
         "ko": "방 설명"
-    },
-    "ui.list.exits": {
-        "en": "Exits",
-        "ko": "출구"
     },
     "ui.list.section_count": {
         "en": "{title} ({count})",

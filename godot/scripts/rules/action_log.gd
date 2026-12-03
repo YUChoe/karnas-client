@@ -18,6 +18,9 @@ extends RefCounted
 ## 컬럼이 없어 도착 위치를 지형과 좌표로 보이는데, 그 값은 도착해야 안다. 막히면
 ## 서버가 `movement.no_exit` 를 보내므로 행동 줄 없이 그 줄만 남는다.
 ##
+## 이동(`move`, `enter`, `move_to`)이 거절되면 행동 줄이 없어도 사유를 남긴다. 조립
+## 지점은 탐험 화면이 떠 있으면 그 사유를 알림 줄에 띄우지 않는다(이슈 #45).
+##
 ## 거절되면 행동 줄 뒤에 거절 사유를 잇는다. 알림 줄은 다음 안내가 덮으므로 로그에
 ## 남지 않으면 행동 줄만 남아 성공한 것처럼 읽힌다.
 ##
@@ -83,9 +86,11 @@ func on_room_changed(room: Dictionary) -> Dictionary:
 		Protocol.as_string(move.get("direction")), room)
 
 
-## 거절됐다. 행동 줄을 남긴 요청이면 거절 사유 줄을 돌려준다.
+## 거절됐다. 행동 줄을 남긴 요청이나 이동이면 거절 사유 줄을 돌려준다.
 func on_rejected(seq: int, payload: Dictionary) -> Dictionary:
 	_moves.erase(seq)
+	if RejectionPolicy.MOVEMENT_LOG_VERBS.has(Protocol.as_string(payload.get("verb"))):
+		return RejectionPolicy.notice_message(payload)
 	if not _logged.has(seq):
 		return {}
 	_logged.erase(seq)

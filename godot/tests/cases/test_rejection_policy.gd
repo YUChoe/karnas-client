@@ -156,3 +156,11 @@ func test_이름_변경_거절은_상태_화면이_안내한다() -> void:
 	# 상태 화면이 닫혀 있으면 일반 경로로 떨어진다
 	assert_false(RejectionPolicy.handled_by_status("changename", false))
 	assert_false(RejectionPolicy.handled_by_status("flee", true))
+
+
+## 이동 거절은 탐험 화면 로그가 안내한다(이슈 #45). 탐험 화면이 아니면 일반 경로다
+func test_이동_거절은_탐험_화면_로그가_안내한다() -> void:
+	for verb: String in ["move", "enter", "move_to"]:
+		assert_true(RejectionPolicy.logged_by_main(verb, true), verb)
+		assert_false(RejectionPolicy.logged_by_main(verb, false), verb)
+	assert_false(RejectionPolicy.logged_by_main("get", true))

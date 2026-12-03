@@ -103,12 +103,42 @@ func test_아이소면_목록이_패널로_옮겨_가고_패널은_닫혀_시작
 	assert_false(_ctl("ListModeView").visible)
 	assert_true(_ctl("ListHandle").visible)
 	assert_true(_ctl("MapCorner").visible, "월드 미니맵은 오른쪽 위 모서리")
-	assert_eq(_parent_name("Minimap"), "MapCorner")
+	assert_eq(_parent_name("Minimap"), "CornerBox")
 	var panel := area.panel()
 	assert_eq(_main.get_node("%CreatureZone").get_parent(), panel.creature_body())
 	assert_eq(_main.get_node("%ObjectsZone").get_parent(), panel.object_body())
 	assert_eq(_main.get_node("%DescriptionLabel").get_parent(), panel.description_body())
-	assert_eq(_main.get_node("%ExitsPad").get_parent(), panel.exit_body())
+
+
+## 출구 버튼과 휴식 버튼은 미니맵 바로 아래다(이슈 #46). 머리줄에는 휴식 버튼이 없다
+func test_출구와_휴식_버튼은_미니맵_아래에_쌓인다() -> void:
+	for features: Variant in [["room_cells"], null]:
+		_enter_room(features)
+		var parent := _main.get_node("%Minimap").get_parent()
+		assert_eq(String(parent.name), "CornerBox" if features != null else "ListRight")
+		assert_eq(_main.get_node("%ExitsPad").get_parent(), parent)
+		assert_eq(_main.get_node("%RestButton").get_parent(), parent)
+		assert_eq(_main.get_node("%Minimap").get_index(), 0)
+		assert_eq(_main.get_node("%ExitsPad").get_index(), 1)
+		assert_eq(_main.get_node("%RestButton").get_index(), 2)
+	assert_false(_main.get_node("%Hud").is_ancestor_of(_main.get_node("%RestButton")))
+
+
+## 미니맵을 접어도 출구·휴식 버튼은 보이고 누를 수 있다
+func test_미니맵을_접어도_출구와_휴식_버튼이_남는다() -> void:
+	_enter_room(["room_cells"])
+	(_main.get_node("%Minimap") as Minimap).set_expanded(false)
+	var north: Button = _main.get_node("%NorthButton")
+	var rest: Button = _main.get_node("%RestButton")
+	assert_true(north.visible and _ctl("ExitsPad").visible)
+	assert_false(north.disabled, "북쪽 출구는 쓸 수 있다")
+	assert_true(rest.visible)
+	rest.pressed.emit()
+	assert_eq(Protocol.as_dict(_connection.sent.back()).get("verb"), "rest")
+	north.pressed.emit()
+	var sent := Protocol.as_dict(_connection.sent.back())
+	assert_eq(sent.get("verb"), "move")
+	assert_eq(Protocol.as_dict(sent.get("params")).get("direction"), "north")
 
 
 func test_옛_서버는_목록형_화면이_MainArea_를_채운다() -> void:
@@ -134,10 +164,8 @@ func test_패널을_열면_손잡이가_패널_옆으로_가고_개수_배지가
 	var creatures: AccordionSection = _main.get_node("%ListPanel").get_node("%CreatureSection")
 	# 약탈자, 쥐, 나
 	assert_contains(creatures.header_text(), "(3)")
-	var exits: AccordionSection = _main.get_node("%ListPanel").get_node("%ExitSection")
-	assert_false(exits.is_expanded(), "출구 섹션은 접혀 시작한다")
-	# 북·동·남 + 들어가기
-	assert_contains(exits.header_text(), "(4)")
+	assert_true(_main.get_node("%ListPanel").get_node_or_null("%ExitSection") == null,
+		"출구는 패널이 아니라 미니맵 아래에 있다")
 
 
 func test_팝오버는_패널이_열리면_행_아래_닫히면_아이소_위에_뜬다() -> void:
@@ -260,3 +288,45 @@ func test_숫자키는_선택지_순번이다() -> void:
 	assert_false(KeyBindings.is_typing(null))
 	for action: String in [KeyBindings.CLOSE, KeyBindings.SPEAK, KeyBindings.TOGGLE_LIST]:
 		assert_true(InputMap.has_action(action), action)
+
+
+# 이동 안내(이슈 #45)
+
+func _log_text() -> String:
+	var log: EventLog = _main.get_node("%EventLog")
+	return (log.get_node("%LogView") as RichTextLabel).get_parsed_text()
+
+
+func test_갈_수_없는_칸_안내는_알림_줄이_아니라_로그에_남는다() -> void:
+	_enter_room(["room_cells"])
+	var notices: Array[String] = []
+	_main.notice_requested.connect(
+		func(key: String, _p: Dictionary) -> void: notices.append(key))
+	(_main.get_node("%RoomView") as RoomView).refuse(Vector2i(0, 0))
+	assert_eq(notices, [] as Array[String], "알림 줄로 보내지 않는다")
+	assert_contains(_log_text(), _translator.t(RoomView.NOTICE_UNREACHABLE))
+
+
+# 감정 표현(이슈 #47)
+
+## 고른 그룹의 감정 표현마다 버튼이 하나씩 있고 누르면 바로 보낸다
+func test_감정_표현은_항목마다_버튼을_바로_누른다() -> void:
+	_enter_room(["room_cells"])
+	var social: SocialBar = _main.get_node("%SocialBar")
+	var buttons := social.emote_buttons()
+	assert_eq(buttons.size(), Emotes.ids_of("action").size())
+	assert_eq(buttons[0].text, _translator.t("ui.emote.wave"))
+	assert_eq(buttons[0].focus_mode, Control.FOCUS_NONE, "방향키를 먹지 않는다")
+	buttons[1].pressed.emit()
+	var sent := Protocol.as_dict(_connection.sent.back())
+	assert_eq(sent.get("verb"), "emote")
+	assert_eq(Protocol.as_dict(sent.get("params")).get("emote_id"), "bow")
+
+	var groups: OptionButton = social.get_node("%GroupOptions")
+	groups.select(Emotes.GROUPS.find("reply"))
+	groups.item_selected.emit(groups.selected)
+	buttons = social.emote_buttons()
+	assert_eq(buttons.size(), Emotes.ids_of("reply").size())
+	assert_eq(String(buttons[0].name), "yes")
+	_translator.set_locale("en")
+	assert_eq(buttons[0].text, _translator.t("ui.emote.yes"))

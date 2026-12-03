@@ -35,11 +35,6 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="RestButton" type="Button" parent="Hud"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Rest"
-
 [node name="StatusButton" type="Button" parent="Hud"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -165,6 +160,7 @@ text = "Exits"
 
 [node name="ExitsGrid" type="GridContainer" parent="MainArea/ListModeView/ListRight/ExitsPad"]
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 3
@@ -204,6 +200,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "South"
 
+[node name="RestButton" type="Button" parent="MainArea/ListModeView/ListRight"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rest"
+
 [node name="RoomView" type="Control" parent="MainArea"]
 unique_name_in_owner = true
 visible = false
@@ -227,6 +228,11 @@ offset_left = -232.0
 offset_top = 4.0
 offset_right = -4.0
 grow_horizontal = 0
+
+[node name="CornerBox" type="VBoxContainer" parent="MainArea/MapCorner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="ListPanel" parent="MainArea" instance=ExtResource("12_panel")]
 unique_name_in_owner = true

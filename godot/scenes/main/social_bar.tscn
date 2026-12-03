@@ -21,12 +21,13 @@ text = "Stop following"
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EmoteOptions" type="OptionButton" parent="Row"]
+[node name="EmoteScroll" type="ScrollContainer" parent="Row"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+vertical_scroll_mode = 0
 
-[node name="EmoteButton" type="Button" parent="Row"]
+[node name="EmoteRow" type="HBoxContainer" parent="Row/EmoteScroll"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Emote"
+theme_override_constants/separation = 4

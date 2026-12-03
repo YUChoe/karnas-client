@@ -13,7 +13,7 @@ signal exit_requested(direction: String)
 signal passage_requested()
 ## 빈 칸 목표를 보냈다. sender 가 있으면 `move_to` 는 이 화면이 보낸다
 signal cell_requested(cell: Vector2i)
-## 알림 줄에 띄울 문구
+## 이동 안내 문구. 탐험 화면이 로그 "전체" 에 남긴다(이슈 #45)
 signal notice_requested(key: String, params: Dictionary)
 
 ## 그림보다 넓게 잡는 누름 영역(화면 px, design 9.3)
