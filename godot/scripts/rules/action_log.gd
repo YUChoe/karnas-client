@@ -18,11 +18,8 @@ extends RefCounted
 ## 컬럼이 없어 도착 위치를 지형과 좌표로 보이는데, 그 값은 도착해야 안다. 막히면
 ## 서버가 `movement.no_exit` 를 보내므로 행동 줄 없이 그 줄만 남는다.
 ##
-## 이동(`move`, `enter`, `move_to`)이 거절되면 행동 줄이 없어도 사유를 남긴다. 조립
-## 지점은 탐험 화면이 떠 있으면 그 사유를 알림 줄에 띄우지 않는다(이슈 #45).
-##
-## 거절되면 행동 줄 뒤에 거절 사유를 잇는다. 알림 줄은 다음 안내가 덮으므로 로그에
-## 남지 않으면 행동 줄만 남아 성공한 것처럼 읽힌다.
+## 거절 사유는 여기서 남기지 않는다. 조립 지점이 모든 거절을 떠 있는 화면의 로그 한
+## 곳에 남긴다(`RejectionPolicy.sink_for`, 이슈 #45·item 79). 행동 줄 뒤에 사유가 이어진다.
 ##
 ## 대상 이름은 언어별 dict 그대로 params 에 담는다. 로그가 locale 이 바뀌면 다시
 ## 번역한다.
@@ -46,8 +43,6 @@ const TARGET_VERBS := {
 	VERB_READ: "read",
 }
 
-## 행동 줄을 남긴 요청. seq → true. 거절 사유를 이을지 정한다
-var _logged: Dictionary = {}
 ## 도착을 기다리는 이동. seq → {"verb", "direction"}
 var _moves: Dictionary = {}
 
@@ -64,10 +59,7 @@ func on_sent(
 		}
 		return {}
 
-	var message := ActionLog.line_for(verb, target, params, state)
-	if not message.is_empty():
-		_logged[seq] = true
-	return message
+	return ActionLog.line_for(verb, target, params, state)
 
 
 ## 새 방 정보가 왔다. 기다리던 이동이 있으면 도착 줄을 돌려준다.
@@ -86,20 +78,8 @@ func on_room_changed(room: Dictionary) -> Dictionary:
 		Protocol.as_string(move.get("direction")), room)
 
 
-## 거절됐다. 행동 줄을 남긴 요청이나 이동이면 거절 사유 줄을 돌려준다.
-func on_rejected(seq: int, payload: Dictionary) -> Dictionary:
-	_moves.erase(seq)
-	if RejectionPolicy.MOVEMENT_LOG_VERBS.has(Protocol.as_string(payload.get("verb"))):
-		return RejectionPolicy.notice_message(payload)
-	if not _logged.has(seq):
-		return {}
-	_logged.erase(seq)
-	return RejectionPolicy.notice_message(payload)
-
-
 ## 요청이 끝났다(거절 또는 무응답). 남은 기록을 지운다.
 func forget(seq: int) -> void:
-	_logged.erase(seq)
 	_moves.erase(seq)
 
 

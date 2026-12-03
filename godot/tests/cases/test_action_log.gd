@@ -119,24 +119,11 @@ func test_요청_없이_온_방_정보는_남기지_않는다() -> void:
 	assert_true(_log.on_room_changed({"x": 0, "y": 0}).is_empty())
 
 
+## 거절된 요청은 끝난 요청으로 잊는다. 사유는 조립 지점이 로그에 남긴다(item 79)
 func test_거절된_이동은_도착_줄을_남기지_않는다() -> void:
 	_log.on_sent(7, "move", "", {"direction": "west"}, _state)
-	assert_true(_log.on_rejected(7, {"reason_code": "NOT_APPLICABLE"}).is_empty())
+	_log.forget(7)
 	assert_true(_log.on_room_changed({"x": 0, "y": 0}).is_empty())
-
-
-func test_행동_줄을_남긴_요청이_거절되면_사유를_잇는다() -> void:
-	_log.on_sent(3, "open", CHEST_ID, {}, _state)
-	var reason := _log.on_rejected(3, {"reason_code": "WRONG_STATE",
-		"message": {"key": "rest.reject.in_combat", "params": {}}})
-	assert_eq(reason.get("key"), "rest.reject.in_combat")
-	# 같은 거절을 두 번 잇지 않는다
-	assert_true(_log.on_rejected(3, {"reason_code": "WRONG_STATE"}).is_empty())
-
-
-func test_행동_줄이_없는_요청의_거절은_잇지_않는다() -> void:
-	_log.on_sent(4, "get", DAGGER_ID, {}, _state)
-	assert_true(_log.on_rejected(4, {"reason_code": "INVENTORY_FULL"}).is_empty())
 
 
 func test_locale_을_바꾸면_다시_번역된다() -> void:
@@ -173,13 +160,3 @@ func test_송신기가_보낸_액션을_알린다() -> void:
 	assert_eq(seen.size(), 0)
 	sender.free()
 
-
-## 이동 거절 사유는 행동 줄이 없어도 로그에 남는다(이슈 #45). 조립 지점은 탐험 화면이
-## 떠 있으면 알림 줄에 띄우지 않는다
-func test_이동_거절_사유는_행동_줄_없이도_남는다() -> void:
-	for verb: String in ["move", "enter", "move_to"]:
-		_log.on_sent(8, verb, "", {"direction": "north"}, _state)
-		var reason := _log.on_rejected(8, {"verb": verb, "reason_code": "WRONG_STATE"})
-		assert_eq(reason.get("key"), "ui.rejection.WRONG_STATE", verb)
-	# 문구가 없는 코드는 남기지 않는다. 막힌 출구는 서버가 `movement.no_exit` 를 보낸다
-	assert_true(_log.on_rejected(9, {"verb": "move", "reason_code": "NOT_APPLICABLE"}).is_empty())

@@ -130,7 +130,7 @@ func _build_screens() -> void:
 	_screens.add_child(_main)
 	_main.bind(_store, _translator, _action_sender, _config.profile, _config)
 	_main.settings_requested.connect(_show_settings)
-	_main.notice_requested.connect(_set_notice)
+	_main.notice_requested.connect(_report)
 	_main.inventory_requested.connect(_show_inventory)
 	_main.status_requested.connect(_show_status)
 
@@ -139,13 +139,13 @@ func _build_screens() -> void:
 	_inventory.bind(_store, _translator)
 	_inventory.closed.connect(_show_main)
 	_inventory.action_requested.connect(_on_screen_action)
-	_inventory.notice_requested.connect(_set_notice)
+	_inventory.notice_requested.connect(_report)
 
 	_combat = COMBAT_SCENE.instantiate()
 	_screens.add_child(_combat)
 	_combat.bind(_store, _translator)
 	_combat.action_requested.connect(_on_screen_action)
-	_combat.notice_requested.connect(_set_notice)
+	_combat.notice_requested.connect(_report)
 
 	_status = STATUS_SCENE.instantiate()
 	_screens.add_child(_status)
@@ -372,10 +372,7 @@ func _on_logout_result(_payload: Dictionary) -> void:
 	_login.focus_first_empty()
 
 
-## 거절 처리는 `RejectionPolicy` 가 정하고 실행만 여기서 한다.
-##
-## `NOT_APPLICABLE` 은 낙관적 버튼 구성의 정상 동작이라 코드만으로는 알리지 않는다.
-## 서버가 사유 문장을 실었을 때만 띄운다.
+## 거절 처리는 `RejectionPolicy` 가 정하고 실행만 여기서 한다(`NOT_APPLICABLE` 은 사유 문장이 있을 때만).
 func _on_action_rejected(payload: Dictionary) -> void:
 	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
 	var verb := Protocol.as_string(payload.get("verb"))
@@ -404,17 +401,20 @@ func _on_action_rejected(payload: Dictionary) -> void:
 			# 버튼을 지운 뒤에도 서버가 실은 사유 문장(고정 사물 등)은 보인다
 			if effect == RejectionPolicy.Effect.REMOVE_BUTTON:
 				_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
-			# 서버가 실은 사유 문장이 있으면 그것을, 없으면 코드별 일반 문구를 띄운다
 			var notice := RejectionPolicy.notice_message(payload)
-			if notice.is_empty():
-				return
-			if RejectionPolicy.logged_by_main(verb, _main.visible):
-				return
-			_set_notice(Protocol.as_string(notice.get("key")),
-				Protocol.as_dict(notice.get("params")))
-			# 알림 줄은 다음 안내가 덮는다. 전투 중이면 기록에도 남긴다
-			if _combat.visible:
-				_combat.add_log_message(notice)
+			if not notice.is_empty() and not RejectionPolicy.handled_by_dialogue(verb):
+				_report(Protocol.as_string(notice.get("key")), Protocol.as_dict(notice.get("params")))
+
+
+## 게임 행동의 거절·안내. 떠 있는 화면의 로그 한 곳에만 남긴다(`RejectionPolicy.sink_for`).
+func _report(key: String, params: Dictionary = {}) -> void:
+	match RejectionPolicy.sink_for(_main.visible, _combat.visible):
+		RejectionPolicy.Sink.MAIN_LOG:
+			_main.log_notice(key, params)
+		RejectionPolicy.Sink.COMBAT_LOG:
+			_combat.add_log_message({"key": key, "params": params})
+		_:
+			_set_notice(key, params)
 
 
 ## 어드민 패널은 게임 연결과 독립된 채널로 별도 접속하고 별도 인증한다.

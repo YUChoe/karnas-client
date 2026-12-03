@@ -307,6 +307,14 @@ func test_갈_수_없는_칸_안내는_알림_줄이_아니라_로그에_남는�
 	assert_contains(_log_text(), _translator.t(RoomView.NOTICE_UNREACHABLE))
 
 
+
+## 거절 사유(휴식 거절 등)는 로그 "전체" 에 system 줄로 남는다(item 79)
+func test_거절_안내는_로그_전체에_남는다() -> void:
+	_enter_room(["room_cells"])
+	_main.log_notice("ui.rejection.WRONG_STATE")
+	assert_contains(_log_text(), _translator.t("ui.rejection.WRONG_STATE"))
+
+
 # 감정 표현(이슈 #47)
 
 ## 고른 그룹의 감정 표현마다 버튼이 하나씩 있고 누르면 바로 보낸다
