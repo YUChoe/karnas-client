@@ -775,10 +775,6 @@
         "en": "Room description",
         "ko": "방 설명"
     },
-    "ui.list.exits": {
-        "en": "Exits",
-        "ko": "출구"
-    },
     "ui.list.section_count": {
         "en": "{title} ({count})",
         "ko": "{title} ({count})"

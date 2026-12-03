@@ -33,8 +33,8 @@ const CHANNEL_MOVEMENT := "movement"
 @onready var _area: MainArea = %MainArea
 @onready var _minimap: Minimap = %Minimap
 @onready var _exits: ExitsPad = %ExitsPad
-## 휴식 토글. 쉬는 중이면 일어서기, 아니면 쉬기. 대화 중에는 끈다. HUD 에 둔다.
-## 아이소에서는 출구가 목록 패널 안에 접혀 있어 그 옆에 두면 찾기 어렵다
+## 휴식 토글. 쉬는 중이면 일어서기, 아니면 쉬기. 대화 중에는 끈다. 출구 버튼과 함께
+## 미니맵 아래에 둔다(이슈 #46). 자리는 `MainArea` 가 배치마다 옮긴다
 @onready var _rest: Button = %RestButton
 ## HP·기력 막대와 Condition_Text 꼬리표
 @onready var _vitals: HudVitals = %HudVitals
@@ -62,8 +62,6 @@ var _nav_busy := false
 var _selected_id := ""
 ## 마지막으로 그린 자신의 휴식 여부
 var _self_resting := false
-## 쓸 수 있는 출구 수. 목록 패널 "출구" 머리의 배지
-var _exit_count := 0
 ## 방 설명을 로그에 남긴 방. 같은 방의 `look` 재동기화에 다시 남기지 않는다
 var _described_room := ""
 ## 보낸 행동을 로그 줄로 바꾼다
@@ -264,13 +262,11 @@ func _refresh_room() -> void:
 
 
 func _refresh_exits() -> void:
-	_exit_count = _exits.refresh(_state.room, _nav_busy)
-	_refresh_counts()
+	_exits.refresh(_state.room, _nav_busy)
 
 
 func _refresh_counts() -> void:
-	_area.panel().set_counts(
-		_creatures.entity_count(), _objects.entity_count(), _exit_count)
+	_area.panel().set_counts(_creatures.entity_count(), _objects.entity_count())
 
 
 func _on_entities_changed() -> void:

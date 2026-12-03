@@ -1,8 +1,8 @@
 class_name ExitsPad
 extends VBoxContainer
 
-## 출구 네 방향과 들어가기 버튼(목록형 화면의 오른쪽 칸, 아이소에서는 목록 패널의
-## "출구" 섹션).
+## 출구 네 방향과 들어가기 버튼. 목록형 화면의 오른쪽 칸, 아이소에서는 오른쪽 위
+## 모서리에서 미니맵 바로 아래에 있다(이슈 #46).
 ##
 ## 이동 가능한 출구는 활성, 막힌 출구는 비활성, 그 밖의 방향은 자리만 지킨다.
 ## 버튼을 숨기면 GridContainer 가 칸을 당겨 다른 방향 자리에 그려진다(U2, 결함 D5).
@@ -40,23 +40,19 @@ func apply_texts(translator: TranslatorService) -> void:
 
 
 ## 방이 없으면 전부 감춘다. busy 면 이동 응답을 기다리는 중이라 막는다.
-## 쓸 수 있는 출구(들어가기 포함) 수를 돌려준다.
-func refresh(room: Dictionary, busy: bool) -> int:
+func refresh(room: Dictionary, busy: bool) -> void:
 	var exits := Protocol.as_array(room.get("exits"))
 	var blocked := Protocol.as_array(room.get("blocked_exits"))
-	var count := 0
 	for direction: String in DIRECTIONS:
 		var button: Button = _buttons[direction]
 		if exits.has(direction):
 			_set_slot(button, true, busy)
-			count += 1
 		else:
 			_set_slot(button, blocked.has(direction), true)
 
 	# `enter` 는 `room_connections` 기반이라 대상 엔티티가 없다
 	var passage := Protocol.as_bool(room.get("has_passage"))
 	_set_slot(_enter, passage, busy)
-	return count + (1 if passage else 0)
 
 
 ## 격자 칸을 지키며 버튼을 보이거나 감춘다. 감춘 버튼은 누를 수 없다.

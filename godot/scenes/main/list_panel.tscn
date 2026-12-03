@@ -57,8 +57,3 @@ script = ExtResource("2_section")
 unique_name_in_owner = true
 layout_mode = 2
 script = ExtResource("2_section")
-
-[node name="ExitSection" type="VBoxContainer" parent="Margin/Box/ListScroll/Sections"]
-unique_name_in_owner = true
-layout_mode = 2
-script = ExtResource("2_section")
