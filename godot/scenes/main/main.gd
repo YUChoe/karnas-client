@@ -75,7 +75,8 @@ func _ready() -> void:
 	_exits.move_requested.connect(_send_move)
 	_wipe.target = _area
 	_rest.pressed.connect(_on_rest_pressed)
-	_log.set_view_height(EventLog.COMPACT_HEIGHT)
+	# 감정 표현 줄이 두 줄이 되면 그만큼 로그 본문이 내준다. 가운데 영역 높이는 그대로다
+	_log.yield_height_to(_social)
 
 
 ## map_scope: 접속 프로파일. 지도 기억을 프로파일별로 나눠 개발 서버(DB 사본)의

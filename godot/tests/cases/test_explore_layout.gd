@@ -330,3 +330,33 @@ func test_감정_표현은_항목마다_버튼을_바로_누른다() -> void:
 	assert_eq(String(buttons[0].name), "yes")
 	_translator.set_locale("en")
 	assert_eq(buttons[0].text, _translator.t("ui.emote.yes"))
+
+
+## 감정 표현 줄이 두 줄로 감싸이면 늘어난 만큼 로그 본문이 내준다(owner 결정, item 76)
+class TallBar:
+	extends SocialBar
+
+	var extra := 0.0
+
+	func extra_height() -> float:
+		return extra
+
+
+func test_감정_표현_줄이_감싸이면_로그_본문이_그만큼_줄어든다() -> void:
+	_enter_room(["room_cells"])
+	var log: EventLog = _main.get_node("%EventLog")
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT, "한 줄이면 그대로")
+	var bar := TallBar.new()
+	log.yield_height_to(bar)
+	bar.extra = 39.0
+	bar.minimum_size_changed.emit()
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT - 39.0)
+	bar.extra = 500.0
+	bar.minimum_size_changed.emit()
+	assert_eq(log.view_height(), EventLog.MIN_VIEW_HEIGHT, "한 줄은 남긴다")
+	bar.free()
+
+
+func test_출구에는_제목을_달지_않는다() -> void:
+	_enter_room(["room_cells"])
+	assert_true(_main.get_node_or_null("%ExitsTitle") == null)

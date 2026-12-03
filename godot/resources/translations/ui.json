@@ -287,10 +287,6 @@
         "en": "Enter",
         "ko": "진입"
     },
-    "ui.room.exits": {
-        "en": "Exits",
-        "ko": "출구"
-    },
     "ui.room.minimap": {
         "en": "Minimap",
         "ko": "미니맵"
