@@ -14,3 +14,6 @@ quest.check
 quest.fail
 quest.status
 quest.requires_status
+
+# 평판 Lua API 호출 이름이다. 오류 로그에 쓰고 클라이언트로 보내지 않는다
+reputation.adjust

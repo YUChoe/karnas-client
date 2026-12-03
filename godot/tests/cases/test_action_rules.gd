@@ -75,6 +75,14 @@ func test_can_talk_이_거짓이어도_대화를_받는다() -> void:
 	assert_true(verbs.has("talk"))
 
 
+func test_지금_대화할_수_있는_대상은_대화가_앞이다() -> void:
+	# 평판이 중립 이상이고 대사가 있으면 서버가 `can_talk` 을 참으로 보낸다
+	assert_eq(ActionRules.for_room_entity(_monster({"can_talk": true})),
+		["talk", "attack"])
+	assert_false(ActionRules.needs_confirm(_monster({"can_talk": true}), "attack"),
+		"우호가 아니면 재확인하지 않는다")
+
+
 # 오브젝트 (방)
 
 func test_방_오브젝트는_조사와_줍기를_받는다() -> void:

@@ -20,6 +20,8 @@ const STATS: Array[String] = [
 	"strength", "dexterity", "constitution",
 	"intelligence", "wisdom", "charisma",
 ]
+## 평판 막대 색. 기본 채움(HP 와 같은 붉은색)과 구분한다
+const REPUTATION_FILL := Color(0.478, 0.573, 0.667)
 
 @onready var _title: Label = %StatusTitle
 @onready var _close: Button = %StatusClose
@@ -37,6 +39,8 @@ const STATS: Array[String] = [
 @onready var _bonuses: Label = %BonusesLabel
 @onready var _effects_title: Label = %EffectsTitle
 @onready var _effects: Label = %EffectsLabel
+@onready var _reputation_title: Label = %ReputationTitle
+@onready var _reputation: GridContainer = %ReputationRows
 @onready var _rename_label: Label = %RenameLabel
 @onready var _rename_edit: LineEdit = %RenameEdit
 @onready var _rename_button: Button = %RenameButton
@@ -45,6 +49,8 @@ const STATS: Array[String] = [
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
+## 평판 막대 채움. 행마다 다시 만들지 않는다
+var _fill: StyleBoxFlat = null
 ## 서버만 판정하는 이름 거절(예약어·NPC·중복). 칸을 고칠 때까지 보인다
 var _rename_server_key := ""
 
@@ -76,6 +82,7 @@ func apply_texts() -> void:
 	_stats_title.text = _translator.t("ui.status.stats")
 	_bonuses_title.text = _translator.t("ui.status.bonuses")
 	_effects_title.text = _translator.t("ui.status.effects")
+	_reputation_title.text = _translator.t("ui.status.reputation")
 	_rename_label.text = _translator.t("ui.status.rename")
 	_rename_button.text = _translator.t("ui.status.rename")
 	_rename_edit.placeholder_text = _translator.t("ui.status.rename_placeholder")
@@ -145,6 +152,54 @@ func _refresh() -> void:
 	_refresh_stats(player)
 	_bonuses.text = _pairs_text(Protocol.as_dict(player.get("equipment_bonuses")))
 	_effects.text = _pairs_text(Protocol.as_dict(player.get("temporary_effects")))
+	_refresh_reputation(player)
+
+
+## 세력별 평판 행: 세력 이름, 단계 이름, 단계 구간 안 위치 막대, 값(소수 셋째 자리).
+## 막대만으로는 0.001 변화가 보이지 않으므로 숫자를 함께 둔다(평판 design 4.3).
+func _refresh_reputation(player: Dictionary) -> void:
+	for child: Node in _reputation.get_children():
+		_reputation.remove_child(child)
+		child.queue_free()
+
+	var entries := ReputationView.entries(player)
+	# 필드가 없는 옛 서버에서는 절째 숨긴다
+	_reputation_title.visible = not entries.is_empty()
+	_reputation.visible = not entries.is_empty()
+	for entry: Dictionary in entries:
+		var name := Label.new()
+		name.custom_minimum_size = Vector2(110, 0)
+		name.text = _translator.pick(entry.get("faction_name"))
+		if name.text.is_empty():
+			name.text = Protocol.as_string(entry.get("faction_id"), "?")
+		_reputation.add_child(name)
+
+		var stage := Label.new()
+		var key := ReputationView.stage_key(entry.get("standing"))
+		stage.text = "" if key.is_empty() else _translator.t(key)
+		_reputation.add_child(stage)
+
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(120, 14)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = 1.0
+		bar.step = 0.0
+		bar.show_percentage = false
+		bar.value = ReputationView.ratio(entry)
+		bar.add_theme_stylebox_override("fill", _reputation_fill())
+		_reputation.add_child(bar)
+
+		var value := Label.new()
+		value.text = _translator.t("ui.status.reputation_value", {"value": entry.get("value")})
+		_reputation.add_child(value)
+
+
+func _reputation_fill() -> StyleBoxFlat:
+	if _fill == null:
+		_fill = StyleBoxFlat.new()
+		_fill.bg_color = REPUTATION_FILL
+		_fill.set_corner_radius_all(2)
+	return _fill
 
 
 func _refresh_eol(player: Dictionary) -> void:

@@ -104,3 +104,44 @@ func test_적과_동물은_한_번에_공격한다() -> void:
 		assert_eq(first.text, "공격")
 		first.pressed.emit()
 		assert_eq(_sent, ["attack"] as Array[String], disposition)
+
+
+# 평판 단계가 바뀌어 고른 대상이 `entity_update` 로 바뀐다
+
+func _monster(disposition: String, standing: String, can_talk: bool) -> Dictionary:
+	return {"id": "m1", "kind": "monster", "is_alive": true, "name": {"ko": "경장 경비병"},
+		"disposition": disposition, "standing": standing, "can_talk": can_talk}
+
+
+func _first_verb() -> String:
+	return (_popover.get_node("%VerbButtons").get_children()[0] as Button).text
+
+
+func test_관계가_바뀌면_동사와_단계를_다시_그린다() -> void:
+	var entity := _monster("friendly", "friendly", true)
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	assert_contains((_popover.get_node("%TargetMeta") as Label).text, "우호")
+	# 같은 사본이 제자리에서 바뀐다(GameStateStore.apply_entity_update)
+	entity.merge({"disposition": "neutral", "standing": "unfriendly", "can_talk": false}, true)
+	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq(_first_verb(), "공격")
+	assert_contains((_popover.get_node("%TargetMeta") as Label).text, "비우호")
+
+
+func test_바뀐_것이_없으면_공격_재확인을_지킨다() -> void:
+	var entity := _monster("friendly", "friendly", true)
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_button("공격").pressed.emit()
+	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq(_popover.armed_verb(), "attack")
+
+
+func test_거절로_지운_동사는_관계가_바뀔_때까지_돌아오지_않는다() -> void:
+	var entity := _monster("neutral", "unfriendly", false)
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_popover.remove_verb("talk")
+	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq(_button("대화"), null, "다른 엔티티 변화로 되살리지 않는다")
+	entity.merge({"standing": "neutral", "can_talk": true}, true)
+	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq(_first_verb(), "대화")

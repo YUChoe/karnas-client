@@ -60,18 +60,21 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 몬스터. NPC 와 몬스터는 같은 테이블이며 `disposition` 으로 갈린다.
 ##
 ## `talk` 은 항상 표시한다. 서버가 대화 스크립트 없는 대상에게도 침묵 응답을
-## 주기 때문이다. `can_talk` 은 버튼 표시 조건이 아니라 우선순위 판단용이다.
+## 주고, 평판이 모자라면 거절 문구(`interaction.talk.standing`)로 이유를 알려 주기
+## 때문이다. `can_talk` 은 버튼 표시 조건이 아니라 우선순위 판단용이다. 보는
+## 플레이어의 평판 단계로 바뀌며 `entity_update` 로 다시 온다.
 ##
 ## 상인 구분이 없다. 거래는 대화 안에서 이루어지므로 `talk` 하나로 닿는다.
 ##
-## 우호(`friendly`) 대상은 대화를 앞에 둔다. 공격은 남기되 한 번 더 눌러야
-## 보낸다(`needs_confirm`). 서버가 우호 대상 공격을 막지 않으므로 잘못 누르면
-## 전투가 열린다. 동물(`neutral`)과 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다.
+## 우호(`friendly`) 대상과 지금 대화할 수 있는(`can_talk`) 대상은 대화를 앞에 둔다.
+## 우호 대상 공격은 남기되 한 번 더 눌러야 보낸다(`needs_confirm`). 서버가 우호 대상
+## 공격을 막지 않으므로 잘못 누르면 전투가 열린다. 그 밖의 동물(`neutral`)과
+## 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다.
 static func for_monster(entity: Dictionary) -> Array[String]:
 	if not Protocol.as_bool(entity.get("is_alive"), true):
 		return []
 
-	if is_friendly(entity):
+	if is_friendly(entity) or Protocol.as_bool(entity.get("can_talk")):
 		return [TALK, ATTACK]
 	return [ATTACK, TALK]
 
