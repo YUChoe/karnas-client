@@ -20,7 +20,7 @@ signal request_settled(seq: int, label: String, message_type: String)
 signal request_timed_out(seq: int, label: String)
 ## 게임 액션을 보냈다. 탐험 화면이 "내가 한 행동" 줄을 로그에 남긴다.
 signal action_sent(seq: int, verb: String, target: String, params: Dictionary)
-## 요청이 `action_rejected` 로 끝났다. 행동 줄 뒤에 거절 사유를 잇는 데 쓴다.
+## 요청이 `action_rejected` 로 끝났다. 보낸 화면이 제 요청의 거절을 알아보는 데 쓴다.
 signal request_rejected(seq: int, payload: Dictionary)
 
 var connection: Connection = null

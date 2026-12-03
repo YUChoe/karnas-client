@@ -58,9 +58,18 @@ const NOTICE_PREFIX := "ui.rejection."
 ## EoL 흡수는 버튼이 그 화면에 있어 안내도 그 자리에 둔다.
 const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb"]
 
-## 거절 안내를 탐험 화면 로그 "전체" 에 남기는 이동 verb(이슈 #45). 알림 줄은 화면 맨
-## 아래 따로 떠서 이동 결과를 읽는 로그와 눈이 갈리고 다음 안내가 덮는다.
-const MOVEMENT_LOG_VERBS: Array[String] = ["move", "enter", "move_to"]
+## 거절 안내를 대화 모달이 직접 하는 verb. 모달 기록에 남고 끝나면 로그 "대화" 탭으로 간다.
+const DIALOGUE_MODAL_VERBS: Array[String] = ["dialogue_choice"]
+
+## 게임 행동의 거절·안내를 남길 곳(이슈 #45, item 79).
+enum Sink {
+	## 탐험 화면 로그 "전체"
+	MAIN_LOG,
+	## 전투 기록
+	COMBAT_LOG,
+	## 알림 줄. 로그가 없는 화면(소지품·캐릭터·읽기 등)에서만 쓴다
+	NOTICE,
+}
 
 ## 사용자에게 보일 문구가 없는 코드. 처리만 하고 말한다.
 const SILENT_CODES: Array[String] = [
@@ -99,10 +108,19 @@ static func handled_by_status(verb: String, status_visible: bool) -> bool:
 	return status_visible and STATUS_SCREEN_VERBS.has(verb)
 
 
-## 탐험 화면 로그가 그 거절을 안내하는가. 탐험 화면이 떠 있을 때만 맡긴다.
-## 전투 중에는 이동이 막히므로 전투 화면 경로(알림 줄 + 전투 기록)를 그대로 쓴다.
-static func logged_by_main(verb: String, main_visible: bool) -> bool:
-	return main_visible and MOVEMENT_LOG_VERBS.has(verb)
+## 대화 모달이 그 거절을 안내하는가. 선택은 모달에서만 보낸다.
+static func handled_by_dialogue(verb: String) -> bool:
+	return DIALOGUE_MODAL_VERBS.has(verb)
+
+
+## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가
+## 덮으므로 로그가 없는 화면에서만 쓴다. 한 메시지는 한 곳에만 남는다.
+static func sink_for(main_visible: bool, combat_visible: bool) -> Sink:
+	if combat_visible:
+		return Sink.COMBAT_LOG
+	if main_visible:
+		return Sink.MAIN_LOG
+	return Sink.NOTICE
 
 
 ## 일반 안내 경로에서 띄울 메시지. `{"key", "params"}` 이며 띄울 것이 없으면

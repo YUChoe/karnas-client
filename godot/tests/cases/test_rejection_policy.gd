@@ -158,9 +158,15 @@ func test_이름_변경_거절은_상태_화면이_안내한다() -> void:
 	assert_false(RejectionPolicy.handled_by_status("flee", true))
 
 
-## 이동 거절은 탐험 화면 로그가 안내한다(이슈 #45). 탐험 화면이 아니면 일반 경로다
-func test_이동_거절은_탐험_화면_로그가_안내한다() -> void:
-	for verb: String in ["move", "enter", "move_to"]:
-		assert_true(RejectionPolicy.logged_by_main(verb, true), verb)
-		assert_false(RejectionPolicy.logged_by_main(verb, false), verb)
-	assert_false(RejectionPolicy.logged_by_main("get", true))
+## 거절·안내는 떠 있는 화면의 로그 한 곳에 남는다(이슈 #45, item 79). 알림 줄은 로그가
+## 없는 화면에서만 쓴다
+func test_거절_안내는_떠_있는_화면의_로그에_남는다() -> void:
+	assert_eq(RejectionPolicy.sink_for(true, false), RejectionPolicy.Sink.MAIN_LOG)
+	assert_eq(RejectionPolicy.sink_for(false, true), RejectionPolicy.Sink.COMBAT_LOG)
+	assert_eq(RejectionPolicy.sink_for(false, false), RejectionPolicy.Sink.NOTICE)
+
+
+## 대화 선택 거절은 모달 기록에 남으므로 공통 경로가 다시 남기지 않는다
+func test_대화_선택_거절은_대화_모달이_안내한다() -> void:
+	assert_true(RejectionPolicy.handled_by_dialogue("dialogue_choice"))
+	assert_false(RejectionPolicy.handled_by_dialogue("rest"))

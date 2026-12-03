@@ -102,7 +102,6 @@ func bind(
 	_sender.request_settled.connect(_on_request_settled)
 	_sender.request_timed_out.connect(_on_request_timed_out)
 	_sender.action_sent.connect(_on_action_sent)
-	_sender.request_rejected.connect(_on_request_rejected)
 
 	_area.bind(_translator)
 	_minimap.bind(_translator)
@@ -401,10 +400,16 @@ func _on_popover_item_required(_verb: String) -> void:
 	notice_requested.emit("ui.action.needs_item", {})
 
 
-## 갈 수 없는 칸 안내를 로그 "전체" 에 남긴다. 이동 거절 사유는 `ActionLog` 가 남긴다.
-## 알림 줄은 화면 맨 아래 따로 떠서 이동 결과를 읽는 로그와 눈이 갈린다(이슈 #45).
+## 갈 수 없는 칸 안내를 로그 "전체" 에 남긴다. 알림 줄은 화면 맨 아래 따로 떠서 이동
+## 결과를 읽는 로그와 눈이 갈린다(이슈 #45).
 func log_movement_notice(key: String, params: Dictionary = {}) -> void:
 	_log.add_event({"category": CHANNEL_MOVEMENT, "message": {"key": key, "params": params}})
+
+
+## 게임 행동의 거절·안내를 로그 "전체" 에 남긴다(item 79). 조립 지점이 탐험 화면이 떠
+## 있을 때 부른다(`RejectionPolicy.sink_for`).
+func log_notice(key: String, params: Dictionary = {}) -> void:
+	_log.add_event({"category": "system", "message": {"key": key, "params": params}})
 
 
 ## 서버가 적용 불가라고 답한 동사를 팝오버에서 지운다. 오류로 표시하지 않는다.
@@ -463,11 +468,7 @@ func _on_action_sent(seq: int, verb: String, target: String, params: Dictionary)
 	_log_action(_action_log.on_sent(seq, verb, target, params, _state))
 
 
-func _on_request_rejected(seq: int, payload: Dictionary) -> void:
-	_log_action(_action_log.on_rejected(seq, payload))
-
-
-## 내가 한 행동과 그 거절을 "전체" 탭에 남긴다.
+## 내가 한 행동을 "전체" 탭에 남긴다. 거절 사유는 조립 지점이 `log_notice` 로 남긴다.
 func _log_action(message: Dictionary) -> void:
 	if not message.is_empty():
 		_log.add_event({"category": ActionLog.CHANNEL, "message": message})
