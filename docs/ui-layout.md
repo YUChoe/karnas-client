@@ -31,8 +31,8 @@ HUD / 가운데 영역 / 로그 / 말하기 줄 넷으로 나눈다(UI/UX spec 3
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────┐
-│ HUD (Hud)                           [쉬기] [캐릭터] [소지품] [설정]       │
-│                       RestButton StatusButton InventoryButton Settings    │
+│ HUD  HP ██░ 7/15  기력 █░ 1/5  숨이 차다.  [쉬기][캐릭터][소지품][설정]   │
+│ HudVitals ▸ HpBar StaminaBar ConditionTag  RestButton StatusButton …      │
 ├───────────────────────────────────────────────────────────────────────────┤
 │ 가운데 영역 (MainArea, 1232×약 430)                                       │
 │ ┌ 목록 패널 (ListPanel, 300) ┐                      ┌ 미니맵 (MapCorner) ┐│
@@ -52,6 +52,16 @@ HUD / 가운데 영역 / 로그 / 말하기 줄 넷으로 나눈다(UI/UX spec 3
 │ 채팅 줄 (ChatBar)  ← 로그 탭이 "대화" 나 "파티" 일 때만 보인다            │
 └───────────────────────────────────────────────────────────────────────────┘
 ```
+
+### HUD 막대 (HudVitals)
+
+- HP·기력 막대와 수치. `player_state` 를 받을 때마다 다시 그린다. 수치는 정수로 반올림한다.
+- 문턱(HP 30% 이하 "상처가 깊다.", 기력 20% 이하 "숨이 차다.") 아래면 막대 옆에 꼬리표를
+  단다. 둘 다면 HP → 기력 순으로 잇는다.
+- 문턱을 넘나들 때만 로그 "전체" 에 한 줄(`system` 분류, 수치 없음). 위로 돌아오면
+  "숨을 고른다.". 같은 구간 안의 변화와 로그인 직후 첫 상태는 줄을 남기지 않는다.
+  판정은 `Condition`(`scripts/rules/condition.gd`).
+- 전투 화면에는 HUD 가 없다. 전투 뒤 탐험 화면으로 돌아와 다음 `player_state` 에서 갱신된다.
 
 겹침 순서(아래가 뒤): RoomView → MapCorner → ListPanel·ListHandle → PopoverLayer →
 DialogueModal. 옛 서버에서는 RoomView·ListPanel·ListHandle·MapCorner 가 숨고 목록형
