@@ -38,6 +38,7 @@ const KIND_OBJECT := "object"
 const KIND_PLAYER := "player"
 
 const DISPOSITION_HOSTILE := "hostile"
+const DISPOSITION_FRIENDLY := "friendly"
 
 
 ## 방 안의 엔티티에 적용할 동사.
@@ -62,16 +63,37 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 주기 때문이다. `can_talk` 은 버튼 표시 조건이 아니라 우선순위 판단용이다.
 ##
 ## 상인 구분이 없다. 거래는 대화 안에서 이루어지므로 `talk` 하나로 닿는다.
+##
+## 우호(`friendly`) 대상은 대화를 앞에 둔다. 공격은 남기되 한 번 더 눌러야
+## 보낸다(`needs_confirm`). 서버가 우호 대상 공격을 막지 않으므로 잘못 누르면
+## 전투가 열린다. 동물(`neutral`)과 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다.
 static func for_monster(entity: Dictionary) -> Array[String]:
 	if not Protocol.as_bool(entity.get("is_alive"), true):
 		return []
 
+	if is_friendly(entity):
+		return [TALK, ATTACK]
 	return [ATTACK, TALK]
 
 
-## 방에 놓인 오브젝트
+static func is_friendly(entity: Dictionary) -> bool:
+	return Protocol.as_string(entity.get("disposition")) == DISPOSITION_FRIENDLY
+
+
+## 한 번 더 눌러야 보내는 동사인가. 우호 대상 공격만 그렇다.
+static func needs_confirm(entity: Dictionary, verb: String) -> bool:
+	return verb == ATTACK and is_friendly(entity)
+
+
+## 방에 놓인 오브젝트.
+##
+## 고정 사물(`is_fixed`, 게시판·우물 등)은 서버가 `get` 을 거절하므로 줍기를 넣지
+## 않는다. 그 필드가 없는 옛 서버에서는 버튼이 보이고, 누르면 서버가 실은 거절
+## 문구(`obj.get.fixed`)가 알림 줄에 뜬다.
 static func for_room_object(entity: Dictionary) -> Array[String]:
-	var verbs: Array[String] = [GET]
+	var verbs: Array[String] = []
+	if not Protocol.as_bool(entity.get("is_fixed")):
+		verbs.append(GET)
 	if Protocol.as_bool(entity.get("is_container")):
 		verbs.append(OPEN)
 	if Protocol.as_bool(entity.get("is_readable")):

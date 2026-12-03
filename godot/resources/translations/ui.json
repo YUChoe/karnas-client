@@ -431,6 +431,10 @@
         "en": "Talk",
         "ko": "대화"
     },
+    "ui.verb.confirm.attack": {
+        "en": "Press again to attack",
+        "ko": "한 번 더 누르면 공격"
+    },
     "ui.verb.get": {
         "en": "Pick up",
         "ko": "줍기"

@@ -131,6 +131,26 @@ func test_문구가_없는_코드는_띄울_것이_없다() -> void:
 	}).is_empty())
 
 
+func test_적용_불가여도_사유_문장이_있으면_띄운다() -> void:
+	# 고정 사물 줍기 거절. 버튼을 지운 뒤 이 문장을 알림 줄에 보인다
+	var name := {"en": "Bridge Rules Board", "ko": "다리 통행 규칙 판"}
+	var notice := RejectionPolicy.notice_message({
+		"verb": "get",
+		"reason_code": Protocol.NOT_APPLICABLE,
+		"message": {"key": "obj.get.fixed", "params": {"name": name}},
+	})
+	assert_eq(notice, {"key": "obj.get.fixed", "params": {"name": name}})
+	assert_eq(RejectionPolicy.effect_for(Protocol.NOT_APPLICABLE),
+		RejectionPolicy.Effect.REMOVE_BUTTON)
+
+	var translator := TranslatorService.new()
+	translator.load_translations()
+	translator.set_locale("ko")
+	var key: String = notice["key"]
+	var params: Dictionary = notice["params"]
+	assert_contains(translator.t(key, params), "다리 통행 규칙 판")
+
+
 func test_이름_변경_거절은_상태_화면이_안내한다() -> void:
 	assert_true(RejectionPolicy.handled_by_status("changename", true))
 	# 상태 화면이 닫혀 있으면 일반 경로로 떨어진다

@@ -373,7 +373,8 @@ func _on_logout_result(_payload: Dictionary) -> void:
 
 ## 거절 처리는 `RejectionPolicy` 가 정하고 실행만 여기서 한다.
 ##
-## `NOT_APPLICABLE` 은 낙관적 버튼 구성의 정상 동작이라 오류로 표시하지 않는다.
+## `NOT_APPLICABLE` 은 낙관적 버튼 구성의 정상 동작이라 코드만으로는 알리지 않는다.
+## 서버가 사유 문장을 실었을 때만 띄운다.
 func _on_action_rejected(payload: Dictionary) -> void:
 	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
 	var verb := Protocol.as_string(payload.get("verb"))
@@ -398,9 +399,10 @@ func _on_action_rejected(payload: Dictionary) -> void:
 			_login.show_message("ui.login.session_expired")
 		RejectionPolicy.Effect.LOG_CLIENT_BUG:
 			push_warning("클라이언트 버그: %s 가 %s 로 거절됐습니다" % [verb, code])
-		RejectionPolicy.Effect.REMOVE_BUTTON:
-			_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 		_:
+			# 버튼을 지운 뒤에도 서버가 실은 사유 문장(고정 사물 등)은 보인다
+			if effect == RejectionPolicy.Effect.REMOVE_BUTTON:
+				_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 			# 서버가 실은 사유 문장이 있으면 그것을, 없으면 코드별 일반 문구를 띄운다
 			var notice := RejectionPolicy.notice_message(payload)
 			if notice.is_empty():
