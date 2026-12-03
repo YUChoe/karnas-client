@@ -34,6 +34,8 @@ const CHANNEL_ROOM := "room"
 ## 휴식 토글. 쉬는 중이면 일어서기, 아니면 쉬기. 대화 중에는 끈다. HUD 에 둔다.
 ## 아이소에서는 출구가 목록 패널 안에 접혀 있어 그 옆에 두면 찾기 어렵다
 @onready var _rest: Button = %RestButton
+## HP·기력 막대와 Condition_Text 꼬리표
+@onready var _vitals: HudVitals = %HudVitals
 ## 방의 생물 전부. 사람·동물·적·다른 플레이어를 한 목록에 쌓는다. 종류는
 ## 버튼 아이콘이 알려준다
 @onready var _creatures: EntityZone = %CreatureZone
@@ -112,6 +114,8 @@ func bind(
 	_log.bind(_translator)
 	_chat.bind(_translator)
 	_modal.bind(_state, _translator, _sender)
+	_vitals.bind(_state, _translator)
+	_vitals.condition_logged.connect(_on_condition_logged)
 
 	for zone: EntityZone in [_creatures, _objects]:
 		zone.entity_selected.connect(_on_entity_selected)
@@ -227,6 +231,11 @@ func _refresh_rest() -> void:
 		return
 	_rest.text = _translator.t(RestRules.label_key(_state.player))
 	_rest.disabled = RestRules.disabled(_state.player)
+
+
+## 문턱을 넘나든 상태 서술. 수치 없이 `system` 분류로 남긴다(design 상태 표시 절).
+func _on_condition_logged(key: String) -> void:
+	_log.add_event({"category": "system", "message": {"key": key}})
 
 
 func _on_rest_pressed() -> void:

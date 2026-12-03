@@ -1391,6 +1391,34 @@
         "en": "I will carry the load",
         "ko": "운반"
     },
+    "ui.hud.hp": {
+        "en": "HP",
+        "ko": "HP"
+    },
+    "ui.hud.stamina": {
+        "en": "Stamina",
+        "ko": "기력"
+    },
+    "ui.hud.amount": {
+        "en": "{value:.0f}/{max:.0f}",
+        "ko": "{value:.0f}/{max:.0f}"
+    },
+    "ui.condition.wounded": {
+        "en": "Your wounds run deep.",
+        "ko": "상처가 깊다."
+    },
+    "ui.condition.winded": {
+        "en": "You are out of breath.",
+        "ko": "숨이 차다."
+    },
+    "ui.condition.hp_recovered": {
+        "en": "You steady yourself against your wounds.",
+        "ko": "상처를 추스른다."
+    },
+    "ui.condition.recovered": {
+        "en": "You catch your breath.",
+        "ko": "숨을 고른다."
+    },
     "ui.rest.rest": {
         "en": "Rest",
         "ko": "쉬기"

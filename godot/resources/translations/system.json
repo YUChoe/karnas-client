@@ -1,7 +1,7 @@
 {
     "system.stamina_exhausted": {
-        "en": "⚡ You are too exhausted. Wait a moment to recover.",
-        "ko": "⚡ 스태미나가 부족합니다. 잠시 기다려주세요."
+        "en": "You are out of breath. You need to rest a moment.",
+        "ko": "숨이 차다. 잠시 쉬어야 한다."
     },
     "command.unknown": {
         "en": "❌ Unknown command: {command}",
