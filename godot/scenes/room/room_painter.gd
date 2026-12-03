@@ -21,6 +21,8 @@ const OBJECT_SIZE := Vector2(20, 14)
 ## `unknown` 과 모르는 바닥 키의 임시 중립 바닥(owner 결정: 따로 강조하지 않는다)
 const NEUTRAL_FLOOR := Color("5e5a52")
 const EXIT_MARK := Color("e8d27a")
+## 출구 칸 바닥을 밝히는 정도. 체커(0.05)보다 조금 밝다
+const EXIT_TINT := 0.14
 const PASSAGE := Color("2a2420")
 const WALL_TOP := Color("9a9387")
 const WALL_FACE := Color("6e695f")
@@ -64,16 +66,15 @@ static func draw_floor(
 			var cell := Vector2i(cx, cy)
 			var shape := IsoGrid.diamond(cell)
 			var colour := base.lightened(0.05) if (cx + cy) % 2 == 0 else base
-			var direction := layout.exit_at(cell)
-			if not direction.is_empty():
-				colour = base.lightened(0.3)
+			# 출구 칸은 화살표 없이 아주 옅게만 밝힌다. 야외 방은 벽 틈이 없어 이것이 유일한 표시다
+			var is_exit := not layout.exit_at(cell).is_empty()
+			if is_exit:
+				colour = base.lightened(EXIT_TINT)
 			elif layout.blocked.has(cell):
 				colour = base.darkened(0.45)
 			canvas.draw_colored_polygon(shape, colour)
 			canvas.draw_polyline(_closed(shape), line, 1.0)
-			if not direction.is_empty():
-				_draw_exit_arrow(canvas, cell, direction)
-			elif layout.is_passage(cell):
+			if not is_exit and layout.is_passage(cell):
 				_draw_passage(canvas, cell)
 
 	if IsoGrid.in_bounds(hover):
@@ -218,29 +219,6 @@ static func _draw_wall(
 	canvas.draw_colored_polygon(quad, face)
 	canvas.draw_line(from + up, to + up, WALL_TOP, 3.0)
 	canvas.draw_polyline(_closed(quad), OUTLINE, 1.0)
-
-
-## 출구 칸 가운데에서 바깥쪽을 가리키는 화살표.
-static func _draw_exit_arrow(canvas: CanvasItem, cell: Vector2i, direction: String) -> void:
-	var centre := IsoGrid.cell_to_local(cell)
-	var outward := Vector2i.ZERO
-	match direction:
-		"north":
-			outward = Vector2i(0, 1)
-		"south":
-			outward = Vector2i(0, -1)
-		"east":
-			outward = Vector2i(1, 0)
-		"west":
-			outward = Vector2i(-1, 0)
-	# 바깥 칸 중심 방향. 격자 밖이어도 변환은 같은 식이다
-	var dir := (IsoGrid.cell_to_local(cell + outward) - centre).normalized()
-	var side := Vector2(-dir.y, dir.x)
-	var tip := centre + dir * 16.0
-	var back := centre - dir * 8.0
-	canvas.draw_colored_polygon(PackedVector2Array([
-		tip, back + side * 10.0, back - side * 10.0,
-	]), EXIT_MARK)
 
 
 static func _draw_passage(canvas: CanvasItem, cell: Vector2i) -> void:
