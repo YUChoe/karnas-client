@@ -21,6 +21,7 @@ const LABEL_LOGOUT := "logout"
 @onready var _connection: Connection = $Connection
 @onready var _action_sender: ActionSender = $ActionSender
 @onready var _screens: Control = %Screens
+## 알림 줄. 화면 영역 밖 아래 여백 띠에 겹쳐 떠서 화면 영역 높이를 바꾸지 않는다
 @onready var _notice: Label = %Notice
 
 var _config: ClientConfig = null
@@ -469,7 +470,6 @@ func _clear_notice() -> void:
 	_notice_key = ""
 	_notice_params = {}
 	_notice.text = ""
-	# 빈 라벨도 줄 높이와 간격을 차지한다. 할 말이 없으면 감춘다
 	_notice.visible = false
 
 

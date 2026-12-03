@@ -54,3 +54,16 @@ func test_화면_뿌리가_남은_공간을_채운다() -> void:
 		var text := FileAccess.get_file_as_string(path)
 		assert_true(text.contains("size_flags_vertical = 3"),
 			"크기 플래그 없음: %s" % path)
+
+
+## 알림 줄은 화면 영역과 같은 컨테이너에 있으면 안 된다. 뜰 때마다 화면 영역이 그 줄만큼
+## 줄어 가운데 영역이 밀린다(item 54). 아래 여백 띠에 겹쳐 뜨는 한 줄이다
+func test_알림_줄은_화면_영역_높이를_바꾸지_않는다() -> void:
+	var boot: Node = (load("res://scenes/boot/boot.tscn") as PackedScene).instantiate()
+	var notice := boot.get_node("Notice") as Label
+	assert_false(notice.get_parent() is Container, "알림 줄이 컨테이너 안에 있다")
+	assert_eq(notice.anchor_top, 1.0, "창 아래에 붙지 않았다")
+	var margin := (boot.get_node("Margin") as MarginContainer).get_theme_constant("margin_bottom")
+	assert_eq(-notice.offset_top, float(margin), "아래 여백 띠 높이가 아니다")
+	assert_eq(notice.autowrap_mode, TextServer.AUTOWRAP_OFF, "여러 줄로 감싸면 위로 넘친다")
+	boot.free()
