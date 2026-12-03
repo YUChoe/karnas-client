@@ -199,7 +199,7 @@ func _line_of(entry: Dictionary) -> String:
 			"from": Protocol.as_string(entry.get("from")),
 			"message": Protocol.as_string(entry.get("message")),
 		})
-	var message: Dictionary = Protocol.as_dict(entry.get("message"))
+	var message := CarryLoad.event_message(Protocol.as_dict(entry.get("message")))
 	var text := _translator.render(message)
 	# NPC 외침(category dialogue)은 말한 이를 `params.speaker` 로 싣는다
 	var speaker: Variant = Protocol.as_dict(message.get("params")).get("speaker")

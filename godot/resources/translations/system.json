@@ -130,5 +130,13 @@
     "rest.reject.not_resting": {
         "en": "You are not resting.",
         "ko": "쉬고 있지 않습니다."
+    },
+    "player.overweight": {
+        "en": "You are carrying too much ({carry_weight:.1f} / {max_weight:.1f}). Moving costs ×{multiplier:.1f} stamina and you recover more slowly.",
+        "ko": "짐이 너무 무겁습니다 ({carry_weight:.1f} / {max_weight:.1f}). 기력 소모가 ×{multiplier:.1f} 로 늘고 회복이 느려집니다."
+    },
+    "player.overweight.cleared": {
+        "en": "Your load is light enough again ({carry_weight:.1f} / {max_weight:.1f}).",
+        "ko": "짐이 다시 감당할 만해졌습니다 ({carry_weight:.1f} / {max_weight:.1f})."
     }
 }

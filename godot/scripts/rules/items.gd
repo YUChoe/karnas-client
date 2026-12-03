@@ -50,8 +50,9 @@ static func supports_quantity(item: Dictionary) -> bool:
 	return stack_count(item) > 1
 
 
-## 같은 `template_id` 끼리 묶는다. 묶음의 대표는 첫 항목이고 액션은 그 uuid 로
-## 보낸다. `template_id` 가 없으면 묶지 않는다.
+## 같은 `template_id` 와 퀄리티끼리 묶는다. 묶음의 대표는 첫 항목이고 액션은 그
+## uuid 로 보낸다. `template_id` 가 없으면 묶지 않는다. 퀄리티가 다르면 주사위·
+## 방어도 다르므로 따로 보인다.
 ##
 ## 돌려주는 각 항목은 `{"item": Dictionary, "count": int, "weight": float}` 다.
 static func group(items: Array) -> Array[Dictionary]:
@@ -60,17 +61,19 @@ static func group(items: Array) -> Array[Dictionary]:
 
 	for value: Variant in items:
 		var item: Dictionary = Protocol.as_dict(value)
-		var template_id := Protocol.as_string(item.get("template_id"))
+		var group_key := Protocol.as_string(item.get("template_id"))
+		if not group_key.is_empty():
+			group_key += "#%d" % ItemQuality.of(item)
 		var count := stack_count(item)
 		var weight := total_weight(item)
 
-		if template_id.is_empty() or not index_of.has(template_id):
-			if not template_id.is_empty():
-				index_of[template_id] = groups.size()
+		if group_key.is_empty() or not index_of.has(group_key):
+			if not group_key.is_empty():
+				index_of[group_key] = groups.size()
 			groups.append({"item": item, "count": count, "weight": weight})
 			continue
 
-		var at := Protocol.as_int(index_of[template_id])
+		var at := Protocol.as_int(index_of[group_key])
 		var group_entry: Dictionary = groups[at]
 		group_entry["count"] = Protocol.as_int(group_entry.get("count")) + count
 		group_entry["weight"] = float(group_entry.get("weight", 0.0)) + weight

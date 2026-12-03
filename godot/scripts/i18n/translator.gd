@@ -37,6 +37,8 @@ const PLACEHOLDER_PATTERN := r"\{(\w+)(?::\.(\d)f)?\}"
 ## 스탯 식별자로 오는 param 이름과 그 이름 키 접두어
 const PARAM_STAT := "stat"
 const STAT_KEY_PREFIX := "ui.stat."
+## 퀄리티 등급(1~5)으로 오는 param 이름(`shop.quality_revealed`)
+const PARAM_QUALITY := "quality"
 
 ## 묶음이 없을 때 그 묶음 키 대신 보일 문장 키(R7.3)
 const BUNDLE_FALLBACK_KEYS := {"dialogue": "ui.content.dialogue_unavailable"}
@@ -204,7 +206,8 @@ static func format_value(value: Variant, decimals: int = -1) -> String:
 ## params 값이 언어별 dict 면 현재 locale 값을 고르고 스칼라면 그대로 둔다.
 ##
 ## `stat` 은 서버가 스탯 식별자(`strength`)로 보낸다(EoL 흡수 이벤트·거절).
-## `ui.stat.<id>` 가 있으면 그 이름으로 바꾼다.
+## `ui.stat.<id>` 가 있으면 그 이름으로 바꾼다. `quality` 는 숫자 등급(1~5)이며
+## 등급 이름(`item.quality.<n>`)으로 바꾼다.
 ##
 ## 값이 `{"key": ..., "params": ...}` 이면 그 메시지를 문장으로 바꾼다. 클라이언트가
 ## 남기는 행동 줄이 방향·지형 이름을 키로 담아 locale 이 바뀌면 다시 번역되게 한다.
@@ -225,6 +228,8 @@ func resolve_params(params: Dictionary) -> Dictionary:
 			out[key] = pick(value)
 		elif key == PARAM_STAT and value is String and _messages.has(STAT_KEY_PREFIX + str(value)):
 			out[key] = t(STAT_KEY_PREFIX + str(value))
+		elif key == PARAM_QUALITY and (value is int or value is float):
+			out[key] = t(ItemQuality.grade_key(Protocol.as_int(value)))
 		else:
 			out[key] = value
 	return out

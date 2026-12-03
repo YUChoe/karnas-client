@@ -44,6 +44,8 @@ const EFFECTS := {
 	Protocol.INSUFFICIENT_QUANTITY: Effect.ADJUST_QUANTITY,
 	Protocol.INVENTORY_FULL: Effect.SHOW_NOTICE,
 	Protocol.SLOT_OCCUPIED: Effect.CONFIRM_REPLACE,
+	# 버튼을 지우지 않는다. STR 이 오르면 낄 수 있다
+	Protocol.STR_REQUIRED: Effect.SHOW_NOTICE,
 	Protocol.COOLDOWN: Effect.SHOW_COOLDOWN,
 	Protocol.TARGET_REQUIRED: Effect.LOG_CLIENT_BUG,
 	Protocol.INVALID_PARAMS: Effect.LOG_CLIENT_BUG,

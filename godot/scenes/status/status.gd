@@ -28,6 +28,7 @@ const STATS: Array[String] = [
 @onready var _hp: Label = %HpLabel
 @onready var _stamina: Label = %StaminaLabel
 @onready var _resting: Label = %RestingLabel
+@onready var _overweight: Label = %OverweightLabel
 @onready var _stats_title: Label = %StatsTitle
 @onready var _eol: Label = %EolLabel
 @onready var _stats: GridContainer = %StatRows
@@ -133,6 +134,12 @@ func _refresh() -> void:
 
 	_resting.visible = Protocol.as_bool(player.get("resting"))
 	_resting.text = _translator.t("ui.status.resting")
+
+	# 휴식 표시 옆에 둔다. 둘 다 같은 줄의 짧은 문구라 겹치지 않는다
+	_overweight.visible = CarryLoad.is_over(player)
+	_overweight.text = _translator.t("ui.status.overweight", {
+		"multiplier": CarryLoad.multiplier(player)})
+	_overweight.tooltip_text = _translator.t("ui.status.overweight_hint")
 
 	_refresh_eol(player)
 	_refresh_stats(player)

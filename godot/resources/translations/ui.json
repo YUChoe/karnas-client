@@ -1478,5 +1478,29 @@
     "ui.action_log.read": {
         "en": "You read \"{name}\".",
         "ko": "\"{name}\" 을(를) 읽습니다."
+    },
+    "ui.rejection.STR_REQUIRED": {
+        "en": "You are not strong enough to equip that.",
+        "ko": "힘이 모자라 착용할 수 없습니다."
+    },
+    "ui.status.overweight": {
+        "en": "Overloaded ×{multiplier:.1f}",
+        "ko": "무게 초과 ×{multiplier:.1f}"
+    },
+    "ui.status.overweight_hint": {
+        "en": "Carrying more than you can bear: moving, fleeing and using items cost more stamina, and stamina recovers at half speed.",
+        "ko": "소지 한도를 넘었습니다. 이동·도주·아이템 사용의 기력 소모가 늘고 기력 회복이 절반이 됩니다."
+    },
+    "ui.inventory.detail_weapon": {
+        "en": "{grade} · damage {dice}",
+        "ko": "{grade} · 피해 {dice}"
+    },
+    "ui.inventory.detail_armour": {
+        "en": "{grade} · defence {defense}",
+        "ko": "{grade} · 방어 {defense}"
+    },
+    "ui.inventory.detail_grade": {
+        "en": "{grade}",
+        "ko": "{grade}"
     }
 }
