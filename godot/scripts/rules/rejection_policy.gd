@@ -5,7 +5,8 @@ extends RefCounted
 ##
 ## 낙관적 버튼 구성이므로 `NOT_APPLICABLE` 은 정상 동작 범위다. 클라이언트의
 ## 버튼 추론이 서버 규칙과 어긋났다는 뜻이며 조용히 버튼을 지운다. 오류로
-## 표시하지 않는다.
+## 표시하지 않는다. 다만 서버가 `message` 를 실었으면(고정 사물 `obj.get.fixed`)
+## 버튼을 지운 뒤 그 문장을 안내한다. 코드만으로는 왜 안 되는지 알 수 없다.
 ##
 ## 여기서는 무엇을 할지만 정하고 실제 처리는 화면과 조립 지점이 한다. 규칙과
 ## 실행을 나눠야 서버 없이 이 표를 검증할 수 있다.
@@ -97,7 +98,8 @@ static func handled_by_status(verb: String, status_visible: bool) -> bool:
 ##
 ## 서버가 `message` 를 실었으면 그것을 쓴다. 사유 코드만으로 화면을 구성할 수
 ## 없을 때만 담겨 온다(서버 `docs/protocol/server-to-client.md` 의
-## `action_rejected`). 없으면 사유 코드별 일반 문구다.
+## `action_rejected`). 문구가 없는 코드(`NOT_APPLICABLE` 등)여도 마찬가지다.
+## 없으면 사유 코드별 일반 문구다.
 static func notice_message(payload: Dictionary) -> Dictionary:
 	var message: Dictionary = Protocol.as_dict(payload.get("message"))
 	var key := Protocol.as_string(message.get("key"))

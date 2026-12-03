@@ -52,6 +52,18 @@ func test_적대_몬스터도_같은_동사를_받는다() -> void:
 		["attack", "talk"])
 
 
+func test_우호_대상은_대화가_공격보다_앞이다() -> void:
+	assert_eq(ActionRules.for_room_entity(_monster({"disposition": "friendly"})),
+		["talk", "attack"])
+
+
+func test_우호_대상_공격만_재확인한다() -> void:
+	assert_true(ActionRules.needs_confirm(_monster({"disposition": "friendly"}), "attack"))
+	assert_false(ActionRules.needs_confirm(_monster({"disposition": "friendly"}), "talk"))
+	assert_false(ActionRules.needs_confirm(_monster(), "attack"), "동물(neutral)")
+	assert_false(ActionRules.needs_confirm(_monster({"disposition": "hostile"}), "attack"))
+
+
 func test_죽은_몬스터는_조사만_받는다() -> void:
 	assert_eq(ActionRules.for_room_entity(_monster({"is_alive": false})),
 		[])
@@ -75,6 +87,20 @@ func test_방_컨테이너는_열기를_받는다() -> void:
 
 
 func test_방_읽을거리는_읽기를_받는다() -> void:
+	assert_eq(ActionRules.for_room_entity(_object({"is_readable": true})),
+		["get", "read"])
+
+
+func test_고정_사물은_줍기를_받지_않는다() -> void:
+	assert_eq(ActionRules.for_room_entity(_object({"is_fixed": true})), [])
+	assert_eq(ActionRules.for_room_entity(
+		_object({"is_fixed": true, "is_readable": true})), ["read"])
+	assert_eq(ActionRules.for_room_entity(
+		_object({"is_fixed": true, "is_container": true})), ["open"])
+
+
+func test_is_fixed_가_없는_옛_서버는_줍기를_받는다() -> void:
+	# 누르면 서버가 obj.get.fixed 로 거절하고 그 문구가 알림 줄에 뜬다
 	assert_eq(ActionRules.for_room_entity(_object({"is_readable": true})),
 		["get", "read"])
 
