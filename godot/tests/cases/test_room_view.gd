@@ -147,6 +147,25 @@ func test_칸이_있는_엔티티와_자신을_그린다() -> void:
 	view.free()
 
 
+func test_엔티티마다_그림_열쇠를_고른다() -> void:
+	_send(_welcome(["room_cells"]))
+	var info := _room_info()
+	var entities: Array = info.get("entities")
+	Protocol.as_dict(entities[0])["sprite"] = "monster/template_ash_raider"
+	_send(info)
+	_send(_player_state([4, 1]))
+	var view := _view()
+	var sprites: Dictionary = {}
+	for actor: Dictionary in view._actors:
+		sprites[actor.get("id")] = actor.get("sprite")
+		assert_eq(actor.get("texture"), null, "그림 파일이 아직 없다")
+	# 그림이 없는 열쇠는 기본 열쇠로 떨어진다. 두루마리는 sprite 가 없는 옛 서버 모양
+	assert_eq(sprites.get(RAIDER), "default/monster")
+	assert_eq(sprites.get(SCROLL), "default/object")
+	assert_eq(sprites.get(ME), "default/player")
+	view.free()
+
+
 func test_새_방은_전환이_끝나야_그린다() -> void:
 	var view := _ready_view()
 	var info := _room_info()

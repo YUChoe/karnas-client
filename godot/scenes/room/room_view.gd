@@ -30,7 +30,7 @@ var _layout: RoomLayout = null
 ## 지금 그리는 방. 방 전환 효과가 다 덮기 전에는 옛 방을 그린다
 var _room_id := ""
 var _night := false
-## 그릴 엔티티. {id, cell: Vector2i, zone, name, resting, is_me, stack}
+## 그릴 엔티티. {id, cell: Vector2i, zone, name, resting, is_me, stack, sprite, texture}
 var _actors: Array[Dictionary] = []
 var _selected_id := ""
 var _hover_cell := Vector2i(-1, -1)
@@ -275,6 +275,7 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 	var name := ""
 	if _translator != null:
 		name = _translator.pick(entity.get("name"))
+	var sprite := EntitySprites.resolve(entity)
 	return {
 		"id": Protocol.as_string(entity.get("id")),
 		"cell": cell,
@@ -283,6 +284,9 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 		"resting": Protocol.as_bool(entity.get("resting")),
 		"is_me": Protocol.as_bool(entity.get("is_me")),
 		"stack": stack,
+		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
+		"sprite": sprite,
+		"texture": EntitySprites.texture_of(sprite),
 	}
 
 
@@ -356,16 +360,17 @@ func _draw_sprites() -> void:
 
 	for item: Dictionary in items:
 		var cell: Vector2i = item.get("cell")
+		var texture: Texture2D = item.get("texture")
 		if item.has("prop"):
 			RoomPainter.draw_prop(self, Protocol.as_dict(item.get("prop")))
 		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
-			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")))
+			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture)
 		else:
 			var id := Protocol.as_string(item.get("id"))
 			RoomPainter.draw_actor(self, _foot(item),
 				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")),
 					Protocol.as_bool(item.get("is_me"))),
-				Protocol.as_bool(item.get("resting")), _walks.bob_of(id))
+				Protocol.as_bool(item.get("resting")), _walks.bob_of(id), texture)
 
 
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.
