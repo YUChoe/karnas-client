@@ -23,9 +23,9 @@ color = Color(0, 0, 0, 0.55)
 [node name="Frame" type="PanelContainer" parent="."]
 layout_mode = 1
 anchor_left = 0.15
-anchor_top = 0.1
+anchor_top = 0.02
 anchor_right = 0.85
-anchor_bottom = 0.9
+anchor_bottom = 0.98
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -38,7 +38,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="Box" type="VBoxContainer" parent="Frame/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="Header" type="HBoxContainer" parent="Frame/Margin/Box"]
 layout_mode = 2
@@ -64,7 +64,7 @@ layout_mode = 2
 
 [node name="DialogueLines" type="RichTextLabel" parent="Frame/Margin/Box"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 3
 scroll_following = true
@@ -79,14 +79,12 @@ visible = false
 layout_mode = 2
 
 [node name="ChoiceScroll" type="ScrollContainer" parent="Frame/Margin/Box"]
-custom_minimum_size = Vector2(0, 60)
+unique_name_in_owner = true
 layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 0.8
 horizontal_scroll_mode = 0
 
 [node name="ChoiceButtons" type="VBoxContainer" parent="Frame/Margin/Box/ChoiceScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
