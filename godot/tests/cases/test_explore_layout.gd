@@ -305,3 +305,28 @@ func test_갈_수_없는_칸_안내는_알림_줄이_아니라_로그에_남는�
 	(_main.get_node("%RoomView") as RoomView).refuse(Vector2i(0, 0))
 	assert_eq(notices, [] as Array[String], "알림 줄로 보내지 않는다")
 	assert_contains(_log_text(), _translator.t(RoomView.NOTICE_UNREACHABLE))
+
+
+# 감정 표현(이슈 #47)
+
+## 고른 그룹의 감정 표현마다 버튼이 하나씩 있고 누르면 바로 보낸다
+func test_감정_표현은_항목마다_버튼을_바로_누른다() -> void:
+	_enter_room(["room_cells"])
+	var social: SocialBar = _main.get_node("%SocialBar")
+	var buttons := social.emote_buttons()
+	assert_eq(buttons.size(), Emotes.ids_of("action").size())
+	assert_eq(buttons[0].text, _translator.t("ui.emote.wave"))
+	assert_eq(buttons[0].focus_mode, Control.FOCUS_NONE, "방향키를 먹지 않는다")
+	buttons[1].pressed.emit()
+	var sent := Protocol.as_dict(_connection.sent.back())
+	assert_eq(sent.get("verb"), "emote")
+	assert_eq(Protocol.as_dict(sent.get("params")).get("emote_id"), "bow")
+
+	var groups: OptionButton = social.get_node("%GroupOptions")
+	groups.select(Emotes.GROUPS.find("reply"))
+	groups.item_selected.emit(groups.selected)
+	buttons = social.emote_buttons()
+	assert_eq(buttons.size(), Emotes.ids_of("reply").size())
+	assert_eq(String(buttons[0].name), "yes")
+	_translator.set_locale("en")
+	assert_eq(buttons[0].text, _translator.t("ui.emote.yes"))
