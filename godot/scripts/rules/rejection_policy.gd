@@ -58,6 +58,10 @@ const NOTICE_PREFIX := "ui.rejection."
 ## EoL 흡수는 버튼이 그 화면에 있어 안내도 그 자리에 둔다.
 const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb"]
 
+## 거절 안내를 탐험 화면 로그 "전체" 에 남기는 이동 verb(이슈 #45). 알림 줄은 화면 맨
+## 아래 따로 떠서 이동 결과를 읽는 로그와 눈이 갈리고 다음 안내가 덮는다.
+const MOVEMENT_LOG_VERBS: Array[String] = ["move", "enter", "move_to"]
+
 ## 사용자에게 보일 문구가 없는 코드. 처리만 하고 말한다.
 const SILENT_CODES: Array[String] = [
 	Protocol.NOT_APPLICABLE,
@@ -93,6 +97,12 @@ static func notice_key(reason_code: String) -> String:
 ## 상태 화면이 그 거절을 안내하는가. 화면이 떠 있을 때만 맡긴다.
 static func handled_by_status(verb: String, status_visible: bool) -> bool:
 	return status_visible and STATUS_SCREEN_VERBS.has(verb)
+
+
+## 탐험 화면 로그가 그 거절을 안내하는가. 탐험 화면이 떠 있을 때만 맡긴다.
+## 전투 중에는 이동이 막히므로 전투 화면 경로(알림 줄 + 전투 기록)를 그대로 쓴다.
+static func logged_by_main(verb: String, main_visible: bool) -> bool:
+	return main_visible and MOVEMENT_LOG_VERBS.has(verb)
 
 
 ## 일반 안내 경로에서 띄울 메시지. `{"key", "params"}` 이며 띄울 것이 없으면

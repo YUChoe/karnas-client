@@ -407,6 +407,8 @@ func _on_action_rejected(payload: Dictionary) -> void:
 			var notice := RejectionPolicy.notice_message(payload)
 			if notice.is_empty():
 				return
+			if RejectionPolicy.logged_by_main(verb, _main.visible):
+				return
 			_set_notice(Protocol.as_string(notice.get("key")),
 				Protocol.as_dict(notice.get("params")))
 			# 알림 줄은 다음 안내가 덮는다. 전투 중이면 기록에도 남긴다

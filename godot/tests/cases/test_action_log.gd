@@ -172,3 +172,14 @@ func test_송신기가_보낸_액션을_알린다() -> void:
 	assert_eq(sender.send_action("talk", MONK_ID), 0)
 	assert_eq(seen.size(), 0)
 	sender.free()
+
+
+## 이동 거절 사유는 행동 줄이 없어도 로그에 남는다(이슈 #45). 조립 지점은 탐험 화면이
+## 떠 있으면 알림 줄에 띄우지 않는다
+func test_이동_거절_사유는_행동_줄_없이도_남는다() -> void:
+	for verb: String in ["move", "enter", "move_to"]:
+		_log.on_sent(8, verb, "", {"direction": "north"}, _state)
+		var reason := _log.on_rejected(8, {"verb": verb, "reason_code": "WRONG_STATE"})
+		assert_eq(reason.get("key"), "ui.rejection.WRONG_STATE", verb)
+	# 문구가 없는 코드는 남기지 않는다. 막힌 출구는 서버가 `movement.no_exit` 를 보낸다
+	assert_true(_log.on_rejected(9, {"verb": "move", "reason_code": "NOT_APPLICABLE"}).is_empty())

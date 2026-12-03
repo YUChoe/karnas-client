@@ -260,3 +260,20 @@ func test_숫자키는_선택지_순번이다() -> void:
 	assert_false(KeyBindings.is_typing(null))
 	for action: String in [KeyBindings.CLOSE, KeyBindings.SPEAK, KeyBindings.TOGGLE_LIST]:
 		assert_true(InputMap.has_action(action), action)
+
+
+# 이동 안내(이슈 #45)
+
+func _log_text() -> String:
+	var log: EventLog = _main.get_node("%EventLog")
+	return (log.get_node("%LogView") as RichTextLabel).get_parsed_text()
+
+
+func test_갈_수_없는_칸_안내는_알림_줄이_아니라_로그에_남는다() -> void:
+	_enter_room(["room_cells"])
+	var notices: Array[String] = []
+	_main.notice_requested.connect(
+		func(key: String, _p: Dictionary) -> void: notices.append(key))
+	(_main.get_node("%RoomView") as RoomView).refuse(Vector2i(0, 0))
+	assert_eq(notices, [] as Array[String], "알림 줄로 보내지 않는다")
+	assert_contains(_log_text(), _translator.t(RoomView.NOTICE_UNREACHABLE))
