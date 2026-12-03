@@ -4,6 +4,7 @@ extends RefCounted
 ## 아이소 방의 자리표시자 그림(아이소 tasks 1.6).
 ##
 ## 그림 자산이 정해지기 전까지 단색 도형으로 그린다(design 10절, Q7 의 D).
+## 엔티티는 그림 열쇠의 그림(`EntitySprites`)이 있으면 도형 대신 그것을 그린다.
 ## 모든 좌표는 `IsoGrid` 의 로컬 좌표다. 화면 배율은 호출하는 쪽이
 ## `draw_set_transform_matrix` 로 정한다.
 
@@ -135,11 +136,16 @@ static func draw_ring(canvas: CanvasItem, foot: Vector2, colour: Color) -> void:
 
 ## 사람 모양 자리표시자. 쉬는 중이면 몸통을 낮춘다.
 ## lift: 걷는 동안 몸이 뜨는 높이. 그림자는 바닥에 남는다.
+## texture: 그림 열쇠의 그림(`EntitySprites`). 있으면 도형 대신 그것을 그린다.
 static func draw_actor(
-	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, lift: float = 0.0
+	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, lift: float = 0.0,
+	texture: Texture2D = null
 ) -> void:
 	canvas.draw_colored_polygon(ellipse(foot, 18.0, 7.0), SHADOW)
 	foot.y -= lift
+	if texture != null:
+		draw_texture_on_foot(canvas, foot, texture)
+		return
 	var body := BODY_SIZE
 	if resting:
 		body.y = 18.0
@@ -152,13 +158,24 @@ static func draw_actor(
 
 
 ## 바닥 물건. 같은 칸에 여럿이면 조금씩 비켜 쌓는다.
-static func draw_object(canvas: CanvasItem, cell: Vector2i, index: int) -> void:
+static func draw_object(
+	canvas: CanvasItem, cell: Vector2i, index: int, texture: Texture2D = null
+) -> void:
 	var foot := object_foot(cell, index)
+	if texture != null:
+		draw_texture_on_foot(canvas, foot, texture)
+		return
 	var colour: Color = ZONE_COLOURS[EntityGroups.OBJECTS]
 	var rect := Rect2(foot + Vector2(-OBJECT_SIZE.x * 0.5, -OBJECT_SIZE.y), OBJECT_SIZE)
 	canvas.draw_rect(rect, colour)
 	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 4)), colour.darkened(0.3))
 	canvas.draw_rect(rect, OUTLINE, false, 1.0)
+
+
+## 그림의 아래 가운데를 발에 맞춘다.
+static func draw_texture_on_foot(canvas: CanvasItem, foot: Vector2, texture: Texture2D) -> void:
+	var size := texture.get_size()
+	canvas.draw_texture(texture, foot - Vector2(size.x * 0.5, size.y))
 
 
 static func object_foot(cell: Vector2i, index: int) -> Vector2:
