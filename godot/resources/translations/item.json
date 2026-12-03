@@ -254,5 +254,57 @@
     "obj.bound": {
         "en": "This is bound to you and cannot be parted with.",
         "ko": "이것은 몸에 붙어 떼어 낼 수 없다."
+    },
+    "item.quality.1": {
+        "en": "Crude",
+        "ko": "조악"
+    },
+    "item.quality.2": {
+        "en": "Worn",
+        "ko": "낡음"
+    },
+    "item.quality.3": {
+        "en": "Standard",
+        "ko": "보통"
+    },
+    "item.quality.4": {
+        "en": "Fine",
+        "ko": "우수"
+    },
+    "item.quality.5": {
+        "en": "Masterwork",
+        "ko": "명품"
+    },
+    "item.quality_named.1": {
+        "en": "Crude {name}",
+        "ko": "조악한 {name}"
+    },
+    "item.quality_named.2": {
+        "en": "Worn {name}",
+        "ko": "낡은 {name}"
+    },
+    "item.quality_named.3": {
+        "en": "{name}",
+        "ko": "{name}"
+    },
+    "item.quality_named.4": {
+        "en": "Fine {name}",
+        "ko": "우수한 {name}"
+    },
+    "item.quality_named.5": {
+        "en": "Masterwork {name}",
+        "ko": "명품 {name}"
+    },
+    "shop.quality_revealed": {
+        "en": "On closer inspection, the {item} is of {quality} quality.",
+        "ko": "자세히 보니 {quality} 등급의 {item}입니다."
+    },
+    "obj.equip.str_required": {
+        "en": "You are not strong enough to equip that (STR {required} needed, you have {current}).",
+        "ko": "힘이 모자라 착용할 수 없습니다 (STR {required} 필요, 현재 {current})."
+    },
+    "equipment.auto_removed": {
+        "en": "You are no longer strong enough for the {item} and take it off (STR {required} needed, you have {current}).",
+        "ko": "힘이 모자라 {item} 착용을 풀었습니다 (STR {required} 필요, 현재 {current})."
     }
 }

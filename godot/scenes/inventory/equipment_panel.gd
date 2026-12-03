@@ -83,8 +83,8 @@ func _row(slot: String) -> HBoxContainer:
 
 	var button := Button.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.text = _translator.pick(
-		Protocol.as_dict(_items_by_id.get(item_id)).get("name"))
+	button.text = ItemQuality.display_name(
+		Protocol.as_dict(_items_by_id.get(item_id)), _translator)
 	if button.text.is_empty():
 		button.text = _translator.t("ui.equipment.empty_slot")
 	button.pressed.connect(_on_slot_pressed.bind(item_id))

@@ -164,7 +164,7 @@ func _item_row(entry: Dictionary) -> Button:
 	var button := Button.new()
 	button.toggle_mode = true
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var name := _translator.pick(item.get("name"))
+	var name := ItemQuality.display_name(item, _translator)
 	button.text = (_translator.t("ui.inventory.row", {
 			"name": name, "weight": weight,
 		}) if count <= 1 else _translator.t("ui.inventory.row_stacked", {
@@ -203,7 +203,11 @@ func _refresh_detail() -> void:
 		_give_row.visible = false
 		return
 
-	_detail.text = _translator.pick(item.get("name"))
+	_detail.text = ItemQuality.display_name(item, _translator)
+	var stats := ItemQuality.detail_text(item, _translator)
+	if not stats.is_empty():
+		_detail.text += "
+" + stats
 
 	var verbs := ActionRules.for_inventory_item(item, _action_context())
 	if _container.is_open() and ActionRules.can_part_with(item):
