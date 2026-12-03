@@ -218,12 +218,12 @@ func test_툴팁은_번역된_지형과_시설과_막힌_길을_보인다() -> v
 
 func test_감춘_출구는_자리를_지키고_누를_수_없다() -> void:
 	var button := Button.new()
-	MainScreen._set_slot(button, false, false)
+	ExitsPad._set_slot(button, false, false)
 	assert_true(button.visible, "숨기면 GridContainer 가 칸을 당긴다")
 	assert_eq(button.modulate.a, 0.0)
 	assert_true(button.disabled)
 	assert_eq(button.mouse_filter, Control.MOUSE_FILTER_IGNORE)
-	MainScreen._set_slot(button, true, false)
+	ExitsPad._set_slot(button, true, false)
 	assert_eq(button.modulate.a, 1.0)
 	assert_false(button.disabled)
 	button.free()

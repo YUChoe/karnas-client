@@ -104,6 +104,13 @@ func focus_whisper(target_id: String) -> void:
 	_input.grab_focus()
 
 
+## 입력 칸에 초점을 둔다(Enter 로 말하기 열기).
+func focus_message() -> void:
+	if _active:
+		_input.grab_focus()
+		_input.edit()
+
+
 func current_channel() -> String:
 	return Protocol.CHAT_WHISPER if _channel.selected == 1 else Protocol.CHAT_ROOM
 

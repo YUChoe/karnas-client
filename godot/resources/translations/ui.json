@@ -727,6 +727,58 @@
         "en": "There is nothing to say.",
         "ko": "할 말이 없습니다."
     },
+    "ui.dialogue.me": {
+        "en": "You",
+        "ko": "나"
+    },
+    "ui.dialogue.vitals": {
+        "en": "HP {hp}/{max_hp} · Stamina {stamina:.0f}/{max_stamina:.0f}",
+        "ko": "HP {hp}/{max_hp} · 기력 {stamina:.0f}/{max_stamina:.0f}"
+    },
+    "ui.dialogue.end_confirm": {
+        "en": "Press again to end",
+        "ko": "한 번 더 누르면 대화를 끝낸다"
+    },
+    "ui.list.title": {
+        "en": "In this room",
+        "ko": "이 방에 있는 것"
+    },
+    "ui.list.open": {
+        "en": "List\n▸",
+        "ko": "목록\n▸"
+    },
+    "ui.list.close": {
+        "en": "◂",
+        "ko": "◂"
+    },
+    "ui.list.close_hint": {
+        "en": "Close the list (V)",
+        "ko": "목록을 닫는다 (V)"
+    },
+    "ui.list.open_hint": {
+        "en": "Open the list (V)",
+        "ko": "목록을 연다 (V)"
+    },
+    "ui.list.creatures": {
+        "en": "Creatures",
+        "ko": "생물"
+    },
+    "ui.list.objects": {
+        "en": "Objects",
+        "ko": "물건"
+    },
+    "ui.list.description": {
+        "en": "Room description",
+        "ko": "방 설명"
+    },
+    "ui.list.exits": {
+        "en": "Exits",
+        "ko": "출구"
+    },
+    "ui.list.section_count": {
+        "en": "{title} ({count})",
+        "ko": "{title} ({count})"
+    },
     "ui.status.title": {
         "en": "Character",
         "ko": "상태"
@@ -1402,14 +1454,6 @@
     "ui.action_log.enter": {
         "en": "You go through the passage → {position}",
         "ko": "통로로 들어갑니다 → {position}"
-    },
-    "ui.action_log.talk": {
-        "en": "You talk to \"{name}\".",
-        "ko": "\"{name}\" 와(과) 대화합니다."
-    },
-    "ui.action_log.dialogue_choice": {
-        "en": "You choose \"{text}\".",
-        "ko": "\"{text}\" 을(를) 고릅니다."
     },
     "ui.action_log.dialogue_end": {
         "en": "You end the conversation with \"{name}\".",

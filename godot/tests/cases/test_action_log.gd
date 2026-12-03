@@ -45,9 +45,10 @@ func _text(message: Dictionary) -> String:
 	return _translator.render(message)
 
 
-func test_대화_시작은_대상_이름으로_남긴다() -> void:
-	var line := _log.on_sent(1, "talk", MONK_ID, {}, _state)
-	assert_eq(_text(line), "\"마르쿠스 수도사\" 와(과) 대화합니다.")
+func test_대화_시작과_선택은_대화_기록이_맡아_남기지_않는다() -> void:
+	_state.dialogue = {"choices": [{"index": 1, "text": {"en": "Who?", "ko": "누구?"}}]}
+	assert_true(_log.on_sent(1, "talk", MONK_ID, {}, _state).is_empty())
+	assert_true(_log.on_sent(2, "dialogue_choice", "", {"choice": 1}, _state).is_empty())
 
 
 func test_전투_밖_공격은_남긴다() -> void:
@@ -85,21 +86,13 @@ func test_쪽_넘김은_남기지_않는다() -> void:
 
 
 func test_모르는_대상은_남기지_않는다() -> void:
-	assert_true(_log.on_sent(1, "talk", "nobody", {}, _state).is_empty())
+	assert_true(_log.on_sent(1, "open", "nobody", {}, _state).is_empty())
 
 
-func test_대화_선택지는_화면의_문구로_남긴다() -> void:
+func test_대화_끝내기는_화자_이름으로_남긴다() -> void:
 	_state.dialogue = {
 		"speaker": {"name": {"en": "Brother Marcus", "ko": "마르쿠스 수도사"}},
-		"choices": [
-			{"index": 1, "text": {"en": "Who are you?", "ko": "누구십니까?"}},
-			{"index": 2, "text": {"key": "ui.direction.north", "params": {}}},
-		],
 	}
-	assert_eq(_text(_log.on_sent(1, "dialogue_choice", "", {"choice": 1}, _state)),
-		"\"누구십니까?\" 을(를) 고릅니다.")
-	assert_eq(_text(_log.on_sent(2, "dialogue_choice", "", {"choice": 2}, _state)),
-		"\"북\" 을(를) 고릅니다.")
 	assert_eq(_text(_log.on_sent(3, "dialogue_end", "", {}, _state)),
 		"\"마르쿠스 수도사\" 와(과)의 대화를 마칩니다.")
 
@@ -133,7 +126,7 @@ func test_거절된_이동은_도착_줄을_남기지_않는다() -> void:
 
 
 func test_행동_줄을_남긴_요청이_거절되면_사유를_잇는다() -> void:
-	_log.on_sent(3, "talk", MONK_ID, {}, _state)
+	_log.on_sent(3, "open", CHEST_ID, {}, _state)
 	var reason := _log.on_rejected(3, {"reason_code": "WRONG_STATE",
 		"message": {"key": "rest.reject.in_combat", "params": {}}})
 	assert_eq(reason.get("key"), "rest.reject.in_combat")
@@ -147,9 +140,10 @@ func test_행동_줄이_없는_요청의_거절은_잇지_않는다() -> void:
 
 
 func test_locale_을_바꾸면_다시_번역된다() -> void:
-	var line := _log.on_sent(1, "talk", MONK_ID, {}, _state)
+	var line := _log.on_sent(1, "open", CHEST_ID, {}, _state)
 	_translator.set_locale("en")
-	assert_eq(_text(line), "You talk to \"Brother Marcus\".")
+	assert_eq(_text(line), "You open \"%s\"." % _translator.pick(
+		Protocol.as_dict(_state.entities[CHEST_ID]).get("name")))
 	_log.on_sent(2, "move", "", {"direction": "east"}, _state)
 	assert_eq(_text(_log.on_room_changed({"x": 1, "y": 1, "room_type": "forest"})),
 		"You head east → %s (1, 1)" % _translator.t("ui.terrain.forest"))
@@ -157,7 +151,7 @@ func test_locale_을_바꾸면_다시_번역된다() -> void:
 
 func test_행동_줄_키가_모두_ko_en_에_있다() -> void:
 	var keys: Array[String] = [
-		"enter", "talk", "dialogue_choice", "dialogue_end", "attack",
+		"enter", "dialogue_end", "attack",
 		"end_turn", "open", "read"]
 	for direction: String in ["north", "south", "east", "west"]:
 		keys.append("move." + direction)

@@ -23,6 +23,7 @@ const BUTTON_SCENE := preload("res://scenes/main/entity_button.tscn")
 
 var _translator: TranslatorService = null
 var _title_key := ""
+var _count := 0
 
 
 func bind(title_key: String, translator: TranslatorService) -> void:
@@ -40,9 +41,11 @@ func apply_texts() -> void:
 
 
 ## 버튼을 전부 다시 만든다. 부분 갱신은 Task 5.6 이 다룬다.
+## 목록 패널의 인라인 팝오버처럼 빌려 둔 노드는 지우지 않는다.
 func set_entities(entities: Array) -> void:
 	for child: Node in _buttons.get_children():
-		child.queue_free()
+		if child is EntityButton:
+			child.queue_free()
 
 	for value: Variant in entities:
 		var entity: Dictionary = Protocol.as_dict(value)
@@ -51,7 +54,13 @@ func set_entities(entities: Array) -> void:
 		button.setup(entity, _translator)
 		button.selected.connect(_on_button_selected)
 
+	_count = entities.size()
 	visible = not entities.is_empty()
+
+
+## 지금 목록의 엔티티 수.
+func entity_count() -> int:
+	return _count
 
 
 ## 선택된 하나만 눌린 모습으로 둔다.
@@ -60,6 +69,19 @@ func set_selected(entity_id: String) -> void:
 		if child is EntityButton:
 			var button := child as EntityButton
 			button.set_selected(button.entity_id == entity_id)
+
+
+## 그 엔티티 행 바로 아래에 node 를 둔다(목록 패널의 인라인 팝오버). 행이 없으면 거짓.
+func host(node: Control, entity_id: String) -> bool:
+	for child: Node in _buttons.get_children():
+		if child is EntityButton and not child.is_queued_for_deletion() 				and (child as EntityButton).entity_id == entity_id:
+			if node.get_parent() != _buttons:
+				node.reparent(_buttons, false)
+			# 끝으로 보낸 뒤 행 다음 자리로 옮긴다. 앞에 있던 노드를 옮길 때 순번이 밀리지 않게 한다
+			_buttons.move_child(node, -1)
+			_buttons.move_child(node, child.get_index() + 1)
+			return true
+	return false
 
 
 func _on_button_selected(entity_id: String) -> void:

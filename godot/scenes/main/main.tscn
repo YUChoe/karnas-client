@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/main/entity_zone.tscn" id="2_zone"]
@@ -9,184 +9,256 @@
 [ext_resource type="PackedScene" path="res://scenes/main/action_popover.tscn" id="8_popover"]
 [ext_resource type="Script" path="res://scenes/main/room_wipe.gd" id="9_wipe"]
 [ext_resource type="Script" path="res://scenes/room/room_view.gd" id="10_room"]
+[ext_resource type="Script" path="res://scenes/main/main_area.gd" id="11_area"]
+[ext_resource type="PackedScene" path="res://scenes/main/list_panel.tscn" id="12_panel"]
+[ext_resource type="Script" path="res://scenes/main/exits_pad.gd" id="13_exits"]
+[ext_resource type="PackedScene" path="res://scenes/dialogue/dialogue_modal.tscn" id="14_modal"]
 
 [node name="Main" type="VBoxContainer"]
-offset_right = 900.0
-offset_bottom = 560.0
-theme_override_constants/separation = 8
+offset_right = 1232.0
+offset_bottom = 672.0
+theme_override_constants/separation = 6
 size_flags_vertical = 3
 script = ExtResource("1_main")
 
-[node name="Header" type="HBoxContainer" parent="."]
+[node name="Hud" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="HeaderSpacer" type="Control" parent="Header"]
+[node name="HudSpacer" type="Control" parent="Hud"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="StatusButton" type="Button" parent="Header"]
+[node name="RestButton" type="Button" parent="Hud"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Rest"
+
+[node name="StatusButton" type="Button" parent="Hud"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Character"
 
-[node name="InventoryButton" type="Button" parent="Header"]
+[node name="InventoryButton" type="Button" parent="Hud"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Inventory"
 
-[node name="SettingsButton" type="Button" parent="Header"]
+[node name="SettingsButton" type="Button" parent="Hud"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Settings"
 
-[node name="HeaderSeparator" type="HSeparator" parent="."]
+[node name="HudSeparator" type="HSeparator" parent="."]
 layout_mode = 2
 
-[node name="Body" type="HBoxContainer" parent="."]
+[node name="MainArea" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
+script = ExtResource("11_area")
+
+[node name="ListModeView" type="HBoxContainer" parent="MainArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 16
 
-[node name="Left" type="HBoxContainer" parent="Body"]
+[node name="Left" type="HBoxContainer" parent="MainArea/ListModeView"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="Buttons" type="VBoxContainer" parent="Body/Left"]
+[node name="Buttons" type="VBoxContainer" parent="MainArea/ListModeView/Left"]
 custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 8
 
-[node name="CreaturePane" type="ScrollContainer" parent="Body/Left/Buttons"]
+[node name="CreaturePane" type="ScrollContainer" parent="MainArea/ListModeView/Left/Buttons"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="CreatureZone" parent="Body/Left/Buttons/CreaturePane" instance=ExtResource("2_zone")]
+[node name="CreatureZone" parent="MainArea/ListModeView/Left/Buttons/CreaturePane" instance=ExtResource("2_zone")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="GroupSeparator" type="HSeparator" parent="Body/Left/Buttons"]
+[node name="GroupSeparator" type="HSeparator" parent="MainArea/ListModeView/Left/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ObjectPane" type="ScrollContainer" parent="Body/Left/Buttons"]
+[node name="ObjectPane" type="ScrollContainer" parent="MainArea/ListModeView/Left/Buttons"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="ObjectsZone" parent="Body/Left/Buttons/ObjectPane" instance=ExtResource("2_zone")]
+[node name="ObjectsZone" parent="MainArea/ListModeView/Left/Buttons/ObjectPane" instance=ExtResource("2_zone")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Centre" type="VBoxContainer" parent="Body/Left"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 6
-
-[node name="RoomView" type="Control" parent="Body/Left/Centre"]
-unique_name_in_owner = true
-visible = false
-clip_contents = true
-layout_mode = 2
-size_flags_vertical = 3
-size_flags_stretch_ratio = 3.0
-script = ExtResource("10_room")
-
-[node name="DescriptionPane" type="ScrollContainer" parent="Body/Left/Centre"]
+[node name="DescriptionPane" type="ScrollContainer" parent="MainArea/ListModeView/Left"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="DescriptionBox" type="VBoxContainer" parent="Body/Left/Centre/DescriptionPane"]
+[node name="DescriptionBox" type="VBoxContainer" parent="MainArea/ListModeView/Left/DescriptionPane"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="DescriptionLabel" type="Label" parent="Body/Left/Centre/DescriptionPane/DescriptionBox"]
+[node name="DescriptionLabel" type="Label" parent="MainArea/ListModeView/Left/DescriptionPane/DescriptionBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 autowrap_mode = 3
 
-[node name="ActionPopover" parent="Body/Left/Centre/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
+[node name="ActionPopover" parent="MainArea/ListModeView/Left/DescriptionPane/DescriptionBox" instance=ExtResource("8_popover")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="BodySeparator" type="VSeparator" parent="Body"]
+[node name="BodySeparator" type="VSeparator" parent="MainArea/ListModeView"]
 layout_mode = 2
 
-[node name="Right" type="VBoxContainer" parent="Body"]
+[node name="ListRight" type="VBoxContainer" parent="MainArea/ListModeView"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 0)
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Minimap" parent="Body/Right" instance=ExtResource("3_minimap")]
+[node name="Minimap" parent="MainArea/ListModeView/ListRight" instance=ExtResource("3_minimap")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ExitsTitle" type="Label" parent="Body/Right"]
+[node name="ExitsPad" type="VBoxContainer" parent="MainArea/ListModeView/ListRight"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("13_exits")
+
+[node name="ExitsTitle" type="Label" parent="MainArea/ListModeView/ListRight/ExitsPad"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Exits"
 
-[node name="ExitsGrid" type="GridContainer" parent="Body/Right"]
+[node name="ExitsGrid" type="GridContainer" parent="MainArea/ListModeView/ListRight/ExitsPad"]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 3
 
-[node name="PadTopLeft" type="Control" parent="Body/Right/ExitsGrid"]
+[node name="PadTopLeft" type="Control" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 layout_mode = 2
 
-[node name="NorthButton" type="Button" parent="Body/Right/ExitsGrid"]
+[node name="NorthButton" type="Button" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "North"
 
-[node name="PadTopRight" type="Control" parent="Body/Right/ExitsGrid"]
+[node name="PadTopRight" type="Control" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 layout_mode = 2
 
-[node name="WestButton" type="Button" parent="Body/Right/ExitsGrid"]
+[node name="WestButton" type="Button" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "West"
 
-[node name="EnterButton" type="Button" parent="Body/Right/ExitsGrid"]
+[node name="EnterButton" type="Button" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Enter"
 
-[node name="EastButton" type="Button" parent="Body/Right/ExitsGrid"]
+[node name="EastButton" type="Button" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "East"
 
-[node name="PadBottomLeft" type="Control" parent="Body/Right/ExitsGrid"]
+[node name="PadBottomLeft" type="Control" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 layout_mode = 2
 
-[node name="SouthButton" type="Button" parent="Body/Right/ExitsGrid"]
+[node name="SouthButton" type="Button" parent="MainArea/ListModeView/ListRight/ExitsPad/ExitsGrid"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "South"
 
-[node name="RestButton" type="Button" parent="Body/Right/ExitsGrid"]
+[node name="RoomView" type="Control" parent="MainArea"]
 unique_name_in_owner = true
-layout_mode = 2
-text = "Rest"
+visible = false
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_room")
+
+[node name="MapCorner" type="PanelContainer" parent="MainArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -232.0
+offset_top = 4.0
+offset_right = -4.0
+grow_horizontal = 0
+
+[node name="ListPanel" parent="MainArea" instance=ExtResource("12_panel")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 300.0
+grow_vertical = 2
+
+[node name="ListHandle" type="Button" parent="MainArea"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(48, 96)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -48.0
+offset_right = 48.0
+offset_bottom = 48.0
+grow_vertical = 2
+text = "List"
+
+[node name="PopoverLayer" type="Control" parent="MainArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DialogueModal" parent="MainArea" instance=ExtResource("14_modal")]
+unique_name_in_owner = true
+layout_mode = 1
 
 [node name="LogSeparator" type="HSeparator" parent="."]
 layout_mode = 2
