@@ -71,6 +71,9 @@ const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb"]
 ## 거절 안내를 대화 모달이 직접 하는 verb. 모달 기록에 남고 끝나면 로그 "대화" 탭으로 간다.
 const DIALOGUE_MODAL_VERBS: Array[String] = ["dialogue_choice"]
 
+## 거절 안내를 상점 화면이 직접 하는 verb. 구매·장착 결과와 같은 상점 안내 줄에 남는다.
+const SHOP_SCREEN_VERBS: Array[String] = ["skin_buy", "skin_equip"]
+
 ## 게임 행동의 거절·안내를 남길 곳(이슈 #45, item 79).
 enum Sink {
 	## 탐험 화면 로그 "전체"
@@ -121,6 +124,16 @@ static func handled_by_status(verb: String, status_visible: bool) -> bool:
 ## 대화 모달이 그 거절을 안내하는가. 선택은 모달에서만 보낸다.
 static func handled_by_dialogue(verb: String) -> bool:
 	return DIALOGUE_MODAL_VERBS.has(verb)
+
+
+## 상점 화면이 그 거절을 안내하는가. 상점이 떠 있을 때만 맡긴다.
+static func handled_by_shop(verb: String, shop_visible: bool) -> bool:
+	return shop_visible and SHOP_SCREEN_VERBS.has(verb)
+
+
+## 그 거절을 떠 있는 화면(대화 모달, 상점)이 직접 안내하는가. 그러면 공통 경로는 남기지 않는다.
+static func handled_by_screen(verb: String, shop_visible: bool) -> bool:
+	return handled_by_dialogue(verb) or handled_by_shop(verb, shop_visible)
 
 
 ## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가
