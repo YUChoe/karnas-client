@@ -21,17 +21,25 @@ var _screen: LoginScreen = null
 var _config: ClientConfig = null
 ## 서버가 알린 선택 기능을 읽는다. 없으면 `login.features` 를 보내지 않는다
 var _state: GameStateStore = null
+## 알림 줄에 문구를 남긴다(`key`, `params`). 조립 지점이 넘긴다
+var _notify: Callable = Callable()
+## 연결이 끊긴 뒤 알림 줄에 남길 키(`account.suspended`). 없으면 빈 문자열
+var _session_end_key := ""
 
 
 func bind(
 	sender: ActionSender, screen: LoginScreen, config: ClientConfig,
-	state: GameStateStore = null
+	state: GameStateStore = null, notify: Callable = Callable()
 ) -> void:
 	_sender = sender
 	_screen = screen
 	_config = config
 	_state = state
+	_notify = notify
 	_screen.submitted.connect(submit)
+	if _state != null:
+		_state.event_received.connect(_on_event)
+		_state.connection_changed.connect(_on_connection_changed)
 
 
 ## 저장된 자격을 폼에 채운다. 자동 로그인 여부는 설정이 정한다.
@@ -86,7 +94,8 @@ func on_result(payload: Dictionary) -> void:
 		_config.save()
 		var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
 		print("로그인 거절: %s" % code)
-		_screen.show_rejection(code)
+		var message := Protocol.as_dict(payload.get("message"))
+		_screen.show_rejection(code, Protocol.as_dict(message.get("params")))
 		return
 
 	# 계약이 room_info, player_state, inventory 를 이어서 보낸다. 셋을 모두 받을
@@ -106,6 +115,24 @@ static func login_fields(
 	if not features.is_empty():
 		fields["features"] = features
 	return fields
+
+
+## 연결이 끊기면 접속 중 정지로 끊긴 것인지 보고 같은 문구를 알림 줄에 남긴다.
+## 조립 지점이 상태를 저장소에 먼저 넣고 로그인 화면을 띄우므로 알림이 그 위에 남는다.
+func _on_connection_changed() -> void:
+	if _state.connection_state != Connection.State.DISCONNECTED:
+		return
+	if _session_end_key.is_empty() or not _notify.is_valid():
+		return
+	_notify.call(_session_end_key, {})
+	_session_end_key = ""
+
+
+func _on_event(entry: Dictionary) -> void:
+	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))
+	if key == LoginScreen.SUSPENDED_KEY:
+		print("계정 정지: 서버가 연결을 끊습니다")
+		_session_end_key = key
 
 
 ## 응답이 오지 않았다. 화면에 안내를 남긴다.

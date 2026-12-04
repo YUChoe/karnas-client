@@ -17,3 +17,16 @@ quest.requires_status
 
 # 평판 Lua API 호출 이름이다. 오류 로그에 쓰고 클라이언트로 보내지 않는다
 reputation.adjust
+
+# 웹 관리 화면의 감사 작업 이름이다. 감사 기록에 남기고 게임 클라이언트로 보내지 않는다
+account.create
+account.delete
+account.display_name
+account.kick
+account.mfa_reset
+account.temp_password
+account.test_mark
+account.test_unmark
+admin.access
+admin.set
+admin.unset

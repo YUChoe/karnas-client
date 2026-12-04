@@ -7,7 +7,8 @@ extends VBoxContainer
 ## 회원가입 화면이 맡는다. 여기서는 그 화면을 여는 신호만 낸다.
 ##
 ## 거절 사유 문구는 화면이 자체 보유한다. 서버가 `message.key` 를 함께 보내지만
-## 실패 사유가 셋뿐이고 화면 맥락에 맞는 안내가 필요하다. 어드민 패널도 같은
+## 실패 사유가 셋뿐이고 화면 맥락에 맞는 안내가 필요하다. 계정 정지만 서버 키
+## `account.suspended` 와 정지 끝 시각을 쓴다. 어드민 패널도 같은
 ## 방식이다(Task 11.1).
 ##
 ## 안내 문구는 키와 params 로 들고 있는다. locale 이 바뀌면 같은 안내를 다른
@@ -24,6 +25,10 @@ const REJECTION_PREFIX := "ui.login.rejected."
 const KNOWN_REASONS: Array[String] = [
 	"INVALID_CREDENTIALS", "ALREADY_LOGGED_IN", "ACCOUNT_LOCKED",
 ]
+## 관리자가 정지한 계정. 서버 문구(`account.suspended`)와 정지 끝 시각을 보인다
+const ACCOUNT_SUSPENDED := "ACCOUNT_SUSPENDED"
+const SUSPENDED_KEY := "account.suspended"
+const SUSPENDED_UNTIL_KEY := "account.suspended_until"
 
 @onready var _title: Label = %TitleLabel
 @onready var _username_label: Label = %UsernameLabel
@@ -107,13 +112,27 @@ func set_busy(busy: bool) -> void:
 		_set_message("ui.login.signing_in")
 
 
-func show_rejection(reason_code: String) -> void:
+func show_rejection(reason_code: String, params: Dictionary = {}) -> void:
 	set_busy(false)
 	_password.text = ""
-	if KNOWN_REASONS.has(reason_code):
+	if reason_code == ACCOUNT_SUSPENDED:
+		var message := LoginScreen.suspended_message(params.get("until"))
+		_set_message(Protocol.as_string(message.get("key")), Protocol.as_dict(message.get("params")))
+	elif KNOWN_REASONS.has(reason_code):
 		_set_message(REJECTION_PREFIX + reason_code)
 	else:
 		_set_message(REJECTION_PREFIX + "unknown", {"reason_code": reason_code})
+
+
+## 정지 안내 메시지. `until` 은 UTC `YYYY-MM-DDTHH:MM:SSZ`, 무기한이면 null 이다.
+static func suspended_message(until: Variant) -> Dictionary:
+	var text := Protocol.as_string(until)
+	if text.is_empty():
+		return {"key": SUSPENDED_KEY, "params": {}}
+	# 초는 버리고 UTC 임을 밝힌다: 2026-12-11T00:00:00Z → 2026-12-11 00:00 UTC
+	if text.length() >= 16 and text.ends_with("Z"):
+		text = "%s %s UTC" % [text.substr(0, 10), text.substr(11, 5)]
+	return {"key": SUSPENDED_UNTIL_KEY, "params": {"until": text}}
 
 
 func show_message(key: String, params: Dictionary = {}) -> void:
