@@ -61,6 +61,8 @@ static func draw_floor(
 	if night:
 		base = base.darkened(0.35)
 	var line := base.darkened(0.3)
+	# 등록표에 있는 바닥은 그림 타일을 깔고, 출구 칸만 위에 옅게 덧칠한다
+	var tiles := RoomArt.draw_floor_tiles(canvas, layout, night)
 
 	for cy: int in range(IsoGrid.SIZE):
 		for cx: int in range(IsoGrid.SIZE):
@@ -73,10 +75,15 @@ static func draw_floor(
 				colour = base.lightened(EXIT_TINT)
 			elif layout.blocked.has(cell):
 				colour = base.darkened(0.45)
-			canvas.draw_colored_polygon(shape, colour)
-			canvas.draw_polyline(_closed(shape), line, 1.0)
+			if not tiles:
+				canvas.draw_colored_polygon(shape, colour)
+				canvas.draw_polyline(_closed(shape), line, 1.0)
+			elif is_exit:
+				canvas.draw_colored_polygon(shape, Color(1, 1, 1, EXIT_TINT))
 			if not is_exit and layout.is_passage(cell):
 				_draw_passage(canvas, cell)
+
+	RoomArt.draw_floor_props(canvas, layout, night)
 
 	if IsoGrid.in_bounds(hover):
 		canvas.draw_polyline(_closed(IsoGrid.diamond(hover)), HOVER, 2.0)
@@ -87,6 +94,15 @@ static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 	if not layout.has_walls():
 		return
 	var up := Vector2(0, -WALL_HEIGHT)
+	# 세트가 모서리 칸을 코드 벽으로 남기면 조각보다 먼저(뒤에) 그린다
+	if WallSets.code_corner(layout):
+		var shape := IsoGrid.diamond(WallSets.CORNER)
+		_draw_wall(canvas, shape[3], shape[0], up, WALL_SIDE)
+		_draw_wall(canvas, shape[0], shape[1], up, WALL_FACE)
+	var drawn := RoomArt.draw_back_walls(canvas, layout)
+	RoomArt.draw_wall_props(canvas, layout, drawn)
+	if drawn:
+		return
 	for i: int in range(IsoGrid.SIZE):
 		# 서쪽 변: 왼쪽 → 위 꼭짓점
 		var west := Vector2i(0, i)
@@ -102,7 +118,7 @@ static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 
 ## 앞쪽 낮은 벽. 남쪽 변(cy=0)과 동쪽 변(cx=8) 바깥 모서리. 엔티티 앞에 그린다.
 static func draw_front_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
-	if not layout.has_front_walls():
+	if not layout.has_front_walls() or RoomArt.draw_front_walls(canvas, layout):
 		return
 	var up := Vector2(0, -FRONT_HEIGHT)
 	for i: int in range(IsoGrid.SIZE):
@@ -116,10 +132,15 @@ static func draw_front_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 			_draw_wall(canvas, shape[2], shape[1], up, WALL_SIDE)
 
 
-## 장식물. 횃불만 모양이 있고 나머지는 막는 상자 또는 작은 표식이다.
+## 장식물. 등록표(`KenneyArt`)에 그림이 있으면 그것을, 아니면 횃불만 모양이 있고
+## 나머지는 막는 상자 또는 작은 표식이다.
 static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 	var cell: Vector2i = prop.get("cell")
 	var foot := IsoGrid.cell_to_local(cell)
+	var texture := RoomArt.object_texture(prop)
+	if texture != null:
+		KenneyArt.draw(canvas, texture, foot)
+		return
 	if Protocol.as_string(prop.get("sprite")) == "prop/torch":
 		canvas.draw_rect(Rect2(foot + Vector2(-2, -34), Vector2(4, 34)), Color("5d4037"))
 		canvas.draw_circle(foot + Vector2(0, -38), 12.0, Color(1.0, 0.7, 0.3, 0.25))

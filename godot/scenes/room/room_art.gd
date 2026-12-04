@@ -1,0 +1,133 @@
+class_name RoomArt
+extends RefCounted
+
+## 아이소 방의 Kenney 그림 그리기(바닥 타일·깔개·벽 조각·사물). 등록표는 `KenneyArt`,
+## 벽 조각 계산은 `WallSets` 다. 그릴 수 없으면 false(또는 null 그림)를 돌려주고
+## `RoomPainter` 가 지금의 코드 그리기로 떨어진다. 좌표는 `IsoGrid` 로컬이다.
+
+## 밤에 바닥을 어둡게 하는 정도. 코드 바닥의 `darkened(0.35)` 와 같다
+const NIGHT := Color(0.65, 0.65, 0.65)
+
+static var _cell_order: Array[Vector2i] = []
+
+
+## 바닥 타일을 칸마다 깐다. 이 `floor` 값이 등록표에 없거나 그림이 없으면 false.
+static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool) -> bool:
+	var texture := KenneyArt.texture_of(KenneyArt.floor_ref(layout.floor_key))
+	if texture == null:
+		return false
+	var tint := NIGHT if night else Color.WHITE
+	for cell: Vector2i in _cells_back_to_front():
+		KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(cell), tint)
+	return true
+
+
+## `floor` 층 사물(깔개·흙 자국). 깊이 정렬 밖이고 바닥 바로 위에 그린다.
+static func draw_floor_props(canvas: CanvasItem, layout: RoomLayout, night: bool) -> void:
+	var tint := NIGHT if night else Color.WHITE
+	var props: Array[Dictionary] = []
+	for prop: Dictionary in layout.props:
+		if layer_of(prop) == KenneyArt.LAYER_FLOOR:
+			props.append(prop)
+	props.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return IsoGrid.depth(a.get("cell")) < IsoGrid.depth(b.get("cell")))
+	for prop: Dictionary in props:
+		var entry := KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite")))
+		var texture := KenneyArt.texture_of(
+			Protocol.as_string(entry.get("ref")), Protocol.as_string(entry.get("dir")))
+		if texture != null:
+			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")), tint)
+
+
+## 깊이 정렬에 들어가는 사물 그림. 등록표에 없거나 그림이 없으면 null.
+static func object_texture(prop: Dictionary) -> Texture2D:
+	var entry := KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite")))
+	if entry.is_empty() or Protocol.as_string(entry.get("layer")) != KenneyArt.LAYER_OBJECT:
+		return null
+	return KenneyArt.texture_of(
+		Protocol.as_string(entry.get("ref")), Protocol.as_string(entry.get("dir")))
+
+
+## 깊이 정렬에 넣을 사물. 바닥·벽 층 그림은 따로 그리므로 뺀다.
+static func sorted_props(layout: RoomLayout) -> Array[Dictionary]:
+	var props: Array[Dictionary] = []
+	for prop: Dictionary in layout.props:
+		if not is_separate_layer(prop):
+			props.append(prop)
+	return props
+
+
+## 사물이 깊이 정렬 밖(floor·wall 층)에서 따로 그려지는가. 그림이 없으면 거짓이다.
+static func is_separate_layer(prop: Dictionary) -> bool:
+	var entry := KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite")))
+	var layer := Protocol.as_string(entry.get("layer"))
+	if layer != KenneyArt.LAYER_FLOOR and layer != KenneyArt.LAYER_WALL:
+		return false
+	return KenneyArt.texture_of(
+		Protocol.as_string(entry.get("ref")), Protocol.as_string(entry.get("dir"))) != null
+
+
+## `floor` 층 사물에 `blocks: true` 가 오면 경고만 남긴다(깔개 위는 막지 않는다).
+static func warn_floor_blocks(layout: RoomLayout) -> void:
+	for prop: Dictionary in layout.props:
+		if layer_of(prop) == KenneyArt.LAYER_FLOOR and Protocol.as_bool(prop.get("blocks")):
+			push_warning("floor 층 사물에 blocks 가 켜져 있습니다: %s" % prop.get("id"))
+
+
+static func layer_of(prop: Dictionary) -> String:
+	var entry := KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite")))
+	return Protocol.as_string(entry.get("layer"))
+
+
+## 북·서 벽 조각. 세트가 없거나 그림을 못 읽으면 false.
+static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> bool:
+	var pieces: Variant = WallSets.back_pieces(layout)
+	return pieces != null and _draw_pieces(canvas, pieces)
+
+
+## 남·동 앞벽 조각. 세트에 앞벽이 없거나 그림을 못 읽으면 false.
+static func draw_front_walls(canvas: CanvasItem, layout: RoomLayout) -> bool:
+	var pieces: Variant = WallSets.front_pieces(layout)
+	return pieces != null and _draw_pieces(canvas, pieces)
+
+
+## 벽 줄 조각을 대신하지 못한 벽 층 사물. 조각을 그린 뒤에 얹는다.
+static func draw_wall_props(canvas: CanvasItem, layout: RoomLayout, set_drawn: bool) -> void:
+	for prop: Dictionary in WallSets.extra_wall_props(layout, set_drawn):
+		var texture := KenneyArt.texture_of(
+			Protocol.as_string(prop.get("ref")), Protocol.as_string(prop.get("dir")))
+		if texture != null:
+			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")))
+
+
+## 조각을 뒤에서 앞으로 그린다. 조각의 그림이 하나도 없으면 false.
+static func _draw_pieces(canvas: CanvasItem, pieces: Array) -> bool:
+	var items: Array[Dictionary] = []
+	for value: Variant in pieces:
+		var piece := Protocol.as_dict(value)
+		var texture := KenneyArt.texture_of(
+			Protocol.as_string(piece.get("ref")), Protocol.as_string(piece.get("dir")))
+		if texture != null:
+			items.append({"cell": piece.get("cell"), "texture": texture, "order": items.size()})
+	if items.is_empty():
+		return false
+	# 같은 칸이면 나온 순서대로(모서리 기둥이 벽 위에 온다)
+	items.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var depth_a := IsoGrid.depth(a.get("cell"))
+		var depth_b := IsoGrid.depth(b.get("cell"))
+		return depth_a < depth_b or (depth_a == depth_b
+			and Protocol.as_int(a.get("order")) < Protocol.as_int(b.get("order"))))
+	for item: Dictionary in items:
+		KenneyArt.draw(canvas, item.get("texture"), IsoGrid.cell_to_local(item.get("cell")))
+	return true
+
+
+## 칸을 뒤(화면 위)에서 앞으로.
+static func _cells_back_to_front() -> Array[Vector2i]:
+	if _cell_order.is_empty():
+		for cy: int in range(IsoGrid.SIZE):
+			for cx: int in range(IsoGrid.SIZE):
+				_cell_order.append(Vector2i(cx, cy))
+		_cell_order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			return IsoGrid.depth(a) < IsoGrid.depth(b))
+	return _cell_order

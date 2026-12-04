@@ -1,0 +1,146 @@
+class_name KenneyArt
+extends RefCounted
+
+## Kenney 아이소 미니어처 팩(서재·농장, CC0)의 그림 등록표.
+##
+## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
+## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
+## 그림 참조는 `팩/파일이름` 이다(`tools/kenney-resize.py` 가 이 파일과 `WallSets`
+## 에서 참조를 읽어 줄인 그림을 `assets/kenney/<팩>/<이름>_<N|E|S|W>.png` 에 만든다).
+##
+## 서버 계약은 위키 isometric-room-space design 10.1 이다. sprite 키는 `prop/<키>` 이며
+## 끝에 `_n|_e|_s|_w` 가 붙으면 방향이다. 앞면이 보는 쪽이고 없으면 `s` 다.
+## `carpet_end` 처럼 한 글자 조각으로 끝나지 않는 이름은 방향이 없다.
+
+const ROOT := "res://assets/kenney/"
+## 원본 256x512 를 192x384 로 줄인 그림을 96x192 로 그린다(배율 1.0 에서 2배 여유)
+const DRAW_SIZE := Vector2(96, 192)
+## 칸 중심에 놓이는 그림 안의 점. 원본 (128, 448) 이며 캡처로 확인했다
+const ANCHOR := Vector2(48, 168)
+
+const LAYER_FLOOR := "floor"
+const LAYER_OBJECT := "object"
+const LAYER_WALL := "wall"
+const DEFAULT_DIR := "s"
+## 우리 방향 → Kenney 파일 방향. 캡처로 확인한 대응이다
+const FILE_DIR := {"n": "N", "e": "E", "s": "S", "w": "W"}
+
+## 사물 키 → {ref, layer}. layer 기본값은 object.
+## floor: 깔개·흙 자국(깊이 정렬 밖, 바닥 바로 위). wall: 벽 줄 칸의 벽 조각 변주.
+const PROPS := {
+	# 지금 키에 그림만 붙인다
+	"prop/shelf": {"ref": "library/bookcaseHalfBooks"},
+	"prop/display_case": {"ref": "library/displayCase"},
+	"prop/table": {"ref": "library/longTable"},
+	"prop/candles": {"ref": "library/candleStandDouble"},
+	"prop/broken_furniture": {"ref": "library/bookcaseFallen"},
+	"prop/hay": {"ref": "farm/hayBalesStacked"},
+	"prop/crates": {"ref": "farm/sacksCrate"},
+	"prop/bundles": {"ref": "farm/sack"},
+	"prop/crop_row": {"ref": "farm/corn"},
+	"prop/dug_soil": {"ref": "farm/dirtFarmland", "layer": "floor"},
+	"prop/horse_stall": {"ref": "farm/fenceHigh"},
+	# 새 키
+	"prop/bookcase": {"ref": "library/bookcaseBooks"},
+	"prop/bookcase_wide": {"ref": "library/bookcaseWideBooks"},
+	"prop/bookcase_empty": {"ref": "library/bookcaseEmpty"},
+	"prop/bookcase_fallen": {"ref": "library/bookcaseFallen"},
+	"prop/lectern": {"ref": "library/bookStand"},
+	"prop/candle_stand": {"ref": "library/candleStand"},
+	"prop/chair": {"ref": "library/libraryChair"},
+	"prop/table_chairs": {"ref": "library/longTableChairs"},
+	"prop/display_case_sword": {"ref": "library/displayCaseSword"},
+	"prop/carpet": {"ref": "library/floorCarpet", "layer": "floor"},
+	"prop/carpet_end": {"ref": "library/floorCarpetEnd", "layer": "floor"},
+	"prop/carpet_small": {"ref": "library/floorCarpetSmall", "layer": "floor"},
+	"prop/fence_low": {"ref": "farm/fenceLow"},
+	"prop/fence_low_broken": {"ref": "farm/fenceLowBroken"},
+	"prop/fence_high": {"ref": "farm/fenceHigh"},
+	"prop/fence_high_broken": {"ref": "farm/fenceHighBroken"},
+	"prop/corn_young": {"ref": "farm/cornYoung"},
+	"prop/hay_bales": {"ref": "farm/hayBales"},
+	"prop/sack": {"ref": "farm/sack"},
+	"prop/ladder": {"ref": "farm/ladderStand"},
+	"prop/chimney": {"ref": "farm/chimneyBase"},
+	"prop/plank_stage": {"ref": "farm/planksHigh"},
+	# 벽 줄 변주(판자 벽 방). 같은 칸의 벽 조각을 대신한다
+	"prop/wall_window": {"ref": "farm/woodWallWindow", "layer": "wall"},
+	"prop/wall_hole": {"ref": "farm/woodWallHole", "layer": "wall"},
+	"prop/wall_support": {"ref": "farm/woodWallSupport", "layer": "wall"},
+}
+
+## `floor` 값 → 바닥 타일. 없는 값(돌 바닥 등)은 코드로 그린다.
+const FLOORS := {
+	"farmland": {"ref": "farm/dirtFarmland"},
+	"stable": {"ref": "farm/dirt"},
+	"dirt": {"ref": "farm/dirt"},
+	"planks": {"ref": "farm/planks"},
+	"planks_old": {"ref": "farm/planksOld"},
+}
+
+static var _textures: Dictionary[String, Texture2D] = {}
+static var _key_dir_regex: RegEx = null
+
+
+## sprite 키 → {key, dir}. 끝이 `_[nesw]` 한 글자면 방향이다. 없으면 `s`.
+## 방향을 뗀 키가 등록표에 없으면 키 전체로 다시 찾는다(`prop/torch` 처럼).
+static func split_key(sprite: String) -> Dictionary:
+	if _key_dir_regex == null:
+		_key_dir_regex = RegEx.create_from_string("^(.+)_([nesw])$")
+	if PROPS.has(sprite):
+		return {"key": sprite, "dir": DEFAULT_DIR}
+	var found := _key_dir_regex.search(sprite)
+	if found != null:
+		return {"key": found.get_string(1), "dir": found.get_string(2)}
+	return {"key": sprite, "dir": DEFAULT_DIR}
+
+
+## 사물 sprite 키의 등록 정보 {ref, layer, dir}. 등록표에 없으면 빈 사전.
+static func prop_entry(sprite: String) -> Dictionary:
+	var parts := split_key(sprite)
+	var key: String = parts.get("key")
+	if not PROPS.has(key):
+		return {}
+	var entry: Dictionary = PROPS[key]
+	return {
+		"ref": Protocol.as_string(entry.get("ref")),
+		"layer": Protocol.as_string(entry.get("layer"), LAYER_OBJECT),
+		"dir": parts.get("dir"),
+	}
+
+
+## 바닥 값의 타일 참조. 없으면 빈 문자열.
+static func floor_ref(floor_key: String) -> String:
+	return Protocol.as_string(Protocol.as_dict(FLOORS.get(floor_key)).get("ref"))
+
+
+## 그림 파일 경로. 방향 파일이 없으면 `S`. 하나도 없으면 빈 문자열.
+static func path_of(ref: String, dir: String) -> String:
+	var parts := ref.split("/")
+	if parts.size() != 2:
+		return ""
+	for letter: String in [FILE_DIR.get(dir, "S"), "S"]:
+		var path := "%s%s/%s_%s.png" % [ROOT, parts[0], parts[1], letter]
+		if ResourceLoader.exists(path):
+			return path
+	return ""
+
+
+## 참조와 방향의 그림. 없으면 null(호출하는 쪽이 코드 그리기로 떨어진다).
+static func texture_of(ref: String, dir: String = DEFAULT_DIR) -> Texture2D:
+	var cache_key := ref + "|" + dir
+	if _textures.has(cache_key):
+		return _textures[cache_key]
+	var path := path_of(ref, dir)
+	var texture: Texture2D = null
+	if not path.is_empty():
+		texture = load(path) as Texture2D
+	_textures[cache_key] = texture
+	return texture
+
+
+## 칸 중심 `foot` 에 그림을 놓는다. modulate 로 밤을 어둡게 한다.
+static func draw(
+	canvas: CanvasItem, texture: Texture2D, foot: Vector2, modulate: Color = Color.WHITE
+) -> void:
+	canvas.draw_texture_rect(texture, Rect2(foot - ANCHOR, DRAW_SIZE), false, modulate)

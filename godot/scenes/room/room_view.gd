@@ -56,6 +56,7 @@ var keys_enabled := true
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # Kenney 그림은 줄여 그린다
 	resized.connect(_on_resized)
 	set_process(false)
 
@@ -113,6 +114,7 @@ func show_room() -> void:
 		_layout = RoomLayout.parse(_state.room.get("layout"))
 		_room_id = Protocol.as_string(_state.room.get("id"))
 		_night = _state.time_of_day == "night"
+		RoomArt.warn_floor_blocks(_layout)
 	visible = _layout != null
 	_hover_cell = Vector2i(-1, -1)
 	_hover_id = ""
@@ -352,7 +354,7 @@ func _self_actor() -> Dictionary:
 ## 장식물과 엔티티를 깊이 순서로 섞어 그린다.
 func _draw_sprites() -> void:
 	var items: Array[Dictionary] = []
-	for prop: Dictionary in _layout.props:
+	for prop: Dictionary in RoomArt.sorted_props(_layout):
 		items.append({"prop": prop, "cell": prop.get("cell"), "zone": "", "stack": 0})
 	for actor: Dictionary in _actors:
 		items.append(actor)
