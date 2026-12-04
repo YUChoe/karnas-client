@@ -365,6 +365,12 @@ func test_감정_표현_줄이_감싸이면_로그_본문이_그만큼_줄어든
 	bar.free()
 
 
+func test_로그_본문은_이름표와_같은_글자_크기다() -> void:
+	_enter_room(["room_cells"])
+	var log: EventLog = _main.get_node("%EventLog")
+	assert_eq(log.view_font_size(), RoomLabels.font_size_of(log))
+
+
 func test_출구에는_제목을_달지_않는다() -> void:
 	_enter_room(["room_cells"])
 	assert_true(_main.get_node_or_null("%ExitsTitle") == null)
