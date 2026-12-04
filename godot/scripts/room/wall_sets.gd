@@ -10,6 +10,7 @@ extends RefCounted
 ## 세트 필드(참조는 `KenneyArt` 와 같은 `팩/파일`):
 ## - back: 북·서 벽 칸에 줄 번호 순환으로 놓는 조각
 ## - corner: 모서리 (0, 8) 에 두 벽 조각 위로 겹쳐 놓는 기둥 조각
+## - corner_code: 참이면 모서리 칸의 두 벽을 조각 대신 코드 벽으로 그린다
 ## - door: 출구 칸 조각. gate: 마구간처럼 `GATE_FLOORS` 바닥에서 door 대신 쓴다. 둘 다
 ##   없으면 출구 칸을 비운다
 ## - front: 남·동 앞벽 칸에 순환으로 놓는 조각. 없으면 앞벽은 코드로 그린다
@@ -22,6 +23,8 @@ const DIR_SOUTH_LINE := "n"
 const DIR_EAST_LINE := "w"
 ## 모서리 조각 방향
 const DIR_CORNER := "s"
+## 북 벽 줄과 서 벽 줄이 만나는 칸
+const CORNER := Vector2i(0, 8)
 ## 문 대신 대문을 쓰는 바닥 값
 const GATE_FLOORS: Array[String] = ["stable", "dirt"]
 
@@ -47,12 +50,21 @@ const SETS := {
 	"sandstone_books": {
 		"back": ["library/wallBooks"],
 		"door": "library/wallDoorway",
+		# 책장은 모서리에 두지 않는다(owner). 책장 벽의 뒷면(_N·_W)은 칸의 남서·남동 변에 서서
+		# 북·서 변을 채우지 못한다. 모서리 칸은 코드 벽으로 그린다
+		"corner_code": true,
 	},
 }
 
 
 static func has_set(style: String) -> bool:
 	return SETS.has(style)
+
+
+## 모서리 칸 (0, 8) 의 양쪽 벽을 코드 벽으로 그리는 세트인가. 출구가 있는 칸은 제외한다.
+static func code_corner(layout: RoomLayout) -> bool:
+	var def := Protocol.as_dict(SETS.get(layout.wall_style))
+	return Protocol.as_bool(def.get("corner_code")) and layout.exit_at(CORNER).is_empty()
 
 
 ## 세트의 조각 참조 전부. 그림 만들기 도구와 테스트가 쓴다.
@@ -80,9 +92,12 @@ static func back_pieces(layout: RoomLayout) -> Variant:
 	for i: int in range(IsoGrid.SIZE):
 		var west := Vector2i(0, i)
 		var north := Vector2i(i, top)
-		pieces.append(_line_piece(layout, def, back, west, "w", DIR_WEST_LINE, i, overrides))
-		pieces.append(_line_piece(layout, def, back, north, "n", DIR_NORTH_LINE, i + 3,
-			overrides))
+		var skip := code_corner(layout)
+		if not (skip and west == CORNER):
+			pieces.append(_line_piece(layout, def, back, west, "w", DIR_WEST_LINE, i, overrides))
+		if not (skip and north == CORNER):
+			pieces.append(_line_piece(layout, def, back, north, "n", DIR_NORTH_LINE, i + 3,
+				overrides))
 	# 모서리 조각은 기둥이다. 두 벽 조각 위에 겹쳐 그린다
 	var corner := Vector2i(0, top)
 	if _has_corner(def, layout, corner):

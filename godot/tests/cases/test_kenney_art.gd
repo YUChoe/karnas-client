@@ -208,11 +208,26 @@ func test_fence_는_네_면_모두_울타리이고_출구만_비운다() -> void
 
 # 서재 벽
 
-func test_sandstone_books_는_모서리_조각이_없어_두_조각을_붙이고_앞벽은_코드다() -> void:
+func test_sandstone_books_모서리_칸은_책장_벽_조각이_없고_코드_벽이다() -> void:
 	var l := layout("sandstone_books", "archive", "low", {"west": [0, 4], "north": [6, 8]})
+	assert_true(WallSets.code_corner(l))
 	var pieces := _pieces(WallSets.back_pieces(l))
-	assert_eq(_find(pieces, Vector2i(0, TOP), "n").get("ref"), "library/wallBooks")
-	assert_eq(_find(pieces, Vector2i(0, TOP), "w").get("ref"), "library/wallBooks")
+	assert_eq(_find(pieces, Vector2i(0, TOP), "n"), {})
+	assert_eq(_find(pieces, Vector2i(0, TOP), "w"), {})
+	assert_eq(_find(pieces, Vector2i(1, TOP), "n").get("ref"), "library/wallBooks")
+	assert_eq(_find(pieces, Vector2i(0, TOP - 1), "w").get("ref"), "library/wallBooks")
+	assert_eq(pieces.size(), 16, "18 - 모서리 둘. 출구 칸은 문 조각이다")
 	assert_eq(_find(pieces, Vector2i(6, TOP), "n").get("ref"), "library/wallDoorway")
 	assert_eq(_find(pieces, Vector2i(0, 4), "w").get("ref"), "library/wallDoorway")
 	assert_eq(WallSets.front_pieces(l), null)
+
+
+func test_모서리를_코드로_남기는_세트는_sandstone_books_뿐이다() -> void:
+	assert_false(WallSets.code_corner(layout("wood")))
+	assert_false(WallSets.code_corner(layout("stone")))
+	assert_false(WallSets.code_corner(layout("fence")))
+	# 모서리 칸이 출구면 문 조각을 쓴다
+	var l := layout("sandstone_books", "archive", "low", {"north": [0, 8]})
+	assert_false(WallSets.code_corner(l))
+	assert_eq(_find(_pieces(WallSets.back_pieces(l)), Vector2i(0, TOP), "n").get("ref"),
+		"library/wallDoorway")

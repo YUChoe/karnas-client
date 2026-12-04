@@ -93,11 +93,16 @@ static func draw_floor(
 static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 	if not layout.has_walls():
 		return
+	var up := Vector2(0, -WALL_HEIGHT)
+	# 세트가 모서리 칸을 코드 벽으로 남기면 조각보다 먼저(뒤에) 그린다
+	if WallSets.code_corner(layout):
+		var shape := IsoGrid.diamond(WallSets.CORNER)
+		_draw_wall(canvas, shape[3], shape[0], up, WALL_SIDE)
+		_draw_wall(canvas, shape[0], shape[1], up, WALL_FACE)
 	var drawn := RoomArt.draw_back_walls(canvas, layout)
 	RoomArt.draw_wall_props(canvas, layout, drawn)
 	if drawn:
 		return
-	var up := Vector2(0, -WALL_HEIGHT)
 	for i: int in range(IsoGrid.SIZE):
 		# 서쪽 변: 왼쪽 → 위 꼭짓점
 		var west := Vector2i(0, i)
