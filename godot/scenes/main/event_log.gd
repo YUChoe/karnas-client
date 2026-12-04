@@ -52,6 +52,11 @@ var _filter := CHANNEL_ALL
 var _buttons: Dictionary = {}
 
 
+func _ready() -> void:
+	# 본문은 아이소 이름표와 같은 글자 크기다(owner 지시 2026-12-04)
+	_view.add_theme_font_size_override("normal_font_size", RoomLabels.font_size_of(_view))
+
+
 ## 채널을 하나로 고정하고 탭을 숨긴다. 전투 화면이 전투 기록만 보일 때 쓴다.
 func set_fixed_filter(channel: String) -> void:
 	_filter = channel
@@ -143,6 +148,10 @@ func yield_height_to(bar: SocialBar) -> void:
 
 func view_height() -> float:
 	return _view.custom_minimum_size.y
+
+
+func view_font_size() -> int:
+	return _view.get_theme_font_size("normal_font_size")
 
 
 ## 탭을 고른다. 사용자가 누른 것과 같다.

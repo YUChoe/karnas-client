@@ -10,10 +10,16 @@ const OUTLINE := Color(0, 0, 0, 0.8)
 const SELECTED := Color("fff176")
 
 
+## 이름표 글자 크기. 테마의 Label 크기보다 4 작고 11 아래로는 줄이지 않는다.
+## 로그 본문(`EventLog`)도 이 크기를 쓴다
+static func font_size_of(control: Control) -> int:
+	return maxi(11, control.get_theme_font_size("font_size", "Label") - 4)
+
+
 ## items: {text, anchor: Vector2(로컬, 머리 위), selected: bool}. 앞에서 뒤 순서다.
 static func draw(canvas: Control, items: Array[Dictionary], xform: Transform2D) -> void:
 	var font := canvas.get_theme_font("font", "Label")
-	var font_size := maxi(11, canvas.get_theme_font_size("font_size", "Label") - 4)
+	var font_size := RoomLabels.font_size_of(canvas)
 	var line := font.get_height(font_size)
 	var taken: Array[Rect2] = []
 	for item: Dictionary in items:
