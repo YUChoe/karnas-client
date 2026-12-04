@@ -23,10 +23,12 @@ item 86). 내보내기 프리셋의 exclude_filter 가 `scenes/admin/*`, `script
 from __future__ import annotations
 
 import argparse
+import hashlib
 import struct
 import sys
 from pathlib import Path
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent / "godot"
 MAGIC = b"GDPC"
 ADMIN_PREFIXES = ("scenes/admin/", "scripts/admin/")
 CLASS_CACHE = ".godot/global_script_class_cache.cfg"
@@ -96,8 +98,25 @@ def targets_of(path: Path) -> list[Path]:
     raise PackError(f"없는 경로입니다: {path}")
 
 
+def exported_markers() -> dict[str, str]:
+    """어드민 씬·리소스가 내보내기에서 바뀌어 놓이는 이름 조각 → 원래 경로.
+
+    `.tscn` 같은 텍스트 리소스는 `.godot/exported/<n>/export-<md5(res://경로)>-<이름>.scn`
+    으로 들어간다. 원래 경로가 목록에 남지 않으므로 md5 로 찾는다.
+    """
+    markers: dict[str, str] = {}
+    for prefix in ADMIN_PREFIXES:
+        for file in sorted((PROJECT_DIR / prefix).glob("**/*")):
+            if file.is_file() and file.suffix not in (".gd", ".uid"):
+                res = "res://" + file.relative_to(PROJECT_DIR).as_posix()
+                markers["export-" + hashlib.md5(res.encode()).hexdigest() + "-"] = res
+    return markers
+
+
 def admin_hits(entries: dict[str, bytes]) -> list[str]:
     hits = [p for p in entries if p.startswith(ADMIN_PREFIXES)]
+    for marker, res in exported_markers().items():
+        hits += [f"{p} ({res})" for p in entries if marker in p]
     cache = entries.get(CLASS_CACHE, b"")
     for prefix in ADMIN_PREFIXES:
         if ("res://" + prefix).encode() in cache:
