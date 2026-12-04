@@ -287,7 +287,7 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 		"is_me": Protocol.as_bool(entity.get("is_me")),
 		"stack": stack, "colour": Appearance.name_colour(entity), "tint": Appearance.tint(entity),
 		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
-		"sprite": sprite,
+		"sprite": sprite, "shape": EntitySprites.shape_of(entity),
 		"texture": EntitySprites.texture_of(sprite),
 	}
 
@@ -368,11 +368,11 @@ func _draw_sprites() -> void:
 		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
 			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture)
 		else:
-			var id := Protocol.as_string(item.get("id"))
 			RoomPainter.draw_actor(self, _foot(item),
 				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")),
 					Protocol.as_bool(item.get("is_me"))),
-				Protocol.as_bool(item.get("resting")), _walks.bob_of(id), texture, item.get("tint", Color.WHITE))
+				Protocol.as_bool(item.get("resting")), _walks.bob_of(Protocol.as_string(item.get("id"))),
+				texture, item.get("tint", Color.WHITE), Protocol.as_string(item.get("shape")))
 
 
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.
@@ -384,7 +384,7 @@ func _label_items() -> Array[Dictionary]:
 		var is_object := Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS
 		if is_object and id != _hover_id and id != _selected_id:
 			continue
-		var height := RoomPainter.OBJECT_SIZE.y + 4.0 if is_object else RoomPainter.ACTOR_HEIGHT
+		var height := RoomPainter.OBJECT_SIZE.y + 4.0 if is_object else RoomPainter.actor_size(actor.get("shape")).y
 		items.append({
 			"text": Protocol.as_string(actor.get("name")),
 			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),
@@ -475,8 +475,8 @@ func entity_at(point: Vector2) -> String:
 	for i: int in range(_actors.size() - 1, -1, -1):
 		var actor := _actors[i]
 		var foot := _foot(actor)
-		var box := Rect2(foot - Vector2(RoomPainter.BODY_SIZE.x * 0.5, RoomPainter.ACTOR_HEIGHT),
-			Vector2(RoomPainter.BODY_SIZE.x, RoomPainter.ACTOR_HEIGHT))
+		var box_size := RoomPainter.actor_size(actor.get("shape"))
+		var box := Rect2(foot - Vector2(box_size.x * 0.5, box_size.y), box_size)
 		if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
 			box = Rect2(foot - Vector2(RoomPainter.OBJECT_SIZE.x * 0.5, RoomPainter.OBJECT_SIZE.y),
 				RoomPainter.OBJECT_SIZE)

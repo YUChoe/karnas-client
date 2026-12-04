@@ -72,3 +72,28 @@ func test_그림은_표에_있을_때만_읽는다() -> void:
 	assert_eq(EntitySprites.texture_of("x", {"x": "res://없는/그림.png"}), null)
 	var texture := EntitySprites.texture_of("npc/merchant_wilmer", {"npc/merchant_wilmer": ICON})
 	assert_true(texture != null)
+
+
+func test_그림이_없을_때의_기본_도형() -> void:
+	var rat := {"kind": "monster", "disposition": "neutral", "faction_id": "animals",
+		"sprite": "monster/template_small_rat"}
+	assert_eq(EntitySprites.shape_of(rat), EntitySprites.SHAPE_SMALL_BEAST, "쥐")
+	var goblin := {"kind": "monster", "disposition": "hostile", "faction_id": "goblins",
+		"sprite": "monster/template_forest_goblin"}
+	assert_eq(EntitySprites.shape_of(goblin), EntitySprites.SHAPE_SMALL_PERSON, "고블린")
+	var wolf := {"kind": "monster", "faction_id": "animals", "sprite": "monster/template_wolf"}
+	assert_eq(EntitySprites.shape_of(wolf), EntitySprites.SHAPE_BEAST, "표에 없는 동물 소속")
+	assert_eq(EntitySprites.shape_of(wilmer()), EntitySprites.SHAPE_PERSON, "사람 NPC")
+	assert_eq(EntitySprites.shape_of(wilmer(),
+		{"monster/template_town_merchant": EntitySprites.SHAPE_SMALL_PERSON}),
+		EntitySprites.SHAPE_SMALL_PERSON, "이름 있는 NPC 는 sprite_template 로 본다")
+	assert_eq(EntitySprites.shape_of({"kind": "player", "faction_id": "animals"}),
+		EntitySprites.SHAPE_PERSON, "플레이어")
+
+
+func test_기본_도형의_크기() -> void:
+	var person := RoomPainter.actor_size(EntitySprites.SHAPE_PERSON)
+	assert_eq(person, Vector2(RoomPainter.BODY_SIZE.x, RoomPainter.ACTOR_HEIGHT))
+	assert_eq(RoomPainter.actor_size(null), person, "모르는 값은 사람 크기")
+	assert_true(RoomPainter.actor_size(EntitySprites.SHAPE_SMALL_BEAST).y < person.y * 0.5)
+	assert_true(RoomPainter.actor_size(EntitySprites.SHAPE_SMALL_PERSON).y < person.y)
