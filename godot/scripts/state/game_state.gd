@@ -84,6 +84,8 @@ var dialogue: Dictionary = {}
 
 var chat_log: Array = []
 var event_log: Array = []
+## 치장 지갑: 잔액, 스킨, 상점 카탈로그(`wallet_state`·`skin_state`·`store_catalog`)
+var wallet := WalletStore.new()
 
 var connection_state: int = 0
 var reconnect_attempt := 0
@@ -105,6 +107,7 @@ func reset_session() -> void:
 	_hidden_items.clear()
 	combat = {}
 	dialogue = {}
+	wallet.reset()
 	player_changed.emit()
 	room_changed.emit()
 	entities_changed.emit()

@@ -36,7 +36,9 @@ static func draw(canvas: Control, items: Array[Dictionary], xform: Transform2D) 
 			box.position.y -= line
 		taken.append(box)
 		var origin := Vector2(anchor.x - WIDTH * 0.5, box.end.y - 2.0)
-		var colour := SELECTED if Protocol.as_bool(item.get("selected")) else Color.WHITE
+		var skin: Variant = item.get("colour")
+		var colour: Color = SELECTED if Protocol.as_bool(item.get("selected")) else (
+			skin if skin is Color else Color.WHITE)
 		canvas.draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
 			WIDTH, font_size, 4, OUTLINE)
 		canvas.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,

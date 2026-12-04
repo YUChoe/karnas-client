@@ -30,3 +30,11 @@ account.test_unmark
 admin.access
 admin.set
 admin.unset
+
+# 지갑 설정 파일 이름과 웹 관리 지갑 감사 작업 이름이다. 게임 클라이언트로 보내지 않는다
+wallet.json
+wallet.audit
+wallet.grant
+wallet.revoke
+wallet.skin_grant
+wallet.skin_revoke

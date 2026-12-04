@@ -276,7 +276,7 @@ func _on_resized() -> void:
 func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dictionary:
 	var name := ""
 	if _translator != null:
-		name = _translator.pick(entity.get("name"))
+		name = Appearance.display_name(entity, _translator.pick(entity.get("name")), _translator)
 	var sprite := EntitySprites.resolve(entity)
 	return {
 		"id": Protocol.as_string(entity.get("id")),
@@ -285,7 +285,7 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 		"name": name,
 		"resting": Protocol.as_bool(entity.get("resting")),
 		"is_me": Protocol.as_bool(entity.get("is_me")),
-		"stack": stack,
+		"stack": stack, "colour": Appearance.name_colour(entity), "tint": Appearance.tint(entity),
 		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
 		"sprite": sprite,
 		"texture": EntitySprites.texture_of(sprite),
@@ -372,7 +372,7 @@ func _draw_sprites() -> void:
 			RoomPainter.draw_actor(self, _foot(item),
 				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")),
 					Protocol.as_bool(item.get("is_me"))),
-				Protocol.as_bool(item.get("resting")), _walks.bob_of(id), texture)
+				Protocol.as_bool(item.get("resting")), _walks.bob_of(id), texture, item.get("tint", Color.WHITE))
 
 
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.
@@ -388,7 +388,7 @@ func _label_items() -> Array[Dictionary]:
 		items.append({
 			"text": Protocol.as_string(actor.get("name")),
 			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),
-			"selected": id == _selected_id,
+			"selected": id == _selected_id, "colour": actor.get("colour"),
 		})
 	return items
 

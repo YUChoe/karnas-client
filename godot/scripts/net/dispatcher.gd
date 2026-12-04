@@ -122,6 +122,12 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.apply_chat(payload)
 		Protocol.EVENT:
 			state.apply_event(payload)
+		Protocol.WALLET_STATE:
+			state.wallet.apply_wallet_state(payload)
+		Protocol.SKIN_STATE:
+			state.wallet.apply_skin_state(payload)
+		Protocol.STORE_CATALOG:
+			state.wallet.apply_catalog(payload)
 		Protocol.ACTION_REJECTED:
 			action_rejected.emit(payload)
 		Protocol.CONTENT_MANIFEST:

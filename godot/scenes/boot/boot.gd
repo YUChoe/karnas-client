@@ -101,8 +101,7 @@ func _ready() -> void:
 	_connection.open(_config.game_url())
 
 
-## 순서가 중요하다. `@onready` 변수는 노드가 트리에 들어가 `_ready` 가 돌아야
-## 채워진다. `add_child` 보다 먼저 설정 메서드를 부르면 null 접근이 된다.
+## 순서가 중요하다. `@onready` 는 트리에 들어가야 차므로 `add_child` 전에 설정 메서드를 부르면 null 접근이다.
 func _build_screens() -> void:
 	_login = LOGIN_SCENE.instantiate()
 	_screens.add_child(_login)
@@ -160,6 +159,7 @@ func _build_screens() -> void:
 	_reading.action_requested.connect(_on_screen_action)
 
 	_admin = AdminEntry.build(_screens, _translator, _config, _show_main, _set_notice)
+	ShopEntry.build(_screens, _store, _translator, _config, _dispatcher, _main, _router, _show_main, _on_screen_action)
 
 	# 설정 화면의 연결 상태·언어 선택은 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
 	_settings = SETTINGS_SCENE.instantiate()

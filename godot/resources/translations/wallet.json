@@ -1,0 +1,206 @@
+{
+    "premium.name": {
+        "en": "Karnas Coin",
+        "ko": "카르나스 코인"
+    },
+    "ui.shop.open": {
+        "en": "Shop",
+        "ko": "상점"
+    },
+    "ui.shop.title": {
+        "en": "Cosmetics",
+        "ko": "치장 상점"
+    },
+    "ui.shop.close": {
+        "en": "Back",
+        "ko": "돌아가기"
+    },
+    "ui.shop.balance": {
+        "en": "Balance: {available} {currency} ({money})",
+        "ko": "잔액: {available} {currency} ({money})"
+    },
+    "ui.shop.balance_more": {
+        "en": "Pending {pending} · In bids {reserved}",
+        "ko": "보류 {pending} · 입찰 묶음 {reserved}"
+    },
+    "ui.shop.debt": {
+        "en": "Debt {negative}: spending is blocked until it is repaid. A top-up on the web repays it first.",
+        "ko": "빚 {negative}: 갚을 때까지 쓸 수 없습니다. 웹에서 충전하면 먼저 갚습니다."
+    },
+    "ui.shop.topup": {
+        "en": "Top up on the web",
+        "ko": "웹에서 충전"
+    },
+    "ui.shop.topup_note": {
+        "en": "Top-ups are only on the web account page. Log in there again; nothing is passed from the game.",
+        "ko": "충전은 웹 계정 페이지에서만 합니다. 게임 정보는 넘어가지 않으니 웹에서 다시 로그인하세요."
+    },
+    "ui.shop.hide_skins": {
+        "en": "Hide other players' cosmetics",
+        "ko": "다른 플레이어 치장 숨기기"
+    },
+    "ui.shop.slot.name_color": {
+        "en": "Name colour",
+        "ko": "이름 색"
+    },
+    "ui.shop.slot.title": {
+        "en": "Title",
+        "ko": "칭호"
+    },
+    "ui.shop.slot.arrive": {
+        "en": "Arrival and exit",
+        "ko": "입장·퇴장 문구"
+    },
+    "ui.shop.slot.tint": {
+        "en": "Tint",
+        "ko": "색조"
+    },
+    "ui.shop.price": {
+        "en": "{price} {currency} ({money})",
+        "ko": "{price} {currency} ({money})"
+    },
+    "ui.shop.free": {
+        "en": "Free",
+        "ko": "무료"
+    },
+    "ui.shop.swap_cost": {
+        "en": "Swap {cost}",
+        "ko": "교체 {cost}"
+    },
+    "ui.shop.buy": {
+        "en": "Buy",
+        "ko": "사기"
+    },
+    "ui.shop.equip": {
+        "en": "Equip",
+        "ko": "장착"
+    },
+    "ui.shop.unequip": {
+        "en": "Remove",
+        "ko": "해제"
+    },
+    "ui.shop.equipped": {
+        "en": "Equipped",
+        "ko": "장착 중"
+    },
+    "ui.shop.listed": {
+        "en": "Listed",
+        "ko": "경매 등록 중"
+    },
+    "ui.shop.not_on_sale": {
+        "en": "Not on sale",
+        "ko": "판매 안 함"
+    },
+    "ui.shop.creator": {
+        "en": "Creator item",
+        "ko": "제작 스킨"
+    },
+    "ui.shop.confirm_title": {
+        "en": "Confirm",
+        "ko": "확인"
+    },
+    "ui.shop.confirm_buy": {
+        "en": "Buy {name} for {price} {currency} ({money})?",
+        "ko": "{name} 을(를) {price} {currency} ({money}) 에 살까요?"
+    },
+    "ui.shop.confirm_swap": {
+        "en": "Swapping to {name} costs {cost} {currency} ({money}). Free swaps again for 5 minutes. Continue?",
+        "ko": "{name} 으로 바꾸면 {cost} {currency} ({money}) 가 듭니다. 바꾼 뒤 5분 동안 다시 바꾸면 무료입니다. 바꿀까요?"
+    },
+    "ui.shop.empty": {
+        "en": "The shop is loading.",
+        "ko": "상점을 불러오는 중입니다."
+    },
+    "ui.room.player_custom": {
+        "en": "{name} {text}",
+        "ko": "{name} {text}"
+    },
+    "wallet.skin_bought": {
+        "en": "🛍 Cosmetic purchased.",
+        "ko": "🛍 치장을 샀습니다."
+    },
+    "wallet.skin_equipped": {
+        "en": "✨ Cosmetic equipped (cost {cost}).",
+        "ko": "✨ 치장을 장착했습니다(비용 {cost})."
+    },
+    "wallet.skin_unequipped": {
+        "en": "Cosmetic removed.",
+        "ko": "치장을 해제했습니다."
+    },
+    "wallet.reject.insufficient_funds": {
+        "en": "Not enough balance: need {need}, have {have}.",
+        "ko": "잔액이 모자랍니다: 필요 {need}, 사용 가능 {have}."
+    },
+    "wallet.reject.unknown_skin": {
+        "en": "That cosmetic does not exist.",
+        "ko": "없는 치장입니다."
+    },
+    "wallet.reject.not_on_sale": {
+        "en": "That cosmetic is not on sale.",
+        "ko": "판매하지 않는 치장입니다."
+    },
+    "wallet.reject.already_owned": {
+        "en": "You already own it.",
+        "ko": "이미 가진 치장입니다."
+    },
+    "wallet.reject.invalid_skin": {
+        "en": "That cosmetic does not fit this slot.",
+        "ko": "이 자리에 맞지 않는 치장입니다."
+    },
+    "wallet.reject.not_owned": {
+        "en": "You do not own it.",
+        "ko": "가지지 않은 치장입니다."
+    },
+    "wallet.reject.listed": {
+        "en": "It is listed on the market and cannot be equipped.",
+        "ko": "경매에 올린 치장은 장착할 수 없습니다."
+    },
+    "wallet.reject.cost_changed": {
+        "en": "The swap cost is now {cost}. Confirm again.",
+        "ko": "교체 비용이 {cost} 로 바뀌었습니다. 다시 확인하세요."
+    },
+    "wallet.reject.negative_balance": {
+        "en": "You have a debt from a chargeback. Spending is blocked.",
+        "ko": "차지백 빚이 있어 쓸 수 없습니다."
+    },
+    "wallet.reject.rate_limited": {
+        "en": "Too many requests. Try again in {retry_after} s.",
+        "ko": "요청이 너무 많습니다. {retry_after}초 뒤에 다시 하세요."
+    },
+    "ui.rejection.UNKNOWN_SKIN": {
+        "en": "That cosmetic does not exist.",
+        "ko": "없는 치장입니다."
+    },
+    "ui.rejection.NOT_ON_SALE": {
+        "en": "That cosmetic is not on sale.",
+        "ko": "판매하지 않는 치장입니다."
+    },
+    "ui.rejection.ALREADY_OWNED": {
+        "en": "You already own it.",
+        "ko": "이미 가진 치장입니다."
+    },
+    "ui.rejection.NOT_OWNED": {
+        "en": "You do not own it.",
+        "ko": "가지지 않은 치장입니다."
+    },
+    "ui.rejection.LISTED": {
+        "en": "It is listed on the market and cannot be equipped.",
+        "ko": "경매에 올린 치장은 장착할 수 없습니다."
+    },
+    "ui.rejection.NEGATIVE_BALANCE": {
+        "en": "You have a debt from a chargeback. Spending is blocked.",
+        "ko": "차지백 빚이 있어 쓸 수 없습니다."
+    },
+    "ui.rejection.RATE_LIMITED": {
+        "en": "Too many requests. Try again in a moment.",
+        "ko": "요청이 너무 많습니다. 잠시 뒤에 다시 하세요."
+    },
+    "ui.rejection.INVALID_SKIN": {
+        "en": "That cosmetic does not fit this slot.",
+        "ko": "이 자리에 맞지 않는 치장입니다."
+    },
+    "ui.rejection.COST_CHANGED": {
+        "en": "The swap cost changed. Confirm again.",
+        "ko": "교체 비용이 바뀌었습니다. 다시 확인하세요."
+    }
+}
