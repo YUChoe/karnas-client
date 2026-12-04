@@ -815,6 +815,10 @@
         "en": "Temporary effects",
         "ko": "임시 효과"
     },
+    "ui.status.reputation": {
+        "en": "Reputation",
+        "ko": "평판"
+    },
     "ui.status.none": {
         "en": "None",
         "ko": "없음"

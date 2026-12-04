@@ -37,6 +37,8 @@ const STATS: Array[String] = [
 @onready var _bonuses: Label = %BonusesLabel
 @onready var _effects_title: Label = %EffectsTitle
 @onready var _effects: Label = %EffectsLabel
+@onready var _reputation_title: Label = %ReputationTitle
+@onready var _reputation: GridContainer = %ReputationRows
 @onready var _rename_label: Label = %RenameLabel
 @onready var _rename_edit: LineEdit = %RenameEdit
 @onready var _rename_button: Button = %RenameButton
@@ -76,6 +78,7 @@ func apply_texts() -> void:
 	_stats_title.text = _translator.t("ui.status.stats")
 	_bonuses_title.text = _translator.t("ui.status.bonuses")
 	_effects_title.text = _translator.t("ui.status.effects")
+	_reputation_title.text = _translator.t("ui.status.reputation")
 	_rename_label.text = _translator.t("ui.status.rename")
 	_rename_button.text = _translator.t("ui.status.rename")
 	_rename_edit.placeholder_text = _translator.t("ui.status.rename_placeholder")
@@ -121,7 +124,8 @@ func _refresh() -> void:
 
 	var faction := Protocol.as_string(player.get("faction_id"))
 	_faction.text = (_translator.t("ui.status.no_faction") if faction.is_empty()
-		else _translator.t("ui.status.faction", {"faction": faction}))
+		else _translator.t("ui.status.faction", {
+			"faction": ReputationView.faction_name(_translator, faction)}))
 
 	_hp.text = _translator.t("ui.status.hp", {
 		"hp": Protocol.as_int(player.get("hp")),
@@ -145,6 +149,30 @@ func _refresh() -> void:
 	_refresh_stats(player)
 	_bonuses.text = _pairs_text(Protocol.as_dict(player.get("equipment_bonuses")))
 	_effects.text = _pairs_text(Protocol.as_dict(player.get("temporary_effects")))
+	_refresh_reputation(player)
+
+
+## 세력별 평판 행: 세력 이름과 단계 이름(owner item 81: 값·막대는 보이지 않는다).
+func _refresh_reputation(player: Dictionary) -> void:
+	for child: Node in _reputation.get_children():
+		_reputation.remove_child(child)
+		child.queue_free()
+
+	var entries := ReputationView.entries(player)
+	# 필드가 없는 옛 서버에서는 절째 숨긴다
+	_reputation_title.visible = not entries.is_empty()
+	_reputation.visible = not entries.is_empty()
+	for entry: Dictionary in entries:
+		var name := Label.new()
+		name.custom_minimum_size = Vector2(110, 0)
+		name.text = ReputationView.faction_name(_translator,
+			Protocol.as_string(entry.get("faction_id")), entry.get("faction_name"))
+		_reputation.add_child(name)
+
+		var stage := Label.new()
+		var key := ReputationView.stage_key(entry.get("standing"))
+		stage.text = "" if key.is_empty() else _translator.t(key)
+		_reputation.add_child(stage)
 
 
 func _refresh_eol(player: Dictionary) -> void:

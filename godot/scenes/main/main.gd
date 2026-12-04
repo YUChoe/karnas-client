@@ -289,6 +289,8 @@ func _on_entities_changed() -> void:
 	else:
 		_apply_selection()
 		if _popover.visible:
+			var entity: Dictionary = Protocol.as_dict(_state.entities.get(_selected_id))
+			_popover.refresh_target(entity, _verbs_for(entity))
 			_area.place_popover(_selected_id)
 
 
@@ -370,13 +372,13 @@ func _on_entity_selected(entity_id: String) -> void:
 
 	_selected_id = entity_id
 	_apply_selection()
-
-	var context: Dictionary = {
-		"has_inventory_items": not Protocol.as_array(
-			_state.inventory.get("items")).is_empty(),
-	}
-	_popover.show_target(entity, ActionRules.for_room_entity(entity, context))
+	_popover.show_target(entity, _verbs_for(entity))
 	_area.place_popover(entity_id)
+
+
+func _verbs_for(entity: Dictionary) -> Array[String]:
+	var items := Protocol.as_array(_state.inventory.get("items"))
+	return ActionRules.for_room_entity(entity, {"has_inventory_items": not items.is_empty()})
 
 
 func _apply_selection() -> void:

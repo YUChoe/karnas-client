@@ -1,0 +1,62 @@
+{
+    "reputation.standing.up": {
+        "en": "{faction_name} now regard you as {to} rather than {from}. Your standing has risen.",
+        "ko": "{faction_name} 쪽이 당신을 {from}에서 {to}(으)로 보기 시작한다. 평판이 올랐다."
+    },
+    "reputation.standing.down": {
+        "en": "{faction_name} now regard you as {to} rather than {from}. Your standing has fallen.",
+        "ko": "{faction_name} 쪽이 당신을 {from}에서 {to}(으)로 보기 시작한다. 평판이 내려갔다."
+    },
+    "reputation.kill.changed": {
+        "en": "The {faction_name} grow a little more wary of you. Harming their kind lowers your standing with them.",
+        "ko": "{faction_name} 무리가 당신을 조금 더 경계한다. 그 무리를 해치면 평판이 내려간다."
+    },
+    "reputation.stage.hated": {
+        "en": "Hated",
+        "ko": "증오"
+    },
+    "reputation.stage.hostile": {
+        "en": "Hostile",
+        "ko": "적대"
+    },
+    "reputation.stage.unfriendly": {
+        "en": "Unfriendly",
+        "ko": "비우호"
+    },
+    "reputation.stage.neutral": {
+        "en": "Neutral",
+        "ko": "중립"
+    },
+    "reputation.stage.friendly": {
+        "en": "Friendly",
+        "ko": "우호"
+    },
+    "reputation.stage.honoured": {
+        "en": "Honoured",
+        "ko": "존경"
+    },
+    "reputation.stage.exalted": {
+        "en": "Exalted",
+        "ko": "숭배"
+    },
+    "interaction.talk.standing": {
+        "en": "They will not speak with you. Your standing with them is too low.",
+        "ko": "상대가 당신과 말을 섞으려 하지 않는다. 평판이 모자라다."
+    },
+    "interaction.talk.language": {
+        "en": "It makes sounds you cannot understand.",
+        "ko": "알아들을 수 없는 소리를 낸다."
+    },
+    "faction.ash_knights": {
+        "en": "Ash Knights",
+        "ko": "잿빛 기사단"
+    },
+    "faction.goblins": {
+        "en": "Goblins",
+        "ko": "고블린"
+    },
+    "faction.animals": {
+        "en": "Animals",
+        "ko": "동물"
+    }
+}

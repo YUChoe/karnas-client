@@ -37,6 +37,8 @@ const CONFIRM_KEY_PREFIX := "ui.verb.confirm."
 var _translator: TranslatorService = null
 var _entity: Dictionary = {}
 var _verb_list: Array[String] = []
+## 서버가 적용 불가라고 답해 지운 동사. 대상의 관계가 바뀔 때까지 다시 넣지 않는다
+var _removed: Array[String] = []
 ## 재확인을 기다리는 동사와 그 버튼. 없으면 빈 문자열과 null 이다
 var _armed_verb := ""
 var _armed_button: Button = null
@@ -62,14 +64,34 @@ func target_id() -> String:
 func show_target(entity: Dictionary, verbs: Array[String]) -> void:
 	_entity = entity
 	_verb_list = verbs.duplicate()
+	_removed.clear()
 	_render()
 	visible = true
+
+
+## 고른 대상이 바뀌었다(`entity_update` 의 `disposition`·`standing`·`can_talk`·`hp`).
+## 사본은 제자리에서 병합되므로 그려 둔 글자·동사와 비교해 달라졌을 때만 다시 그린다.
+## 같으면 공격 재확인 대기를 지킨다. 관계 줄이 바뀌면 지운 동사도 다시 넣는다.
+func refresh_target(entity: Dictionary, verbs: Array[String]) -> void:
+	if not visible or entity.is_empty() or _translator == null:
+		return
+	var shown := [_name.text, _meta.text, _hp.text, _verb_list]
+	_entity = entity
+	if _meta_text() != _meta.text:
+		_removed.clear()
+	_verb_list = []
+	for verb: String in verbs:
+		if not _removed.has(verb):
+			_verb_list.append(verb)
+	if shown != [_translator.pick(_entity.get("name")), _meta_text(), _hp_text(), _verb_list]:
+		_render()
 
 
 func clear() -> void:
 	_disarm()
 	_entity = {}
 	_verb_list.clear()
+	_removed.clear()
 	visible = false
 
 
@@ -103,6 +125,7 @@ func _input(event: InputEvent) -> void:
 ## 서버가 적용 불가라고 답한 동사를 지운다. 오류로 표시하지 않는다.
 func remove_verb(verb: String) -> void:
 	_verb_list.erase(verb)
+	_removed.append(verb)
 	_render()
 
 
@@ -113,13 +136,8 @@ func _render() -> void:
 	_name.text = _translator.pick(_entity.get("name"))
 	_meta.text = _meta_text()
 
-	var max_hp := Protocol.as_int(_entity.get("max_hp"), 0)
-	_hp.visible = max_hp > 0
-	if _hp.visible:
-		_hp.text = _translator.t("ui.target.hp", {
-			"hp": Protocol.as_int(_entity.get("hp")),
-			"max_hp": max_hp,
-		})
+	_hp.text = _hp_text()
+	_hp.visible = not _hp.text.is_empty()
 
 	var description := _translator.pick(_entity.get("description"))
 	_description.text = (description if not description.is_empty()
@@ -139,16 +157,28 @@ func _render() -> void:
 	_close.text = _translator.t("ui.container.close")
 
 
+## HP 줄. 최대 HP 가 없는 대상(오브젝트)은 빈 문자열이다.
+func _hp_text() -> String:
+	var max_hp := Protocol.as_int(_entity.get("max_hp"), 0)
+	if max_hp <= 0:
+		return ""
+	return _translator.t("ui.target.hp", {"hp": Protocol.as_int(_entity.get("hp")), "max_hp": max_hp})
+
+
 ## 종족과 관계, 스택 수량을 한 줄에 담는다.
 func _meta_text() -> String:
 	var parts: Array[String] = []
 
 	var faction := Protocol.as_string(_entity.get("faction_id"))
 	if not faction.is_empty():
-		parts.append(faction)
+		parts.append(ReputationView.faction_name(_translator, faction))
 
+	# 평판 단계가 오면 그것을, 없으면(옛 서버) 관계 묶음을 보인다
+	var stage := ReputationView.stage_key(_entity.get("standing"))
 	var disposition := Protocol.as_string(_entity.get("disposition"))
-	if not disposition.is_empty():
+	if not stage.is_empty():
+		parts.append(_translator.t(stage))
+	elif not disposition.is_empty():
 		parts.append(_translator.t("ui.disposition.%s" % disposition))
 
 	var stack := Protocol.as_int(_entity.get("stack_count"), 1)
