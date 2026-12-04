@@ -62,6 +62,15 @@ func test_언어별_dict_params_는_영어에서_영어를_고른다() -> void:
 	assert_contains(_translator.t("combat.hit", params), "Ash Raider")
 
 
+func test_빗나감_줄은_공격자를_밝힌다() -> void:
+	var params: Dictionary = {"actor": {"en": "Small Rat", "ko": "작은 쥐"}}
+	assert_eq(_translator.t("combat.miss", params), "❌ Small Rat's attack missed!")
+	assert_eq(_translator.t("combat.miss.self", params), "❌ Your attack missed!")
+	_translator.set_locale("ko")
+	assert_eq(_translator.t("combat.miss", params), "❌ 작은 쥐의 공격이 빗나갔습니다!")
+	assert_eq(_translator.t("combat.miss.self", params), "❌ 당신의 공격이 빗나갔습니다!")
+
+
 func test_키가_없으면_키를_돌려준다() -> void:
 	assert_eq(_translator.t("no.such.key"), "no.such.key")
 

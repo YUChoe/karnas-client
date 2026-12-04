@@ -112,8 +112,12 @@
         "ko": "🎲 공격 굴림({dice}): {roll} vs AC {ac}"
     },
     "combat.miss": {
-        "en": "❌ The attack missed!",
-        "ko": "❌ 공격이 빗나갔습니다!"
+        "en": "❌ {actor}'s attack missed!",
+        "ko": "❌ {actor}의 공격이 빗나갔습니다!"
+    },
+    "combat.miss.self": {
+        "en": "❌ Your attack missed!",
+        "ko": "❌ 당신의 공격이 빗나갔습니다!"
     },
     "combat.hit": {
         "en": "✅ Hit! {damage} damage to {target}!",
