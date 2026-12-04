@@ -70,5 +70,13 @@
     "account.password_changed": {
         "en": "Your password was changed. Please log in again with the new one.",
         "ko": "비밀번호가 바뀌어 연결이 끊어집니다. 새 비밀번호로 다시 로그인하세요."
+    },
+    "account.suspended": {
+        "en": "This account is suspended.",
+        "ko": "정지된 계정입니다."
+    },
+    "account.suspended_until": {
+        "en": "This account is suspended until {until}.",
+        "ko": "정지된 계정입니다({until}까지)."
     }
 }
