@@ -21,6 +21,10 @@ write_windows_readme() {
       target_ko="개발 빌드입니다. 운영 서버(wss://mud.noizze.net/ws)에서 e2e 시험을 하는 버전입니다. 로그는 %APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log 에 남습니다. 같은 PC 의 개발 서버(ws://localhost:3000/ws)에 붙으려면 --profile=dev 를 줍니다."
       target_en="Development build for end-to-end testing on the live server (wss://mud.noizze.net/ws). Logs are written to %APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log. Pass --profile=dev to connect to a dev server on this PC (ws://localhost:3000/ws)."
       ;;
+    windows-admin)
+      target_ko="관리자용 빌드입니다. 어드민 패널(설정 화면)이 들어 있으므로 배포하지 않습니다. 운영 서버(wss://mud.noizze.net/ws)에 접속합니다."
+      target_en="Administrator build with the admin panel (Settings). Do not distribute. Connects to the live server (wss://mud.noizze.net/ws)."
+      ;;
     *)
       target_ko="운영 서버(wss://mud.noizze.net/ws)에 접속합니다."
       target_en="Connects to the live server (wss://mud.noizze.net/ws)."

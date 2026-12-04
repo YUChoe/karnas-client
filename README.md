@@ -57,6 +57,8 @@ export GODOT_BIN=".../Godot_v4.7.1-stable_win64_console.exe"   # 또는 PATH 의
 bash scripts/godot-build.sh --platform windows --channel dev     # build/windows-dev/
 bash scripts/godot-build.sh --platform windows --channel stable  # build/windows/
 bash scripts/godot-build.sh --platform web                       # build/web/
+bash scripts/godot-build.sh --platform windows --channel admin   # build/windows-admin/ 관리자용
+bash scripts/godot-build.sh --platform windows --channel admin   # build/windows-admin/ 관리자용
 bash scripts/godot-build.sh --pack-only                          # 템플릿 없이 리소스 묶음만 확인
 ```
 
@@ -69,6 +71,10 @@ bash scripts/godot-build.sh --pack-only                          # 템플릿 없
 e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. 로컬 개발 서버에 붙으려면
 `--profile=dev` 를 줍니다. 상용과 같이 릴리스로 내보내므로 창 제목에 `(DEBUG)` 가 없습니다. 콘솔 창은 없고 로그는
 `%APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log` 에 남습니다.
+
+어드민 패널은 배포 빌드(`windows-dev`, `windows-stable`, `web`)에 들어가지 않습니다. 편집기에서
+실행하거나 관리자용 빌드(`--channel admin`, 기능 태그 `admin`)로 씁니다. 어드민 권한이 있는 계정으로
+로그인하면 설정 화면에 어드민 버튼이 보입니다. 자세한 것은 [DEPLOYMENT.md](DEPLOYMENT.md) 1장.
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
 관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를

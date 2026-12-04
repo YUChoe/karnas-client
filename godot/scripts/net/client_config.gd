@@ -220,7 +220,3 @@ static func url_for(
 func game_url() -> String:
 	return ClientConfig.url_for(host, port, secure, Protocol.PATH_GAME)
 
-
-## 어드민 채널 접속 주소. Task 11.1 이 쓴다.
-func admin_url() -> String:
-	return ClientConfig.url_for(host, port, secure, Protocol.PATH_ADMIN)

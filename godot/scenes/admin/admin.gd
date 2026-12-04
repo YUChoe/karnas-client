@@ -126,7 +126,7 @@ func apply_texts() -> void:
 func on_opened() -> void:
 	_notice.text = ""
 	if _connection.get_state() == Connection.State.DISCONNECTED:
-		_connection.open(_config.admin_url())
+		_connection.open(AdminConnection.url_of(_config))
 
 
 func _refresh_status() -> void:

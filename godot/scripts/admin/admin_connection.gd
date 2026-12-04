@@ -20,6 +20,9 @@ signal authentication_failed(reason_code: String, detail: String)
 ## 세션이 만료됐다. 재인증이 필요하다
 signal session_expired()
 
+## WebSocket 업그레이드 경로. 배포 빌드에 싣지 않으려고 `Protocol` 이 아니라 여기 둔다
+const PATH := "/admin"
+
 ## 만료 몇 초 전에 미리 알릴지. 서버가 끊기 전에 재인증을 유도한다
 const EXPIRY_MARGIN := 30.0
 
@@ -32,6 +35,11 @@ var _admin: Dictionary = {}
 func _init() -> void:
 	expected_channel = Protocol.CHANNEL_ADMIN
 	announce_client_info = false
+
+
+## 어드민 채널 접속 주소. 게임 채널과 같은 대상의 다른 경로다
+static func url_of(config: ClientConfig) -> String:
+	return ClientConfig.url_for(config.host, config.port, config.secure, PATH)
 
 
 func is_authenticated() -> bool:
