@@ -39,6 +39,9 @@ const KIND_PLAYER := "player"
 
 const DISPOSITION_HOSTILE := "hostile"
 const DISPOSITION_FRIENDLY := "friendly"
+const DISPOSITION_NEUTRAL := "neutral"
+## 사냥감 세력. 보는 사람 기준 `neutral` 이어도 공격 전에 묻지 않는다
+const WILDLIFE_FACTIONS: Array[String] = ["animals"]
 
 
 ## 방 안의 엔티티에 적용할 동사.
@@ -67,7 +70,7 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 상인 구분이 없다. 거래는 대화 안에서 이루어지므로 `talk` 하나로 닿는다.
 ##
 ## 우호(`friendly`) 대상과 지금 대화할 수 있는(`can_talk`) 대상은 대화를 앞에 둔다.
-## 우호 대상 공격은 남기되 한 번 더 눌러야 보낸다(`needs_confirm`). 서버가 우호 대상
+## 우호 대상 공격은 남기되 확인 창을 거쳐 보낸다(`needs_confirm`). 서버가 우호 대상
 ## 공격을 막지 않으므로 잘못 누르면 전투가 열린다. 그 밖의 동물(`neutral`)과
 ## 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다.
 static func for_monster(entity: Dictionary) -> Array[String]:
@@ -83,9 +86,21 @@ static func is_friendly(entity: Dictionary) -> bool:
 	return Protocol.as_string(entity.get("disposition")) == DISPOSITION_FRIENDLY
 
 
-## 한 번 더 눌러야 보내는 동사인가. 우호 대상 공격만 그렇다.
+## 확인 창을 거쳐야 보내는 동사인가(owner item 74). 적대가 아닌 NPC 공격이 그렇다.
+##
+## `disposition` 은 보는 플레이어의 평판 단계로 정해진다(서버 `disposition_of`). 우호면
+## 묻는다. 중립은 세력이 있는 NPC 만 묻는다. 평판이 비우호로 떨어진 기사단원이 여기
+## 든다. 동물(`WILDLIFE_FACTIONS`)과 세력 없는 몬스터, 적대는 바로 공격한다.
 static func needs_confirm(entity: Dictionary, verb: String) -> bool:
-	return verb == ATTACK and is_friendly(entity)
+	if verb != ATTACK or Protocol.as_string(entity.get("kind")) != KIND_MONSTER:
+		return false
+	match Protocol.as_string(entity.get("disposition")):
+		DISPOSITION_FRIENDLY:
+			return true
+		DISPOSITION_NEUTRAL:
+			var faction := Protocol.as_string(entity.get("faction_id"))
+			return not faction.is_empty() and not WILDLIFE_FACTIONS.has(faction)
+	return false
 
 
 ## 방에 놓인 오브젝트.

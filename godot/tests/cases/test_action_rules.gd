@@ -57,11 +57,18 @@ func test_우호_대상은_대화가_공격보다_앞이다() -> void:
 		["talk", "attack"])
 
 
-func test_우호_대상_공격만_재확인한다() -> void:
+func test_적대가_아닌_NPC_공격만_확인한다() -> void:
 	assert_true(ActionRules.needs_confirm(_monster({"disposition": "friendly"}), "attack"))
 	assert_false(ActionRules.needs_confirm(_monster({"disposition": "friendly"}), "talk"))
-	assert_false(ActionRules.needs_confirm(_monster(), "attack"), "동물(neutral)")
-	assert_false(ActionRules.needs_confirm(_monster({"disposition": "hostile"}), "attack"))
+	assert_true(ActionRules.needs_confirm(
+		_monster({"disposition": "neutral", "faction_id": "ash_knights"}), "attack"),
+		"평판이 비우호로 떨어진 기사단원")
+	assert_false(ActionRules.needs_confirm(
+		_monster({"disposition": "neutral", "faction_id": "animals"}), "attack"), "동물")
+	assert_false(ActionRules.needs_confirm(_monster(), "attack"), "세력 없는 중립")
+	assert_false(ActionRules.needs_confirm(
+		_monster({"disposition": "hostile", "faction_id": "goblins"}), "attack"))
+	assert_false(ActionRules.needs_confirm(_player({"disposition": "friendly"}), "attack"))
 
 
 func test_죽은_몬스터는_조사만_받는다() -> void:

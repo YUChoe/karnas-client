@@ -8,6 +8,12 @@ extends VBoxContainer
 ## 단축키의 숫자는 서버로 가지 않는다. `CombatKeys` 가 verb 로 바꾼다. 전투
 ## 참가자는 `Combatant` 구조이며 방 정보의 monster 엔티티와 필드가 다르다.
 ## `armor_class` 가 없고 `defense` 를 가진다.
+##
+## 고른 적(`_selected_enemy`)은 그 전투 안에서만 쓴다. 전투가 끝나거나(`is_over`, 사망·
+## 부활 포함) 다른 전투가 열리거나 그 적이 목록에서 빠지거나 쓰러지면 비운다. 예전에는
+## 비우지 않아 다음 전투에서 옛 대상으로 `attack` 을 보냈고, `NOT_FOUND` 거절마다 방
+## 재동기화(`look`)가 붙어 attack·look 이 번갈아 나갔다(운영 12-03). 서버가 대상을 찾지
+## 못한다고 답한 적(`forget_target`)은 그 전투에서 다시 보내지 않는다.
 
 signal action_requested(verb: String, target_id: String, params: Dictionary)
 signal notice_requested(key: String, params: Dictionary)
@@ -31,6 +37,10 @@ var _translator: TranslatorService = null
 ## verb → 버튼
 var _buttons: Dictionary = {}
 var _selected_enemy := ""
+## 고른 적이 속한 전투. 전투가 바뀌면 고른 적과 거절된 대상을 비운다
+var _combat_id := ""
+## 이 전투에서 서버가 `NOT_FOUND` 로 거절한 대상
+var _rejected: Array[String] = []
 ## 항목 인덱스 → 아이템 uuid
 var _item_ids: Array[String] = []
 
@@ -103,7 +113,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _refresh() -> void:
-	if _state == null or _translator == null or _state.combat.is_empty():
+	if _state == null:
+		return
+	_settle_target()
+	if _translator == null or _state.combat.is_empty():
 		return
 
 	_round.text = _translator.t("ui.combat.round",
@@ -241,6 +254,47 @@ func _selected_item() -> String:
 	return _item_ids[_items.selected]
 
 
+## 고른 적. 없으면 빈 문자열이다.
+func selected_enemy() -> String:
+	return _selected_enemy
+
+
+## 서버가 대상을 찾지 못했다(`NOT_FOUND`, 조립 지점이 부른다). 공격 대상이면 고른 적에서
+## 빼고 이 전투에서 다시 보내지 않는다.
+func forget_target(verb: String, target_id: String) -> void:
+	if verb != CombatKeys.ATTACK or target_id.is_empty():
+		return
+	if not _rejected.has(target_id):
+		_rejected.append(target_id)
+	if _selected_enemy == target_id:
+		_selected_enemy = ""
+		_refresh()
+
+
+## 전투가 끝났거나 바뀌었거나 고른 적이 더는 칠 수 없는 대상이면 비운다.
+func _settle_target() -> void:
+	var combat_id := Protocol.as_string(_state.combat.get("combat_id"))
+	var over := _state.combat.is_empty() or Protocol.as_bool(_state.combat.get("is_over"))
+	if over or combat_id != _combat_id:
+		_selected_enemy = ""
+		_rejected.clear()
+		_combat_id = "" if over else combat_id
+		return
+	if not _selected_enemy.is_empty() and not _is_attackable(_selected_enemy):
+		_selected_enemy = ""
+
+
+## 지금 전투의 살아 있는 적이고 거절된 적이 없는가.
+func _is_attackable(combatant_id: String) -> bool:
+	if _rejected.has(combatant_id):
+		return false
+	for value: Variant in Protocol.as_array(_state.combat.get("enemies")):
+		var combatant: Dictionary = Protocol.as_dict(value)
+		if Protocol.as_string(combatant.get("id")) == combatant_id:
+			return Protocol.as_bool(combatant.get("is_alive"), true)
+	return false
+
+
 func _on_enemy_pressed(combatant_id: String) -> void:
 	_selected_enemy = combatant_id
 	_refresh()
@@ -251,6 +305,7 @@ func _on_action_pressed(verb: String) -> void:
 		return
 
 	if verb == CombatKeys.ATTACK:
+		_settle_target()
 		if _selected_enemy.is_empty():
 			notice_requested.emit("ui.combat.no_target", {})
 			return

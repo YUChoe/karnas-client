@@ -10,10 +10,10 @@ extends PanelContainer
 ##
 ## Entity_UUID 를 화면에 적지 않는다. 팝오버가 내부적으로 들고 전송에만 쓴다.
 ##
-## 우호 대상 공격(`ActionRules.needs_confirm`)은 한 번 더 눌러야 보낸다. 첫 클릭은
-## 버튼 문구만 "한 번 더 누르면 공격" 으로 바꾼다. `CONFIRM_SECONDS` 가 지나거나
-## 다른 곳을 누르면 원래 문구로 돌아간다. 다시 그리지 않고 문구만 바꾼다. 누른
-## 순간 버튼을 새로 만들면 그 누름이 다른 버튼에서 끝나 사라진다.
+## 우호 대상 공격(`ActionRules.needs_confirm`)은 확인 창에서 "공격한다" 를 눌러야
+## 보낸다(owner item 74). 서버는 우호 대상 공격을 막지 않으므로 잘못 누르면 전투가
+## 열리고 평판이 내려간다. 창을 띄운 사이 대상이 바뀌거나 사라지면(`show_target`,
+## `clear`) 창을 닫고 보내지 않는다. 아이소 메뉴와 목록이 모두 이 팝오버를 거친다.
 
 signal action_requested(verb: String, target_id: String)
 ## 아이템을 골라야 보낼 수 있는 동사를 눌렀다
@@ -23,9 +23,6 @@ signal closed()
 ## 대상만으로는 보낼 수 없는 동사. `give` 는 건넬 아이템이 있어야 한다.
 ## 아이템 선택은 인벤토리 화면의 일이며 Task 7 에서 이어 붙인다.
 const VERBS_NEEDING_ITEM: Array[String] = ["give"]
-## 재확인 대기 시간
-const CONFIRM_SECONDS := 3.0
-const CONFIRM_KEY_PREFIX := "ui.verb.confirm."
 
 @onready var _name: Label = %TargetName
 @onready var _meta: Label = %TargetMeta
@@ -33,23 +30,23 @@ const CONFIRM_KEY_PREFIX := "ui.verb.confirm."
 @onready var _description: Label = %TargetDescription
 @onready var _verbs: HFlowContainer = %VerbButtons
 @onready var _close: Button = %PopoverClose
+@onready var _confirm: ConfirmationDialog = %AttackConfirm
 
 var _translator: TranslatorService = null
 var _entity: Dictionary = {}
 var _verb_list: Array[String] = []
 ## 서버가 적용 불가라고 답해 지운 동사. 대상의 관계가 바뀔 때까지 다시 넣지 않는다
 var _removed: Array[String] = []
-## 재확인을 기다리는 동사와 그 버튼. 없으면 빈 문자열과 null 이다
-var _armed_verb := ""
-var _armed_button: Button = null
-var _armed_left := 0.0
+## 확인 창이 묻고 있는 동사와 대상. 없으면 빈 문자열이다
+var _pending_verb := ""
+var _pending_target := ""
 
 
 func _ready() -> void:
 	_close.pressed.connect(func() -> void: closed.emit())
+	_confirm.confirmed.connect(_on_confirmed)
+	_confirm.canceled.connect(_drop_pending)
 	visible = false
-	set_process(false)
-	set_process_input(false)
 
 
 func bind(translator: TranslatorService) -> void:
@@ -62,6 +59,7 @@ func target_id() -> String:
 
 
 func show_target(entity: Dictionary, verbs: Array[String]) -> void:
+	_drop_pending()
 	_entity = entity
 	_verb_list = verbs.duplicate()
 	_removed.clear()
@@ -71,7 +69,7 @@ func show_target(entity: Dictionary, verbs: Array[String]) -> void:
 
 ## 고른 대상이 바뀌었다(`entity_update` 의 `disposition`·`standing`·`can_talk`·`hp`).
 ## 사본은 제자리에서 병합되므로 그려 둔 글자·동사와 비교해 달라졌을 때만 다시 그린다.
-## 같으면 공격 재확인 대기를 지킨다. 관계 줄이 바뀌면 지운 동사도 다시 넣는다.
+## 관계 줄이 바뀌면 지운 동사도 다시 넣는다.
 func refresh_target(entity: Dictionary, verbs: Array[String]) -> void:
 	if not visible or entity.is_empty() or _translator == null:
 		return
@@ -88,38 +86,16 @@ func refresh_target(entity: Dictionary, verbs: Array[String]) -> void:
 
 
 func clear() -> void:
-	_disarm()
+	_drop_pending()
 	_entity = {}
 	_verb_list.clear()
 	_removed.clear()
 	visible = false
 
 
-## 재확인을 기다리는 동사. 없으면 빈 문자열이다.
-func armed_verb() -> String:
-	return _armed_verb
-
-
-## 재확인 대기 시간을 줄인다. `_process` 가 부르고 테스트가 직접 부른다.
-func tick(delta: float) -> void:
-	if _armed_verb.is_empty():
-		return
-	_armed_left -= delta
-	if _armed_left <= 0.0:
-		_disarm()
-
-
-func _process(delta: float) -> void:
-	tick(delta)
-
-
-## 대기 중에 다른 곳을 누르면 원래대로 돌린다. 입력은 소비하지 않는다.
-func _input(event: InputEvent) -> void:
-	var press := event as InputEventMouseButton
-	if press == null or not press.pressed or _armed_button == null:
-		return
-	if not _armed_button.get_global_rect().has_point(press.position):
-		_disarm()
+## 확인 창이 묻고 있는 동사. 없으면 빈 문자열이다.
+func pending_verb() -> String:
+	return _pending_verb
 
 
 ## 서버가 적용 불가라고 답한 동사를 지운다. 오류로 표시하지 않는다.
@@ -143,7 +119,6 @@ func _render() -> void:
 	_description.text = (description if not description.is_empty()
 		else _translator.t("ui.target.no_description"))
 
-	_disarm()
 	for child: Node in _verbs.get_children():
 		_verbs.remove_child(child)
 		child.queue_free()
@@ -151,10 +126,15 @@ func _render() -> void:
 	for verb: String in _verb_list:
 		var button := Button.new()
 		button.text = _translator.t("ui.verb.%s" % verb)
-		button.pressed.connect(_on_verb_pressed.bind(verb, button))
+		button.pressed.connect(_on_verb_pressed.bind(verb))
 		_verbs.add_child(button)
 
 	_close.text = _translator.t("ui.container.close")
+	_confirm.title = _translator.t("ui.attack_confirm.title")
+	_confirm.ok_button_text = _translator.t("ui.attack_confirm.ok")
+	_confirm.cancel_button_text = _translator.t("ui.attack_confirm.cancel")
+	_confirm.dialog_text = _translator.t("ui.attack_confirm.body",
+		{"name": _translator.pick(_entity.get("name"))})
 
 
 ## HP 줄. 최대 HP 가 없는 대상(오브젝트)은 빈 문자열이다.
@@ -188,36 +168,39 @@ func _meta_text() -> String:
 	return "  ".join(parts)
 
 
-func _on_verb_pressed(verb: String, button: Button = null) -> void:
-	if ActionRules.needs_confirm(_entity, verb) and _armed_verb != verb:
-		_arm(verb, button)
+func _on_verb_pressed(verb: String) -> void:
+	if ActionRules.needs_confirm(_entity, verb):
+		_ask(verb)
 		return
-	_disarm()
 	if VERBS_NEEDING_ITEM.has(verb):
 		item_required.emit(verb)
 		return
 	action_requested.emit(verb, target_id())
 
 
-func _arm(verb: String, button: Button) -> void:
-	_disarm()
-	_armed_verb = verb
-	_armed_button = button
-	_armed_left = CONFIRM_SECONDS
-	if button != null:
-		button.text = _translator.t(CONFIRM_KEY_PREFIX + verb)
-	set_process(true)
-	set_process_input(true)
+## 확인 창을 띄운다. 트리 밖(단위 테스트)에서는 묻는 상태만 남긴다.
+func _ask(verb: String) -> void:
+	_pending_verb = verb
+	_pending_target = target_id()
+	if _confirm.is_inside_tree():
+		_confirm.popup_centered()
 
 
-func _disarm() -> void:
-	if _armed_button != null and is_instance_valid(_armed_button):
-		_armed_button.text = _translator.t("ui.verb.%s" % _armed_verb)
-	_armed_verb = ""
-	_armed_button = null
-	_armed_left = 0.0
-	set_process(false)
-	set_process_input(false)
+## "공격한다". 물은 대상이 아직 팝오버의 대상일 때만 보낸다.
+func _on_confirmed() -> void:
+	var verb := _pending_verb
+	var target := _pending_target
+	_drop_pending()
+	if verb.is_empty() or target.is_empty() or target != target_id():
+		return
+	action_requested.emit(verb, target)
+
+
+func _drop_pending() -> void:
+	_pending_verb = ""
+	_pending_target = ""
+	if _confirm != null and _confirm.visible:
+		_confirm.hide()
 
 
 func _on_locale_changed(_locale: String) -> void:
