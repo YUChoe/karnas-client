@@ -14,6 +14,8 @@ extends VBoxContainer
 signal settings_requested()
 signal inventory_requested()
 signal status_requested()
+## 치장 상점(서버 wallet spec)
+signal shop_requested()
 ## 조립 지점의 알림 영역에 문구를 띄운다
 signal notice_requested(key: String, params: Dictionary)
 
@@ -30,6 +32,7 @@ const CHANNEL_MOVEMENT := "movement"
 @onready var _settings: Button = %SettingsButton
 @onready var _inventory: Button = %InventoryButton
 @onready var _status: Button = %StatusButton
+@onready var _shop: Button = %ShopButton
 @onready var _area: MainArea = %MainArea
 @onready var _minimap: Minimap = %Minimap
 @onready var _exits: ExitsPad = %ExitsPad
@@ -72,6 +75,7 @@ func _ready() -> void:
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
+	_shop.pressed.connect(func() -> void: shop_requested.emit())
 	_exits.move_requested.connect(_send_move)
 	_wipe.target = _area
 	_rest.pressed.connect(_on_rest_pressed)
@@ -150,6 +154,7 @@ func apply_texts() -> void:
 	_settings.text = _translator.t("ui.settings.title")
 	_inventory.text = _translator.t("ui.inventory.open")
 	_status.text = _translator.t("ui.status.open")
+	_shop.text = _translator.t("ui.shop.open")
 	_exits.apply_texts(_translator)
 	_area.apply_texts()
 	_refresh_rest()
@@ -296,28 +301,20 @@ func _on_entities_changed() -> void:
 
 ## 방에 누가 들어왔다. 플레이어만 남긴다. 몬스터 로밍까지 남기면 읽을 수 없다.
 func _on_entity_entered(entity: Dictionary) -> void:
-	_log_room_change(entity, "ui.room.player_entered")
+	_log_room_change(entity, "ui.room.player_entered", "arrive")
 
 
 func _on_entity_left(entity: Dictionary) -> void:
-	_log_room_change(entity, "ui.room.player_left")
+	_log_room_change(entity, "ui.room.player_left", "leave")
 
 
-func _log_room_change(entity: Dictionary, key: String) -> void:
-	if Protocol.as_string(entity.get("kind")) != ActionRules.KIND_PLAYER:
+## 입장·퇴장 문구 스킨이 있으면 그 문장이다(서버 wallet R5.1)
+func _log_room_change(entity: Dictionary, key: String, which: String) -> void:
+	if Protocol.as_string(entity.get("kind")) != ActionRules.KIND_PLAYER or _translator == null:
 		return
-
-	if _translator == null:
-		return
-
 	# 이동이므로 `movement` 로 분류한다. 대화 탭에 섞이지 않는다
-	_log.add_event({
-		"category": CHANNEL_MOVEMENT,
-		"message": {
-			"key": key,
-			"params": {"name": _translator.pick(entity.get("name"))},
-		},
-	})
+	_log.add_event({"category": CHANNEL_MOVEMENT,
+		"message": Appearance.room_change_message(entity, key, which, _translator)})
 
 
 func _on_log_filter_changed(channel: String) -> void:
