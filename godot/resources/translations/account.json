@@ -62,5 +62,13 @@
     "account.rule.display_name_taken": {
         "en": "That name is already in use.",
         "ko": "이미 쓰이는 이름입니다."
+    },
+    "account.rule.password_same_as_username": {
+        "en": "Passwords cannot be the same as the username.",
+        "ko": "비밀번호는 사용자명과 같을 수 없습니다."
+    },
+    "account.password_changed": {
+        "en": "Your password was changed. Please log in again with the new one.",
+        "ko": "비밀번호가 바뀌어 연결이 끊어집니다. 새 비밀번호로 다시 로그인하세요."
     }
 }
