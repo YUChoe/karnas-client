@@ -34,12 +34,17 @@ if [ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]; then
     --import > /dev/null 2>&1
 fi
 
-output=$(timeout "$TEST_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-  --script res://tests/runner.gd 2>&1)
+# 출력은 $(...) 나 파이프가 아니라 임시 파일로 받는다. bash 에서 Godot 출력을
+# 그렇게 받으면 Godot 이 8~12초 느려진다.
+out_file="$(mktemp)"
+trap 'rm -f "$out_file"' EXIT
+
+timeout "$TEST_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
+  --script res://tests/runner.gd > "$out_file" 2>&1
 status=$?
 
 # 종료 시 엔진이 뱉는 정리 관련 잡음은 걸러낸다. 테스트 결과가 아니다.
-echo "$output" | grep -vE "BUG: Unreferenced|PagedAllocator|ObjectDB instances leaked|Resources still in use|^ *at: "
+grep -vE "BUG: Unreferenced|PagedAllocator|ObjectDB instances leaked|Resources still in use|^ *at: " "$out_file"
 
 if [ "$status" -eq 124 ]; then
   echo "TIMEOUT 테스트가 ${TEST_TIMEOUT}초 안에 끝나지 않았습니다" >&2
