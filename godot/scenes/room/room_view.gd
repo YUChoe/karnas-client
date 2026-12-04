@@ -287,7 +287,7 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 		"is_me": Protocol.as_bool(entity.get("is_me")),
 		"stack": stack, "colour": Appearance.name_colour(entity), "tint": Appearance.tint(entity),
 		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
-		"sprite": sprite, "shape": EntitySprites.shape_of(entity),
+		"sprite": sprite, "shape": EntitySprites.shape_of(entity), "armed": EntitySprites.is_armed(entity),
 		"texture": EntitySprites.texture_of(sprite),
 	}
 
@@ -369,10 +369,10 @@ func _draw_sprites() -> void:
 			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture)
 		else:
 			RoomPainter.draw_actor(self, _foot(item),
-				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")),
-					Protocol.as_bool(item.get("is_me"))),
+				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")), Protocol.as_bool(item.get("is_me"))),
 				Protocol.as_bool(item.get("resting")), _walks.bob_of(Protocol.as_string(item.get("id"))),
-				texture, item.get("tint", Color.WHITE), Protocol.as_string(item.get("shape")))
+				texture, item.get("tint", Color.WHITE), Protocol.as_string(item.get("shape")),
+				Protocol.as_bool(item.get("armed")))
 
 
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.

@@ -26,16 +26,21 @@ const PATHS: Dictionary = {}
 ## 그림이 없을 때 그리는 기본 도형(`RoomPainter.draw_actor`)
 const SHAPE_PERSON := "person"
 const SHAPE_SMALL_PERSON := "small_person"
+## 작은 사람형에 고유 색(`RoomPainter.SHAPE_COLOURS`)을 쓴다
+const SHAPE_GOBLIN := "goblin"
 const SHAPE_BEAST := "beast"
 const SHAPE_SMALL_BEAST := "small_beast"
 ## 이 소속의 몬스터는 표에 없어도 짐승으로 그린다
 const BEAST_FACTION := "animals"
+## 이 도형의 몬스터가 적대면 무기 표식을 더한다(owner 결정 2026-12-04)
+const HUMANOID_SHAPES: Array[String] = [SHAPE_PERSON, SHAPE_SMALL_PERSON, SHAPE_GOBLIN]
+const ARMED_DISPOSITION := "hostile"
 ## 그림 열쇠 → 기본 도형. 서버가 체형·크기를 보내지 않아 템플릿 열쇠로 정한다.
 ## 표에 없는 몬스터는 소속이 `BEAST_FACTION` 이면 짐승, 아니면 사람형이다.
 const SHAPES: Dictionary = {
 	"monster/template_small_rat": SHAPE_SMALL_BEAST,
 	"monster/template_cave_lurker": SHAPE_BEAST,
-	"monster/template_forest_goblin": SHAPE_SMALL_PERSON,
+	"monster/template_forest_goblin": SHAPE_GOBLIN,
 }
 
 static var _key_regex: RegEx = null
@@ -76,6 +81,13 @@ static func shape_of(entity: Dictionary, shapes: Dictionary = SHAPES) -> String:
 	if Protocol.as_string(entity.get("faction_id")) == BEAST_FACTION:
 		return SHAPE_BEAST
 	return SHAPE_PERSON
+
+
+## 무기 표식을 더할지. 적대인 사람형 몬스터다. 고유 색 도형도 이것으로 적대임을 보인다.
+static func is_armed(entity: Dictionary, shapes: Dictionary = SHAPES) -> bool:
+	return (Protocol.as_string(entity.get("kind")) == ActionRules.KIND_MONSTER
+		and Protocol.as_string(entity.get("disposition")) == ARMED_DISPOSITION
+		and HUMANOID_SHAPES.has(shape_of(entity, shapes)))
 
 
 ## 열쇠의 그림. 표에 없거나 파일이 없으면 null(자리표시자 도형으로 그린다).

@@ -21,12 +21,20 @@ const OBJECT_SIZE := Vector2(20, 14)
 ## 그림이 없을 때 기본 도형(`EntitySprites.shape_of`)의 배율. 짐승 도형은 배율 1 이 몸길이 약 30 이다
 const SHAPE_SCALES := {
 	EntitySprites.SHAPE_SMALL_PERSON: 0.72,
+	EntitySprites.SHAPE_GOBLIN: 0.72,
 	EntitySprites.SHAPE_SMALL_BEAST: 1.3,
 	EntitySprites.SHAPE_BEAST: 1.7,
 }
 ## 기본 도형의 크기(너비, 높이). 이름표 높이와 누름 영역이 쓴다. 없으면 사람 크기
+## 도형 고유 색. 묶음 색보다 먼저 쓴다. 적대는 무기 표식으로 보인다
+const SHAPE_COLOURS := {
+	EntitySprites.SHAPE_GOBLIN: Color("6a9f3a"),
+}
+const WEAPON_BLADE := Color("dfe3e8")
+const WEAPON_HILT := Color("6d4c41")
 const SHAPE_SIZES := {
 	EntitySprites.SHAPE_SMALL_PERSON: Vector2(18, 40),
+	EntitySprites.SHAPE_GOBLIN: Vector2(18, 40),
 	EntitySprites.SHAPE_SMALL_BEAST: Vector2(39, 26),
 	EntitySprites.SHAPE_BEAST: Vector2(50, 34),
 }
@@ -168,12 +176,12 @@ static func draw_ring(canvas: CanvasItem, foot: Vector2, colour: Color) -> void:
 
 
 ## 생물 자리표시자. 도형은 사람형(작은 사람형 포함) 또는 네발 짐승이다.
-## 쉬는 중이면 몸을 낮춘다. lift: 걷는 동안 몸이 뜨는 높이. 그림자는 바닥에 남는다.
+## armed: 사람형 손에 무기 표식을 더한다(적대 사람형 몬스터). 쉬는 중이면 몸을 낮춘다. lift: 걷는 동안 몸이 뜨는 높이. 그림자는 바닥에 남는다.
 ## texture: 그림 열쇠의 그림(`EntitySprites`). 있으면 도형 대신 그것을 그린다.
 static func draw_actor(
 	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, lift: float = 0.0,
 	texture: Texture2D = null, tint: Color = Color.WHITE,
-	shape: String = EntitySprites.SHAPE_PERSON
+	shape: String = EntitySprites.SHAPE_PERSON, armed: bool = false
 ) -> void:
 	var scale: float = SHAPE_SCALES.get(shape, 1.0)
 	var beast := shape == EntitySprites.SHAPE_BEAST or shape == EntitySprites.SHAPE_SMALL_BEAST
@@ -183,10 +191,12 @@ static func draw_actor(
 	if texture != null:
 		draw_texture_on_foot(canvas, foot, texture, tint)
 		return
+	var base: Color = SHAPE_COLOURS.get(shape, colour)
+	colour = base * tint
 	if beast:
-		_draw_beast(canvas, foot, colour * tint, resting, scale)
+		_draw_beast(canvas, foot, colour, resting, scale)
 	else:
-		_draw_person(canvas, foot, colour * tint, resting, scale)
+		_draw_person(canvas, foot, colour, resting, scale, armed)
 
 
 ## 도형(`EntitySprites.SHAPE_*`)의 크기. 모르는 값이면 사람 크기
@@ -287,7 +297,8 @@ static func _draw_passage(canvas: CanvasItem, cell: Vector2i) -> void:
 
 
 static func _draw_person(
-	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, scale: float
+	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, scale: float,
+	armed: bool = false
 ) -> void:
 	var body := BODY_SIZE * scale
 	if resting:
@@ -299,6 +310,19 @@ static func _draw_person(
 	var head := foot + Vector2(0, -body.y - radius + 2.0 * scale)
 	canvas.draw_circle(head, radius, colour.lightened(0.15))
 	canvas.draw_circle(head, radius, OUTLINE, false, 1.5, true)
+	if armed:
+		_draw_weapon(canvas, foot + Vector2(body.x * 0.5 + 1.0 * scale, -body.y * 0.45), scale)
+
+
+## 오른손에 쥔 작은 칼. hand: 손잡이 자리
+static func _draw_weapon(canvas: CanvasItem, hand: Vector2, scale: float) -> void:
+	var tip := hand + Vector2(9, -25) * scale
+	canvas.draw_line(hand, tip, OUTLINE, 5.0 * scale)
+	canvas.draw_line(hand, tip, WEAPON_BLADE, 3.0 * scale)
+	var guard := hand + Vector2(1, -4) * scale
+	canvas.draw_line(guard + Vector2(-5, -2) * scale, guard + Vector2(5, 2) * scale,
+		WEAPON_HILT, 3.0 * scale)
+	canvas.draw_line(hand + Vector2(-1, 3) * scale, guard, WEAPON_HILT, 3.0 * scale)
 
 
 ## 낮은 네발 짐승. 오른쪽을 본다. 쉬는 중이면 다리를 접는다.
