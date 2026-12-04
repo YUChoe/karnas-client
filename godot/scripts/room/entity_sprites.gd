@@ -23,6 +23,21 @@ const KEY_PATTERN := "^[a-z0-9_]+(/[a-z0-9_]+)*$"
 ## 예: "npc/merchant_wilmer": "res://resources/sprites/npc/merchant_wilmer.png",
 const PATHS: Dictionary = {}
 
+## 그림이 없을 때 그리는 기본 도형(`RoomPainter.draw_actor`)
+const SHAPE_PERSON := "person"
+const SHAPE_SMALL_PERSON := "small_person"
+const SHAPE_BEAST := "beast"
+const SHAPE_SMALL_BEAST := "small_beast"
+## 이 소속의 몬스터는 표에 없어도 짐승으로 그린다
+const BEAST_FACTION := "animals"
+## 그림 열쇠 → 기본 도형. 서버가 체형·크기를 보내지 않아 템플릿 열쇠로 정한다.
+## 표에 없는 몬스터는 소속이 `BEAST_FACTION` 이면 짐승, 아니면 사람형이다.
+const SHAPES: Dictionary = {
+	"monster/template_small_rat": SHAPE_SMALL_BEAST,
+	"monster/template_cave_lurker": SHAPE_BEAST,
+	"monster/template_forest_goblin": SHAPE_SMALL_PERSON,
+}
+
 static var _key_regex: RegEx = null
 
 
@@ -49,6 +64,18 @@ static func resolve(entity: Dictionary, paths: Dictionary = PATHS) -> String:
 		if paths.has(key):
 			return key
 	return keys.back() if not keys.is_empty() else ""
+
+
+## 그림이 없을 때 그릴 기본 도형. 몬스터만 열쇠 후보와 소속으로 고르고 나머지는 사람형이다.
+static func shape_of(entity: Dictionary, shapes: Dictionary = SHAPES) -> String:
+	if Protocol.as_string(entity.get("kind")) != ActionRules.KIND_MONSTER:
+		return SHAPE_PERSON
+	for key: String in candidates(entity):
+		if shapes.has(key):
+			return Protocol.as_string(shapes[key])
+	if Protocol.as_string(entity.get("faction_id")) == BEAST_FACTION:
+		return SHAPE_BEAST
+	return SHAPE_PERSON
 
 
 ## 열쇠의 그림. 표에 없거나 파일이 없으면 null(자리표시자 도형으로 그린다).

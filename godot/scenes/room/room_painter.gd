@@ -18,6 +18,18 @@ const HEAD_RADIUS := 10.0
 ## 엔티티 그림의 전체 높이. 이름표와 누름 영역이 쓴다
 const ACTOR_HEIGHT := 56.0
 const OBJECT_SIZE := Vector2(20, 14)
+## 그림이 없을 때 기본 도형(`EntitySprites.shape_of`)의 배율. 짐승 도형은 배율 1 이 몸길이 약 30 이다
+const SHAPE_SCALES := {
+	EntitySprites.SHAPE_SMALL_PERSON: 0.72,
+	EntitySprites.SHAPE_SMALL_BEAST: 1.3,
+	EntitySprites.SHAPE_BEAST: 1.7,
+}
+## 기본 도형의 크기(너비, 높이). 이름표 높이와 누름 영역이 쓴다. 없으면 사람 크기
+const SHAPE_SIZES := {
+	EntitySprites.SHAPE_SMALL_PERSON: Vector2(18, 40),
+	EntitySprites.SHAPE_SMALL_BEAST: Vector2(39, 26),
+	EntitySprites.SHAPE_BEAST: Vector2(50, 34),
+}
 
 ## `unknown` 과 모르는 바닥 키의 임시 중립 바닥(owner 결정: 따로 강조하지 않는다)
 const NEUTRAL_FLOOR := Color("5e5a52")
@@ -155,28 +167,31 @@ static func draw_ring(canvas: CanvasItem, foot: Vector2, colour: Color) -> void:
 	canvas.draw_polyline(_closed(ellipse(foot, 30.0, 14.0)), colour, 3.0, true)
 
 
-## 사람 모양 자리표시자. 쉬는 중이면 몸통을 낮춘다.
-## lift: 걷는 동안 몸이 뜨는 높이. 그림자는 바닥에 남는다.
+## 생물 자리표시자. 도형은 사람형(작은 사람형 포함) 또는 네발 짐승이다.
+## 쉬는 중이면 몸을 낮춘다. lift: 걷는 동안 몸이 뜨는 높이. 그림자는 바닥에 남는다.
 ## texture: 그림 열쇠의 그림(`EntitySprites`). 있으면 도형 대신 그것을 그린다.
 static func draw_actor(
 	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, lift: float = 0.0,
-	texture: Texture2D = null, tint: Color = Color.WHITE
+	texture: Texture2D = null, tint: Color = Color.WHITE,
+	shape: String = EntitySprites.SHAPE_PERSON
 ) -> void:
-	canvas.draw_colored_polygon(ellipse(foot, 18.0, 7.0), SHADOW)
+	var scale: float = SHAPE_SCALES.get(shape, 1.0)
+	var beast := shape == EntitySprites.SHAPE_BEAST or shape == EntitySprites.SHAPE_SMALL_BEAST
+	var shadow := Vector2(13, 5) if beast else Vector2(18, 7)
+	canvas.draw_colored_polygon(ellipse(foot, shadow.x * scale, shadow.y * scale), SHADOW)
 	foot.y -= lift
 	if texture != null:
 		draw_texture_on_foot(canvas, foot, texture, tint)
 		return
-	colour = colour * tint
-	var body := BODY_SIZE
-	if resting:
-		body.y = 18.0
-	var rect := Rect2(foot + Vector2(-body.x * 0.5, -body.y), body)
-	canvas.draw_rect(rect, colour)
-	canvas.draw_rect(rect, OUTLINE, false, 1.5)
-	var head := foot + Vector2(0, -body.y - HEAD_RADIUS + 2.0)
-	canvas.draw_circle(head, HEAD_RADIUS, colour.lightened(0.15))
-	canvas.draw_circle(head, HEAD_RADIUS, OUTLINE, false, 1.5, true)
+	if beast:
+		_draw_beast(canvas, foot, colour * tint, resting, scale)
+	else:
+		_draw_person(canvas, foot, colour * tint, resting, scale)
+
+
+## 도형(`EntitySprites.SHAPE_*`)의 크기. 모르는 값이면 사람 크기
+static func actor_size(shape: Variant) -> Vector2:
+	return SHAPE_SIZES.get(shape, Vector2(BODY_SIZE.x, ACTOR_HEIGHT))
 
 
 ## 바닥 물건. 같은 칸에 여럿이면 조금씩 비켜 쌓는다.
@@ -269,6 +284,47 @@ static func _draw_passage(canvas: CanvasItem, cell: Vector2i) -> void:
 		var y := -6.0 + i * 5.0
 		canvas.draw_line(centre + Vector2(-16 + i * 3, y), centre + Vector2(16 - i * 3, y),
 			EXIT_MARK.darkened(0.4), 2.0)
+
+
+static func _draw_person(
+	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, scale: float
+) -> void:
+	var body := BODY_SIZE * scale
+	if resting:
+		body.y = 18.0 * scale
+	var rect := Rect2(foot + Vector2(-body.x * 0.5, -body.y), body)
+	canvas.draw_rect(rect, colour)
+	canvas.draw_rect(rect, OUTLINE, false, 1.5)
+	var radius := HEAD_RADIUS * scale
+	var head := foot + Vector2(0, -body.y - radius + 2.0 * scale)
+	canvas.draw_circle(head, radius, colour.lightened(0.15))
+	canvas.draw_circle(head, radius, OUTLINE, false, 1.5, true)
+
+
+## 낮은 네발 짐승. 오른쪽을 본다. 쉬는 중이면 다리를 접는다.
+static func _draw_beast(
+	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, scale: float
+) -> void:
+	var dark := colour.darkened(0.25)
+	var light := colour.lightened(0.15)
+	var centre := foot + Vector2(0, (-5.0 if resting else -9.0) * scale)
+	if not resting:
+		for x: float in [-7.0, -3.5, 4.0, 7.5]:
+			canvas.draw_line(centre + Vector2(x * scale, 2.0 * scale),
+				Vector2(centre.x + x * scale, foot.y), dark, 2.0 * scale)
+	var tail := PackedVector2Array([centre + Vector2(-10, 0) * scale,
+		centre + Vector2(-16, -3) * scale, centre + Vector2(-20, 1) * scale])
+	canvas.draw_polyline(tail, dark, 1.5 * scale, true)
+	var body := ellipse(centre, 11.0 * scale, 5.5 * scale)
+	canvas.draw_colored_polygon(body, colour)
+	canvas.draw_polyline(_closed(body), OUTLINE, 1.5, true)
+	var head := centre + Vector2(11, -3) * scale
+	canvas.draw_circle(head + Vector2(-1, -4) * scale, 2.2 * scale, light)
+	canvas.draw_colored_polygon(PackedVector2Array([head + Vector2(2, -3) * scale,
+		head + Vector2(8, 1) * scale, head + Vector2(2, 3) * scale]), light)
+	canvas.draw_circle(head, 4.5 * scale, light)
+	canvas.draw_circle(head, 4.5 * scale, OUTLINE, false, 1.5, true)
+	canvas.draw_circle(head + Vector2(2, -1) * scale, 0.9 * scale, OUTLINE)
 
 
 static func _closed(points: PackedVector2Array) -> PackedVector2Array:
