@@ -160,13 +160,14 @@ static func draw_ring(canvas: CanvasItem, foot: Vector2, colour: Color) -> void:
 ## texture: 그림 열쇠의 그림(`EntitySprites`). 있으면 도형 대신 그것을 그린다.
 static func draw_actor(
 	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, lift: float = 0.0,
-	texture: Texture2D = null
+	texture: Texture2D = null, tint: Color = Color.WHITE
 ) -> void:
 	canvas.draw_colored_polygon(ellipse(foot, 18.0, 7.0), SHADOW)
 	foot.y -= lift
 	if texture != null:
-		draw_texture_on_foot(canvas, foot, texture)
+		draw_texture_on_foot(canvas, foot, texture, tint)
 		return
+	colour = colour * tint
 	var body := BODY_SIZE
 	if resting:
 		body.y = 18.0
@@ -194,9 +195,11 @@ static func draw_object(
 
 
 ## 그림의 아래 가운데를 발에 맞춘다.
-static func draw_texture_on_foot(canvas: CanvasItem, foot: Vector2, texture: Texture2D) -> void:
+static func draw_texture_on_foot(
+	canvas: CanvasItem, foot: Vector2, texture: Texture2D, tint: Color = Color.WHITE
+) -> void:
 	var size := texture.get_size()
-	canvas.draw_texture(texture, foot - Vector2(size.x * 0.5, size.y))
+	canvas.draw_texture(texture, foot - Vector2(size.x * 0.5, size.y), tint)
 
 
 static func object_foot(cell: Vector2i, index: int) -> Vector2:

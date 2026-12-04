@@ -59,6 +59,13 @@ func refresh() -> void:
 	var label := _translator.pick(_entity.get("name"))
 	if label.is_empty():
 		label = entity_id
+	# 다른 플레이어의 칭호·이름 색 스킨(서버 wallet R8.2). 숨기기를 켜면 기본 모습이다
+	label = Appearance.display_name(_entity, label, _translator)
+	var colour: Variant = Appearance.name_colour(_entity)
+	if colour is Color:
+		add_theme_color_override("font_color", colour)
+	else:
+		remove_theme_color_override("font_color")
 
 	var stack := Protocol.as_int(_entity.get("stack_count"), 1)
 	if stack > 1:

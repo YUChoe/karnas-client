@@ -3,7 +3,7 @@ extends TestCase
 ## 거절 코드별 처리 방침 검증.
 
 
-func test_계약의_코드_16종을_모두_안다() -> void:
+func test_계약의_코드를_모두_안다() -> void:
 	for code: String in Protocol.REJECTION_CODES:
 		assert_true(RejectionPolicy.EFFECTS.has(code), "누락: %s" % code)
 

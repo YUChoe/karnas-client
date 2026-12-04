@@ -55,6 +55,8 @@ var _buttons: Dictionary = {}
 func _ready() -> void:
 	# 본문은 아이소 이름표와 같은 글자 크기다(owner 지시 2026-12-04)
 	_view.add_theme_font_size_override("normal_font_size", RoomLabels.font_size_of(_view))
+	# 채팅 보낸 이의 이름 색(스킨)만 BBCode 로 칠한다. 다른 글자는 모두 이스케이프한다
+	_view.bbcode_enabled = true
 
 
 ## 채널을 하나로 고정하고 탭을 숨긴다. 전투 화면이 전투 기록만 보일 때 쓴다.
@@ -120,6 +122,7 @@ func add_chat(payload: Dictionary) -> void:
 		"chat_channel": Protocol.as_string(
 			payload.get("channel"), Protocol.CHAT_ROOM),
 		"from": Protocol.as_string(from.get("display_name"), "?"),
+		"from_colour": Appearance.name_colour({"appearance": {"name_color": from.get("name_color")}}),
 		"message": Protocol.as_string(payload.get("message")),
 	})
 
@@ -200,11 +203,23 @@ func _render() -> void:
 	for entry: Dictionary in _entries:
 		if not EventLog.accepts(_filter, Protocol.as_string(entry.get("channel"))):
 			continue
-		lines.append(_line_of(entry))
+		lines.append(_rich_line_of(entry))
 
 	_view.text = "\n".join(lines)
 	# 새 줄이 보이도록 끝으로 내린다
 	_view.scroll_to_line(maxi(0, _view.get_line_count() - 1))
+
+
+## 화면에 넣을 BBCode 한 줄. 채팅이면 보낸 이 이름만 색을 입히고 나머지는 이스케이프한다
+func _rich_line_of(entry: Dictionary) -> String:
+	if Protocol.as_string(entry.get("kind")) != "chat":
+		return Appearance.escape_bbcode(_line_of(entry))
+	var key := ("ui.chat.line_whisper"
+		if Protocol.as_string(entry.get("chat_channel")) == Protocol.CHAT_WHISPER else "ui.chat.line_room")
+	var template := Appearance.escape_bbcode(_translator.t(key, {"from": "\u0001", "message": "\u0002"}))
+	return template.replace("\u0001", Appearance.coloured_bbcode(
+		Protocol.as_string(entry.get("from")), entry.get("from_colour"))).replace(
+		"\u0002", Appearance.escape_bbcode(Protocol.as_string(entry.get("message"))))
 
 
 func _line_of(entry: Dictionary) -> String:

@@ -50,6 +50,16 @@ const EFFECTS := {
 	Protocol.TARGET_REQUIRED: Effect.LOG_CLIENT_BUG,
 	Protocol.INVALID_PARAMS: Effect.LOG_CLIENT_BUG,
 	Protocol.INTERNAL_ERROR: Effect.SHOW_NOTICE,
+	# 치장 지갑. 서버 문구(wallet.reject.*)를 보인다. COST_CHANGED 는 상점이 다시 확인받는다
+	Protocol.UNKNOWN_SKIN: Effect.SHOW_NOTICE,
+	Protocol.NOT_ON_SALE: Effect.SHOW_NOTICE,
+	Protocol.ALREADY_OWNED: Effect.SHOW_NOTICE,
+	Protocol.INVALID_SKIN: Effect.LOG_CLIENT_BUG,
+	Protocol.NOT_OWNED: Effect.SHOW_NOTICE,
+	Protocol.LISTED: Effect.SHOW_NOTICE,
+	Protocol.COST_CHANGED: Effect.SHOW_NOTICE,
+	Protocol.NEGATIVE_BALANCE: Effect.SHOW_NOTICE,
+	Protocol.RATE_LIMITED: Effect.SHOW_COOLDOWN,
 }
 
 const NOTICE_PREFIX := "ui.rejection."
