@@ -29,6 +29,7 @@
 # 사용법:
 #   bash scripts/godot-check.sh
 #   GODOT_BIN=/path/to/godot bash scripts/godot-check.sh
+#   CHECK_JOBS=4 bash scripts/godot-check.sh   # 동시 프로세스 수(기본 8)
 
 set -uo pipefail
 
@@ -36,6 +37,7 @@ GODOT_BIN="${GODOT_BIN:-/c/Users/USER/Documents/Godot_v4.7.1-stable_win64/Godot_
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../godot" && pwd)"
 CHECK_TIMEOUT="${CHECK_TIMEOUT:-30}"
 IMPORT_TIMEOUT="${IMPORT_TIMEOUT:-120}"
+CHECK_JOBS="${CHECK_JOBS:-8}"
 
 if [ ! -x "$GODOT_BIN" ]; then
   echo "Godot 실행 파일을 찾을 수 없습니다: $GODOT_BIN" >&2
@@ -64,11 +66,15 @@ if [ ! -f "$CLASS_CACHE" ]; then
   echo
 fi
 
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+
 # 1층. 프로젝트 전체 임포트. 종료 코드를 쓰지 않고 출력으로 판정한다.
 # class_name 전역 캐시를 여기서 갱신하므로 스크립트 검사보다 먼저 돌린다.
+# Godot 출력은 $(...) 나 파이프가 아니라 파일로 받는다(받는 쪽이 느려진다).
 echo "== 프로젝트 임포트 =="
-import_output=$(timeout "$IMPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-  --editor --quit 2>&1)
+timeout "$IMPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
+  --editor --quit > "$tmp_dir/import.out" 2>&1
 import_status=$?
 
 if [ "$import_status" -eq 124 ]; then
@@ -77,7 +83,7 @@ if [ "$import_status" -eq 124 ]; then
 else
   # godot-mcp 애드온은 편집기가 이미 떠 있으면 6550 을 잡지 못한다. 임포트와
   # 무관하고 우리 코드의 문제도 아니므로 판정에서 뺀다.
-  raw_errors=$(echo "$import_output" | grep -E "SCRIPT ERROR|ERROR:")
+  raw_errors=$(grep -E "SCRIPT ERROR|ERROR:" "$tmp_dir/import.out")
   errors=$(echo "$raw_errors" | grep -v "godot-mcp.*Failed to start server")
   if [ -n "$errors" ]; then
     echo "FAIL"
@@ -90,28 +96,46 @@ fi
 
 echo
 
-# 2층. 스크립트별 파스와 타입 검사
+# 2층. 스크립트별 파스와 타입 검사. 스크립트마다 `--check-only` 를 따로 돌린다.
+# 프로세스를 CHECK_JOBS 개까지 동시에 돌리고, 출력은 스크립트별 파일에 모아
+# 정렬 순서대로 보여 준다. 실패한 스크립트는 `<번호>.fail` 표식을 남긴다.
+check_one() {
+  local idx="$1" rel="$2" out="$tmp_dir/$1" status
+  timeout "$CHECK_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
+    --check-only --script "res://$rel" > "$out.log" 2>&1
+  status=$?
+
+  if [ "$status" -eq 124 ]; then
+    echo "TIMEOUT $rel" > "$out.txt"
+    : > "$out.fail"
+  elif [ "$status" -ne 0 ]; then
+    {
+      echo "FAIL    $rel"
+      grep -E "SCRIPT ERROR|ERROR:" "$out.log" | sed 's/^/        /'
+    } > "$out.txt"
+    : > "$out.fail"
+  else
+    echo "OK      $rel" > "$out.txt"
+  fi
+}
+
 echo "== 스크립트 검사 =="
 script_count=0
 while IFS= read -r path; do
   rel="${path#"$PROJECT_DIR"/}"
   script_count=$((script_count + 1))
-
-  output=$(timeout "$CHECK_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-    --check-only --script "res://$rel" 2>&1)
-  status=$?
-
-  if [ "$status" -eq 124 ]; then
-    echo "TIMEOUT $rel"
-    failed=$((failed + 1))
-  elif [ "$status" -ne 0 ]; then
-    echo "FAIL    $rel"
-    echo "$output" | grep -E "SCRIPT ERROR|ERROR:" | sed 's/^/        /'
-    failed=$((failed + 1))
-  else
-    echo "OK      $rel"
+  check_one "$(printf '%05d' "$script_count")" "$rel" &
+  if [ "$(jobs -rp | wc -l)" -ge "$CHECK_JOBS" ]; then
+    wait -n
   fi
 done < <(find "$PROJECT_DIR" -name '*.gd' -not -path '*/.godot/*' -not -path '*/addons/*' | sort)
+wait
+
+for out in "$tmp_dir"/[0-9]*.txt; do
+  [ -e "$out" ] || continue
+  cat "$out"
+  [ -e "${out%.txt}.fail" ] && failed=$((failed + 1))
+done
 
 echo "스크립트 $script_count개"
 echo

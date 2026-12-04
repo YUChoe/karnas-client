@@ -40,6 +40,10 @@ bash scripts/godot-check.sh    # 스크립트별 파스와 타입
 bash scripts/godot-test.sh     # 단위 테스트
 ```
 
+bash 에서 Godot 출력을 `$(...)` 나 파이프(`| tail` 등)로 받지 말고 파일로 받는다
+(`godot ... > "$f" 2>&1`). 이 환경에서는 그렇게 받으면 Godot 이 8~12초 느려진다.
+`godot-check.sh` 는 스크립트를 `CHECK_JOBS`(기본 8)개씩 병렬로 검사한다.
+
 테스트는 `godot/tests/cases/test_*.gd` 에 두고 `TestCase` 를 상속해 `test_`
 메서드를 둔다. gdUnit4 나 GUT 를 쓰지 않는다. 둘 다 저장소 밖에서 받아
 `addons/` 에 넣어야 하고, 필요한 검증이 씬 트리도 목도 필요 없는 순수 로직이다.

@@ -257,20 +257,23 @@ fi
 mkdir -p "$BUILD_DIR"
 
 write_build_info "$client_version" "$channel" "$commit"
-trap remove_build_info EXIT
+# 내보내기 출력은 $(...) 로 받지 않고 임시 파일로 받는다. 그렇게 받으면 Godot 이
+# 느려진다(약 9초).
+out_file="$(mktemp)"
+trap 'remove_build_info; rm -f "$out_file"' EXIT
 
 if [ "$mode" = "pack" ]; then
   target="$BUILD_DIR/game.pck"
   echo "대상: $target"
-  output=$(timeout "$EXPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-    --export-pack "$PRESET" "$target" 2>&1)
+  timeout "$EXPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
+    --export-pack "$PRESET" "$target" > "$out_file" 2>&1
 else
   target="$BUILD_DIR/$EXE_NAME"
   echo "대상: $target"
   flag="--export-release"
   [ "$mode" = "debug" ] && flag="--export-debug"
-  output=$(timeout "$EXPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-    "$flag" "$PRESET" "$target" 2>&1)
+  timeout "$EXPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
+    "$flag" "$PRESET" "$target" > "$out_file" 2>&1
 fi
 status=$?
 remove_build_info
@@ -281,10 +284,10 @@ if [ "$status" -eq 124 ]; then
 fi
 
 # 종료 코드만으로는 판정하지 않는다. 설정 오류는 코드 0 으로도 나온다
-errors=$(echo "$output" | grep -E "^ERROR:|Project export .* failed")
+errors=$(grep -E "^ERROR:|Project export .* failed" "$out_file")
 if [ -n "$errors" ] || [ ! -e "$target" ]; then
   echo "FAIL 내보내기 실패" >&2
-  echo "$output" | grep -vE "^\s*savepack" | tail -20 >&2
+  grep -vE "^\s*savepack" "$out_file" | tail -20 >&2
   exit 1
 fi
 
