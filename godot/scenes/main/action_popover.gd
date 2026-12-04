@@ -171,7 +171,7 @@ func _meta_text() -> String:
 
 	var faction := Protocol.as_string(_entity.get("faction_id"))
 	if not faction.is_empty():
-		parts.append(faction)
+		parts.append(ReputationView.faction_name(_translator, faction))
 
 	# 평판 단계가 오면 그것을, 없으면(옛 서버) 관계 묶음을 보인다
 	var stage := ReputationView.stage_key(_entity.get("standing"))

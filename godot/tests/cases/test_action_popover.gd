@@ -145,3 +145,10 @@ func test_거절로_지운_동사는_관계가_바뀔_때까지_돌아오지_않
 	entity.merge({"standing": "neutral", "can_talk": true}, true)
 	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
 	assert_eq(_first_verb(), "대화")
+
+
+func test_관계_줄의_세력은_id_가_아니라_이름이다() -> void:
+	var entity := _monster("friendly", "friendly", true)
+	entity["faction_id"] = "ash_knights"
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq((_popover.get_node("%TargetMeta") as Label).text, "잿빛 기사단  우호")

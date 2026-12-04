@@ -819,10 +819,6 @@
         "en": "Reputation",
         "ko": "평판"
     },
-    "ui.status.reputation_value": {
-        "en": "{value:.3f}",
-        "ko": "{value:.3f}"
-    },
     "ui.status.none": {
         "en": "None",
         "ko": "없음"

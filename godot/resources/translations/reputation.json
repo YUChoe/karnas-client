@@ -1,11 +1,11 @@
 {
     "reputation.standing.up": {
-        "en": "{faction_name} begin to regard you more favourably.",
-        "ko": "{faction_name} 쪽이 당신을 전보다 좋게 보기 시작한다."
+        "en": "{faction_name} now regard you as {to} rather than {from}. Your standing has risen.",
+        "ko": "{faction_name} 쪽이 당신을 {from}에서 {to}(으)로 보기 시작한다. 평판이 올랐다."
     },
     "reputation.standing.down": {
-        "en": "{faction_name} begin to regard you less favourably.",
-        "ko": "{faction_name} 쪽이 당신을 전보다 나쁘게 보기 시작한다."
+        "en": "{faction_name} now regard you as {to} rather than {from}. Your standing has fallen.",
+        "ko": "{faction_name} 쪽이 당신을 {from}에서 {to}(으)로 보기 시작한다. 평판이 내려갔다."
     },
     "reputation.kill.changed": {
         "en": "The {faction_name} grow a little more wary of you. Harming their kind lowers your standing with them.",
@@ -46,5 +46,17 @@
     "interaction.talk.language": {
         "en": "It makes sounds you cannot understand.",
         "ko": "알아들을 수 없는 소리를 낸다."
+    },
+    "faction.ash_knights": {
+        "en": "Ash Knights",
+        "ko": "잿빛 기사단"
+    },
+    "faction.goblins": {
+        "en": "Goblins",
+        "ko": "고블린"
+    },
+    "faction.animals": {
+        "en": "Animals",
+        "ko": "동물"
     }
 }

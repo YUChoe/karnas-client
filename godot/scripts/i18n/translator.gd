@@ -39,6 +39,11 @@ const PARAM_STAT := "stat"
 const STAT_KEY_PREFIX := "ui.stat."
 ## 퀄리티 등급(1~5)으로 오는 param 이름(`shop.quality_revealed`)
 const PARAM_QUALITY := "quality"
+## 평판 단계 알림. `from`·`to` 가 단계 키(`neutral`)로 오며 단계 이름으로 바꾼다.
+## 다른 키의 `from`·`to` 는 숫자·이름이라 이 접두어의 키에서만 바꾼다
+const STANDING_KEY_PREFIX := "reputation.standing."
+const STANDING_PARAMS: Array[String] = ["from", "to"]
+const STAGE_KEY_PREFIX := "reputation.stage."
 
 ## 묶음이 없을 때 그 묶음 키 대신 보일 문장 키(R7.3)
 const BUNDLE_FALLBACK_KEYS := {"dialogue": "ui.content.dialogue_unavailable"}
@@ -143,7 +148,24 @@ func t(key: String, params: Dictionary = {}) -> String:
 
 	if params.is_empty():
 		return text
+	if key.begins_with(STANDING_KEY_PREFIX):
+		params = _with_stage_names(params)
 	return _render_placeholders(text, resolve_params(params))
+
+
+## 번역 키가 있는가. 없을 때 다른 값으로 떨어지려는 화면이 쓴다.
+func has_key(key: String) -> bool:
+	return _messages.has(key)
+
+
+## 단계 키 params 를 단계 이름 메시지로 바꾼다. 모르는 단계는 그대로 둔다.
+func _with_stage_names(params: Dictionary) -> Dictionary:
+	var out := params.duplicate()
+	for name: String in STANDING_PARAMS:
+		var value: Variant = params.get(name)
+		if value is String and _messages.has(STAGE_KEY_PREFIX + str(value)):
+			out[name] = {"key": STAGE_KEY_PREFIX + str(value)}
+	return out
 
 
 ## `{"key": ..., "params": {...}}` 형태의 서버 메시지를 문장으로 바꾼다.
