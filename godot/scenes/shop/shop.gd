@@ -83,7 +83,8 @@ func on_opened() -> void:
 	_refresh()
 
 
-## 서버 거절. 비용이 바뀌었으면 새 비용으로 다시 확인받는다
+## 서버 거절. 상점이 떠 있으면 이 안내 줄 한 곳에만 남는다(`RejectionPolicy.handled_by_shop`).
+## 서버 문구가 없으면 사유 코드별 일반 문구다. 비용이 바뀌었으면 새 비용으로 다시 확인받는다
 func on_rejected(payload: Dictionary) -> void:
 	if not visible:
 		return
@@ -91,7 +92,7 @@ func on_rejected(payload: Dictionary) -> void:
 	if verb != VERB_BUY and verb != VERB_EQUIP:
 		return
 	var message := Protocol.as_dict(payload.get("message"))
-	_notice.text = _translator.render(message) if not message.is_empty() else ""
+	_notice.text = _translator.render(RejectionPolicy.notice_message(payload))
 	if Protocol.as_string(payload.get("reason_code")) == Protocol.COST_CHANGED and not _pending.is_empty():
 		var params := Protocol.as_dict(_pending.get("params")).duplicate()
 		params["expected_cost"] = Protocol.as_int(Protocol.as_dict(message.get("params")).get("cost"), 0)

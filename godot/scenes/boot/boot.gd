@@ -400,7 +400,7 @@ func _on_action_rejected(payload: Dictionary) -> void:
 			if effect == RejectionPolicy.Effect.REMOVE_BUTTON:
 				_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 			var notice := RejectionPolicy.notice_message(payload)
-			if not notice.is_empty() and not RejectionPolicy.handled_by_dialogue(verb):
+			if not notice.is_empty() and not RejectionPolicy.handled_by_screen(verb, _router.current() is ShopScreen):
 				_report(Protocol.as_string(notice.get("key")), Protocol.as_dict(notice.get("params")))
 
 
