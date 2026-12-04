@@ -423,9 +423,21 @@
         "en": "Talk",
         "ko": "대화"
     },
-    "ui.verb.confirm.attack": {
-        "en": "Press again to attack",
-        "ko": "한 번 더 누르면 공격"
+    "ui.attack_confirm.title": {
+        "en": "Attack?",
+        "ko": "공격할까"
+    },
+    "ui.attack_confirm.body": {
+        "en": "{name} does not count you as an enemy. Strike anyway? Your standing may fall.",
+        "ko": "{name}은(는) 당신을 적으로 여기지 않는다. 정말 공격할까? 평판이 떨어질 수 있다."
+    },
+    "ui.attack_confirm.ok": {
+        "en": "Attack",
+        "ko": "공격한다"
+    },
+    "ui.attack_confirm.cancel": {
+        "en": "Leave it",
+        "ko": "그만둔다"
     },
     "ui.verb.get": {
         "en": "Pick up",

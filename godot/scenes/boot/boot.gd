@@ -386,6 +386,7 @@ func _on_action_rejected(payload: Dictionary) -> void:
 
 	match effect:
 		RejectionPolicy.Effect.RESYNC_ROOM:
+			_combat.forget_target(verb, Protocol.as_string(payload.get("target")))
 			_action_sender.send_action("look")
 		RejectionPolicy.Effect.RETURN_TO_LOGIN:
 			# 연결은 살아 있고 서버 세션만 사라졌다
