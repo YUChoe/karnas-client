@@ -15,7 +15,7 @@ const CHANNEL_ADMIN := "admin"
 
 ## WebSocket 업그레이드 경로
 const PATH_GAME := "/ws"
-const PATH_ADMIN := "/admin"
+## 어드민 채널 경로는 배포 빌드에 싣지 않으려고 `AdminConnection.PATH` 에 둔다
 
 # 클라이언트 → 서버
 const REGISTER := "register"
