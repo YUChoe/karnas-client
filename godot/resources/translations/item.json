@@ -27,6 +27,10 @@
         "en": "Unauthenticated user.",
         "ko": "인증되지 않은 사용자입니다."
     },
+    "obj.item_moved": {
+        "en": "That item was moved in the meantime, so the action was cancelled.",
+        "ko": "그 사이 물건이 다른 곳으로 옮겨져 동작을 취소했습니다."
+    },
     "obj.no_location": {
         "en": "Cannot determine your current location.",
         "ko": "현재 위치를 확인할 수 없습니다."

@@ -60,6 +60,9 @@ const EFFECTS := {
 	Protocol.COST_CHANGED: Effect.SHOW_NOTICE,
 	Protocol.NEGATIVE_BALANCE: Effect.SHOW_NOTICE,
 	Protocol.RATE_LIMITED: Effect.SHOW_COOLDOWN,
+	# 경매장 단계 1. 서버 문구(obj.item_moved·server.busy)를 보인다. 소지품은 서버가 다시 보낸다
+	Protocol.ITEM_MOVED: Effect.SHOW_NOTICE,
+	Protocol.BUSY: Effect.SHOW_NOTICE,
 }
 
 const NOTICE_PREFIX := "ui.rejection."
