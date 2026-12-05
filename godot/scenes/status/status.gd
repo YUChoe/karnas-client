@@ -118,7 +118,7 @@ func _refresh() -> void:
 
 	var player := _state.player
 	_identity.text = _translator.t("ui.status.identity", {
-		"display_name": Protocol.as_string(player.get("display_name"), "?"),
+		"display_name": _name_text(player.get("display_name")),
 		"username": Protocol.as_string(player.get("username"), "?"),
 	})
 
@@ -252,6 +252,12 @@ func _pairs_text(values: Dictionary) -> String:
 	for key: Variant in values:
 		parts.append("%s %s" % [Protocol.as_string(key), str(values[key])])
 	return "  ".join(parts)
+
+
+## 내 이름 값(문자열 또는 이름 없는 표기 번역 메시지)을 문장으로. 없으면 "?"
+func _name_text(value: Variant) -> String:
+	var name := _translator.text_of(value)
+	return "?" if name.is_empty() else name
 
 
 func _on_rename_pressed() -> void:

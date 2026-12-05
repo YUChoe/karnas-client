@@ -52,6 +52,8 @@ const BUNDLE_FALLBACK_KEYS := {"dialogue": "ui.content.dialogue_unavailable"}
 var _messages: Dictionary = {}
 ## 묶음 이름 → 그 묶음이 더한 키 목록. 교체 때 지운다
 var _bundle_keys: Dictionary = {}
+## 묶음 이름 → {키: 묶음이 가린 실행 파일 값}. 묶음을 지우면 되돌린다
+var _shadowed: Dictionary = {}
 var _locale := FALLBACK_LOCALE
 var _placeholder := RegEx.create_from_string(PLACEHOLDER_PATTERN)
 
@@ -84,6 +86,7 @@ func key_count() -> int:
 func load_translations(directory: String = TRANSLATION_DIR) -> int:
 	_messages = {}
 	_bundle_keys = {}
+	_shadowed = {}
 
 	var dir := DirAccess.open(directory)
 	if dir == null:
@@ -98,32 +101,40 @@ func load_translations(directory: String = TRANSLATION_DIR) -> int:
 	return _messages.size()
 
 
-## 내려받은 묶음을 실행 파일 번역 위에 합친다. 더한 키 수를 돌려준다.
+## 내려받은 묶음을 실행 파일 번역 위에 합친다. 합친 키 수를 돌려준다.
 ##
-## 같은 묶음의 이전 키는 먼저 지운다. 실행 파일에 이미 있는 키는 실행 파일 값을
-## 두고 경고만 남긴다(R8.2).
+## 같은 묶음의 이전 키는 먼저 지운다. 실행 파일에 같은 키가 있으면 서버가 보낸
+## 묶음 값이 이긴다(R8.2, item 115 후속 owner 2026-12-05). 서버가 대사를 고쳐도
+## 옛 실행 파일 문장이 화면에 남지 않게 한다. 가린 실행 파일 값은 기억해 두고
+## 묶음을 지우면 되돌린다. 묶음 키는 묶음 규칙(`ContentBundle.key_matches`)을
+## 통과한 것만 오므로 화면 틀 문구(`ui.*`)를 덮지 않는다.
 func apply_bundle(bundle_name: String, entries: Dictionary) -> int:
 	clear_bundle(bundle_name)
 	var added: Array[String] = []
+	var shadowed: Dictionary = {}
 	for key: Variant in entries:
 		var key_text := Protocol.as_string(key)
 		if key_text.is_empty():
 			continue
 		if _messages.has(key_text):
-			push_warning("묶음 %s 의 키가 실행 파일 번역과 겹쳐 실행 파일 값을 씁니다: %s"
-				% [bundle_name, key_text])
-			continue
+			shadowed[key_text] = _messages[key_text]
 		_messages[key_text] = Protocol.as_dict(entries[key])
 		added.append(key_text)
 	_bundle_keys[bundle_name] = added
+	_shadowed[bundle_name] = shadowed
 	return added.size()
 
 
-## 묶음이 더한 키를 모두 지운다. 실행 파일 키는 건드리지 않는다.
+## 묶음이 더한 키를 모두 지운다. 묶음이 가린 실행 파일 값은 되돌린다.
 func clear_bundle(bundle_name: String) -> void:
+	var shadowed: Dictionary = Protocol.as_dict(_shadowed.get(bundle_name))
 	for key: String in Protocol.as_array(_bundle_keys.get(bundle_name)):
-		_messages.erase(key)
+		if shadowed.has(key):
+			_messages[key] = shadowed[key]
+		else:
+			_messages.erase(key)
 	_bundle_keys.erase(bundle_name)
+	_shadowed.erase(bundle_name)
 
 
 func has_bundle(bundle_name: String) -> bool:
@@ -196,9 +207,14 @@ func text_of(value: Variant) -> String:
 ##
 ## 엔티티 이름과 설명, 방 설명이 모두 `{"en": ..., "ko": ...}` 형태다. 서버가
 ## 지원하는 언어가 클라이언트보다 적으면 `en` 으로 떨어진다.
+##
+## 이름을 정하지 않은 플레이어의 이름은 번역 메시지(`{"key": "player.nameless",
+## "params": {"n": 3}}`)로 온다(계약 entities.md "이름 값"). 그런 값은 문장으로 바꾼다.
 func pick(value: Variant) -> String:
 	if value is Dictionary:
 		var by_locale: Dictionary = value
+		if by_locale.has("key"):
+			return render(by_locale)
 		return Protocol.as_string(
 			by_locale.get(_locale, by_locale.get(FALLBACK_LOCALE, "")))
 	if value is String:

@@ -466,5 +466,9 @@
     "emote.i_will_carry.other": {
         "en": "{username}: I will carry the load.",
         "ko": "{username}: 짐을 나르겠습니다."
+    },
+    "player.nameless": {
+        "en": "Nameless Knight {n}",
+        "ko": "이름 없는 기사단원 {n}"
     }
 }

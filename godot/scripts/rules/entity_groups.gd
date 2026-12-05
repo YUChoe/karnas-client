@@ -35,13 +35,18 @@ static func self_entity(player: Dictionary) -> Dictionary:
 	var my_id := Protocol.as_string(player.get("id"))
 	if my_id.is_empty():
 		return {}
-	var display_name := Protocol.as_string(player.get("display_name"), "?")
+	# 이름 값은 문자열이거나, 이름을 정하기 전이면 번역 메시지다(계약 entities.md "이름 값")
+	var value: Variant = player.get("display_name")
+	var name: Variant = value
+	if not (value is Dictionary):
+		var display_name := Protocol.as_string(value, "?")
+		name = {"en": display_name, "ko": display_name}
 	return {
 		"id": my_id,
 		"kind": ActionRules.KIND_PLAYER,
 		"is_me": true,
 		"resting": Protocol.as_bool(player.get("resting")),
-		"name": {"en": display_name, "ko": display_name},
+		"name": name,
 	}
 
 
