@@ -615,6 +615,14 @@
         "en": "Ring",
         "ko": "반지"
     },
+    "ui.slot.ring2": {
+        "en": "Ring",
+        "ko": "반지"
+    },
+    "ui.slot.neck": {
+        "en": "Amulet",
+        "ko": "목걸이"
+    },
     "ui.container.title": {
         "en": "Container",
         "ko": "컨테이너"

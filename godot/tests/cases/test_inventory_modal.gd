@@ -105,6 +105,55 @@ func test_무기와_몸통은_반지보다_크다() -> void:
 	assert_true(Paperdoll.cell_of("head").end.y <= Paperdoll.cell_of("chest").position.y, "머리는 몸통 위")
 
 
+func test_목걸이는_머리_오른쪽_반지_둘은_허리띠_양옆_등은_발_맞은편() -> void:
+	var head := Paperdoll.cell_of("head")
+	var neck := Paperdoll.cell_of("neck")
+	assert_true(neck.position.x >= head.end.x and neck.position.y < head.end.y, "목걸이는 머리 오른쪽")
+	var waist := Paperdoll.cell_of("waist")
+	var ring := Paperdoll.cell_of("ring")
+	var ring2 := Paperdoll.cell_of("ring2")
+	assert_true(ring.end.x <= waist.position.x and ring2.position.x >= waist.end.x, "반지는 허리띠 양옆")
+	assert_eq(ring.position.y, waist.position.y)
+	assert_eq(ring2.size, ring.size)
+	var back := Paperdoll.cell_of("back")
+	var feet := Paperdoll.cell_of("feet")
+	assert_eq(back.position.y, feet.position.y, "등은 발과 같은 줄")
+	assert_true(back.end.x <= Paperdoll.cell_of("legs").position.x, "등은 화면 왼쪽")
+
+
+func test_반지_두_개와_목걸이를_각자_칸에_그린다() -> void:
+	var ring_a := "2be3c315-0000-0000-0000-0000000000b1"
+	var ring_b := "2be3c315-0000-0000-0000-0000000000b2"
+	var amulet := "2be3c315-0000-0000-0000-0000000000b3"
+	_state.apply_inventory({
+		"total_weight": 0.2, "max_weight": 20.0, "silver": 0,
+		"items": [
+			_item(ring_a, "", "구리 반지", "ring", true, {}),
+			_item(ring_b, "", "은 반지", "ring2", true, {}),
+			_item(amulet, "", "뼈 목걸이", "neck", true, {}),
+		],
+		"equipped": {"ring": ring_a, "ring2": ring_b, "neck": amulet},
+	})
+	assert_contains(_equipment().cell("ring").tooltip_text, "구리 반지")
+	assert_contains(_equipment().cell("ring2").tooltip_text, "은 반지")
+	assert_contains(_equipment().cell("neck").tooltip_text, "목걸이")
+	assert_contains(_equipment().cell("neck").tooltip_text, "뼈 목걸이")
+	assert_eq(_equipment().cell("ring2").position, Paperdoll.cell_of("ring2").position)
+	assert_eq((_equipment().cell("back").get_child(0) as Label).text, "등")
+	assert_eq(Paperdoll.extras({"ring": ring_a, "ring2": ring_b, "neck": amulet}), [] as Array[String])
+
+	_equipment().cell("ring2").pressed.emit()
+	var unequip: Button = null
+	for button: Button in _live(_modal.get_node("%DetailVerbs")):
+		if button.text == _translator.t("ui.verb.unequip"):
+			unequip = button
+	assert_true(unequip != null, "벗기 버튼 없음")
+	if unequip == null:
+		return
+	unequip.pressed.emit()
+	assert_eq(_actions.back(), ["unequip", ring_b, {}])
+
+
 func test_판에_없는_레거시_슬롯만_아래_줄로_간다() -> void:
 	var extras := Paperdoll.extras({"right_hand": CLUB_ID, "accessory": SADDLE_ID, "RING": "", "weapon": TORCH_ID})
 	assert_eq(extras, ["accessory", "weapon"] as Array[String])
