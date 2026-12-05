@@ -223,15 +223,34 @@ func test_묶음을_실행_파일_번역_위에_합친다() -> void:
 	assert_eq(_translator.t("npc.sample_npc.greet.text.1", {"player_name": "Ann"}), "Hello, Ann.")
 
 
-func test_겹치는_키는_실행_파일_값이_이긴다() -> void:
+func test_겹치는_키는_서버_묶음_값이_이긴다() -> void:
 	var added := _translator.apply_bundle("dialogue", {
-		"ui.login.title": {"en": "Hijacked", "ko": "가로챔"},
+		"ui.login.title": {"en": "From server", "ko": "서버 문장"},
 		"npc.sample_npc.x.text.1": {"en": "x", "ko": "엑스"},
 	})
-	assert_eq(added, 1)
-	assert_eq(_translator.t("ui.login.title"), "Sign in")
+	assert_eq(added, 2)
+	assert_eq(_translator.t("ui.login.title"), "From server")
 	_translator.clear_bundle("dialogue")
-	assert_eq(_translator.t("ui.login.title"), "Sign in", "묶음을 지워도 실행 파일 키는 남는다")
+	assert_eq(_translator.t("ui.login.title"), "Sign in", "묶음을 지우면 실행 파일 값으로 돌아간다")
+	assert_eq(_translator.t("npc.sample_npc.x.text.1"), "(This line could not be loaded.)")
+
+
+func test_묶음을_교체해도_가린_실행_파일_값을_잃지_않는다() -> void:
+	_translator.apply_bundle("dialogue", {"ui.login.title": {"en": "First", "ko": "첫째"}})
+	_translator.apply_bundle("dialogue", {"ui.login.title": {"en": "Second", "ko": "둘째"}})
+	assert_eq(_translator.t("ui.login.title"), "Second")
+	_translator.apply_bundle("dialogue", {})
+	assert_eq(_translator.t("ui.login.title"), "Sign in")
+
+
+func test_이름_없는_플레이어_이름은_번역_메시지로_보인다() -> void:
+	var nameless: Dictionary = {"key": "player.nameless", "params": {"n": 3}}
+	assert_eq(_translator.pick(nameless), "Nameless Knight 3")
+	assert_eq(_translator.text_of(nameless), "Nameless Knight 3")
+	_translator.set_locale("ko")
+	assert_eq(_translator.pick(nameless), "이름 없는 기사단원 3")
+	assert_eq(_translator.t("death.other", {"name": nameless}),
+		_translator.t("death.other", {"name": "이름 없는 기사단원 3"}), "params 안에서도 문장으로 바뀐다")
 
 
 func test_교체하면_이전_묶음_키를_지운다() -> void:

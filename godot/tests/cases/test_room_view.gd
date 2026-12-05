@@ -221,6 +221,11 @@ func test_묶음_분류() -> void:
 		EntityGroups.PEOPLE)
 	assert_eq(EntityGroups.self_entity({}), {})
 	assert_true(Protocol.as_bool(EntityGroups.self_entity({"id": ME}).get("is_me")))
+	var nameless: Dictionary = {"key": "player.nameless", "params": {"n": 2}}
+	assert_eq(EntityGroups.self_entity({"id": ME, "display_name": nameless}).get("name"), nameless,
+		"이름 전 내 이름은 번역 메시지 그대로")
+	assert_eq(EntityGroups.self_entity({"id": ME, "display_name": "하얀서리"}).get("name"),
+		{"en": "하얀서리", "ko": "하얀서리"})
 
 
 func test_많이_움직이면_끌기이고_누르기가_아니다() -> void:

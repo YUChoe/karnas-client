@@ -121,7 +121,8 @@ func add_chat(payload: Dictionary) -> void:
 		"kind": "chat",
 		"chat_channel": Protocol.as_string(
 			payload.get("channel"), Protocol.CHAT_ROOM),
-		"from": Protocol.as_string(from.get("display_name"), "?"),
+		# 이름 값(문자열 또는 이름 없는 표기 번역 메시지). 그릴 때 문장으로 바꾼다
+		"from": from.get("display_name"),
 		"from_colour": Appearance.name_colour({"appearance": {"name_color": from.get("name_color")}}),
 		"message": Protocol.as_string(payload.get("message")),
 	})
@@ -218,8 +219,14 @@ func _rich_line_of(entry: Dictionary) -> String:
 		if Protocol.as_string(entry.get("chat_channel")) == Protocol.CHAT_WHISPER else "ui.chat.line_room")
 	var template := Appearance.escape_bbcode(_translator.t(key, {"from": "\u0001", "message": "\u0002"}))
 	return template.replace("\u0001", Appearance.coloured_bbcode(
-		Protocol.as_string(entry.get("from")), entry.get("from_colour"))).replace(
+		_from_text(entry), entry.get("from_colour"))).replace(
 		"\u0002", Appearance.escape_bbcode(Protocol.as_string(entry.get("message"))))
+
+
+## 채팅 보낸 이 이름. 없으면 "?"
+func _from_text(entry: Dictionary) -> String:
+	var name := _translator.text_of(entry.get("from"))
+	return "?" if name.is_empty() else name
 
 
 func _line_of(entry: Dictionary) -> String:
@@ -234,7 +241,7 @@ func _line_of(entry: Dictionary) -> String:
 			if Protocol.as_string(entry.get("chat_channel")) == Protocol.CHAT_WHISPER
 			else "ui.chat.line_room")
 		return _translator.t(key, {
-			"from": Protocol.as_string(entry.get("from")),
+			"from": _from_text(entry),
 			"message": Protocol.as_string(entry.get("message")),
 		})
 	var message := CarryLoad.event_message(Protocol.as_dict(entry.get("message")))
