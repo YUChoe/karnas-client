@@ -53,6 +53,22 @@ func test_슬롯_사용_중은_교체를_제안한다() -> void:
 		RejectionPolicy.Effect.CONFIRM_REPLACE)
 
 
+func test_물건_이동과_서버_바쁨은_서버_문구로_안내한다() -> void:
+	# 서버 docs/protocol/entities.md 의 ITEM_MOVED·BUSY 거절
+	assert_eq(RejectionPolicy.effect_for(Protocol.ITEM_MOVED),
+		RejectionPolicy.Effect.SHOW_NOTICE)
+	assert_eq(RejectionPolicy.effect_for(Protocol.BUSY),
+		RejectionPolicy.Effect.SHOW_NOTICE)
+	var translator := TranslatorService.new()
+	translator.load_translations()
+	for key: String in ["obj.item_moved", "server.busy"]:
+		var notice := RejectionPolicy.notice_message({
+			"reason_code": Protocol.BUSY, "message": {"key": key, "params": {}},
+		})
+		assert_eq(notice["key"], key)
+		assert_ne(translator.t(key), key, "번역 키 없음: %s" % key)
+
+
 func test_모르는_코드는_안내를_표시한다() -> void:
 	assert_eq(RejectionPolicy.effect_for("SOMETHING_NEW"),
 		RejectionPolicy.Effect.SHOW_NOTICE)

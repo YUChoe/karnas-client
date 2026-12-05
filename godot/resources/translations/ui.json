@@ -255,6 +255,14 @@
         "en": "The server ran into a problem. Please try again.",
         "ko": "서버에 문제가 발생했습니다. 다시 시도하십시오."
     },
+    "ui.rejection.ITEM_MOVED": {
+        "en": "That item was moved in the meantime, so the action was cancelled.",
+        "ko": "그 사이 물건이 다른 곳으로 옮겨져 동작을 취소했습니다."
+    },
+    "ui.rejection.BUSY": {
+        "en": "The server is busy. Please try again in a moment.",
+        "ko": "서버가 잠시 바쁩니다. 잠시 뒤 다시 시도하세요."
+    },
     "ui.rejection.unknown": {
         "en": "The action was refused ({reason_code}).",
         "ko": "액션이 거절되었습니다 ({reason_code})."

@@ -27,6 +27,10 @@
         "en": "❌ An error occurred during authentication.",
         "ko": "❌ 인증 처리 중 오류가 발생했습니다."
     },
+    "server.busy": {
+        "en": "The server is busy. Please try again in a moment.",
+        "ko": "서버가 잠시 바쁩니다. 잠시 뒤 다시 시도하세요."
+    },
     "error.generic": {
         "en": "❌ An error occurred.",
         "ko": "❌ 오류가 발생했습니다."
