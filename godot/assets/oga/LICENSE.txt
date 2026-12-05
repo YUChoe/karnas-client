@@ -1,0 +1,42 @@
+OpenGameArt packs by rubberduck (https://opengameart.org/users/rubberduck)
+
+grassland/            grassland tileset             CC0 1.0 Universal
+stylized_grassland/   stylized grassland tileset    CC0 1.0 Universal
+cave_extras/          free isometric cave-extras    CC0 1.0 Universal
+trees/                isometric trees               CC0 1.0 Universal for the trees used here
+                                                    (id 19 and id 83, see license.txt below)
+
+CC0 1.0 Universal: http://creativecommons.org/publicdomain/zero/1.0/
+The pages above state CC0 for the first three packs. The trees pack page states
+CC-BY-SA 3.0 because trees 70-75 are derived from a CC-BY-SA model; its license
+file dedicates the other trees to CC0. Trees 70-75 are not used.
+
+The images here are cropped, resized and colour-adjusted copies of the originals.
+Tool: tools/outdoor-resize.py
+
+Original license.txt of isometric_trees_pack.zip:
+
+CC-BY-SA 3.0
+
+trees 0 - 14:
+	https://www.blendswap.com/blends/view/78148
+	CC0, by RedFrost
+
+trees 15 - 20:
+
+	https://www.blendswap.com/blends/view/59269
+	CC0, by EugeneKiver
+
+trees 21 - 29:
+
+	https://opengameart.org/content/freebies-mundo-commissions
+	CC0, by yughues
+
+trees 30 - 69 and trees 76 - 84:
+	CC0, own creation
+
+trees 70 - 75:
+	from https://opengameart.org/content/grassland-tileset by, Clint Bellanger (CC-BY-SA 3.0) (models only)
+	original from https://opengameart.org/content/3-dead-trees, p0ss
+
+all textures are own or from one of these that are CC0

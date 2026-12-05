@@ -46,6 +46,8 @@ const NEUTRAL_FLOOR := Color("5e5a52")
 const EXIT_MARK := Color("e8d27a")
 ## 출구 칸 바닥을 밝히는 정도. 체커(0.05)보다 조금 밝다
 const EXIT_TINT := 0.14
+## 그림 타일 위 막힌 칸을 덮는 검은색의 불투명도. 코드 바닥의 `darkened(0.45)` 와 같다
+const BLOCKED_SHADE := 0.45
 const PASSAGE := Color("2a2420")
 const WALL_TOP := Color("9a9387")
 const WALL_FACE := Color("6e695f")
@@ -102,6 +104,9 @@ static func draw_floor(
 				canvas.draw_polyline(_closed(shape), line, 1.0)
 			elif is_exit:
 				canvas.draw_colored_polygon(shape, Color(1, 1, 1, EXIT_TINT))
+			elif layout.blocked.has(cell):
+				# 그림 타일 위에서도 막힌 칸(다리 밑 물 등)을 코드 바닥처럼 어둡게 한다
+				canvas.draw_colored_polygon(shape, Color(0, 0, 0, BLOCKED_SHADE))
 			if not is_exit and layout.is_passage(cell):
 				_draw_passage(canvas, cell)
 
@@ -161,7 +166,7 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 	var foot := IsoGrid.cell_to_local(cell)
 	var texture := RoomArt.object_texture(prop)
 	if texture != null:
-		KenneyArt.draw(canvas, texture, foot)
+		KenneyArt.draw(canvas, texture, foot, Color.WHITE, RoomArt.is_flipped(prop))
 		return
 	if Protocol.as_string(prop.get("sprite")) == "prop/torch":
 		canvas.draw_rect(Rect2(foot + Vector2(-2, -34), Vector2(4, 34)), Color("5d4037"))
