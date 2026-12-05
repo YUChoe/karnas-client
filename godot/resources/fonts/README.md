@@ -20,3 +20,16 @@
 없는 글자가 있으면 그 스크립트가 실패한다. 다시 돌리지 않고 커밋하면 데스크톱은 OS 글꼴로
 대체해 멀쩡해 보여도 웹에서만 네모가 나온다. 단위 테스트 `tests/cases/test_font_coverage.gd` 가
 같은 규칙으로 모은 글자를 커밋된 서브셋과 대조해 이것을 잡는다.
+
+## Summary
+
+빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`). 저작자는 각 OFL
+파일의 저작권 줄이다.
+
+| Asset | Author | License | Source | License file |
+|---|---|---|---|---|
+| Noto Sans KR (font) | Adobe | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+KR | OFL-NotoSansKR.txt |
+| Noto Emoji (font) | Google LLC | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Emoji | OFL-NotoEmoji.txt |
+| Noto Sans Symbols 2 (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2 | OFL-NotoSansSymbols2.txt |
+| Noto Sans Symbols (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols | OFL-NotoSansSymbols.txt |
+| Anton (font) | The Anton Project Authors | SIL OFL 1.1 | https://fonts.google.com/specimen/Anton | OFL-Anton.txt |

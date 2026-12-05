@@ -22,8 +22,8 @@
 # 만들지 않는다. 로그는 user://logs/godot.log 에 남는다.
 #
 # 내보내기 직전에 godot/build_info.cfg 를 써서 클라이언트가 자기 버전과 채널을
-# 알게 하고, 끝나면 지운다. 산출물 폴더에는 version.json 을 둔다. Windows 는
-# README.txt, SHA256SUMS.txt, licenses/ 를 더하고 폴더를 zip 으로도 묶는다.
+# 알게 하고, 끝나면 지운다. 산출물 폴더에는 version.json 과 licenses/ 를 둔다. Windows 는
+# README.txt, SHA256SUMS.txt 를 더하고 폴더를 zip 으로도 묶는다.
 #
 # 내보내기 전에 전역 클래스 캐시를 만든다. `class_name` 등록이 그 캐시에
 # 들어가므로, 캐시가 없으면 autoload 스크립트가 전역 클래스를 못 찾고 실제와
@@ -304,7 +304,7 @@ echo "== 검사: check-release-pck.py"
 # 산출물 폴더 구성
 write_version_json "$BUILD_DIR/version.json" "$client_version" "$channel" "$commit" \
   "$engine" "$built_at" "$dirty" "$platform"
-copy_licenses "$BUILD_DIR"
+copy_licenses "$BUILD_DIR" || { echo "FAIL licenses/ 구성" >&2; exit 1; }
 
 if [ "$platform" = "windows" ]; then
   write_windows_readme "$BUILD_DIR" "$client_version" "$channel" "$EXE_NAME"

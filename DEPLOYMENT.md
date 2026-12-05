@@ -132,7 +132,7 @@ Windows 폴더(`build/windows-dev/` 의 예):
 | `README.txt` | 실행, SmartScreen 경고 대응, 체크섬 확인, 접속 대상 변경(한국어, 영어) |
 | `SHA256SUMS.txt` | 폴더 안 모든 파일의 sha256 |
 | `version.json` | 4장 |
-| `licenses/` | 글꼴(Noto, SIL OFL 1.1) 라이선스 |
+| `licenses/` | 글꼴 OFL 라이선스(`OFL-*.txt`), `godot/assets` 아래 출처 파일(`assets/<원래 경로>/CREDITS.md`, `LICENSE.txt` 등), 한 장 요약 `THIRD_PARTY.md` |
 
 실행 파일 이름은 프로젝트 이름(`config/name`)을 따른다. 'Echoes of the Fallen Age' 에서
 'The Karnas Chronicles' 로 바꾼 뒤(item 59, 2026-12-02) 첫 itch 업로드에서 butler 가 옛
