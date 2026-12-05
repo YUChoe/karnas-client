@@ -156,7 +156,7 @@ func _refresh_items() -> void:
 	_empty.visible = shown == 0
 
 
-func _item_row(entry: Dictionary) -> Button:
+func _item_row(entry: Dictionary) -> HBoxContainer:
 	var item: Dictionary = Protocol.as_dict(entry.get("item"))
 	var count := Protocol.as_int(entry.get("count"), 1)
 	var weight := float(entry.get("weight", 0.0))
@@ -174,7 +174,12 @@ func _item_row(entry: Dictionary) -> Button:
 	var item_id := Protocol.as_string(item.get("id"))
 	button.button_pressed = item_id == _selected_id
 	button.pressed.connect(_select_item.bind(item_id))
-	return button
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.add_child(ItemIcons.list_icon(item))
+	row.add_child(button)
+	return row
 
 
 func _select_item(item_id: String) -> void:

@@ -1,0 +1,8 @@
+Shikashi's Fantasy Icons Pack v2 (icons.png is the pack's "#1 - Transparent Icons.png", unmodified)
+Created by Shikashi (Matt Firth). The author allows use and remixing in commercial games and projects.
+The author's own statement is in pack-readme.txt.
+
+Many designs in the pack are based on icons at game-icons.net, licensed under
+Creative Commons Attribution 3.0 Unported: https://creativecommons.org/licenses/by/3.0/
+Attribution: game-icons.net and its icon authors (Lorc, Delapouite and other contributors), https://game-icons.net
+Changes: none to the sheet; the client cuts 32x32 cells from it at run time (scripts/ui/icon_sheet.gd).

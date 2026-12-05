@@ -28,6 +28,8 @@ const VERB_END := "dialogue_end"
 const CHOICE_SHARE := 0.8
 ## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
 const CHOICE_PADDING_Y := 3.0
+## 상점 목록 줄의 아이템 아이콘 한 변. 선택지 줄 높이에 맞춘다
+const CHOICE_ICON := 24
 const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", "focus"]
 
 @onready var _speaker: Label = %SpeakerLabel
@@ -180,6 +182,7 @@ func _render() -> void:
 	var enabled := _transcript.choices_enabled()
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
 	_no_choices.visible = _transcript.is_open() and _transcript.choices.is_empty()
+	var icons := choice_icons(_transcript.choices)
 	for i: int in _transcript.choices.size():
 		var button := Button.new()
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -187,11 +190,31 @@ func _render() -> void:
 		button.text = "%d  %s" % [i + 1,
 			_translator.text_of(_transcript.choices[i].get("text"))]
 		button.disabled = not enabled
+		# 상점·매입 줄은 아이템 아이콘을 글자 왼쪽에 둔다. 없으면 글자만이다
+		button.icon = icons[i]
+		button.add_theme_constant_override("icon_max_width", CHOICE_ICON)
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		for state: String in _choice_styles:
 			button.add_theme_stylebox_override(state, _choice_styles[state])
 		button.pressed.connect(choose.bind(i + 1))
 		_choices.add_child(button)
 	_fit_choices.call_deferred()
+
+
+## 선택지마다 글자 왼쪽 아이콘. 한 줄이라도 아이콘이 있으면 없는 줄(돌아가기 등)은 같은 크기의
+## 빈 그림을 받아 번호 시작 위치가 모든 줄에서 같다. 아이콘이 하나도 없으면 모두 null 이다.
+static func choice_icons(choices: Array) -> Array[Texture2D]:
+	var icons: Array[Texture2D] = []
+	var any := false
+	for choice: Variant in choices:
+		var icon := IconSheet.texture_of(ItemIcons.number_of_text(Protocol.as_dict(choice).get("text")))
+		any = any or icon != null
+		icons.append(icon)
+	if any:
+		for i: int in icons.size():
+			if icons[i] == null:
+				icons[i] = IconSheet.blank()
+	return icons
 
 
 ## 선택지 칸 높이를 선택지만큼, 상한까지 맞춘다. 대사 칸이 남은 높이를 채운다.
