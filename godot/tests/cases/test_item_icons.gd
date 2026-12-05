@@ -138,6 +138,18 @@ func test_상점_줄은_params_sprite_로_아이콘을_고른다() -> void:
 	assert_eq(ItemIcons.number_of_text("plain text"), 0)
 
 
+func test_상점_목록의_아이콘_없는_줄은_빈_칸을_받는다() -> void:
+	var back := {"index": 8, "text": {"key": "npc.shop.choice.back", "params": {}}}
+	var potion := {"index": 101, "text": {"key": "npc.shop.item_plain",
+		"params": {"sprite": "object/health_potion"}}}
+	var icons := DialogueModal.choice_icons([back, potion])
+	assert_eq(icons[0], IconSheet.blank(), "돌아가기 줄은 빈 그림")
+	assert_eq(icons[1], IconSheet.texture_of(103))
+	assert_eq(icons[0].get_size(), icons[1].get_size(), "같은 폭")
+	var plain := DialogueModal.choice_icons([back, back])
+	assert_eq(plain, [null, null] as Array[Texture2D], "아이콘 없는 대화는 그대로")
+
+
 func test_바닥_물건은_아이콘이_있으면_더_크다() -> void:
 	assert_eq(RoomPainter.object_size(false), RoomPainter.OBJECT_SIZE)
 	assert_eq(RoomPainter.object_size(true), Vector2(RoomPainter.ICON_SIZE, RoomPainter.ICON_SIZE))

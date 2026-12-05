@@ -20,6 +20,7 @@ const ROOM_SCALE := 2
 static var _sheet: Texture2D = null
 static var _atlas: Dictionary[int, AtlasTexture] = {}
 static var _room: Dictionary[int, Texture2D] = {}
+static var _blank: Texture2D = null
 
 
 ## 마지막 아이콘 번호
@@ -79,6 +80,14 @@ static func room_texture_of(number: int) -> Texture2D:
 	var texture := ImageTexture.create_from_image(cell)
 	_room[number] = texture
 	return texture
+
+
+## 칸 크기의 투명 그림. 아이콘 없는 줄이 같은 자리를 비워 둘 때 쓴다.
+static func blank() -> Texture2D:
+	if _blank == null:
+		var image := Image.create_empty(CELL, CELL, false, Image.FORMAT_RGBA8)
+		_blank = ImageTexture.create_from_image(image)
+	return _blank
 
 
 ## 글자 옆에 두는 아이콘 칸. 번호가 없으면 같은 크기의 빈 칸이라 줄이 어긋나지 않는다.
