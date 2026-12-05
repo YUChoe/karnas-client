@@ -13,13 +13,13 @@ const CATEGORIES: Array[String] = ["weapon", "armor", "consumable", CATEGORY_MIS
 
 ## 장착 슬롯 표시 순서.
 ##
-## 서버는 슬롯 이름을 확정하지 않는다. 허용값이 16종이고 `weapon`, `armor`,
+## 서버는 슬롯 이름을 확정하지 않는다. 허용값이 18종이고 `weapon`, `armor`,
 ## `accessory`, 대문자 `RING` 같은 레거시가 섞여 있어서다. 클라이언트가 표시할
 ## 목록을 들고 없는 키를 빈 슬롯으로 처리한다. 목록 밖의 슬롯에 장착된 것이
 ## 있으면 그 슬롯도 뒤에 덧붙여 보인다.
 const SLOTS: Array[String] = [
 	"head", "shoulder", "chest", "right_arm", "left_arm",
-	"right_hand", "left_hand", "waist", "legs", "feet", "back", "ring",
+	"right_hand", "left_hand", "waist", "legs", "feet", "back", "neck", "ring", "ring2",
 ]
 
 
