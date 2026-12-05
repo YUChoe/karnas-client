@@ -26,7 +26,7 @@ const DIR_CORNER := "s"
 ## 북 벽 줄과 서 벽 줄이 만나는 칸
 const CORNER := Vector2i(0, 8)
 ## 문 대신 대문을 쓰는 바닥 값
-const GATE_FLOORS: Array[String] = ["stable", "dirt"]
+const GATE_FLOORS: Array[String] = ["stable", "dirt", "gate"]
 
 const SETS := {
 	"wood": {
@@ -47,12 +47,29 @@ const SETS := {
 		"back": ["farm/fenceLow"],
 		"front": ["farm/fenceLow"],
 	},
+	# 돌 벽(Dungeon 팩 사암). walls.style "stone" 은 서버 데이터 그대로 이 세트를 쓴다
+	"stone": {
+		"back": ["dungeon/stoneWall"],
+		"corner": "dungeon/stoneWallCorner",
+		"door": "dungeon/stoneWallArchway",
+		"gate": "dungeon/stoneWallGate",
+		"front": ["dungeon/stoneWallHalf"],
+	},
+	# 무너진 돌 벽(폐허용). 온전한 조각과 부서진 조각을 섞는다
+	"stone_ruin": {
+		"back": ["dungeon/stoneWallAged", "dungeon/stoneWallBroken", "dungeon/stoneWall",
+			"dungeon/stoneWallHole", "dungeon/stoneWallAgedRight", "dungeon/stoneWallBrokenRight"],
+		"corner": "dungeon/stoneWallCorner",
+		"door": "dungeon/stoneWallArchway",
+		"gate": "dungeon/stoneWallGate",
+		"front": ["dungeon/stoneWallTop", "dungeon/stoneWallHalf", "dungeon/stoneWallBrokenLeft"],
+	},
 	"sandstone_books": {
 		"back": ["library/wallBooks"],
 		"door": "library/wallDoorway",
 		# 책장은 모서리에 두지 않는다(owner). 책장 벽의 뒷면(_N·_W)은 칸의 남서·남동 변에 서서
-		# 북·서 변을 채우지 못한다. 모서리 칸은 코드 벽으로 그린다
-		"corner_code": true,
+		# 북·서 변을 채우지 못한다. 모서리 칸은 돌 벽 세트의 모서리 조각을 쓴다
+		"corner": "dungeon/stoneWallCorner",
 	},
 }
 

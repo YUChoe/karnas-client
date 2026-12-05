@@ -5,7 +5,8 @@
 `Isometric/<파일>_<N|E|S|W>.png` 를 godot/assets/kenney/<팩>/ 에 만든다. 원본은 256x512 다.
 
 사용법:
-  python tools/kenney-resize.py --library <library zip 또는 폴더> --farm <farm zip 또는 폴더>
+  python tools/kenney-resize.py --library <library zip 또는 폴더> --farm <farm zip 또는 폴더> \
+      --dungeon <dungeon zip 또는 폴더>
 """
 
 import argparse
@@ -25,11 +26,11 @@ REGISTRY_FILES = [
 OUT = ROOT / "godot/assets/kenney"
 TARGET = (192, 384)
 DIRECTIONS = "NESW"
-REF = re.compile(r'"(library|farm)/(\w+)"')
+REF = re.compile(r'"(library|farm|dungeon)/(\w+)"')
 
 
 def wanted_refs() -> dict[str, set[str]]:
-    refs: dict[str, set[str]] = {"library": set(), "farm": set()}
+    refs: dict[str, set[str]] = {"library": set(), "farm": set(), "dungeon": set()}
     for path in REGISTRY_FILES:
         for pack, name in REF.findall(path.read_text(encoding="utf-8")):
             refs[pack].add(name)
@@ -57,9 +58,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--library", type=Path, required=True)
     parser.add_argument("--farm", type=Path, required=True)
+    parser.add_argument("--dungeon", type=Path, required=True)
     args = parser.parse_args()
 
-    sources = {"library": open_source(args.library), "farm": open_source(args.farm)}
+    sources = {"library": open_source(args.library), "farm": open_source(args.farm),
+               "dungeon": open_source(args.dungeon)}
     refs = wanted_refs()
     failed = 0
     for pack, names in refs.items():
