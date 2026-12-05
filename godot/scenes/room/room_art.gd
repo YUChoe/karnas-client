@@ -16,7 +16,7 @@ static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool
 	var texture := KenneyArt.texture_of(KenneyArt.floor_ref(layout.floor_key))
 	if texture == null:
 		return false
-	var tint := NIGHT if night else Color.WHITE
+	var tint := KenneyArt.floor_tint(layout.floor_key) * (NIGHT if night else Color.WHITE)
 	for cell: Vector2i in _cells_back_to_front():
 		KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(cell), tint)
 	return true
@@ -36,7 +36,14 @@ static func draw_floor_props(canvas: CanvasItem, layout: RoomLayout, night: bool
 		var texture := KenneyArt.texture_of(
 			Protocol.as_string(entry.get("ref")), Protocol.as_string(entry.get("dir")))
 		if texture != null:
-			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")), tint)
+			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")), tint,
+				is_flipped(prop))
+
+
+## 사물 그림을 좌우 반전하는가(한 방향 그림의 `_w` 와 칸 좌표 변주).
+static func is_flipped(prop: Dictionary) -> bool:
+	var cell: Variant = prop.get("cell")
+	return cell is Vector2i and KenneyArt.is_flipped(Protocol.as_string(prop.get("sprite")), cell)
 
 
 ## 깊이 정렬에 들어가는 사물 그림. 등록표에 없거나 그림이 없으면 null.

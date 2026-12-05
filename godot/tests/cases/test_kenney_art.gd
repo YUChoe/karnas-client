@@ -3,6 +3,7 @@ extends TestCase
 ## Kenney 그림 등록표(`KenneyArt`)와 벽 조각 세트(`WallSets`). 그림 그리기는 캡처로 본다.
 
 const TOP := 8
+const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon"]
 
 
 static func layout(style: String, floor_key: String = "building", front: String = "low",
@@ -46,12 +47,15 @@ func _find(pieces: Array[Dictionary], cell: Vector2i, edge: String) -> Dictionar
 
 # 등록표
 
-func test_등록표의_모든_그림_파일이_네_방향으로_있다() -> void:
+func test_등록표의_모든_그림_파일이_있고_미니어처는_네_방향이다() -> void:
 	for ref: String in _refs():
 		var parts := ref.split("/")
 		assert_eq(parts.size(), 2, ref)
-		for letter: String in ["N", "E", "S", "W"]:
-			var path := "%s%s/%s_%s.png" % [KenneyArt.ROOT, parts[0], parts[1], letter]
+		assert_false(KenneyArt.pack_dir(parts[0]).is_empty(), ref)
+		# 미니어처 팩은 네 방향, 야외 팩은 한 방향(S)뿐이다
+		var letters := ["N", "E", "S", "W"] if MINIATURE_PACKS.has(parts[0]) else ["S"]
+		for letter: String in letters:
+			var path := "%s%s_%s.png" % [KenneyArt.pack_dir(parts[0]), parts[1], letter]
 			assert_true(FileAccess.file_exists(path), path)
 
 
@@ -99,13 +103,14 @@ func test_방향_파일이_없으면_S_파일이다() -> void:
 # fallback
 
 func test_등록표에_없으면_빈_정보다() -> void:
-	assert_eq(KenneyArt.prop_entry("prop/rock"), {})
-	assert_eq(KenneyArt.prop_entry("prop/rock_e"), {})
-	assert_eq(KenneyArt.floor_ref("town"), "")
-	assert_eq(KenneyArt.floor_ref("road"), "")
+	assert_eq(KenneyArt.prop_entry("prop/stalagmite"), {})
+	assert_eq(KenneyArt.prop_entry("prop/stalagmite_e"), {})
+	assert_eq(KenneyArt.floor_ref("cliff"), "")
+	assert_eq(KenneyArt.floor_ref("unknown"), "")
 	assert_eq(KenneyArt.texture_of("library/없는그림"), null)
-	assert_eq(RoomArt.object_texture(_prop("prop/rock", [1, 1])), null)
-	assert_false(RoomArt.is_separate_layer(_prop("prop/rock", [1, 1])))
+	assert_eq(KenneyArt.path_of("없는팩/그림", "s"), "")
+	assert_eq(RoomArt.object_texture(_prop("prop/stalagmite", [1, 1])), null)
+	assert_false(RoomArt.is_separate_layer(_prop("prop/stalagmite", [1, 1])))
 
 
 func test_등록표에_없는_벽은_세트가_없다() -> void:

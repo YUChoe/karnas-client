@@ -1,22 +1,36 @@
 class_name KenneyArt
 extends RefCounted
 
-## Kenney 아이소 미니어처 팩(서재·농장, CC0)의 그림 등록표.
+## 아이소 방 그림 등록표. Kenney 아이소 미니어처 팩(서재·농장·Dungeon, CC0)과 야외 팩
+## (Kenney Isometric Landscape, OpenGameArt rubberduck 의 CC0 자연물)이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
-## 그림 참조는 `팩/파일이름` 이다(`tools/kenney-resize.py` 가 이 파일과 `WallSets`
-## 에서 참조를 읽어 줄인 그림을 `assets/kenney/<팩>/<이름>_<N|E|S|W>.png` 에 만든다).
+## 그림 참조는 `팩/파일이름` 이다. 미니어처는 `tools/kenney-resize.py`, 야외 팩은
+## `tools/outdoor-resize.py` 가 이 파일에서 참조를 읽어 `<팩 폴더>/<이름>_<N|E|S|W>.png`
+## 를 만든다. 야외 팩은 한 방향뿐이라 `_S` 하나다.
 ##
 ## 서버 계약은 위키 isometric-room-space design 10.1 이다. sprite 키는 `prop/<키>` 이며
 ## 끝에 `_n|_e|_s|_w` 가 붙으면 방향이다. 앞면이 보는 쪽이고 없으면 `s` 다.
 ## `carpet_end` 처럼 한 글자 조각으로 끝나지 않는 이름은 방향이 없다.
+## 한 방향 그림(`mirror`)은 `_e` 가 원본, `_w` 가 좌우 반전이고, 그 밖에는 칸 좌표로
+## 반전을 정해 같은 그림이 줄지어 똑같이 보이지 않게 한다.
 
-const ROOT := "res://assets/kenney/"
-## 원본 256x512 를 192x384 로 줄인 그림을 96x192 로 그린다(배율 1.0 에서 2배 여유)
-const DRAW_SIZE := Vector2(96, 192)
-## 칸 중심에 놓이는 그림 안의 점. 원본 (128, 448) 이며 캡처로 확인했다
-const ANCHOR := Vector2(48, 168)
+## 팩 → 그림 폴더
+const PACK_DIRS := {
+	"library": "res://assets/kenney/library/",
+	"farm": "res://assets/kenney/farm/",
+	"dungeon": "res://assets/kenney/dungeon/",
+	"landscape": "res://assets/kenney/landscape/",
+	"trees": "res://assets/oga/trees/",
+	"grassland": "res://assets/oga/grassland/",
+	"stylized": "res://assets/oga/stylized_grassland/",
+	"cave": "res://assets/oga/cave_extras/",
+}
+## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
+const DRAW_SCALE := 0.5
+## 칸 중심은 그림 아래 가운데에서 이만큼 위다. 미니어처 원본 (128, 448) 이며 캡처로 확인했다
+const FOOT_ABOVE_BOTTOM := 24.0
 
 const LAYER_FLOOR := "floor"
 const LAYER_OBJECT := "object"
@@ -129,9 +143,16 @@ const PROPS := {
 	"prop/signpost": {"ref": "library/bookStand"},
 	"prop/puddle": {"ref": "dungeon/stoneInset", "layer": "floor"},
 	"prop/wall_carving": {"ref": "dungeon/stoneColumnWood"},
+	# 야외 자연물(owner 결정 2026-12-05). 한 방향 그림이라 반전으로 변주한다
+	"prop/rock": {"ref": "grassland/rock", "mirror": true},
+	"prop/shrub": {"ref": "stylized/shrub", "mirror": true},
+	"prop/crystal": {"ref": "cave/crystal", "mirror": true},
+	"prop/tree": {"ref": "trees/tree", "mirror": true},
+	"prop/bush": {"ref": "trees/bush", "mirror": true},
+	"prop/grass_tuft": {"ref": "stylized/grass_tuft", "mirror": true},
 }
 
-## `floor` 값 → 바닥 타일. 없는 값(돌 바닥 등)은 코드로 그린다.
+## `floor` 값 → 바닥 타일. 없는 값은 코드로 그린다. tint 는 타일에 곱하는 색이다.
 const FLOORS := {
 	"farmland": {"ref": "farm/dirtFarmland"},
 	"stable": {"ref": "farm/dirt"},
@@ -147,6 +168,18 @@ const FLOORS := {
 	"crypt": {"ref": "dungeon/stone"},
 	"cave": {"ref": "dungeon/stone"},
 	"ruins": {"ref": "dungeon/stoneUneven"},
+	# 야외(Kenney Isometric Landscape 블록 윗면). tint 는 지형 고유색(`Terrain`)에 가깝게 맞춘다
+	"grassland": {"ref": "landscape/grass"},
+	"pasture": {"ref": "landscape/grass"},
+	"hedge": {"ref": "landscape/grass", "tint": "b3d1b3"},
+	"forest": {"ref": "landscape/grass", "tint": "8ccca6"},
+	"wilderness": {"ref": "landscape/grass", "tint": "99bf99"},
+	"field": {"ref": "landscape/sand", "tint": "e3cc5e"},
+	"coast": {"ref": "landscape/sand"},
+	"town": {"ref": "landscape/sand", "tint": "decfff"},
+	"road": {"ref": "landscape/dirt", "tint": "c2c9ff"},
+	"trail": {"ref": "landscape/dirt", "tint": "ddf8ff"},
+	"water": {"ref": "landscape/water"},
 }
 
 static var _textures: Dictionary[String, Texture2D] = {}
@@ -185,13 +218,38 @@ static func floor_ref(floor_key: String) -> String:
 	return Protocol.as_string(Protocol.as_dict(FLOORS.get(floor_key)).get("ref"))
 
 
+## 바닥 타일에 곱하는 색. 없으면 흰색.
+static func floor_tint(floor_key: String) -> Color:
+	var tint := Protocol.as_string(Protocol.as_dict(FLOORS.get(floor_key)).get("tint"))
+	return Color.html(tint) if Color.html_is_valid(tint) else Color.WHITE
+
+
+## 칸 `cell` 의 사물 그림을 좌우 반전하는가. 한 방향 그림(`mirror`)만 반전한다.
+## `_e` 는 원본, `_w` 는 반전, 그 밖에는 칸 좌표로 정한다.
+static func is_flipped(sprite: String, cell: Vector2i) -> bool:
+	var parts := split_key(sprite)
+	if not Protocol.as_bool(Protocol.as_dict(PROPS.get(parts.get("key"))).get("mirror")):
+		return false
+	match parts.get("dir"):
+		"e":
+			return false
+		"w":
+			return true
+	return posmod(cell.x * 5 + cell.y * 3, 7) % 2 == 1
+
+
+## 팩의 그림 폴더. 모르는 팩이면 빈 문자열.
+static func pack_dir(pack: String) -> String:
+	return Protocol.as_string(PACK_DIRS.get(pack))
+
+
 ## 그림 파일 경로. 방향 파일이 없으면 `S`. 하나도 없으면 빈 문자열.
 static func path_of(ref: String, dir: String) -> String:
 	var parts := ref.split("/")
-	if parts.size() != 2:
+	if parts.size() != 2 or not PACK_DIRS.has(parts[0]):
 		return ""
 	for letter: String in [FILE_DIR.get(dir, "S"), "S"]:
-		var path := "%s%s/%s_%s.png" % [ROOT, parts[0], parts[1], letter]
+		var path := "%s%s_%s.png" % [pack_dir(parts[0]), parts[1], letter]
 		if ResourceLoader.exists(path):
 			return path
 	return ""
@@ -210,8 +268,15 @@ static func texture_of(ref: String, dir: String = DEFAULT_DIR) -> Texture2D:
 	return texture
 
 
-## 칸 중심 `foot` 에 그림을 놓는다. modulate 로 밤을 어둡게 한다.
+## 칸 중심 `foot` 에 그림을 놓는다. modulate 로 밤을 어둡게 한다. flip 이면 좌우 반전.
+## 그림 크기의 절반으로 그리고, 아래 가운데에서 `FOOT_ABOVE_BOTTOM` 위가 칸 중심이다.
 static func draw(
-	canvas: CanvasItem, texture: Texture2D, foot: Vector2, modulate: Color = Color.WHITE
+	canvas: CanvasItem, texture: Texture2D, foot: Vector2, modulate: Color = Color.WHITE,
+	flip: bool = false
 ) -> void:
-	canvas.draw_texture_rect(texture, Rect2(foot - ANCHOR, DRAW_SIZE), false, modulate)
+	var size := texture.get_size() * DRAW_SCALE
+	var rect := Rect2(foot - Vector2(size.x * 0.5, size.y - FOOT_ABOVE_BOTTOM), size)
+	if flip:
+		# 폭이 음수면 좌우로 뒤집어 그린다
+		rect = Rect2(rect.position + Vector2(size.x, 0), Vector2(-size.x, size.y))
+	canvas.draw_texture_rect(texture, rect, false, modulate)
