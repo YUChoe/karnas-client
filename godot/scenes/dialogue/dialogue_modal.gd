@@ -16,6 +16,10 @@ extends Control
 ## 보이고 1280x720 에서 선택지가 한 번에 7줄 이상 보인다. 선택지가 두세 개인 대화는
 ## 대사 칸이 넓다. 창 크기가 바뀌면 다시 맞춘다. 선택지 버튼은 위아래 안쪽 여백만
 ## 줄인 테마 스타일을 쓴다.
+##
+## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄
+## 입력칸과 확인 버튼을 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에
+## 쓰는 동안 숫자키는 선택지를 고르지 않는다.
 
 ## 열리거나 닫혔다
 signal open_changed(open: bool)
@@ -24,6 +28,7 @@ signal transcript_closed(lines: Array[Dictionary], speaker: Variant)
 
 const VERB_CHOICE := "dialogue_choice"
 const VERB_END := "dialogue_end"
+const VERB_INPUT := "dialogue_input"
 ## 대사·선택지가 나눠 쓰는 높이 중 선택지 칸의 상한(대사 : 선택지 = 1 : 4)
 const CHOICE_SHARE := 0.8
 ## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
@@ -39,6 +44,9 @@ const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", 
 @onready var _no_choices: Label = %NoChoices
 @onready var _choices: VBoxContainer = %ChoiceButtons
 @onready var _choice_scroll: ScrollContainer = %ChoiceScroll
+@onready var _input_row: HBoxContainer = %InputRow
+@onready var _input: LineEdit = %DialogueInput
+@onready var _submit: Button = %DialogueSubmit
 @onready var _frame: Control = $Frame
 
 var _state: GameStateStore = null
@@ -57,6 +65,8 @@ func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_end.pressed.connect(_send_end)
+	_submit.pressed.connect(submit_input)
+	_input.text_submitted.connect(func(_text: String) -> void: submit_input())
 	for state: String in BUTTON_STATES:
 		var style: StyleBox = get_theme_stylebox(state, "Button").duplicate()
 		style.content_margin_top = CHOICE_PADDING_Y
@@ -101,6 +111,19 @@ func choose(number: int) -> void:
 	_render()
 
 
+## 입력칸의 글을 보낸다. 보낼 수 없으면(비었거나 응답 대기 중) 아무것도 하지 않는다.
+func submit_input() -> void:
+	var value := _transcript.submit(_input.text)
+	if value.is_empty():
+		return
+	_confirming_end = false
+	_input.clear()
+	_choice_seq = _sender.send_action(VERB_INPUT, "", {"text": value}) if _sender != null else 0
+	if _sender != null and _choice_seq == 0:
+		_transcript.reject(null)
+	_render()
+
+
 ## Esc. 처음엔 끝내기 버튼을 확인 상태로 두고, 한 번 더 누르면 끝낸다.
 func handle_escape() -> bool:
 	if not visible:
@@ -134,6 +157,8 @@ func _on_dialogue_changed() -> void:
 	if open != visible:
 		visible = open
 		open_changed.emit(open)
+	if _input_row.visible:
+		_input.grab_focus.call_deferred()
 
 
 func _on_request_rejected(seq: int, payload: Dictionary) -> void:
@@ -179,6 +204,7 @@ func _render() -> void:
 	for child: Node in _choices.get_children():
 		_choices.remove_child(child)
 		child.queue_free()
+	_render_input()
 	var enabled := _transcript.choices_enabled()
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
 	_no_choices.visible = _transcript.is_open() and _transcript.choices.is_empty()
@@ -230,6 +256,20 @@ func _fit_choices() -> void:
 	var wanted := _choices.get_combined_minimum_size().y
 	var limit := maxf(0.0, shared - _lines.custom_minimum_size.y)
 	_choice_scroll.custom_minimum_size.y = minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
+
+
+## 서버가 입력을 요청한 동안만 입력칸을 보인다. 응답을 기다리는 동안은 막는다.
+func _render_input() -> void:
+	var request := _transcript.input
+	_input_row.visible = _transcript.is_open() and not request.is_empty()
+	if not _input_row.visible:
+		return
+	_input.max_length = maxi(0, Protocol.as_int(request.get("max_length")))
+	_input.placeholder_text = _translator.t(
+		"ui.dialogue.input." + Protocol.as_string(request.get("kind")))
+	_input.editable = _transcript.input_enabled()
+	_submit.disabled = not _transcript.input_enabled()
+	_submit.text = _translator.t("ui.dialogue.input.submit")
 
 
 func _render_end() -> void:

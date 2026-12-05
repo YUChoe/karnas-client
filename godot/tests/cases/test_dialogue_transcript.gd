@@ -102,3 +102,38 @@ func test_is_active_거짓이면_closed_이고_기록을_넘긴다() -> void:
 	assert_eq(finished.size(), 2)
 	assert_true(_transcript.choices.is_empty())
 	assert_true(_transcript.apply({}).is_empty(), "두 번 넘기지 않는다")
+
+
+func test_입력_요청을_받고_보낸_글을_내_발화로_남긴다() -> void:
+	var asked := dialogue(FIRST, "Your name?", [])
+	asked["input"] = {"kind": "display_name", "max_length": 12}
+	_transcript.apply(asked)
+	assert_true(_transcript.input_enabled())
+	assert_eq(_transcript.submit("   "), "", "빈 글은 보내지 않는다")
+	assert_eq(_transcript.submit("  Rowan "), "Rowan", "앞뒤 공백을 지운다")
+	assert_eq(_transcript.state, DialogueTranscript.State.WAITING)
+	assert_false(_transcript.input_enabled(), "응답까지 입력칸을 막는다")
+	assert_eq(_transcript.lines[-1], {"who": DialogueTranscript.WHO_ME, "text": "Rowan"})
+	assert_eq(_transcript.submit("Again"), "", "기다리는 동안은 보내지 않는다")
+
+
+func test_입력_요청이_없으면_보내지_않는다() -> void:
+	_transcript.apply(dialogue(FIRST, "Psst.", two_choices()))
+	assert_true(_transcript.input.is_empty())
+	assert_eq(_transcript.submit("Rowan"), "")
+	var with_null := dialogue(FIRST, "Hm.", [])
+	with_null["input"] = null
+	_transcript.apply(with_null)
+	assert_true(_transcript.input.is_empty(), "null 은 요청 없음")
+
+
+func test_입력_거절이면_다시_쓸_수_있고_닫히면_요청을_지운다() -> void:
+	var asked := dialogue(FIRST, "Your name?", [])
+	asked["input"] = {"kind": "display_name", "max_length": 12}
+	_transcript.apply(asked)
+	_transcript.submit("Rowan")
+	assert_true(_transcript.reject(null))
+	assert_true(_transcript.input_enabled())
+	_transcript.apply({})
+	assert_true(_transcript.input.is_empty())
+	assert_false(_transcript.input_enabled())

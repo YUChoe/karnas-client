@@ -747,6 +747,14 @@
         "en": "Press again to end",
         "ko": "한 번 더 누르면 대화를 끝낸다"
     },
+    "ui.dialogue.input.display_name": {
+        "en": "Your name",
+        "ko": "이름"
+    },
+    "ui.dialogue.input.submit": {
+        "en": "OK",
+        "ko": "확인"
+    },
     "ui.list.title": {
         "en": "In this room",
         "ko": "이 방에 있는 것"

@@ -10,7 +10,7 @@ extends RefCounted
 ## |---|---|
 ## | IDLE | 아직 대화가 없다 |
 ## | OPEN | 새 `dialogue_id`(기록을 비우고 시작) 또는 같은 id 의 다음 응답, 거절 |
-## | WAITING | 선택지를 골랐다. 다음 응답이나 거절까지 선택지를 막는다 |
+## | WAITING | 선택지를 골랐거나 글을 보냈다. 다음 응답이나 거절까지 선택지와 입력칸을 막는다 |
 ## | CLOSED | `is_active` 거짓(상태 저장소가 비움) |
 
 enum State { IDLE, OPEN, WAITING, CLOSED }
@@ -27,6 +27,8 @@ var speaker: Variant = null
 var lines: Array[Dictionary] = []
 ## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text"}
 var choices: Array[Dictionary] = []
+## 서버가 요청한 글자 입력 `{"kind", "max_length"}`(item 115). 요청이 없으면 빈 dict
+var input: Dictionary = {}
 
 
 func is_open() -> bool:
@@ -44,6 +46,7 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 		finished = lines.duplicate()
 		state = State.CLOSED
 		choices.clear()
+		input = {}
 	if dialogue.is_empty():
 		return finished
 
@@ -57,6 +60,7 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 	choices.clear()
 	for value: Variant in Protocol.as_array(dialogue.get("choices")):
 		choices.append(Protocol.as_dict(value))
+	input = Protocol.as_dict(dialogue.get("input"))
 	state = State.OPEN
 	return finished
 
@@ -69,6 +73,21 @@ func choose(number: int) -> int:
 	lines.append({"who": WHO_ME, "text": choice.get("text")})
 	state = State.WAITING
 	return Protocol.as_int(choice.get("index"), -1)
+
+
+## 입력칸의 글을 보낸다. 앞뒤 공백을 지운 글을 돌려준다. 보낼 수 없으면 빈 문자열.
+## 내 발화로 남기고 응답까지 선택지와 입력칸을 막는다.
+func submit(text: String) -> String:
+	var value := text.strip_edges()
+	if not input_enabled() or value.is_empty():
+		return ""
+	lines.append({"who": WHO_ME, "text": value})
+	state = State.WAITING
+	return value
+
+
+func input_enabled() -> bool:
+	return state == State.OPEN and not input.is_empty()
 
 
 ## 고른 선택이 거절되거나 응답이 없었다. 선택지를 되살리고 사유 한 줄을 남긴다.
