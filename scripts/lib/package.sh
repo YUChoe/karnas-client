@@ -1,14 +1,16 @@
 # shellcheck shell=bash
 #
-# 배포 폴더 구성: 글꼴 라이선스, README.txt, 체크섬, zip.
+# 배포 폴더 구성: 글꼴·에셋 라이선스, README.txt, 체크섬, zip.
 #
 # `scripts/godot-build.sh` 가 source 한다. REPO_DIR, PROJECT_DIR, PYTHON_BIN 이 필요하다.
 
-# pck 에 든 글꼴(Noto, SIL OFL 1.1)의 라이선스를 licenses/ 에 둔다
+# licenses/ 에 글꼴(Noto, Anton, SIL OFL 1.1) 라이선스, godot/assets 아래 에셋 출처 파일
+# (licenses/assets/<원래 경로>), 한 장짜리 THIRD_PARTY.md 를 둔다
 copy_licenses() {
   local dir="$1"
   mkdir -p "$dir/licenses"
   cp "$PROJECT_DIR"/resources/fonts/OFL-*.txt "$dir/licenses/"
+  "$PYTHON_BIN" -I "$REPO_DIR/scripts/collect-licenses.py" "$PROJECT_DIR" "$dir/licenses"
 }
 
 # Windows 배포 폴더의 안내문. 채널에 따라 접속 대상 문구가 다르다

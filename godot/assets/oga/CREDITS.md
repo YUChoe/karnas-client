@@ -12,3 +12,14 @@
 
 주의: 같은 이름의 https://opengameart.org/content/grassland-tileset (Clint Bellanger, CC-BY-SA 3.0)
 은 다른 팩이다. 여기 그림은 쓰지 않는다.
+
+## Summary
+
+빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`).
+
+| Asset | Author | License | Source |
+|---|---|---|---|
+| isometric trees (tree id 83, bush id 19) | rubberduck; bush by EugeneKiver | CC0 1.0 | https://opengameart.org/content/isometric-trees-0 |
+| grassland tileset | rubberduck | CC0 1.0 | https://opengameart.org/content/grassland-tileset-1 |
+| stylized grassland tileset | rubberduck | CC0 1.0 | https://opengameart.org/content/stylized-grassland-tileset |
+| free isometric cave-extras | rubberduck | CC0 1.0 | https://opengameart.org/content/free-isometric-cave-extras |

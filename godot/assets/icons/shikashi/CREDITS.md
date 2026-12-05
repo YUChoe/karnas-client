@@ -7,3 +7,12 @@
 - game-icons.net (https://game-icons.net), icons by Lorc, Delapouite and other contributors, CC BY 3.0
   - https://creativecommons.org/licenses/by/3.0/
   - Individual icon authors are listed at https://game-icons.net/ under each icon.
+
+## Summary
+
+빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`).
+
+| Asset | Author | License | Source |
+|---|---|---|---|
+| Shikashi's Fantasy Icons Pack v2 | Shikashi (Matt Firth) | Commercial use and remixing allowed by the author (pack-readme.txt) | https://shikashiassets.itch.io/shikashis-fantasy-icons-pack |
+| game-icons.net designs (basis of some Shikashi icons) | Lorc, Delapouite and other contributors | CC BY 3.0 | https://game-icons.net |
