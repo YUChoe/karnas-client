@@ -74,6 +74,8 @@ const CELLS := {
 	"object/rusty_sword": 49,
 	"object/seamless_shard": 231,
 	"object/silver_coin": 160,
+	# 시체(서버 game/death/corpse.py). 해골과 뼈
+	"object/corpse": 1,
 	"object/smoked_herring": 203,
 	"object/smooth_stone": 230,
 	"object/stamina_potion": 106,
@@ -134,6 +136,14 @@ static func key_of(item: Dictionary) -> String:
 
 static func number_of_item(item: Dictionary) -> int:
 	return number_of(key_of(item))
+
+
+## 상점·매입 대화 줄(`npc.shop.item_*`, `sell_item`)의 아이콘 번호. 서버가 `text.params.sprite`
+## 에 아이템 그림 열쇠를 싣는다. 없거나 표에 없으면 0(글자만).
+static func number_of_text(text: Variant) -> int:
+	var params := Protocol.as_dict(Protocol.as_dict(text).get("params"))
+	var sprite := Protocol.as_string(params.get("sprite"))
+	return number_of(sprite) if sprite.begins_with(PREFIX) else 0
 
 
 ## 목록(소지품·장비·컨테이너)에 달 아이콘 칸. 아이콘이 없으면 같은 크기의 빈 칸이다.

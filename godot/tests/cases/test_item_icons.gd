@@ -71,7 +71,7 @@ func test_대응표의_키는_칸_번호를_고른다() -> void:
 
 
 func test_대응표_값은_모두_시트_번호다() -> void:
-	assert_eq(ItemIcons.CELLS.size(), 58, "후보가 있는 템플릿")
+	assert_eq(ItemIcons.CELLS.size(), 59, "후보가 있는 템플릿 58 + 시체")
 	for key: String in ItemIcons.CELLS:
 		var number := Protocol.as_int(ItemIcons.CELLS[key])
 		assert_true(number >= 1 and number <= IconSheet.count(), key)
@@ -120,6 +120,22 @@ func test_목록_아이콘은_없어도_같은_크기의_칸이다() -> void:
 	assert_eq(potion.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "픽셀 아트는 nearest")
 	potion.free()
 	unknown.free()
+
+
+func test_시체는_해골_아이콘이다() -> void:
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/corpse", "template_id": null}), 1)
+
+
+func test_상점_줄은_params_sprite_로_아이콘을_고른다() -> void:
+	var line := {"key": "npc.shop.item_plain",
+		"params": {"item": {"en": "Health Potion"}, "price": 20, "sprite": "object/health_potion"}}
+	assert_eq(ItemIcons.number_of_text(line), 103)
+	var sell := {"key": "npc.shop.sell_item", "params": {"sprite": "object/guard_sword"}}
+	assert_eq(ItemIcons.number_of_text(sell), 53)
+	assert_eq(ItemIcons.number_of_text({"key": "npc.shop.item_plain",
+		"params": {"sprite": "default/object"}}), 0, "템플릿 없는 줄은 글자만")
+	assert_eq(ItemIcons.number_of_text({"key": "npc.shop.choice.back", "params": {}}), 0)
+	assert_eq(ItemIcons.number_of_text("plain text"), 0)
 
 
 func test_바닥_물건은_아이콘이_있으면_더_크다() -> void:

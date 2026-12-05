@@ -28,6 +28,8 @@ const VERB_END := "dialogue_end"
 const CHOICE_SHARE := 0.8
 ## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
 const CHOICE_PADDING_Y := 3.0
+## 상점 목록 줄의 아이템 아이콘 한 변. 선택지 줄 높이에 맞춘다
+const CHOICE_ICON := 24
 const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", "focus"]
 
 @onready var _speaker: Label = %SpeakerLabel
@@ -187,6 +189,10 @@ func _render() -> void:
 		button.text = "%d  %s" % [i + 1,
 			_translator.text_of(_transcript.choices[i].get("text"))]
 		button.disabled = not enabled
+		# 상점·매입 줄은 아이템 아이콘을 글자 왼쪽에 둔다. 없으면 글자만이다
+		button.icon = IconSheet.texture_of(ItemIcons.number_of_text(_transcript.choices[i].get("text")))
+		button.add_theme_constant_override("icon_max_width", CHOICE_ICON)
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		for state: String in _choice_styles:
 			button.add_theme_stylebox_override(state, _choice_styles[state])
 		button.pressed.connect(choose.bind(i + 1))
