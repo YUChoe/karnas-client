@@ -144,3 +144,36 @@ func test_반전은_같은_자리에서_폭만_음수다() -> void:
 		assert_eq(plain.get_center().x, foot.x, key)
 	var barrel := KenneyArt.draw_rect(Vector2(192, 384), foot)
 	assert_eq(barrel, Rect2(foot - Vector2(48, 168), Vector2(96, 192)), "미니어처는 전과 같다")
+
+
+func test_그림의_발이_칸_중심에_온다() -> void:
+	# 불투명한 부분의 아래 끝이 칸 중심(아래에서 48) 바로 아래이고, 가로 가운데가 그림 가운데다.
+	# 시트의 옅은 픽셀이나 바위 더미의 작은 조각에 기준점이 끌려가면 칸 밖으로 밀린다
+	for key: String in OUTDOOR_KEYS:
+		var texture := KenneyArt.texture_of(Protocol.as_string(KenneyArt.prop_entry(key).get("ref")))
+		var image := texture.get_image()
+		assert_true(image != null, key)
+		if image == null:
+			continue
+		if image.is_compressed():
+			image.decompress()
+		var used := _solid_rect(image)
+		var centre_y := image.get_height() - 48
+		assert_true(used.end.y >= centre_y and used.end.y <= centre_y + 12,
+			"%s 아래 끝 %d, 칸 중심 %d" % [key, used.end.y, centre_y])
+		# 나무는 줄기에 맞추므로 수관이 조금 기울 수 있다
+		var slack := 10.0 if key == "prop/tree" else 2.0
+		assert_true(absf(used.get_center().x - image.get_width() * 0.5) <= slack,
+			"%s 가로 가운데 %.1f, 그림 가운데 %.1f" % [key, used.get_center().x, image.get_width() * 0.5])
+
+
+## 알파가 32 를 넘는(눈에 보이는) 픽셀의 범위. `get_used_rect` 는 알파 1 도 넣는다
+static func _solid_rect(image: Image) -> Rect2i:
+	var low := Vector2i(image.get_width(), image.get_height())
+	var high := Vector2i(-1, -1)
+	for y: int in range(image.get_height()):
+		for x: int in range(image.get_width()):
+			if image.get_pixel(x, y).a8 > 32:
+				low = Vector2i(mini(low.x, x), mini(low.y, y))
+				high = Vector2i(maxi(high.x, x), maxi(high.y, y))
+	return Rect2i(low, high - low + Vector2i.ONE)

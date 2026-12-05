@@ -42,6 +42,8 @@ PACK_DIRS = {
 }
 REF = re.compile(r'"(%s)/(\w+)"' % "|".join(PACK_DIRS))
 TILE_W = 192
+# 이보다 옅은 알파는 지운다(0..255)
+ALPHA_MIN = 16
 # 칸 중심에서 캔버스 아래 끝까지(미니어처 384 - 336)
 BELOW = 48
 
@@ -63,6 +65,7 @@ SOFT = {"brightness": 1.15, "contrast": 1.05, "color": 1.1}
 #          (0,0) 에 있다
 #   source/cell: 그림 파일과 시트 칸 (x, y, w, h). scale: 원본 → 192 칸 배율
 #   foot: 발을 칸 중심에서 아래로 내리는 픽셀(192 칸 기준). hue: 색상 회전(도)
+#   trunk: 발 x 를 줄기(맨 아래 줄)에 맞춘다(나무). 없으면 그림 폭의 가운데
 SPECS = {
     "landscape/grass": {"floor": LAND % 75},
     "landscape/dirt": {"floor": LAND % 83},
@@ -70,7 +73,8 @@ SPECS = {
     "landscape/water": {"floor": LAND % 66},
     # 나무 팩 id 83(활엽수, CC0 own creation). 128x64 칸 기준이라 x1.5 가 같은 칸이고,
     # 수관이 약 2칸이라 x0.45 로 한 칸 남짓에 맞춘다
-    "trees/tree": {"source": TREES % 83, "scale": 0.45, "foot": 4, "enhance": OGA},
+    "trees/tree": {"source": TREES % 83, "scale": 0.45, "foot": 4, "enhance": OGA,
+                   "trunk": True},
     # 덤불 id 19(CC0 EugeneKiver)
     "trees/bush": {"source": TREES % 19, "scale": 0.42, "foot": 6, "enhance": OGA},
     # 바위(grassland 시트 5열 5행), 128x64 칸 기준
@@ -121,8 +125,18 @@ def make_floor(path: Path) -> Image.Image:
     return image.resize((TILE_W, TILE_W // 2), Image.LANCZOS)
 
 
-def foot_x(image: Image.Image) -> float:
-    """맨 아래 불투명 줄들(아래 6%)의 가운데. 수관이 기운 나무도 줄기에 맞춘다."""
+def clear_faint(image: Image.Image) -> Image.Image:
+    """거의 투명한 픽셀(시트 칸 전체에 깔린 것, 축소 때 번진 것)을 지우고 그림 둘레로 자른다.
+    남겨 두면 bbox 가 칸 끝까지 늘어나 발이 그림 아래 끝이 아니게 된다."""
+    image.putalpha(image.getchannel("A").point(lambda value: 0 if value < ALPHA_MIN else value))
+    return image.crop(image.getbbox())
+
+
+def foot_x(image: Image.Image, trunk: bool) -> float:
+    """발의 x. 나무(trunk)는 맨 아래 불투명 줄들(아래 6%)의 가운데라 수관이 기울어도
+    줄기에 맞는다. 그 밖에는 그림 폭의 가운데다(바위 더미의 작은 조각에 끌려가지 않게)."""
+    if not trunk:
+        return image.width / 2
     alpha = image.getchannel("A")
     bottom = image.getbbox()[3]
     band = max(2, round(image.height * 0.06))
@@ -136,12 +150,12 @@ def make_object(src: Path, spec: dict) -> Image.Image:
     if "cell" in spec:
         x, y, w, h = spec["cell"]
         image = image.crop((x, y, x + w, y + h))
-    image = image.crop(image.getbbox())
+    image = clear_faint(image)
     scale = spec["scale"]
     image = image.resize((max(1, round(image.width * scale)), max(1, round(image.height * scale))),
                          Image.LANCZOS)
-    image = enhance(image, spec)
-    fx = foot_x(image)
+    image = clear_faint(enhance(image, spec))
+    fx = foot_x(image, spec.get("trunk", False))
     # 발을 캔버스 가운데에 두도록 좌우 여백. 폭은 짝수, 192 이상
     half = max(TILE_W / 2, fx, image.width - fx)
     width = int(half) * 2 + 2
