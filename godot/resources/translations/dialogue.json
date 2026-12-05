@@ -4,8 +4,8 @@
         "ko": "..."
     },
     "npc.village_tavern_keeper.intro.text.1": {
-        "en": "Another stranger. {player_name}, is it? Well, you're welcome to a drink, but don't expect a warm smile. We've had enough trouble from the castle folk without adding more.",
-        "ko": "또 낯선 사람이군. {player_name}이라고? 뭐, 한 잔 하고 싶으면 해. 하지만 환한 미소는 기대하지 마. 성 안 사람들 때문에 골치가 이만저만이 아니거든."
+        "en": "Another stranger. Well, you're welcome to a drink, but don't expect a warm smile. We've had enough trouble from the castle folk without adding more.",
+        "ko": "또 낯선 사람이군. 뭐, 한 잔 하고 싶으면 해. 하지만 환한 미소는 기대하지 마. 성 안 사람들 때문에 골치가 이만저만이 아니거든."
     },
     "npc.village_tavern_keeper.intro.choice.1": {
         "en": "What trouble do you mean?",
@@ -68,8 +68,8 @@
         "ko": "힘든 시절이군요. 안녕히."
     },
     "npc.village_militia.intro.text.1": {
-        "en": "Hold there, {player_name}. I'm with the village militia. If you're heading beyond the village, keep your wits about you. It's not safe out there.",
-        "ko": "거기 서, {player_name}. 나는 마을 자경단이야. 마을 밖으로 나갈 생각이면, 정신 바짝 차려. 밖은 안전하지 않아."
+        "en": "Hold there, stranger. I'm with the village militia. If you're heading beyond the village, keep your wits about you. It's not safe out there.",
+        "ko": "거기 서, 외지인. 나는 마을 자경단이야. 마을 밖으로 나갈 생각이면, 정신 바짝 차려. 밖은 안전하지 않아."
     },
     "npc.village_militia.intro.choice.1": {
         "en": "What threats are out there?",
@@ -136,8 +136,8 @@
         "ko": "분노를 이해합니다."
     },
     "npc.brother_marcus.intro.text.1": {
-        "en": "Peace be with you, {player_name}. I am Brother Marcus. This chapel is my charge — a quiet place of Alva, the sun god, within these fortress walls. You are welcome here.",
-        "ko": "평화가 함께하길, {player_name}. 나는 마르쿠스 수도사입니다. 이 예배당은 내가 돌보는 곳이지요 — 요새 성벽 안에 있는 태양신 알바의 조용한 공간입니다. 환영합니다."
+        "en": "Peace be with you. I am Brother Marcus. This chapel is my charge — a quiet place of Alva, the sun god, within these fortress walls. You are welcome here.",
+        "ko": "평화가 함께하길. 나는 마르쿠스 수도사입니다. 이 예배당은 내가 돌보는 곳이지요 — 요새 성벽 안에 있는 태양신 알바의 조용한 공간입니다. 환영합니다."
     },
     "npc.brother_marcus.intro.choice.1": {
         "en": "Tell me about this chapel.",
@@ -204,8 +204,8 @@
         "ko": "무사하길 바랍니다. 안녕히."
     },
     "npc.junkyard_drifter.intro.text.1": {
-        "en": "*looks up from a pile of rubbish* Eh? {player_name}? Don't mind me, just picking through what folk have thrown away. You'd be surprised what turns up in a heap of broken furniture and old scraps.",
-        "ko": "*쓰레기 더미에서 고개를 들며* 응? {player_name}? 신경 쓰지 마, 사람들이 버린 것들 좀 뒤지고 있을 뿐이야. 부서진 가구랑 낡은 잡동사니 더미에서 뭐가 나오는지 알면 놀랄 걸."
+        "en": "*looks up from a pile of rubbish* Eh? Who's that? Don't mind me, just picking through what folk have thrown away. You'd be surprised what turns up in a heap of broken furniture and old scraps.",
+        "ko": "*쓰레기 더미에서 고개를 들며* 응? 누구야? 신경 쓰지 마, 사람들이 버린 것들 좀 뒤지고 있을 뿐이야. 부서진 가구랑 낡은 잡동사니 더미에서 뭐가 나오는지 알면 놀랄 걸."
     },
     "npc.junkyard_drifter.intro.choice.1": {
         "en": "Find anything useful?",
@@ -272,8 +272,8 @@
         "ko": "기억해 두겠습니다. 안녕히."
     },
     "npc.priest.intro.text.1": {
-        "en": "Blessings of Alva upon you, {player_name}. This humble chapel is dedicated to the sun god — the gentle light of dawn. Few remember the old ways, but we tend the faith still.",
-        "ko": "알바의 축복이 함께하길, {player_name}. 이 소박한 예배당은 태양신에게 바쳐진 곳입니다 — 새벽녘의 온화한 빛이지요. 옛 방식을 기억하는 이는 적지만, 우리는 여전히 신앙을 돌보고 있습니다."
+        "en": "Blessings of Alva upon you. This humble chapel is dedicated to the sun god — the gentle light of dawn. Few remember the old ways, but we tend the faith still.",
+        "ko": "알바의 축복이 함께하길. 이 소박한 예배당은 태양신에게 바쳐진 곳입니다 — 새벽녘의 온화한 빛이지요. 옛 방식을 기억하는 이는 적지만, 우리는 여전히 신앙을 돌보고 있습니다."
     },
     "npc.priest.intro.choice.1": {
         "en": "Who is Alva?",
@@ -340,8 +340,8 @@
         "ko": "찾아보겠습니다."
     },
     "npc.royal_adviser.intro.text.1": {
-        "en": "Ah, {player_name}. You have found your way to the castle. I am the king's adviser — what remains of the court, at any rate. Speak, but choose your words with care.",
-        "ko": "아, {player_name}. 성까지 찾아왔군. 나는 왕의 조언자다 — 남아 있는 궁정이라고 할 수 있는 것의. 말해 보게, 하지만 말을 가려서 하게."
+        "en": "Ah, one of the order. So you've come all the way down here. I am the King's adviser — to what remains of a court, at least. Words echo among the dead, so choose yours with care.",
+        "ko": "아, 기사단 사람이군. 이 아래까지 내려왔어. 나는 왕의 조언자다 — 남은 궁정이라고 할 만한 것의. 죽은 자들 곁이라 말이 울리니, 말을 가려서 하게."
     },
     "npc.royal_adviser.intro.choice.1": {
         "en": "What is the political situation?",
@@ -412,8 +412,8 @@
         "ko": "수척한 수도승이 네크로폴리스 입구 앞에 미동도 없이 서 있다. 텅 빈 눈이 한참 동안 당신에게 머문 뒤, 앙상한 손 하나를 들어 천천히 제스처를 취한다 — 아래의 어둠에서 위의 희미한 빛을 향해 크게 호를 그리는 동작이다. 그것이 그가 제공하는 유일한 안내이다: 죽음에서 일어난 자는 산 자들의 세계로 돌아가야 한다는 침묵의 일깨움."
     },
     "npc.royal_guard.intro.text.1": {
-        "en": "Hold. {player_name}, this is the entrance to the castle. State your purpose or move along.",
-        "ko": "멈춰라. {player_name}, 여기는 성 입구다. 용건을 밝히거나 물러가라."
+        "en": "Hold. This is the entrance to the castle. State your purpose or move along.",
+        "ko": "멈춰라. 여기는 성 입구다. 용건을 밝히거나 물러가라."
     },
     "npc.royal_guard.intro.choice.1": {
         "en": "I wish to enter the castle.",
@@ -452,8 +452,8 @@
         "ko": "알겠습니다. 안녕히."
     },
     "npc.gate_warden.intro.text.1": {
-        "en": "Another one passing through, eh? {player_name}, mind yourself out there. The western road is not what it used to be.",
-        "ko": "또 지나가는 사람인가? {player_name}, 밖에서 조심하게. 서쪽 길은 예전 같지 않다."
+        "en": "Another one passing through, eh? Mind yourself out there. The western road is not what it used to be.",
+        "ko": "또 지나가는 사람인가? 밖에서 조심하게, 젊은이. 서쪽 길은 예전 같지 않다."
     },
     "npc.gate_warden.intro.choice.1": {
         "en": "What is happening beyond the walls?",
@@ -492,8 +492,8 @@
         "ko": "어려운 처지군요."
     },
     "npc.knight_lieutenant.intro.text.1": {
-        "en": "At ease, {player_name}. I am the lieutenant of the Ash Knights stationed here. What brings you to our post?",
-        "ko": "편히 서라, {player_name}. 나는 이곳에 주둔 중인 잿빛 기사단의 부관이다. 무슨 용건인가?"
+        "en": "At ease, recruit. I am the lieutenant of the Ash Knights stationed here. What brings you to our post?",
+        "ko": "편히 서라, 기사단원. 나는 이곳에 주둔 중인 잿빛 기사단의 부관이다. 무슨 용건인가?"
     },
     "npc.knight_lieutenant.intro.choice.1": {
         "en": "Tell me about the Ash Knights.",
@@ -528,8 +528,8 @@
         "ko": "안녕히 계세요."
     },
     "npc.fisherman.intro.text.1": {
-        "en": "Aye, {player_name}. Come to watch the sea, have you? Not much else to do round here. The fish still bite, at least — that is more than most can say about their livelihoods.",
-        "ko": "그래, {player_name}. 바다 구경하러 왔나? 여기서 할 수 있는 게 별로 없지. 물고기는 아직 물긴 해 — 대부분의 사람들 생계보다는 나은 편이야."
+        "en": "Aye, friend. Come to watch the sea, have you? Not much else to do round here. The fish still bite, at least — that is more than most can say about their livelihoods.",
+        "ko": "그래, 젊은이. 바다 구경하러 왔나? 여기서 할 수 있는 게 별로 없지. 물고기는 아직 물긴 해 — 대부분의 사람들 생계보다는 나은 편이야."
     },
     "npc.fisherman.intro.choice.1": {
         "en": "Tell me about the harbour.",
@@ -568,8 +568,8 @@
         "ko": "명심하겠습니다."
     },
     "npc.refugee.intro.text.1": {
-        "en": "Please... {player_name}, is it? Have you come from inside the walls? Do you know if they are letting anyone else in?",
-        "ko": "제발... {player_name}이라고요? 성벽 안에서 오신 건가요? 다른 사람들도 들여보내 주는지 아시나요?"
+        "en": "Please... did you come in through the gate? Are they still letting people in?",
+        "ko": "저기요... 성문으로 들어오셨나요? 요즘도 사람들을 들여보내 주나요?"
     },
     "npc.refugee.intro.choice.1": {
         "en": "What happened to you?",
@@ -608,8 +608,8 @@
         "ko": "희망을 잃지 마세요."
     },
     "npc.knight_recruiter.intro.text.1": {
-        "en": "You there, {player_name}! You look like someone who can handle themselves. Ever thought about joining the Ash Knights?",
-        "ko": "이봐, {player_name}! 제법 자신을 지킬 줄 아는 사람처럼 보이는군. 잿빛 기사단에 입단할 생각은 없나?"
+        "en": "I recruit for the Ash Knights. There are never enough hands on the walls. Ask what you will.",
+        "ko": "기사단 모병관이다. 성벽에 설 손은 늘 모자라지. 궁금한 게 있으면 물어보게."
     },
     "npc.knight_recruiter.intro.choice.1": {
         "en": "What does joining the Ash Knights entail?",
@@ -648,8 +648,8 @@
         "ko": "알겠습니다. 안녕히."
     },
     "npc.disgruntled_farmer.intro.text.1": {
-        "en": "What do you want, {player_name}? Come to gawk at us like the rest of them behind those walls?",
-        "ko": "뭘 원하는 거야, {player_name}? 성벽 뒤에 있는 놈들처럼 우리를 구경하러 온 거야?"
+        "en": "What do you want, knight? Come to gawk at us like the rest of them behind those walls?",
+        "ko": "뭘 원하는 거야, 기사 나리? 성벽 뒤에 있는 놈들처럼 우리를 구경하러 온 거야?"
     },
     "npc.disgruntled_farmer.intro.choice.1": {
         "en": "Why are you so angry?",
@@ -688,8 +688,8 @@
         "ko": "유감입니다."
     },
     "npc.drunken_refugee.intro.text.1": {
-        "en": "*hic* ...Who're you? {player_name}? Doesn't matter... nothing matters any more. Sit down if you want, I don't care...",
-        "ko": "*딸꾹* ...누구야? {player_name}? 상관없어... 이제 아무것도 상관없다고. 앉고 싶으면 앉아, 난 신경 안 써..."
+        "en": "*hic* ...Who're you? Never seen you before... Doesn't matter... nothing matters any more. Sit down if you want, I don't care...",
+        "ko": "*딸꾹* ...누구야? 처음 보는 얼굴인데... 상관없어... 이제 아무것도 상관없다고. 앉고 싶으면 앉아, 난 신경 안 써..."
     },
     "npc.drunken_refugee.intro.choice.1": {
         "en": "What happened to you?",
@@ -788,8 +788,8 @@
         "ko": "그러게요. 안녕히."
     },
     "npc.wandering_bard.intro.text.1": {
-        "en": "Ah, a fresh face. {player_name}, is it? Pull up a chair. I have stories, if you have the stomach for them. Not the cheerful sort, mind you.",
-        "ko": "아, 새로운 얼굴이군. {player_name}이라고? 의자를 끌어당겨. 이야기가 있다네, 들을 배짱이 있다면. 유쾌한 종류는 아니지만."
+        "en": "Ah, a fresh face. Pull up a chair, friend. I have stories, if you have the stomach for them. Not the cheerful sort, mind you.",
+        "ko": "아, 새로운 얼굴이군. 의자를 끌어당겨, 친구. 이야기가 있다네, 들을 배짱이 있다면. 유쾌한 종류는 아니지만."
     },
     "npc.wandering_bard.intro.choice.1": {
         "en": "Tell me about the Golden Age.",
@@ -908,8 +908,8 @@
         "ko": "정말 수수께끼로군요. 안녕히."
     },
     "npc.former_merchant.intro.text.1": {
-        "en": "Hm? Oh, {player_name}. Forgive me, I was lost in thought. I used to be a merchant, you know. Had a fine cart, good stock. That feels like another lifetime now.",
-        "ko": "흠? 아, {player_name}. 미안, 생각에 빠져 있었어. 나도 한때 상인이었다네. 좋은 수레에, 괜찮은 물건들. 이제는 전생 같은 이야기지."
+        "en": "Hm? Oh, forgive me, I was lost in thought. I used to be a merchant, you know. Had a fine cart, good stock. That feels like another lifetime now.",
+        "ko": "흠? 아, 미안. 생각에 빠져 있었어. 나도 한때 상인이었다네. 좋은 수레에, 괜찮은 물건들. 이제는 전생 같은 이야기지."
     },
     "npc.former_merchant.intro.choice.1": {
         "en": "What happened to your trade?",
@@ -948,8 +948,8 @@
         "ko": "상황이 나아지길 바랍니다."
     },
     "npc.smuggler.intro": {
-        "en": "Psst... {player_name}. Over here. You look like someone who knows the value of discretion. I have goods that are hard to come by — for the right price, naturally.",
-        "ko": "쉿... {player_name}. 이쪽이야. 입이 무거운 사람처럼 보이는군. 구하기 힘든 물건들이 있어 — 물론, 적절한 대가를 치른다면."
+        "en": "Psst... you. Over here. You look like someone who knows the value of discretion. I have goods that are hard to come by — for the right price, naturally.",
+        "ko": "쉿... 이봐. 이쪽이야. 입이 무거운 사람처럼 보이는군. 구하기 힘든 물건들이 있어 — 물론, 적절한 대가를 치른다면."
     },
     "npc.smuggler.item_buy": {
         "en": "{item}{mark} ({price} silver, {weight}kg)",
@@ -1032,8 +1032,8 @@
         "ko": "더 판매"
     },
     "npc.town_merchant.intro": {
-        "en": "Welcome, {player_name}! I'm {npc_display}. Browse my wares or sell me something.",
-        "ko": "어서 오세요, {player_name}님! 저는 {npc_display}입니다. 물건을 구경하시거나 팔 것이 있으면 말씀하세요."
+        "en": "Welcome! I'm {npc_display}. Browse my wares or sell me something.",
+        "ko": "어서 오세요, 손님! 저는 {npc_display}입니다. 물건을 구경하시거나 팔 것이 있으면 말씀하세요."
     },
     "npc.town_merchant.item_buy": {
         "en": "{item}{mark} ({price} silver, {weight}kg)",
@@ -1100,28 +1100,28 @@
         "ko": "더 판매"
     },
     "npc.quartermaster_volk.intro": {
-        "en": "I hand out only what the ledger says, {player_name}. Pay for a weapon, or show me what you mean to turn in.",
-        "ko": "장부에 적힌 것만 내준다, {player_name}. 무기가 필요하면 값을 치르고, 넘길 게 있으면 보여 봐."
+        "en": "I hand out only what the ledger says, recruit. Pay for a weapon, or show me what you mean to turn in.",
+        "ko": "장부에 적힌 것만 내준다, 기사단원. 무기가 필요하면 값을 치르고, 넘길 게 있으면 보여 봐."
     },
     "npc.tailor_britta.intro": {
-        "en": "Come in, {player_name}. If you need something against the sea wind, take a look.",
-        "ko": "어서 와요, {player_name}. 바닷바람 막을 옷이 필요하면 골라 봐요."
+        "en": "Come in. If you need something against the sea wind, take a look.",
+        "ko": "어서 와요, 손님. 바닷바람 막을 옷이 필요하면 골라 봐요."
     },
     "npc.general_store_nell.intro": {
-        "en": "Heading outside the walls, {player_name}? Got rope and a torch?",
-        "ko": "성 밖으로 나가요, {player_name}? 밧줄이랑 횃불은 챙겼어요?"
+        "en": "Heading outside the walls? Got rope and a torch?",
+        "ko": "성 밖으로 나가요, 손님? 밧줄이랑 횃불은 챙겼어요?"
     },
     "npc.healer_idel.intro": {
-        "en": "Are you hurt, {player_name}? I sell bandages, but only rest heals a wound.",
-        "ko": "다친 데는 없나요, {player_name}? 붕대는 팔지만 상처는 쉬어야 낫습니다."
+        "en": "Are you hurt? I sell bandages, but only rest heals a wound.",
+        "ko": "다친 데는 없나요, 손님? 붕대는 팔지만 상처는 쉬어야 낫습니다."
     },
     "npc.banker_goldwin.pawn_intro": {
-        "en": "Something to pawn, {player_name}? I don't pay generously. Few ever come back for their things.",
-        "ko": "맡길 물건이 있소, {player_name}? 값은 후하지 않소. 찾으러 오는 사람도 드물고."
+        "en": "Something to pawn? I don't pay generously. Few ever come back for their things.",
+        "ko": "맡길 물건이 있소, 손님? 값은 후하지 않소. 찾으러 오는 사람도 드물고."
     },
     "npc.veteran_guard.intro.text.1": {
-        "en": "Halt! I haven't seen your face before, {player_name}. State your business.",
-        "ko": "멈춰라! {player_name}, 처음 보는 얼굴이군. 용건을 말하라."
+        "en": "Halt! I haven't seen your face before. State your business.",
+        "ko": "멈춰라! 처음 보는 얼굴이군. 용건을 말하라."
     },
     "npc.veteran_guard.intro.choice.1": {
         "en": "Who are you?",
@@ -1256,8 +1256,8 @@
         "ko": "이제 받겠습니다."
     },
     "npc.brother_marcus.tutorial.after.text.1": {
-        "en": "You're back, {player_name}. Are you taking in the essence well?",
-        "ko": "다시 오셨군요, {player_name}. 정수는 잘 받아들이고 계십니까?"
+        "en": "You're back. Are you taking in the essence well?",
+        "ko": "다시 오셨군요. 정수는 잘 받아들이고 계십니까?"
     },
     "npc.brother_marcus.tutorial.after.choice.1": {
         "en": "Tell me again how to take it in.",

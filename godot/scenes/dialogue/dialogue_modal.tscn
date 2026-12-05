@@ -70,6 +70,22 @@ size_flags_vertical = 3
 scroll_following = true
 selection_enabled = true
 
+[node name="InputRow" type="HBoxContainer" parent="Frame/Margin/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DialogueInput" type="LineEdit" parent="Frame/Margin/Box/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DialogueSubmit" type="Button" parent="Frame/Margin/Box/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "OK"
+
 [node name="ChoiceSeparator" type="HSeparator" parent="Frame/Margin/Box"]
 layout_mode = 2
 
