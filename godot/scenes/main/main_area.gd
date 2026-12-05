@@ -16,9 +16,13 @@ extends Control
 ## 그대로다. 대화 모달은 맨 위 층이며 막이 아래 층의 마우스 입력을 막는다.
 ##
 ## 겹침 순서(아래가 뒤): RoomView, MapCorner, ListPanel·ListHandle, PopoverLayer,
-## DialogueModal.
+## DialogueModal, 소지품 모달(`InventoryEntry` 가 맨 뒤에 붙인다).
 
 signal panel_toggled(open: bool)
+
+## 막으로 이 영역을 덮는 모달(대화, 소지품)의 그룹. 하나라도 열려 있으면 뒤 화면의
+## 키 입력(방향키, 지도 M, V)을 막는다
+const OVERLAY_GROUP := "main_area_overlay"
 
 ## 패널이 열리고 닫힐 때 아이소가 옆으로 비키는 시간(초)
 const SLIDE_SECONDS := 0.15
@@ -84,6 +88,14 @@ func panel() -> ListPanel:
 
 func is_iso() -> bool:
 	return _iso
+
+
+## 막을 덮는 모달이 하나라도 열려 있는가.
+func overlay_open() -> bool:
+	for child: Node in get_children():
+		if child.is_in_group(OVERLAY_GROUP) and (child as Control).visible:
+			return true
+	return false
 
 
 func is_panel_open() -> bool:

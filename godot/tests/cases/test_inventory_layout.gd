@@ -90,7 +90,7 @@ func test_열면_컨테이너가_왼쪽_내_소지품이_오른쪽이다() -> vo
 	assert_eq(container.get_parent(), main.get_parent(), "같은 행이 아님")
 	assert_true(container.get_index() < main.get_index(), "컨테이너가 오른쪽")
 	assert_false(_node("EquipmentColumn").visible, "장착 칸이 남아 있음")
-	assert_true(main.is_ancestor_of(_node("ItemRows")), "소지품 목록이 오른쪽 열 밖")
+	assert_true(main.is_ancestor_of(_node("ItemGrid")), "소지품 격자가 오른쪽 열 밖")
 	assert_true(main.is_ancestor_of(_node("WeightLabel")), "무게가 오른쪽 열 밖")
 	assert_true(main.is_ancestor_of(_node("SilverLabel")), "실버가 오른쪽 열 밖")
 
@@ -121,7 +121,7 @@ func test_꺼내기는_컨테이너_uuid_를_실어_보낸다() -> void:
 
 func test_열려_있으면_내_아이템에_넣기가_있다() -> void:
 	_open_corpse()
-	var row := _find_button(_node("ItemRows"), "횃불")
+	var row := _find_cell(_node("ItemGrid"), "횃불")
 	assert_true(row != null, "횃불 줄 없음")
 	if row == null:
 		return
@@ -133,6 +133,15 @@ func test_열려_있으면_내_아이템에_넣기가_있다() -> void:
 		return
 	put.pressed.emit()
 	assert_eq(_actions.back(), ["put", TORCH_ID, {"container": CORPSE_ID}])
+
+
+## 격자 칸은 글자 대신 아이콘이라 툴팁으로 찾는다. 지워질 예정인 칸은 건너뛴다
+func _find_cell(root: Node, prefix: String) -> Button:
+	for node: Node in root.get_children():
+		var button := node as Button
+		if button != null and not button.is_queued_for_deletion() 				and button.tooltip_text.begins_with(prefix):
+			return button
+	return null
 
 
 ## 지워질 예정(queue_free)인 이전 버튼을 건너뛴다

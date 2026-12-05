@@ -133,7 +133,7 @@ func bind(
 	_popover.action_requested.connect(_on_popover_action)
 	_popover.item_required.connect(_on_popover_item_required)
 	_popover.closed.connect(_clear_selection)
-	_modal.open_changed.connect(_on_modal_open_changed)
+	_modal.open_changed.connect(on_overlay_changed)
 	_modal.transcript_closed.connect(_log.add_transcript)
 	_social.verb_requested.connect(_on_social_verb)
 	_social.emote_requested.connect(_on_emote_requested)
@@ -194,7 +194,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or KeyBindings.is_typing(get_viewport()):
 		return
 	if event.is_action_pressed(KeyBindings.TOGGLE_LIST):
-		if not _area.is_iso() or _modal.is_open():
+		if not _area.is_iso() or _area.overlay_open():
 			return
 		_area.toggle_panel()
 	elif event.is_action_pressed(KeyBindings.SPEAK):
@@ -204,13 +204,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## 모달이 열리면 팝오버를 닫고 뒤 화면의 키 입력(방향키, 지도 M)을 막는다.
-## 마우스는 모달의 막이 막는다.
-func _on_modal_open_changed(open: bool) -> void:
+## 모달(대화·소지품)이 열리면 팝오버를 닫고 뒤 화면의 키 입력(방향키, 지도 M)을 막는다.
+## 마우스는 모달의 막이 막는다. 소지품 모달은 `InventoryEntry` 가 잇는다.
+func on_overlay_changed(open: bool) -> void:
 	if open:
 		_clear_selection()
-	_room_view.keys_enabled = not open
-	_minimap.keys_enabled = not open
+	_room_view.keys_enabled = not _area.overlay_open()
+	_minimap.keys_enabled = _room_view.keys_enabled
 
 
 func _on_player_changed() -> void:

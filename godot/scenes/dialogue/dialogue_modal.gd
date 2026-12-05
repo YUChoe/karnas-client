@@ -63,6 +63,7 @@ var _choice_styles: Dictionary = {}
 
 func _ready() -> void:
 	visible = false
+	add_to_group(MainArea.OVERLAY_GROUP)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_end.pressed.connect(_send_end)
 	_submit.pressed.connect(submit_input)
