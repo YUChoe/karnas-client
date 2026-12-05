@@ -127,10 +127,9 @@ func test_바닥_물건은_아이콘이_있으면_더_크다() -> void:
 	assert_eq(RoomPainter.object_size(true), Vector2(RoomPainter.ICON_SIZE, RoomPainter.ICON_SIZE))
 
 
-func _hud(player: Dictionary, combat: Dictionary = {}) -> HudVitals:
+func _hud(player: Dictionary) -> HudVitals:
 	var state := GameStateStore.new()
 	state.player = player
-	state.combat = combat
 	var translator := TranslatorService.new()
 	translator.load_translations()
 	var hud: HudVitals = HUD_SCENE.instantiate()
@@ -161,9 +160,6 @@ func test_HUD_상태_아이콘은_지금_있는_상태만_보인다() -> void:
 		"resting": true, "overweight": 1.5})
 	assert_eq(_visible_statuses(tired),
 		["resting", "overweight", "wounded", "winded"] as Array[String])
-	var fighting := _hud({"hp": 50, "max_hp": 50}, {"combat_id": "c1", "is_over": false})
-	assert_eq(_visible_statuses(fighting), ["combat"] as Array[String])
-	var over := _hud({}, {"combat_id": "c1", "is_over": true})
-	assert_eq(_visible_statuses(over), [] as Array[String], "끝난 전투")
-	for hud: HudVitals in [calm, tired, fighting, over]:
+	assert_eq(ItemIcons.STATUS_RESTING, 42, "휴식은 모닥불")
+	for hud: HudVitals in [calm, tired]:
 		hud.free()

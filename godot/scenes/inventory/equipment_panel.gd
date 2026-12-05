@@ -9,6 +9,9 @@ extends VBoxContainer
 
 signal slot_selected(item_id: String)
 
+## 장착 칸 아이콘 한 변. 목록 높이(200)에 슬롯이 덜 들어가지 않게 글자 줄 높이에 맞춘다
+const ICON_EDGE := 24
+
 @onready var _title: Label = %EquipmentTitle
 @onready var _rows: VBoxContainer = %EquipmentRows
 
@@ -75,7 +78,7 @@ func _row(slot: String) -> HBoxContainer:
 
 	var item_id := Protocol.as_string(_equipped.get(slot))
 	var item := Protocol.as_dict(_items_by_id.get(item_id))
-	row.add_child(ItemIcons.list_icon(item))
+	row.add_child(ItemIcons.list_icon(item, ICON_EDGE))
 	if item_id.is_empty():
 		var empty := Label.new()
 		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL

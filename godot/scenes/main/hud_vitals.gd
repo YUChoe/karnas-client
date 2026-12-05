@@ -6,8 +6,9 @@ extends HBoxContainer
 ## `player_state` 를 받을 때마다 다시 그린다. 문턱을 넘나들 때만
 ## `condition_logged` 를 내보내고 탐험 화면이 그것을 일반 로그 한 줄로 남긴다.
 ##
-## 꼬리표 옆에 상태 아이콘을 둔다(전투 중, 휴식, 과적, HP·기력 부족). 클라이언트가 지금 아는
-## 상태만 보이고 서버의 상태 이상(중독 등)은 시스템이 없어 칸을 두지 않는다.
+## 꼬리표 옆에 상태 아이콘을 둔다(휴식, 과적, HP·기력 부족). 클라이언트가 지금 아는 상태만
+## 보이고 서버의 상태 이상(중독 등)은 시스템이 없어 칸을 두지 않는다. 전투 중에는 전투 화면이
+## 탐험 화면(이 HUD)을 대신하므로 전투 아이콘은 두지 않는다.
 
 signal condition_logged(key: String)
 
@@ -22,7 +23,6 @@ signal condition_logged(key: String)
 const ICON_EDGE := 32
 ## 상태 → [아이콘 번호, 툴팁 번역 키]. 보이는 순서다
 const STATUS_ICONS := {
-	"combat": [ItemIcons.STATUS_COMBAT, "ui.combat.title"],
 	"resting": [ItemIcons.STATUS_RESTING, "ui.status.resting"],
 	"overweight": [ItemIcons.STATUS_OVERWEIGHT, "ui.status.overweight"],
 	"wounded": [ItemIcons.STATUS_HP_LOW, Condition.KEY_WOUNDED],
@@ -42,7 +42,6 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_translator = translator
 	_build_status_icons()
 	_state.player_changed.connect(_on_player_changed)
-	_state.combat_changed.connect(_render)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())
 	_on_player_changed()
 
@@ -83,7 +82,6 @@ func _build_status_icons() -> void:
 
 func _render_status_icons(player: Dictionary) -> void:
 	var active := {
-		"combat": not _state.combat.is_empty() and not Protocol.as_bool(_state.combat.get("is_over")),
 		"resting": Protocol.as_bool(player.get("resting")),
 		"overweight": CarryLoad.is_over(player),
 		"wounded": Condition.hp_band(player) == Condition.BAND_LOW,

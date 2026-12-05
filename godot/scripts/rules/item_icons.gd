@@ -108,12 +108,11 @@ const DEFAULT_KINDS := {
 	"object/worn_epitaph": KIND_NONE,
 }
 
-## HUD 상태 아이콘 번호: 하트, 폐, 잠, 배낭, 교차한 검
+## HUD 상태 아이콘 번호: 하트, 폐, 모닥불, 배낭. 휴식은 잠(8)이 32px 에서 빗금처럼 보여 모닥불이다
 const STATUS_HP_LOW := 12
 const STATUS_STAMINA_LOW := 13
-const STATUS_RESTING := 8
+const STATUS_RESTING := 42
 const STATUS_OVERWEIGHT := 119
-const STATUS_COMBAT := 58
 
 
 ## 그림 열쇠의 아이콘 번호. 아이콘이 없으면 0.
