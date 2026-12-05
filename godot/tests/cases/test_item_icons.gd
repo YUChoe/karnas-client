@@ -70,8 +70,16 @@ func test_대응표의_키는_칸_번호를_고른다() -> void:
 	assert_eq(ItemIcons.number_of("object/leather_cap"), 79)
 
 
+func test_장신구_아이콘() -> void:
+	assert_eq(ItemIcons.number_of("object/brass_ring"), 97)
+	assert_eq(ItemIcons.number_of("object/soldiers_ring"), 97)
+	assert_eq(ItemIcons.number_of("object/blue_glass_ring"), 98)
+	assert_eq(ItemIcons.number_of("object/prayer_beads"), 100)
+	assert_eq(ItemIcons.number_of("object/tooth_cord"), 101)
+
+
 func test_대응표_값은_모두_시트_번호다() -> void:
-	assert_eq(ItemIcons.CELLS.size(), 59, "후보가 있는 템플릿 58 + 시체")
+	assert_eq(ItemIcons.CELLS.size(), 64, "후보가 있는 템플릿 63 + 시체")
 	for key: String in ItemIcons.CELLS:
 		var number := Protocol.as_int(ItemIcons.CELLS[key])
 		assert_true(number >= 1 and number <= IconSheet.count(), key)
