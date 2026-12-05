@@ -90,6 +90,8 @@ func _rebuild() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 
+		row.add_child(ItemIcons.list_icon(item))
+
 		var label := Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.text = _translator.pick(item.get("name"))

@@ -74,6 +74,8 @@ func _row(slot: String) -> HBoxContainer:
 	row.add_child(label)
 
 	var item_id := Protocol.as_string(_equipped.get(slot))
+	var item := Protocol.as_dict(_items_by_id.get(item_id))
+	row.add_child(ItemIcons.list_icon(item))
 	if item_id.is_empty():
 		var empty := Label.new()
 		empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -83,8 +85,7 @@ func _row(slot: String) -> HBoxContainer:
 
 	var button := Button.new()
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.text = ItemQuality.display_name(
-		Protocol.as_dict(_items_by_id.get(item_id)), _translator)
+	button.text = ItemQuality.display_name(item, _translator)
 	if button.text.is_empty():
 		button.text = _translator.t("ui.equipment.empty_slot")
 	button.pressed.connect(_on_slot_pressed.bind(item_id))

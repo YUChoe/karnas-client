@@ -18,6 +18,8 @@ const HEAD_RADIUS := 10.0
 ## 엔티티 그림의 전체 높이. 이름표와 누름 영역이 쓴다
 const ACTOR_HEIGHT := 56.0
 const OBJECT_SIZE := Vector2(20, 14)
+## 바닥 물건 아이콘의 한 변. 칸(96x48)보다 작게 그린다
+const ICON_SIZE := 32.0
 ## 그림이 없을 때 기본 도형(`EntitySprites.shape_of`)의 배율. 짐승 도형은 배율 1 이 몸길이 약 30 이다
 const SHAPE_SCALES := {
 	EntitySprites.SHAPE_SMALL_PERSON: 0.72,
@@ -206,17 +208,36 @@ static func actor_size(shape: Variant) -> Vector2:
 
 ## 바닥 물건. 같은 칸에 여럿이면 조금씩 비켜 쌓는다.
 static func draw_object(
-	canvas: CanvasItem, cell: Vector2i, index: int, texture: Texture2D = null
+	canvas: CanvasItem, cell: Vector2i, index: int, texture: Texture2D = null,
+	icon: Texture2D = null
 ) -> void:
 	var foot := object_foot(cell, index)
 	if texture != null:
 		draw_texture_on_foot(canvas, foot, texture)
+		return
+	# 아이템 아이콘(`ItemIcons`). 그림자 위에 작게 얹고 선택 고리와 깊이 순서는 그대로다
+	if icon != null:
+		canvas.draw_colored_polygon(ellipse(foot, 12.0, 5.0), SHADOW)
+		canvas.draw_texture_rect(icon,
+			Rect2(foot + Vector2(-ICON_SIZE * 0.5, -ICON_SIZE - 1.0), Vector2(ICON_SIZE, ICON_SIZE)),
+			false)
 		return
 	var colour: Color = ZONE_COLOURS[EntityGroups.OBJECTS]
 	var rect := Rect2(foot + Vector2(-OBJECT_SIZE.x * 0.5, -OBJECT_SIZE.y), OBJECT_SIZE)
 	canvas.draw_rect(rect, colour)
 	canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x, 4)), colour.darkened(0.3))
 	canvas.draw_rect(rect, OUTLINE, false, 1.0)
+
+
+## 바닥 물건의 크기. 아이콘이 있으면 아이콘 크기다. 이름표 높이와 누름 영역이 쓴다
+static func object_size(has_icon: bool) -> Vector2:
+	return Vector2(ICON_SIZE, ICON_SIZE) if has_icon else OBJECT_SIZE
+
+
+## 바닥 물건의 누름 영역. 발이 아래 가운데다
+static func object_box(foot: Vector2, has_icon: bool) -> Rect2:
+	var size := object_size(has_icon)
+	return Rect2(foot - Vector2(size.x * 0.5, size.y), size)
 
 
 ## 그림의 아래 가운데를 발에 맞춘다.
