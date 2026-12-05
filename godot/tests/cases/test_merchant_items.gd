@@ -60,6 +60,21 @@ func test_보통_물약은_정보_줄이_없다() -> void:
 	assert_eq(ItemQuality.detail_text(_sword({"dice": null}), _translator), "")
 
 
+func test_장신구_정보는_1차_능력치_보너스() -> void:
+	var ring := _sword({"dice": null, "stat_bonuses": {"constitution": 1.0}})
+	assert_eq(ItemQuality.detail_text(ring, _translator), "Constitution +1")
+	_translator.set_locale("ko")
+	assert_eq(ItemQuality.detail_text(ring, _translator), "체력 +1")
+	# 여럿이면 상태 화면 순서, 모르는 키와 0 은 뺀다
+	var many := _sword({"dice": null, "stat_bonuses": {"wisdom": 1, "strength": 2, "luck": 3, "charisma": 0}})
+	assert_eq(ItemQuality.detail_text(many, _translator), "힘 +2 · 지혜 +1")
+
+
+func test_방어구에_보너스가_있으면_뒤에_붙인다() -> void:
+	var armour := _sword({"dice": null, "defense": 3, "quality": 2, "stat_bonuses": {"dexterity": 1}})
+	assert_eq(ItemQuality.detail_text(armour, _translator), "Worn · defence 3 · Dexterity +1")
+
+
 func test_퀄리티가_다르면_따로_묶는다() -> void:
 	var groups := Items.group([
 		_sword({"id": "a"}), _sword({"id": "b", "quality": 4}), _sword({"id": "c"}),

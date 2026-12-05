@@ -248,9 +248,18 @@ func _pairs_text(values: Dictionary) -> String:
 	if values.is_empty():
 		return _translator.t("ui.status.none")
 
+	# 기본 스탯 키(장신구 보너스)는 스탯 이름으로, 숫자는 부호 붙은 정수로 보인다("체력 +1", "DEF +2")
 	var parts: Array[String] = []
 	for key: Variant in values:
-		parts.append("%s %s" % [Protocol.as_string(key), str(values[key])])
+		var name := Protocol.as_string(key)
+		if STATS.has(name):
+			name = _translator.t("ui.stat.%s" % name)
+		var value: Variant = values[key]
+		var shown := str(value)
+		if value is int or value is float:
+			var number := Protocol.as_int(value)
+			shown = ("+%d" if number >= 0 else "%d") % number
+		parts.append("%s %s" % [name, shown])
 	return "  ".join(parts)
 
 
