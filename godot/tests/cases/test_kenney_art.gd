@@ -99,19 +99,19 @@ func test_방향_파일이_없으면_S_파일이다() -> void:
 # fallback
 
 func test_등록표에_없으면_빈_정보다() -> void:
-	assert_eq(KenneyArt.prop_entry("prop/fountain"), {})
-	assert_eq(KenneyArt.prop_entry("prop/fountain_e"), {})
+	assert_eq(KenneyArt.prop_entry("prop/rock"), {})
+	assert_eq(KenneyArt.prop_entry("prop/rock_e"), {})
 	assert_eq(KenneyArt.floor_ref("town"), "")
-	assert_eq(KenneyArt.floor_ref("archive"), "")
+	assert_eq(KenneyArt.floor_ref("road"), "")
 	assert_eq(KenneyArt.texture_of("library/없는그림"), null)
-	assert_eq(RoomArt.object_texture(_prop("prop/fountain", [1, 1])), null)
-	assert_false(RoomArt.is_separate_layer(_prop("prop/fountain", [1, 1])))
+	assert_eq(RoomArt.object_texture(_prop("prop/rock", [1, 1])), null)
+	assert_false(RoomArt.is_separate_layer(_prop("prop/rock", [1, 1])))
 
 
 func test_등록표에_없는_벽은_세트가_없다() -> void:
-	assert_eq(WallSets.back_pieces(layout("stone")), null)
-	assert_eq(WallSets.front_pieces(layout("stone")), null)
-	assert_false(WallSets.has_set("stone"))
+	assert_eq(WallSets.back_pieces(layout("none")), null)
+	assert_eq(WallSets.front_pieces(layout("granite")), null)
+	assert_false(WallSets.has_set("granite"))
 
 
 func test_바닥_값_대응() -> void:
@@ -184,7 +184,7 @@ func test_벽_층_사물은_같은_칸_벽_조각을_대신한다() -> void:
 	assert_eq(_find(pieces, Vector2i(3, TOP), "n").get("ref"), "farm/woodWall")
 	# 벽 줄이 아닌 칸의 것은 대신할 조각이 없어 따로 그린다. 세트가 없으면 전부 따로다
 	assert_eq(WallSets.extra_wall_props(l, true).size(), 1)
-	assert_eq(WallSets.extra_wall_props(layout("stone", "planks", "low", {}, props), false).size(), 3)
+	assert_eq(WallSets.extra_wall_props(layout("granite", "planks", "low", {}, props), false).size(), 3)
 
 
 func test_wood_old_는_구멍_난_벽을_섞는다() -> void:
@@ -208,26 +208,24 @@ func test_fence_는_네_면_모두_울타리이고_출구만_비운다() -> void
 
 # 서재 벽
 
-func test_sandstone_books_모서리_칸은_책장_벽_조각이_없고_코드_벽이다() -> void:
+func test_sandstone_books_모서리_칸은_돌_모서리_조각이_책장_위에_선다() -> void:
 	var l := layout("sandstone_books", "archive", "low", {"west": [0, 4], "north": [6, 8]})
-	assert_true(WallSets.code_corner(l))
+	assert_false(WallSets.code_corner(l))
 	var pieces := _pieces(WallSets.back_pieces(l))
-	assert_eq(_find(pieces, Vector2i(0, TOP), "n"), {})
-	assert_eq(_find(pieces, Vector2i(0, TOP), "w"), {})
+	assert_eq(_find(pieces, Vector2i(0, TOP), "w").get("ref"), "library/wallBooks")
 	assert_eq(_find(pieces, Vector2i(1, TOP), "n").get("ref"), "library/wallBooks")
 	assert_eq(_find(pieces, Vector2i(0, TOP - 1), "w").get("ref"), "library/wallBooks")
-	assert_eq(pieces.size(), 16, "18 - 모서리 둘. 출구 칸은 문 조각이다")
+	assert_eq(pieces.size(), 19, "18 + 모서리 기둥(마지막이라 위에 그려진다)")
+	assert_eq(pieces[pieces.size() - 1].get("ref"), "dungeon/stoneWallCorner")
 	assert_eq(_find(pieces, Vector2i(6, TOP), "n").get("ref"), "library/wallDoorway")
 	assert_eq(_find(pieces, Vector2i(0, 4), "w").get("ref"), "library/wallDoorway")
 	assert_eq(WallSets.front_pieces(l), null)
 
 
-func test_모서리를_코드로_남기는_세트는_sandstone_books_뿐이다() -> void:
-	assert_false(WallSets.code_corner(layout("wood")))
-	assert_false(WallSets.code_corner(layout("stone")))
-	assert_false(WallSets.code_corner(layout("fence")))
+func test_코드_모서리를_쓰는_세트는_없다() -> void:
+	for style: String in WallSets.SETS:
+		assert_false(WallSets.code_corner(layout(style)), style)
 	# 모서리 칸이 출구면 문 조각을 쓴다
 	var l := layout("sandstone_books", "archive", "low", {"north": [0, 8]})
-	assert_false(WallSets.code_corner(l))
 	assert_eq(_find(_pieces(WallSets.back_pieces(l)), Vector2i(0, TOP), "n").get("ref"),
 		"library/wallDoorway")

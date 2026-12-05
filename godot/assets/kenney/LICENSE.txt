@@ -1,6 +1,6 @@
-Kenney Isometric Miniature Library 2.1 and Isometric Miniature Farm
+Kenney Isometric Miniature Library 2.1, Isometric Miniature Farm and Isometric Miniature Dungeon 2.3
 Created/distributed by Kenney (www.kenney.nl), CC0 1.0 Universal
 http://creativecommons.org/publicdomain/zero/1.0/
 
-The images in library/ and farm/ are resized copies (192x384) of the originals (256x512).
+The images in library/, farm/ and dungeon/ are resized copies (192x384) of the originals (256x512).
 Tool: tools/kenney-resize.py
