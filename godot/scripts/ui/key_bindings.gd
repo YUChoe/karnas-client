@@ -13,6 +13,8 @@ const CLOSE := "karnas_close"
 const SPEAK := "karnas_speak"
 ## 목록 패널 열고 닫기(아이소 design 9.6)
 const TOGGLE_LIST := "karnas_toggle_list"
+## 소지품 모달 열고 닫기(item 114)
+const TOGGLE_INVENTORY := "karnas_toggle_inventory"
 ## 대화 선택지 1~9
 const CHOICE_PREFIX := "karnas_choice_"
 const CHOICE_COUNT := 9
@@ -23,6 +25,7 @@ static func ensure() -> void:
 	_add(CLOSE, [KEY_ESCAPE])
 	_add(SPEAK, [KEY_ENTER, KEY_KP_ENTER])
 	_add(TOGGLE_LIST, [KEY_V])
+	_add(TOGGLE_INVENTORY, [KEY_I])
 	for number: int in range(1, CHOICE_COUNT + 1):
 		_add(CHOICE_PREFIX + str(number), [KEY_0 + number, KEY_KP_0 + number])
 

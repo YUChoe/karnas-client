@@ -1,0 +1,53 @@
+class_name Paperdoll
+extends RefCounted
+
+## 장착 칸을 몸 모양 판에 놓는 규칙(item 114, 디아블로2 인벤토리 참조).
+##
+## 서버 장비 슬롯(`GameObject` 검증 목록)은 몸 부위 12종과 레거시 4종(`RING`, `weapon`,
+## `armor`, `accessory`)이다. 부위 12종(`Items.SLOTS`)은 판의 고정 자리에 놓고, 그 밖의
+## 슬롯에 장착된 것은 판 아래 줄(extras)에 덧붙인다. 서버에 목걸이 슬롯이 없으므로 머리
+## 오른쪽의 작은 칸은 등(망토)이 쓰고, 반지 칸은 하나다.
+##
+## 판은 위에서 아래로 어깨·머리·등 / 오른손·몸통·왼손 / 오른팔·허리·왼팔 /
+## 반지·다리·발 이다. 화면 왼쪽이 오른손이다(인물을 마주 본다).
+
+## 판 크기
+const BOARD := Vector2(312, 296)
+
+## 슬롯 → 판 안의 칸. 무기·몸통은 크고 반지는 작다
+const CELLS := {
+	"shoulder": Rect2(72, 12, 44, 44),
+	"head": Rect2(124, 0, 64, 64),
+	"back": Rect2(196, 12, 44, 44),
+	"right_hand": Rect2(0, 40, 64, 128),
+	"chest": Rect2(116, 72, 80, 112),
+	"left_hand": Rect2(248, 40, 64, 128),
+	"right_arm": Rect2(0, 176, 64, 56),
+	"waist": Rect2(116, 192, 80, 32),
+	"left_arm": Rect2(248, 176, 64, 56),
+	"ring": Rect2(16, 248, 32, 32),
+	"legs": Rect2(116, 232, 80, 64),
+	"feet": Rect2(248, 240, 64, 56),
+}
+
+
+## 판에 자리가 있는 슬롯인가.
+static func has_cell(slot: String) -> bool:
+	return CELLS.has(slot)
+
+
+static func cell_of(slot: String) -> Rect2:
+	return CELLS.get(slot, Rect2())
+
+
+## 판에 자리가 없는데 장착된 슬롯. 서버가 보낸 순서를 지킨다.
+static func extras(equipped: Dictionary) -> Array[String]:
+	var slots: Array[String] = []
+	for key: Variant in equipped:
+		var slot := Protocol.as_string(key)
+		if slot.is_empty() or has_cell(slot):
+			continue
+		if Protocol.as_string(equipped[key]).is_empty():
+			continue
+		slots.append(slot)
+	return slots

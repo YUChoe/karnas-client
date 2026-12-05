@@ -516,8 +516,8 @@
         "ko": "인벤토리"
     },
     "ui.inventory.close": {
-        "en": "Back",
-        "ko": "돌아가기"
+        "en": "Close",
+        "ko": "닫기"
     },
     "ui.inventory.weight": {
         "en": "Weight {current:.1f} / {max:.1f}",

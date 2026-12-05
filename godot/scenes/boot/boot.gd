@@ -8,7 +8,6 @@ extends Node
 const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
 const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
-const INVENTORY_SCENE := preload("res://scenes/inventory/inventory.tscn")
 const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 const STATUS_SCENE := preload("res://scenes/status/status.tscn")
 const READING_SCENE := preload("res://scenes/reading/reading.tscn")
@@ -130,15 +129,9 @@ func _build_screens() -> void:
 	_main.bind(_store, _translator, _action_sender, _config.profile, _config)
 	_main.settings_requested.connect(_show_settings)
 	_main.notice_requested.connect(_report)
-	_main.inventory_requested.connect(_show_inventory)
 	_main.status_requested.connect(_show_status)
-
-	_inventory = INVENTORY_SCENE.instantiate()
-	_screens.add_child(_inventory)
-	_inventory.bind(_store, _translator)
-	_inventory.closed.connect(_show_main)
-	_inventory.action_requested.connect(_on_screen_action)
-	_inventory.notice_requested.connect(_report)
+	# 소지품은 화면이 아니라 탐험 화면 가운데 영역 위 모달이다
+	_inventory = InventoryEntry.build(_main, _store, _translator, _on_screen_action, _report)
 
 	_combat = COMBAT_SCENE.instantiate()
 	_screens.add_child(_combat)
@@ -186,8 +179,9 @@ func _build_screens() -> void:
 
 	_router.add(_login)
 	_router.add(_register, _show_login)
-	_router.add(_main, Callable(), _main.handle_escape)
-	for screen: Control in [_inventory, _status, _reading, _admin]:
+	_router.add(_main, Callable(),
+		func() -> bool: return _inventory.handle_escape() or _main.handle_escape())
+	for screen: Control in [_status, _reading, _admin]:
 		if screen != null:
 			_router.add(screen, _show_main)
 	_router.add(_combat)
@@ -240,9 +234,9 @@ func _show_main() -> void:
 
 
 func _show_inventory() -> void:
-	_show_only(_inventory)
-	_clear_notice()
-	_inventory.on_opened()
+	if not _main.visible:
+		_show_main()
+	_inventory.open()
 
 
 func _show_status() -> void:
@@ -311,9 +305,9 @@ func _on_readable_content(payload: Dictionary) -> void:
 		_clear_notice()
 
 
-## 컨테이너를 열면 내용이 인벤토리 화면에 있으므로 그리로 넘긴다.
+## 컨테이너를 열면 내용이 소지품 모달에 있으므로 모달을 연다.
 func _on_container_contents(_container_id: String, _items: Array) -> void:
-	if not _inventory.visible:
+	if not _inventory.is_open() or not _main.visible:
 		_show_inventory()
 
 
