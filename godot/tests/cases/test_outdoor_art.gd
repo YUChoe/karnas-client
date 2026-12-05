@@ -128,3 +128,19 @@ func test_미니어처_그림_크기는_그대로_96x192_로_그린다() -> void
 	var texture := KenneyArt.texture_of("dungeon/barrel")
 	assert_eq(texture.get_size() * KenneyArt.DRAW_SCALE, Vector2(96, 192))
 	assert_eq(KenneyArt.FOOT_ABOVE_BOTTOM, 24.0, "원본 (128, 448) 이 칸 중심")
+
+
+func test_반전은_같은_자리에서_폭만_음수다() -> void:
+	# Godot 는 폭이 음수면 위치를 그대로 두고 좌우만 뒤집는다. 위치를 옮기면 폭만큼 밀린다
+	var foot := Vector2(100, 50)
+	for key: String in OUTDOOR_KEYS:
+		var size := KenneyArt.texture_of(
+			Protocol.as_string(KenneyArt.prop_entry(key).get("ref"))).get_size()
+		var plain := KenneyArt.draw_rect(size, foot, false)
+		var flipped := KenneyArt.draw_rect(size, foot, true)
+		assert_eq(flipped.position, plain.position, key)
+		assert_eq(flipped.size, Vector2(-plain.size.x, plain.size.y), key)
+		# 원본의 가운데가 칸 중심이라 반전도 칸 중심에 온다
+		assert_eq(plain.get_center().x, foot.x, key)
+	var barrel := KenneyArt.draw_rect(Vector2(192, 384), foot)
+	assert_eq(barrel, Rect2(foot - Vector2(48, 168), Vector2(96, 192)), "미니어처는 전과 같다")
