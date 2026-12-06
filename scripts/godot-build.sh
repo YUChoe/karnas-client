@@ -44,7 +44,10 @@
 #   bash scripts/godot-build.sh --debug      # 상용 프리셋으로 디버그 내보내기
 #   bash scripts/godot-build.sh --pack-only  # .pck 만. 템플릿이 필요 없다
 #
-# 환경 변수: GODOT_BIN(없으면 PATH 의 godot), GODOT_TEMPLATES_DIR, SERVER_REPO(계약 대조),
+# 내보낸 뒤 scripts/check-pck-dialogue.py 로 산출물에 NPC 대사가 없는지 본다(실패면 중단).
+#
+# 환경 변수: GODOT_BIN(없으면 PATH 의 godot), GODOT_TEMPLATES_DIR, SERVER_REPO(계약 대조,
+# 대사 문장 대조),
 # ITCH_TARGET(--push 때 <계정>/<게임>)
 
 set -uo pipefail
@@ -280,6 +283,14 @@ if [ -n "$errors" ] || [ ! -e "$target" ]; then
   grep -vE "^\s*savepack" "$out_file" | tail -20 >&2
   exit 1
 fi
+
+# NPC 대사는 서버 묶음으로만 받는다. 산출물에 옛 대사 파일이나 묶음 문장이 없는지 본다.
+# 서버 저장소(SERVER_REPO, 없으면 형제 karnas-server)를 못 찾으면 파일 목록만 본다
+echo
+echo "== 검사: check-pck-dialogue.py"
+pck_target="$BUILD_DIR"
+[ "$mode" = "pack" ] && pck_target="$target"
+"$PYTHON_BIN" "$REPO_DIR/scripts/check-pck-dialogue.py" "$pck_target"   || { echo "FAIL 산출물에 NPC 대사가 있습니다(content-download 5.4)" >&2; exit 1; }
 
 [ "$mode" = "pack" ] && { echo; echo "완료"; ls -la "$BUILD_DIR"; exit 0; }
 
