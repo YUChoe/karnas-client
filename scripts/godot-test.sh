@@ -29,10 +29,11 @@ fi
 # 전역 클래스 캐시가 없으면 먼저 만든다. `class_name` 등록이 그 캐시에 들어가며,
 # 없으면 러너가 테스트 클래스를 미선언 식별자로 본다. 새로 클론했거나 `.godot`
 # 를 지운 뒤 첫 실행이 그렇다.
-if [ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]; then
-  timeout "$TEST_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-    --import > /dev/null 2>&1
-fi
+# 첫 `--import` 가 깨지면 캐시를 지우고 한 번 더 돌린다(lib/godot-import.sh).
+# shellcheck source=lib/godot-import.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib/godot-import.sh"
+godot_ensure_import "$GODOT_BIN" "$PROJECT_DIR" "$TEST_TIMEOUT" \
+  || echo "임포트 캐시를 만들지 못했습니다. godot-check.sh 로 원인을 보세요." >&2
 
 # 출력은 $(...) 나 파이프가 아니라 임시 파일로 받는다. bash 에서 Godot 출력을
 # 그렇게 받으면 Godot 이 8~12초 느려진다.
