@@ -29,7 +29,7 @@
 #   bash scripts/godot-build.sh --platform windows --channel dev
 #   bash scripts/godot-build.sh --platform windows --channel dev --push
 #   bash scripts/godot-build.sh --platform windows --channel stable   # 검사 기본 실행
-#   bash scripts/godot-build.sh --platform web                         # 검사 기본 실행
+#   bash scripts/godot-build.sh --platform web                         # 검사 기본 실행. 해시 이름(web-hash.py)
 #
 #   --check        빌드 전에 godot-check.sh, godot-test.sh, check-contract-coverage.py
 #                  (stable 과 web 은 기본으로 실행한다)
@@ -298,6 +298,10 @@ pck_target="$BUILD_DIR"
 write_version_json "$BUILD_DIR/version.json" "$client_version" "$channel" "$commit" \
   "$engine" "$built_at" "$dirty" "$platform"
 copy_licenses "$BUILD_DIR" || { echo "FAIL licenses/ 구성" >&2; exit 1; }
+# 웹은 로더·wasm·pck 이름에 내용 해시를 붙인다(캐시 무효화, DEPLOYMENT.md 11장). 체크섬은 바꾼 이름으로 만든다
+if [ "$platform" = "web" ]; then
+  "$PYTHON_BIN" "$REPO_DIR/scripts/web-hash.py" "$BUILD_DIR" || { echo "FAIL 웹 해시 이름" >&2; exit 1; }
+fi
 
 if [ "$platform" = "windows" ]; then
   write_windows_readme "$BUILD_DIR" "$client_version" "$channel" "$EXE_NAME"
