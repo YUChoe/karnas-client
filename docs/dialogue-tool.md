@@ -1,13 +1,15 @@
 # 대화 도구
 
-NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함께 만든다. 개발용이며
+NPC 대사를 편집해 서버의 Lua 와 대사 묶음 원본을 함께 만든다. 개발용이며
 게임 빌드에 넣지 않는다.
 
 ## 왜 만들었나
 
-대사는 두 저장소로 갈라져 있다. 분기 구조와 번역 키는 서버의
-`configs/dialogues/*.lua` 에, 문장은 이 저장소의
-`resources/translations/dialogue.json` 에 있다.
+대사는 두 파일로 갈라져 있다. 분기 구조와 번역 키는 서버의
+`configs/dialogues/*.lua` 에, 문장은 콘텐츠 루트의 `translations/dialogue.json`
+(`KARNAS_CONTENT_DIR`, 없으면 서버 저장소 `configs`)에 있다. 클라이언트는 접속할 때 이
+문장을 서버 대사 묶음으로 내려받는다. 이 저장소와 실행 파일에는 NPC 대사 문장을 두지
+않는다(content-download, item 54. 옛 `resources/translations/dialogue.json` 은 지웠다).
 
 손으로 쓰면 어긋난다. 키를 Lua 에만 넣고 문장을 빠뜨리면 화면에 번역 키가 그대로
 나온다. 한쪽만 고칠 수 없게 하는 것이 이 도구의 존재 이유다.
@@ -25,8 +27,8 @@ NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함�
 내보내기는 검사를 통과해야 진행한다. 오류가 있는 채로 나가면 두 저장소가 어긋난
 채 커밋되고, 그것을 막는 것이 목적이기 때문이다.
 
-문서는 `tools/dialogue/documents/<슬러그>.json` 에 남는다. 생성물이 아니라 원본
-이므로 저장소에 함께 둔다.
+문서는 `tools/dialogue/documents/<슬러그>.json` 에 남는다. 대사 문장을 담으므로 git 에
+넣지 않는다(`.gitignore`).
 
 서버 저장소는 형제 디렉터리에서 찾는다. 다른 곳에 있으면 `SERVER_REPO` 로
 지정한다. `check-contract-coverage.py` 와 같은 규칙이다.
@@ -37,7 +39,8 @@ NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함�
 번호는 1부터다.
 
 종료 선택지는 공용 키 `npc.dialogue.farewell` 을 쓴다. 여러 NPC 가 나눠 쓰므로
-도구가 그 문장을 만들지 않는다. 한 NPC 를 내보낼 때 다른 NPC 의 문장을 덮으면
+도구가 그 문장을 만들지 않는다. 이 키와 침묵 키 `...` 은 묶음 키 규칙 밖이라 실행 파일
+`resources/translations/npc.json` 에 있다. 한 NPC 를 내보낼 때 다른 NPC 의 문장을 덮으면
 안 된다.
 
 ## 분기가 여러 겹일 수 있는 이유

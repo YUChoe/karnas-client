@@ -122,5 +122,13 @@
     "npc.trade.monk.error": {
         "en": "An error occurred during the trade.",
         "ko": "거래 처리 중 오류가 발생했습니다."
+    },
+    "npc.dialogue.farewell": {
+        "en": "Bye.",
+        "ko": "안녕히."
+    },
+    "...": {
+        "en": "...",
+        "ko": "..."
     }
 }
