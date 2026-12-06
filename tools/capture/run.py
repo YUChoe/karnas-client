@@ -196,9 +196,19 @@ def prepare_client(ws_port: int, locale: str, dir_name: str) -> None:
 
 
 def ensure_import() -> None:
-    if (GODOT_PROJECT / ".godot/global_script_class_cache.cfg").exists():
-        return
-    log("Godot 임포트 캐시가 없어 --import 를 먼저 돌린다")
+    """전역 클래스 캐시가 없거나 그보다 새 스크립트·리소스가 있으면 `--import` 를 먼저 돌린다.
+
+    게임 실행은 캐시를 다시 만들지 않으므로, 병합으로 새 `class_name` 이 생기면 파스 오류로 첫 화면이 뜨지 않는다.
+    """
+    cache = GODOT_PROJECT / ".godot/global_script_class_cache.cfg"
+    if cache.exists():
+        built = cache.stat().st_mtime
+        stale = any(path.stat().st_mtime > built for pattern in ("*.gd", "*.tscn", "*.tres")
+                    for path in GODOT_PROJECT.rglob(pattern)
+                    if not path.relative_to(GODOT_PROJECT).parts[0] in (".godot", "addons"))
+        if not stale:
+            return
+    log("Godot 임포트 캐시가 없거나 오래돼 --import 를 먼저 돌린다")
     subprocess.run([GODOT, "--headless", "--path", str(GODOT_PROJECT), "--import"], capture_output=True,
                    timeout=300, check=False)
 
