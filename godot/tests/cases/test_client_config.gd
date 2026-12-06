@@ -17,7 +17,6 @@ func test_개발_프로파일은_같은_기계의_게이트웨이다() -> void:
 	var config := ClientConfig.new()
 	assert_true(config.apply_profile(ClientConfig.PROFILE_DEV))
 	assert_eq(config.game_url(), "ws://localhost:3000/ws")
-	assert_eq(AdminConnection.url_of(config), "ws://localhost:3000/admin")
 
 
 func test_상용_프로파일은_TLS_다() -> void:
@@ -25,7 +24,6 @@ func test_상용_프로파일은_TLS_다() -> void:
 	assert_true(config.apply_profile(ClientConfig.PROFILE_PRODUCTION))
 	assert_true(config.secure)
 	assert_eq(config.game_url(), "wss://mud.noizze.net/ws")
-	assert_eq(AdminConnection.url_of(config), "wss://mud.noizze.net/admin")
 
 
 func test_모르는_프로파일은_거짓을_돌려주고_값을_바꾸지_않는다() -> void:
@@ -46,8 +44,8 @@ func test_기본_포트는_주소에서_생략한다() -> void:
 func test_기본이_아닌_포트는_적는다() -> void:
 	assert_eq(ClientConfig.url_for("example.com", 8443, true, "/ws"),
 		"wss://example.com:8443/ws")
-	assert_eq(ClientConfig.url_for("localhost", 3000, false, "/admin"),
-		"ws://localhost:3000/admin")
+	assert_eq(ClientConfig.url_for("localhost", 3000, false, "/ws"),
+		"ws://localhost:3000/ws")
 
 
 ## 443 을 평문으로 쓰면 포트가 생략되지 않아야 한다. 스킴 기본과 다르다
@@ -112,4 +110,3 @@ func test_경로는_계약_상수를_쓴다() -> void:
 	var config := ClientConfig.new()
 	config.apply_profile(ClientConfig.PROFILE_DEV)
 	assert_true(config.game_url().ends_with(Protocol.PATH_GAME))
-	assert_true(AdminConnection.url_of(config).ends_with(AdminConnection.PATH))

@@ -56,8 +56,6 @@ var move_tick_ms := 0
 
 ## `login_result` 와 `player_state` 가 채운다
 var player: Dictionary = {}
-## `login_result.admin_channel`. 어드민 진입 버튼 노출 조건이다
-var admin_channel: Dictionary = {}
 var authenticated := false
 
 ## `room_info.room`
@@ -94,7 +92,6 @@ var reconnect_attempt := 0
 ## 로그아웃과 재접속에서 게임 상태만 비운다. 연결 상태는 그대로 둔다.
 func reset_session() -> void:
 	player = {}
-	admin_channel = {}
 	authenticated = false
 	room = {}
 	time_of_day = ""
@@ -145,10 +142,8 @@ func apply_login_result(payload: Dictionary) -> void:
 	authenticated = Protocol.as_bool(payload.get("success"))
 	if authenticated:
 		player = Protocol.as_dict(payload.get("player"))
-		admin_channel = Protocol.as_dict(payload.get("admin_channel"))
 	else:
 		player = {}
-		admin_channel = {}
 	player_changed.emit()
 
 

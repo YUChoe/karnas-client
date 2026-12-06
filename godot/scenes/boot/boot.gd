@@ -35,8 +35,6 @@ var _inventory: InventoryScreen = null
 var _combat: CombatScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
-## `AdminScreen`. 배포 빌드에는 없어 null 이다. `AdminEntry` 를 보라
-var _admin: Control = null
 var _settings: SettingsScreen = null
 ## 화면 전환과 Esc
 var _router := ScreenRouter.new()
@@ -151,7 +149,6 @@ func _build_screens() -> void:
 	_reading.closed.connect(_show_main)
 	_reading.action_requested.connect(_on_screen_action)
 
-	_admin = AdminEntry.build(_screens, _translator, _config, _show_main, _set_notice)
 	ShopEntry.build(_screens, _store, _translator, _config, _dispatcher, _main, _router, _show_main, _on_screen_action)
 
 	# 설정 화면의 연결 상태·언어 선택은 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
@@ -161,7 +158,6 @@ func _build_screens() -> void:
 	_settings.bind(_translator, _config)
 	_settings.closed.connect(_on_settings_closed)
 	_settings.logout_requested.connect(_on_logout_requested)
-	_settings.admin_requested.connect(_on_admin_requested)
 	_settings.quit_requested.connect(_on_quit_requested)
 
 	_indicator = _settings.connection_indicator()
@@ -181,9 +177,8 @@ func _build_screens() -> void:
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
 		func() -> bool: return _inventory.handle_escape() or _main.handle_escape())
-	for screen: Control in [_status, _reading, _admin]:
-		if screen != null:
-			_router.add(screen, _show_main)
+	for screen: Control in [_status, _reading]:
+		_router.add(screen, _show_main)
 	_router.add(_combat)
 	_router.add(_settings, _on_settings_closed)
 
@@ -214,8 +209,6 @@ func _show_settings() -> void:
 	_show_only(_settings)
 	_clear_notice()
 	_settings.set_logout_available(_in_game)
-	_settings.set_admin_available(_admin != null
-		and _in_game and Protocol.as_bool(_store.admin_channel.get("available")))
 
 
 ## 열기 전 화면으로 돌아간다.
@@ -229,8 +222,6 @@ func _on_settings_closed() -> void:
 func _show_main() -> void:
 	_show_only(_main)
 	_clear_notice()
-	print("게임 화면 진입. 어드민 버튼 노출=%s" % str(
-		Protocol.as_bool(_store.admin_channel.get("available"))))
 
 
 func _show_inventory() -> void:
@@ -407,15 +398,6 @@ func _report(key: String, params: Dictionary = {}) -> void:
 			_combat.add_log_message({"key": key, "params": params})
 		_:
 			_set_notice(key, params)
-
-
-## 어드민 패널은 게임 연결과 독립된 채널로 별도 접속하고 별도 인증한다.
-func _on_admin_requested() -> void:
-	if _admin == null:
-		return
-	_show_only(_admin)
-	_clear_notice()
-	_admin.call("on_opened")
 
 
 func _on_request_timed_out(_seq: int, label: String) -> void:

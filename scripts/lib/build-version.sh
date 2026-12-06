@@ -37,7 +37,6 @@ make_client_version() {
   local channel="$1" base="$2" short="$3" stamp="$4" dirty="$5" version
   case "$channel" in
     windows-dev) version="$base-dev.$stamp.$short" ;;
-    windows-admin) version="$base-admin.$stamp.$short" ;;
     *) version="$base" ;;
   esac
   [ "$dirty" = "true" ] && version="$version-dirty"
