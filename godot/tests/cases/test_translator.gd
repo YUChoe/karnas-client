@@ -71,6 +71,22 @@ func test_빗나감_줄은_공격자를_밝힌다() -> void:
 	assert_eq(_translator.t("combat.miss.self", params), "❌ 당신의 공격이 빗나갔습니다!")
 
 
+func test_굴림_줄은_d20_눈_보너스_피해_주사위를_나눠_보인다() -> void:
+	# JSON 이 숫자를 float 으로 읽어도 정수로 찍는다(전투 리뷰 B7)
+	var params: Dictionary = {"roll": 9.0, "natural": 12.0, "bonus": -3.0, "ac": 5.0, "dice": "1d4"}
+	assert_eq(_translator.t("combat.roll_info", params), "🎲 Attack roll 9 (d20 12, bonus -3) vs AC 5")
+	assert_eq(
+		_translator.t("combat.roll_info_dice", params),
+		"🎲 Attack roll 9 (d20 12, bonus -3) vs AC 5 · damage dice 1d4"
+	)
+	_translator.set_locale("ko")
+	assert_eq(
+		_translator.t("combat.roll_info_dice", params),
+		"🎲 공격 굴림 9 (d20 12, 보너스 -3) vs AC 5 · 피해 주사위 1d4"
+	)
+	assert_eq(_translator.t("combat.fumble"), "🎲 자연 1, 대실패입니다!")
+
+
 func test_키가_없으면_키를_돌려준다() -> void:
 	assert_eq(_translator.t("no.such.key"), "no.such.key")
 
