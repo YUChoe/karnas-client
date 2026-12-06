@@ -67,6 +67,8 @@ EXPORT_TIMEOUT="${EXPORT_TIMEOUT:-300}"
 . "$REPO_DIR/scripts/lib/build-version.sh"
 # shellcheck source=lib/package.sh
 . "$REPO_DIR/scripts/lib/package.sh"
+# shellcheck source=lib/godot-import.sh
+. "$REPO_DIR/scripts/lib/godot-import.sh"
 
 usage() { sed -n '2,54p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
@@ -231,15 +233,13 @@ if [ "$run_check" = true ]; then
   echo
 fi
 
-# 전역 클래스 캐시 준비
-if [ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]; then
-  echo "전역 클래스 캐시를 만듭니다"
-  timeout "$IMPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-    --import > /dev/null 2>&1
-  if [ ! -f "$PROJECT_DIR/.godot/global_script_class_cache.cfg" ]; then
+# 전역 클래스 캐시와 임포트 결과 준비. 첫 `--import` 가 깨지면 한 번 더 돌린다
+if godot_import_incomplete "$PROJECT_DIR"; then
+  echo "임포트 캐시를 만듭니다"
+  godot_ensure_import "$GODOT_BIN" "$PROJECT_DIR" "$IMPORT_TIMEOUT" || {
     echo "캐시를 만들지 못했습니다. scripts/godot-check.sh 로 원인을 보세요." >&2
     exit 1
-  fi
+  }
 fi
 
 if [ "$mode" != "pack" ]; then

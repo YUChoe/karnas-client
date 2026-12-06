@@ -51,16 +51,16 @@ echo
 
 failed=0
 
-# 0층. 전역 클래스 캐시가 없으면 먼저 만든다. 판정에는 쓰지 않는다.
-CLASS_CACHE="$PROJECT_DIR/.godot/global_script_class_cache.cfg"
-if [ ! -f "$CLASS_CACHE" ]; then
-  echo "== 전역 클래스 캐시 생성 =="
-  timeout "$IMPORT_TIMEOUT" "$GODOT_BIN" --headless --path "$PROJECT_DIR" \
-    --import > /dev/null 2>&1
-  if [ -f "$CLASS_CACHE" ]; then
+# 0층. 전역 클래스 캐시나 임포트 결과가 없으면 먼저 만든다. 판정에는 쓰지 않는다.
+# 첫 `--import` 가 깨지면 캐시를 지우고 한 번 더 돌린다(lib/godot-import.sh).
+# shellcheck source=lib/godot-import.sh
+. "$(dirname "${BASH_SOURCE[0]}")/lib/godot-import.sh"
+if godot_import_incomplete "$PROJECT_DIR"; then
+  echo "== 임포트 캐시 생성 =="
+  if godot_ensure_import "$GODOT_BIN" "$PROJECT_DIR" "$IMPORT_TIMEOUT"; then
     echo "OK      캐시를 만들었습니다"
   else
-    echo "FAIL    캐시를 만들지 못했습니다: $CLASS_CACHE"
+    echo "FAIL    두 번 임포트해도 전역 클래스 캐시나 임포트 결과가 빠졌습니다"
     failed=$((failed + 1))
   fi
   echo
