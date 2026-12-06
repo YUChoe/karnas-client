@@ -20,6 +20,7 @@
 """
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -41,6 +42,8 @@ GATEWAY = Path(os.environ.get("KARNAS_GATEWAY", "C:/Users/USER/src/karnas-gatewa
 GODOT = os.environ.get(
     "GODOT_BIN", "C:/Users/USER/Documents/Godot_v4.7.1-stable_win64/Godot_v4.7.1-stable_win64_console.exe")
 HOST = "127.0.0.1"
+# 서버 venv 캐시. requirements 해시마다 하나를 만들어 다시 쓴다(다른 작업 공간의 .venv 를 빌리지 않는다)
+VENV_CACHE = Path(os.environ.get("LOCALAPPDATA") or Path.home() / ".cache") / "karnas" / "capture-venv"
 NEW_GROUP = subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0
 
 
@@ -116,14 +119,60 @@ def resolve_server(spec: str, tmp: Path) -> tuple[Path, bool]:
     return tree, True
 
 
+def venv_python(base: Path) -> Path:
+    return base / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+
+
 def server_python(tree: Path, override: str | None) -> str:
+    """서버를 돌릴 python. `--python` > 작업 트리 자신의 .venv > requirements 해시별 캐시 venv"""
     if override:
         return override
-    for base in (tree, SERVER_REPO):
-        exe = base / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
-        if exe.exists():
-            return str(exe)
-    raise CaptureError("서버 venv python 을 찾지 못했다. --python 으로 준다")
+    own = venv_python(tree / ".venv")
+    if own.exists():
+        return str(own)
+    return str(cached_venv(tree))
+
+
+def cached_venv(tree: Path) -> Path:
+    """`VENV_CACHE/<해시>` 의 venv. 없으면 setup-worktree.sh 와 같은 방식(venv + pip install -r requirements.txt
+    -r requirements-dev.txt)으로 만든다. 해시는 두 파일 내용과 venv 를 만드는 python 버전이다.
+
+    다른 캡처와 동시에 만들 수 있으므로 `<해시>.build-<pid>` 에 만든 뒤 이름을 바꾼다. 먼저 끝난 쪽을 쓴다.
+    """
+    base = os.environ.get("PYTHON") or sys.executable
+    reqs = [tree / name for name in ("requirements.txt", "requirements-dev.txt") if (tree / name).exists()]
+    digest = hashlib.sha256((base + sys.version).encode())
+    for req in reqs:
+        digest.update(req.name.encode() + b"\0" + req.read_bytes())
+    key = digest.hexdigest()[:16]
+    target = VENV_CACHE / key
+    if (target / ".ready").exists():
+        log(f"서버 venv 캐시 {target}")
+        return venv_python(target)
+
+    started = time.monotonic()
+    build = VENV_CACHE / f"{key}.build-{os.getpid()}"
+    log(f"서버 venv 캐시가 없어 만든다: {target}")
+    try:
+        VENV_CACHE.mkdir(parents=True, exist_ok=True)
+        steps = [[base, "-m", "venv", str(build)],
+                 [str(venv_python(build)), "-m", "pip", "install", "--disable-pip-version-check", "-q",
+                  *[arg for req in reqs for arg in ("-r", str(req))]]]
+        for command in steps:
+            proc = subprocess.run(command, cwd=tree, capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", check=False)
+            if proc.returncode != 0:
+                raise CaptureError(f"{' '.join(command[:4])} 실패:\n{(proc.stdout + proc.stderr)[-2000:]}")
+        (build / ".ready").write_text(key, encoding="utf-8")
+        try:
+            build.rename(target)
+        except OSError:
+            if not (target / ".ready").exists():
+                raise CaptureError(f"서버 venv 캐시 {target} 를 만들지 못했다") from None
+    finally:
+        shutil.rmtree(build, ignore_errors=True)
+    log(f"서버 venv 캐시 준비 {time.monotonic() - started:.1f}초")
+    return venv_python(target)
 
 
 def start_server(tree: Path, python: str, tmp: Path, setup: dict, web: bool, keep: bool) -> tuple:
@@ -236,7 +285,7 @@ def main() -> int:
     parser.add_argument("--scenario", required=True, type=Path, help="장면 파일(JSON, PyYAML 이 있으면 YAML)")
     parser.add_argument("--out", required=True, type=Path, help="캡처 PNG 를 둘 폴더")
     parser.add_argument("--server", default="origin/mvp", help="서버 작업 트리 폴더 또는 커밋·브랜치(기본 origin/mvp)")
-    parser.add_argument("--python", help="서버 venv python(기본: 작업 트리 또는 서버 저장소의 .venv)")
+    parser.add_argument("--python", help="서버 venv python(기본: 작업 트리의 .venv, 없으면 requirements 해시별 캐시 venv)")
     parser.add_argument("--web", action="store_true", help="웹 서비스도 띄운다")
     parser.add_argument("--keep", action="store_true", help="임시 폴더(로그, 시험 DB)를 지우지 않는다")
     parser.add_argument("--timeout", type=float, default=0, help="클라이언트 제한 시간(초, 기본 장면 timeout+60)")
