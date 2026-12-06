@@ -226,7 +226,7 @@ func test_사본에_없는_entity_leave_는_조용히_넘긴다() -> void:
 
 # 로그인과 대화, 상점
 
-func test_login_result_성공이_플레이어와_어드민_채널을_채운다() -> void:
+func test_login_result_성공이_플레이어를_채운다() -> void:
 	_send({
 		"type": "login_result",
 		"seq": 1,
@@ -238,12 +238,9 @@ func test_login_result_성공이_플레이어와_어드민_채널을_채운다()
 			"is_admin": true,
 			"faction_id": "ash_knights",
 		},
-		"admin_channel": {
-			"available": true, "channel": "admin", "requires_reauth": true,
-		},
 	})
 	assert_true(_state.authenticated)
-	assert_true(Protocol.as_bool(_state.admin_channel.get("available")))
+	assert_eq(_state.player.get("username"), "player5426")
 
 
 func test_login_result_실패는_플레이어를_비운다() -> void:
@@ -256,7 +253,6 @@ func test_login_result_실패는_플레이어를_비운다() -> void:
 	})
 	assert_false(_state.authenticated)
 	assert_true(_state.player.is_empty())
-	assert_true(_state.admin_channel.is_empty())
 
 
 func test_dialogue_는_is_active_가_거짓이면_비운다() -> void:
@@ -405,19 +401,6 @@ func test_어드민_타입은_게임_채널에서_무시된다() -> void:
 		unknown.append(name))
 	_send({"type": "admin_login_result", "seq": 1, "success": true})
 	assert_eq(unknown, ["admin_login_result"])
-
-
-func test_어드민_디스패처는_어드민_타입을_받는다() -> void:
-	var admin := AdminDispatcher.new()
-	var received: Array[bool] = []
-	admin.admin_login_result.connect(func(_payload: Dictionary) -> void:
-		received.append(true))
-	admin.handle_frame(JSON.stringify({
-		"type": "admin_login_result", "seq": 1, "success": true,
-		"admin": {"id": "x", "username": "a", "display_name": "A"},
-		"expires_at": "2026-08-08T18:45:00",
-	}))
-	assert_eq(received, [true])
 
 
 # 소모품 낙관적 감춤

@@ -60,7 +60,7 @@ func handle_frame(text: String) -> void:
 			Protocol.as_int(payload.get("seq"), 0), message_type, payload)
 
 
-## 이 채널이 아는 type 인가. 어드민 디스패처가 목록을 바꾼다.
+## 이 채널이 아는 type 인가.
 func _known_type(message_type: String) -> bool:
 	return Protocol.SERVER_TYPES.has(message_type)
 
