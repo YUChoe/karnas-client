@@ -1,0 +1,28 @@
+{
+  "description": "새 계정 가입 → 마르쿠스 수도사에게 이름 입력 → 곤봉을 들고 튜토리얼 첫 전투(작은 쥐)",
+  "locale": "ko",
+  "timeout": 360,
+  "steps": [
+    {"register": {"username": "capnew01", "password": "capnewpass01"}},
+    {"login": {"username": "capnew01", "password": "capnewpass01"}},
+    {"shot": "capture-tutorial-1-first-room"},
+    {"move": "east"},
+    {"move": "east"},
+    {"talk": "Brother Marcus"},
+    {"choose": 5},
+    {"choose": 1},
+    {"wait_for": "dialogue_input"},
+    {"shot": "capture-tutorial-2-marcus-asks"},
+    {"input": "하얀서리"},
+    {"shot": "capture-tutorial-3-named"},
+    {"end_dialogue": true},
+    {"equip": "Club"},
+    {"seek": "Small Rat", "path": ["south", "south", "south"], "timeout": 90},
+    {"shot": "capture-tutorial-4-rat"},
+    {"attack": "Small Rat"},
+    {"wait_for": "combat", "timeout": 15},
+    {"shot": "capture-tutorial-5-combat"},
+    {"fight": "Small Rat", "timeout": 120},
+    {"shot": "capture-tutorial-6-after-fight"}
+  ]
+}

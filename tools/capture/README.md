@@ -1,0 +1,88 @@
+# 화면 캡처 도구
+
+로컬 서버·게이트웨이·Godot 클라이언트를 한 명령으로 띄우고, 장면 파일대로 조작해 화면을 찍은 뒤 정리한다.
+
+```bash
+python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json --out <폴더>
+python tools/capture/run.py --server origin/feat/x --scenario <파일> --out <폴더>      # 서버 브랜치·커밋
+python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파일> --out <폴더>
+```
+
+| 인자 | 뜻 |
+|---|---|
+| `--scenario` | 장면 파일(JSON. PyYAML 이 있으면 `.yaml` 도) |
+| `--out` | PNG 를 둘 폴더 |
+| `--server` | 서버 작업 트리 폴더, 또는 커밋·브랜치(기본 `origin/mvp`). 커밋이면 `KARNAS_SERVER_REPO`(기본 `C:/Users/USER/src/karnas-server`)를 fetch 해 임시 worktree 로 풀고 끝나면 지운다 |
+| `--python` | 서버 venv python. 기본은 작업 트리, 없으면 서버 저장소의 `.venv` |
+| `--web` | 웹 서비스도 띄운다(장면에 `"web": true` 도 같다) |
+| `--keep` | 임시 폴더(local_up·게이트웨이·클라이언트 로그, 시험 DB)를 남긴다. 실패하면 늘 남긴다 |
+
+하는 일
+
+1. 서버 저장소의 `python -m scripts.harness.local_up --serve` 로 빈 포트·새 시험 DB·`KARNAS_ENV=test` 게임 서버를 띄운다.
+   장면의 `setup` 은 `server_prep.py` 가 서버 기동 전에 DB 에 넣는다
+2. 게이트웨이(`KARNAS_GATEWAY`, 기본 `C:/Users/USER/src/karnas-gateway` 의 dist)를 빈 포트로 띄운다
+3. 이 작업 공간의 `godot/` 를 띄운다. 실행 동안만 `godot/override.cfg` 를 만들어 캡처 드라이버
+   (`godot/tools/capture/capture_driver.gd`) autoload 와 실행마다 새 user:// 폴더를 지정한다. 접속 포트는 그 폴더의
+   client.cfg(`--profile=custom`)에 적는다. 저장소 파일과 평소 사용자 설정은 바꾸지 않는다
+4. 끝나면 자기가 띄운 프로세스만 끄고 override.cfg·user:// 폴더·worktree·임시 폴더를 지운다. 다른 로컬 서버는 건드리지 않는다
+
+`godot/override.cfg` 가 이미 있으면 시작하지 않는다(같은 작업 공간에서 캡처를 두 개 동시에 돌리지 않는다).
+걸리는 시간은 서버 준비 약 12~18초에 장면 길이를 더한 정도다(예시 셋 33~49초).
+
+## 장면 파일
+
+```json
+{
+  "locale": "ko",
+  "settle": 1.0,
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capnell01", "password": "capnellpass01", "display_name": "반지손님",
+                          "near_npc": "general_store_nell", "items": [{"template": "silver_coin", "quantity": 30}]}]},
+  "steps": [{"login": {"username": "capnell01", "password": "capnellpass01"}}, {"talk": "Nell the Shopkeeper"},
+            {"shot": "nell-shop"}]
+}
+```
+
+- `settle`: 단계 뒤 상태가 잠잠해질 때까지 기다리는 초(기본 1). 단계마다 `"settle"` 로 바꿀 수 있다
+- `timeout`: 전체 제한 초. 단계마다 `"timeout"`(기본 30초)
+
+`setup.accounts[]`(서버 기동 전에 시험 DB 에 넣는다)
+
+| 키 | 뜻 |
+|---|---|
+| `username`, `password`, `locale` | 계정(AuthService 로 만든다) |
+| `display_name` | 표시 이름. 비우면 마르쿠스가 이름을 묻는다 |
+| `room` 또는 `near_npc` | 시작 방 `[x, y]`, 또는 그 NPC(`monsters.npc_key`)가 있는 방 |
+| `stats` | `{"strength": 3}` → `players.stat_strength` |
+| `items` | `[{"template": "club"}, {"template": "silver_coin", "quantity": 30}]` 소지품에 넣는다 |
+| `quests` | `[{"id": "...", "status": "completed", "stage": "done", "rewards_granted": 1}]` |
+| `flags` | `{"unlock.eol_stat_raise": "1"}` |
+
+`steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다)
+
+| 단계 | 하는 일 |
+|---|---|
+| `{"register": {"username", "password", "email"?}}` | 로그인 화면 → 계정 만들기 → 가입 → 로그인 화면으로 돌아올 때까지 |
+| `{"login": {"username", "password"}}` | 로그인하고 첫 화면이 그려질 때까지 |
+| `{"move": "east"}` | 방 이동. 방이 바뀔 때까지 |
+| `{"talk": "Brother Marcus"}`, `{"attack": "Small Rat"}` | 방의 엔티티에게 |
+| `{"equip": "Club"}`, `{"unequip": "Club"}`, `{"use": "Health Potion"}` | 소지품 아이템 |
+| `{"action": "<verb>", "target": "<이름 또는 id>", "params": {}}` | 그 밖의 행동 |
+| `{"choose": 1}`, `{"buy": "Brass Ring"}`, `{"end_dialogue": true}` | 대화 선택지 번호, 상점 선택지(아이템 이름), 대화 끝내기 |
+| `{"input": "하얀서리"}` | 대화 입력칸(이름 묻기 등)에 쓰고 확인 |
+| `{"fill": "<노드 이름>", "text": "..."}`, `{"press": "<버튼 노드 이름>"}` | 보이는 입력칸·버튼 |
+| `{"inventory": true}`, `{"select_slot": "ring"}`, `{"status": true}` | 인벤토리 모달 열기·닫기, 장착 칸 고르기, 상태 화면 열기·닫기 |
+| `{"wait": 2.0}` | 초 |
+| `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn` |
+| `{"wait_event": "combat.victory"}` | 이 단계 직전 단계 이후 받은 이벤트 키가 이것으로 시작할 때까지 |
+| `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
+| `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격 |
+| `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
+
+실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계, 받은 이벤트와 번역 문장)과 로그
+폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
+`scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/nell-ring.json`(넬 상점 반지 사기).
+
+서버 없이 방 레이아웃만 찍는 도구는 `godot/tools/room_capture` 다.

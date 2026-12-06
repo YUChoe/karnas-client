@@ -30,3 +30,6 @@ Thumbs.db
 # 실행 파일에 다시 들어가지 않게 옛 경로와 대화 도구 문서를 막는다
 godot/resources/translations/dialogue.json
 godot/tools/dialogue/documents/
+
+# 캡처 도구(tools/capture/run.py)가 실행 동안만 만드는 설정 덮어쓰기
+godot/override.cfg
