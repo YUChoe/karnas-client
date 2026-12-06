@@ -13,7 +13,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `--scenario` | 장면 파일(JSON. PyYAML 이 있으면 `.yaml` 도) |
 | `--out` | PNG 를 둘 폴더 |
 | `--server` | 서버 작업 트리 폴더, 또는 커밋·브랜치(기본 `origin/mvp`). 커밋이면 `KARNAS_SERVER_REPO`(기본 `C:/Users/USER/src/karnas-server`)를 fetch 해 임시 worktree 로 풀고 끝나면 지운다 |
-| `--python` | 서버 venv python. 기본은 작업 트리, 없으면 서버 저장소의 `.venv` |
+| `--python` | 서버 venv python. 기본은 서버 작업 트리 자신의 `.venv`, 없으면(임시 worktree 등) 캐시 venv |
 | `--web` | 웹 서비스도 띄운다(장면에 `"web": true` 도 같다) |
 | `--keep` | 임시 폴더(local_up·게이트웨이·클라이언트 로그, 시험 DB)를 남긴다. 실패하면 늘 남긴다 |
 
@@ -27,8 +27,13 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
    client.cfg(`--profile=custom`)에 적는다. 저장소 파일과 평소 사용자 설정은 바꾸지 않는다
 4. 끝나면 자기가 띄운 프로세스만 끄고 override.cfg·user:// 폴더·worktree·임시 폴더를 지운다. 다른 로컬 서버는 건드리지 않는다
 
+서버 venv: 다른 작업 공간이나 서버 메인 체크아웃의 `.venv` 는 빌리지 않는다. 서버 작업 트리에 `.venv` 가 없으면
+`%LOCALAPPDATA%/karnas/capture-venv/<해시>` 를 쓴다. 해시는 `requirements.txt`·`requirements-dev.txt` 내용과 python 이고,
+없으면 `scripts/dev/setup-worktree.sh` 와 같이 venv 를 만들고 두 파일을 설치한다(처음 한 번 약 45초). requirements 가
+바뀌면 새 해시로 다시 만든다. 쓰지 않는 옛 해시 폴더는 지워도 된다.
+
 `godot/override.cfg` 가 이미 있으면 시작하지 않는다(같은 작업 공간에서 캡처를 두 개 동시에 돌리지 않는다).
-걸리는 시간은 서버 준비 약 12~18초에 장면 길이를 더한 정도다(예시 셋 33~49초).
+걸리는 시간은 서버 준비 약 12~18초에 장면 길이를 더한 정도다(예시 셋 27~65초).
 
 ## 장면 파일
 
