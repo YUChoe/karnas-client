@@ -11,16 +11,9 @@ Godot 클라이언트의 빌드, 제공, 확인, 롤백 절차입니다. 서버,
 | `windows-dev` | Windows | itch.io `windows-dev`, 수시 | `Windows Desktop Dev` | `build/windows-dev/` | `wss://mud.noizze.net/ws` |
 | `windows-stable` | Windows | itch.io `windows-stable`, 점검(릴리스) 때 | `Windows Desktop` | `build/windows/` | `wss://mud.noizze.net/ws` |
 | `web` | 브라우저(iPad 는 Safari) | nginx `/play/` 정적 파일 | `Web` | `build/web/` | `wss://mud.noizze.net/ws` |
-| `windows-admin` | Windows | 배포하지 않음. 관리자 PC 에서만 | `Windows Desktop Admin` | `build/windows-admin/` | `wss://mud.noizze.net/ws` |
 
-어드민 패널(서버 `admin` 채널을 쓰는 관리 화면, `scenes/admin/`, `scripts/admin/`)은 배포 빌드
-(`windows-dev`, `windows-stable`, `web`)에 싣지 않습니다(owner 결정 item 86, 2026-12-04). 세 프리셋의
-`exclude_filter` 가 두 디렉터리를 빼고, 클라이언트는 기능 태그로 진입점(설정 화면의 어드민 버튼)을 감춥니다
-(`scenes/boot/admin_entry.gd`). 권한은 서버가 확인하지만 공개 빌드에 관리 화면과 어드민 접속 경로를 둘
-이유가 없습니다. 관리자는 편집기 실행이나 `windows-admin` 빌드로 패널을 씁니다. 이 빌드는 기능 태그 `admin`
-으로 패널을 싣고, 어디에도 올리지 않습니다(`--push` 를 받지 않고 `itch-push.sh` 도 채널을 거부합니다).
-빌드 스크립트는 내보낸 뒤 `scripts/check-release-pck.py` 로 .pck 의 파일 목록을 보고, 배포 빌드에 어드민
-파일이 있거나 관리자용 빌드에 없으면 실패합니다.
+클라이언트에는 관리 기능이 없습니다. 예전 Godot 어드민 패널과 관리자용 빌드(`windows-admin`)는 지웠고
+관리는 웹 관리 화면(karnas.noizze.net/admin/)에서 합니다(owner 결정 item 99, 2026-12-06).
 
 지원하지 않는 플랫폼: macOS, Linux, Android, iOS 네이티브. GitHub Releases 는 쓰지 않습니다.
 Windows 실행 파일은 코드 서명을 하지 않습니다. SmartScreen 안내문(`README.txt`)과 체크섬으로 대응합니다.
@@ -54,13 +47,12 @@ Windows 실행 파일은 코드 서명을 하지 않습니다. SmartScreen 안�
 bash scripts/godot-build.sh --platform windows --channel dev       # windows-dev
 bash scripts/godot-build.sh --platform windows --channel stable    # windows-stable. 검사와 태그 검사
 bash scripts/godot-build.sh --platform web                         # web. 검사 기본 실행
-bash scripts/godot-build.sh --platform windows --channel admin     # windows-admin. 관리자용, 올리지 않음
 ```
 
 | 인자 | 뜻 |
 |---|---|
 | `--platform web\|windows` | 플랫폼 |
-| `--channel dev\|stable\|admin` | Windows 채널. 기본 `stable`. 웹은 받지 않음 |
+| `--channel dev\|stable` | Windows 채널. 기본 `stable`. 웹은 받지 않음 |
 | `--check` | 빌드 전 `godot-check.sh`, `godot-test.sh`, `check-contract-coverage.py`. stable 과 web 은 기본 실행 |
 | `--allow-dirty` | 커밋하지 않은 변경이 있어도 빌드. 버전에 `-dirty` 가 붙고 `version.json` 의 `dirty` 가 `true` |
 | `--push` | 빌드 뒤 `scripts/itch-push.sh` 로 업로드(Windows 만) |
@@ -89,7 +81,6 @@ HEAD 에 `client-vX.Y.Z` 태그가 없음, HEAD 의 `client-v*` 태그가 `proje
 |---|---|---|
 | `web`, `windows-stable` | `X.Y.Z` | `0.1.0` |
 | `windows-dev` | `X.Y.Z-dev.<yyyymmddHHMM>.<커밋 7자>` | `0.1.0-dev.202612021530.a7d2df0` |
-| `windows-admin` | `X.Y.Z-admin.<yyyymmddHHMM>.<커밋 7자>` | `0.1.0-admin.202612041530.a7d2df0` |
 
 - 시각은 UTC 입니다. 분 단위라 같은 날 빌드도 순서가 정해지고, SemVer 선행 릴리스라 같은 `X.Y.Z` 보다 낮습니다.
 - `--allow-dirty` 빌드는 끝에 `-dirty` 가 붙습니다. `windows-stable` 에는 올리지 않습니다.
@@ -317,8 +308,8 @@ bash scripts/verify-web.sh https://mud.noizze.net/play/ --expect-version 0.2.0
 | 낮음, 버전 없음, SemVer 아님 | `error` `CLIENT_VERSION_MISMATCH`(`message` 안내 키, `data` 의 `client_version`·`channel`·`min_version`) 후 연결 닫음 | 재연결을 멈추고 안내 화면만. 웹은 새로고침 버튼, Windows 는 itch 페이지(`https://noizzegame.itch.io/karnas`, 빌드 상수) |
 | `client_info` 전에 `login`·`register` | `error` `CLIENT_INFO_REQUIRED`, 연결 유지 | 경고 로그(클라이언트 버그). 클라이언트는 READY 전에 `client_info` 를 먼저 보낸다 |
 
-- SemVer 라 선행 릴리스(`0.2.0-dev.*`, `0.2.0-admin.*`)는 `0.2.0` 보다 낮습니다. dev·admin 빌드까지 받으려면
-  `min_version` 을 `0.2.0-0` 처럼 씁니다.
+- SemVer 라 선행 릴리스(`0.2.0-dev.*`)는 `0.2.0` 보다 낮습니다. dev 빌드까지 받으려면 `min_version` 을
+  `0.2.0-0` 처럼 씁니다.
 - 끄기: 서버 환경 `CLIENT_VERSION_CHECK=off` 로 재기동(롤백 수단). 값은 기동 때 한 번 읽습니다.
 - 이 기능이 들어가기 전의 클라이언트(`6f9f787` 까지)는 `CLIENT_VERSION_MISMATCH` 를 몰라 경고 로그만 남기고
   재연결을 되풀이합니다. 그 클라이언트를 막으려면 이 판을 먼저 배포한 뒤 최저 버전을 올립니다.

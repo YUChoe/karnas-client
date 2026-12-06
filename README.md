@@ -57,8 +57,6 @@ export GODOT_BIN=".../Godot_v4.7.1-stable_win64_console.exe"   # 또는 PATH 의
 bash scripts/godot-build.sh --platform windows --channel dev     # build/windows-dev/
 bash scripts/godot-build.sh --platform windows --channel stable  # build/windows/
 bash scripts/godot-build.sh --platform web                       # build/web/
-bash scripts/godot-build.sh --platform windows --channel admin   # build/windows-admin/ 관리자용
-bash scripts/godot-build.sh --platform windows --channel admin   # build/windows-admin/ 관리자용
 bash scripts/godot-build.sh --pack-only                          # 템플릿 없이 리소스 묶음만 확인
 ```
 
@@ -72,9 +70,7 @@ e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. �
 `--profile=dev` 를 줍니다. 상용과 같이 릴리스로 내보내므로 창 제목에 `(DEBUG)` 가 없습니다. 콘솔 창은 없고 로그는
 `%APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log` 에 남습니다.
 
-어드민 패널은 배포 빌드(`windows-dev`, `windows-stable`, `web`)에 들어가지 않습니다. 편집기에서
-실행하거나 관리자용 빌드(`--channel admin`, 기능 태그 `admin`)로 씁니다. 어드민 권한이 있는 계정으로
-로그인하면 설정 화면에 어드민 버튼이 보입니다. 자세한 것은 [DEPLOYMENT.md](DEPLOYMENT.md) 1장.
+클라이언트에는 관리 기능이 없습니다. 관리는 웹 관리 화면(karnas.noizze.net/admin/)에서 합니다(item 99).
 
 내보내기 템플릿은 엔진 배포물에 없습니다. 편집기의 `편집기 > 내보내기 템플릿
 관리 > 다운로드` 로 받거나 `Godot_v4.7.1-stable_export_templates.tpz` 를
@@ -134,8 +130,11 @@ sudo cp build/web/* /var/www/mud/play/
 
 `godot/tools/` 는 개발용이며 게임 빌드에 넣지 않습니다(`exclude_filter`).
 
-대화 도구는 NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함께
-만듭니다. 편집기에서 `tools/dialogue/dialogue_tool.tscn` 을 열어 실행합니다.
+대화 도구는 NPC 대사를 편집해 서버의 Lua 와 서버 콘텐츠 루트의 대사 묶음 원본을
+함께 만듭니다. NPC 대사 문장은 이 저장소와 실행 파일에 두지 않고, 접속할 때 서버
+대사 묶음으로 내려받습니다(content-download). 편집기에서
+`tools/dialogue/dialogue_tool.tscn` 을 열어 실행합니다. 내보낸 .pck 에 대사가 없는지는
+`scripts/check-pck-dialogue.py <산출물 폴더>` 로 봅니다(`SERVER_REPO` 를 주면 문장까지 대조).
 자세한 것은 [docs/dialogue-tool.md](docs/dialogue-tool.md) 를 보십시오.
 
 ## 구조
@@ -147,8 +146,7 @@ sudo cp build/web/* /var/www/mud/play/
 │   │   ├── net/        연결, 디스패처, 액션 송신, 접속 설정
 │   │   ├── state/      상태 저장소
 │   │   ├── rules/      액션 규칙과 거절 처리
-│   │   ├── i18n/       번역
-│   │   └── admin/      어드민 채널
+│   │   └── i18n/       번역
 │   ├── resources/translations/   번역 파일
 │   ├── tools/          개발 도구. 빌드에 들어가지 않는다
 │   └── tests/          러너와 케이스

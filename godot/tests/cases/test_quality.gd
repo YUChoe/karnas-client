@@ -73,8 +73,6 @@ func test_스크립트가_하나라도_있다() -> void:
 func test_게임_화면의_자유_입력은_정해진_자리에만_있다() -> void:
 	var found: Array[String] = []
 	for path: String in _scenes():
-		if path.begins_with("res://scenes/admin/"):
-			continue
 		if _has_text_input(path):
 			found.append(path)
 	found.sort()

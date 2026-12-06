@@ -115,3 +115,23 @@ func test_JSON_이_아니면_파싱_실패다() -> void:
 	var encoded := encode("not json".to_utf8_buffer())
 	var result := ContentBundle.decode_data("dialogue", encoded["version"], encoded["data"])
 	assert_eq(result["error"], ContentBundle.ERR_PARSE)
+
+
+## NPC 대사와 퀘스트 문장은 서버 묶음으로만 온다(content-download 5.2, item 54).
+## 실행 파일 번역에 묶음 키가 다시 들어가면 그 문장이 .pck 에 실린다
+func test_실행_파일_번역에는_묶음_키가_없다() -> void:
+	var dir_path := TranslatorService.TRANSLATION_DIR
+	assert_false(FileAccess.file_exists(dir_path.path_join("dialogue.json")), "옛 대사 파일")
+	var dir := DirAccess.open(dir_path)
+	assert_true(dir != null, dir_path)
+	var found: Array[String] = []
+	for file_name: String in dir.get_files():
+		if not file_name.ends_with(".json"):
+			continue
+		var path := dir_path.path_join(file_name)
+		var entries := Protocol.as_dict(JSON.parse_string(FileAccess.get_file_as_string(path)))
+		for key: Variant in entries:
+			for bundle_name: String in ContentBundle.KEY_RULES:
+				if ContentBundle.key_matches(bundle_name, str(key)):
+					found.append("%s: %s" % [file_name, key])
+	assert_eq(found, [] as Array[String])

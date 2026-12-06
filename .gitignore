@@ -25,3 +25,8 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# NPC 대사 문장은 서버 대사 묶음으로 옮겼다(content-download 5.2, item 54).
+# 실행 파일에 다시 들어가지 않게 옛 경로와 대화 도구 문서를 막는다
+godot/resources/translations/dialogue.json
+godot/tools/dialogue/documents/

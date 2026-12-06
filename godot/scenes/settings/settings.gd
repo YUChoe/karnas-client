@@ -12,7 +12,6 @@ extends VBoxContainer
 
 signal closed
 signal logout_requested
-signal admin_requested
 signal quit_requested
 ## 미니맵 현재 칸 맥박 선택. 설정 파일에 저장한 뒤 알린다. `bind` 때 처음 값도 알린다
 signal minimap_pulse_changed(enabled: bool)
@@ -23,7 +22,6 @@ signal minimap_pulse_changed(enabled: bool)
 @onready var _pulse: CheckButton = %MinimapPulseCheck
 @onready var _transition: CheckButton = %RoomTransitionCheck
 @onready var _logout: Button = %LogoutButton
-@onready var _admin: Button = %AdminButton
 @onready var _quit: Button = %QuitButton
 @onready var _close: Button = %CloseButton
 
@@ -33,7 +31,6 @@ var _config: ClientConfig = null
 
 func _ready() -> void:
 	_logout.pressed.connect(func() -> void: logout_requested.emit())
-	_admin.pressed.connect(func() -> void: admin_requested.emit())
 	_quit.pressed.connect(func() -> void: quit_requested.emit())
 	_close.pressed.connect(func() -> void: closed.emit())
 	_pulse.toggled.connect(_on_pulse_toggled)
@@ -59,7 +56,6 @@ func apply_texts() -> void:
 		return
 	_title.text = _translator.t("ui.settings.title")
 	_logout.text = _translator.t("ui.main.sign_out")
-	_admin.text = _translator.t("ui.main.admin_panel")
 	_quit.text = _translator.t("ui.settings.quit")
 	_pulse.text = _translator.t("ui.settings.minimap_pulse")
 	_close.text = _translator.t("ui.settings.close")
@@ -73,11 +69,6 @@ func connection_indicator() -> ConnectionIndicator:
 
 func locale_selector() -> LocaleSelector:
 	return _locale
-
-
-## 어드민 계정만 패널에 들어갈 수 있다. 서버가 `login_result` 로 알려준다.
-func set_admin_available(available: bool) -> void:
-	_admin.visible = available
 
 
 ## 로그인 전에는 로그아웃할 것이 없다. 언어와 연결 상태만 남긴다.

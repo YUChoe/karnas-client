@@ -81,7 +81,8 @@ bash 에서 Godot 출력을 `$(...)` 나 파이프(`| tail` 등)로 받지 말�
 영어 문구는 영국 철자를 쓴다. `test_quality.gd` 가 미국 철자 목록을 대조한다.
 
 서버가 보내는 것은 번역 키다. 문장을 만드는 것은 클라이언트다. 키는
-`resources/translations/*.json` 에 있고 `en` 과 `ko` 를 모두 갖춰야 한다.
+`resources/translations/*.json` 에 있고 `en` 과 `ko` 를 모두 갖춰야 한다. NPC 대사(`npc.<슬러그>.…`)와
+퀘스트 제목(`quest.…`)은 여기 두지 않는다. 서버 콘텐츠 루트의 묶음 원본에 쓰고 접속 때 내려받는다.
 
 ## 계약
 

@@ -9,11 +9,6 @@
 #   windows  stable   Windows Desktop        build/windows/       wss://mud.noizze.net/ws
 #   windows  dev      Windows Desktop Dev    build/windows-dev/   wss://mud.noizze.net/ws
 #   web      (web)    Web                    build/web/           wss://mud.noizze.net/ws
-#   windows  admin    Windows Desktop Admin  build/windows-admin/ wss://mud.noizze.net/ws
-#
-# 배포 프리셋(stable, dev, web)은 어드민 패널(`scenes/admin/`, `scripts/admin/`)을
-# 내보내지 않는다. 내보낸 뒤 scripts/check-release-pck.py 로 .pck 에 그 파일이 없는지
-# 본다. 관리자용 빌드(admin)만 패널을 싣고(기능 태그 `admin`) 어디에도 올리지 않는다.
 #
 # 개발 프리셋은 `custom_features` 가 `devbuild` 라 클라이언트가 자신을 개발
 # 빌드로 안다. 서비스 오픈 전에는 운영 서버에서 e2e 시험을 하므로 상용 대상을
@@ -35,7 +30,6 @@
 #   bash scripts/godot-build.sh --platform windows --channel dev --push
 #   bash scripts/godot-build.sh --platform windows --channel stable   # 검사 기본 실행
 #   bash scripts/godot-build.sh --platform web                         # 검사 기본 실행. 해시 이름(web-hash.py)
-#   bash scripts/godot-build.sh --platform windows --channel admin     # 관리자용. 올리지 않는다
 #
 #   --check        빌드 전에 godot-check.sh, godot-test.sh, check-contract-coverage.py
 #                  (stable 과 web 은 기본으로 실행한다)
@@ -113,8 +107,7 @@ case "$platform" in
     case "${channel_arg:-stable}" in
       dev) channel="windows-dev" ;;
       stable) channel="windows-stable" ;;
-      admin) channel="windows-admin" ;;
-      *) echo "알 수 없는 채널: $channel_arg (dev|stable|admin)" >&2; exit 2 ;;
+      *) echo "알 수 없는 채널: $channel_arg (dev|stable)" >&2; exit 2 ;;
     esac
     ;;
   web)
@@ -133,9 +126,6 @@ case "$channel" in
   windows-stable)
     PRESET="${PRESET:-Windows Desktop}"
     BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/windows}" ;;
-  windows-admin)
-    PRESET="${PRESET:-Windows Desktop Admin}"
-    BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/windows-admin}" ;;
   web)
     PRESET="${PRESET:-Web}"
     BUILD_DIR="${BUILD_DIR:-$REPO_DIR/build/web}"
@@ -144,16 +134,16 @@ case "$channel" in
 esac
 
 if [ "$push" = true ]; then
-  if [ "$platform" != "windows" ] || [ "$legacy" = true ] || [ "$mode" = "pack" ]     || [ "$channel" = "windows-admin" ]; then
+  if [ "$platform" != "windows" ] || [ "$legacy" = true ] || [ "$mode" = "pack" ]; then
     echo "--push 는 --platform windows --channel dev|stable 빌드에만 씁니다" >&2
     exit 2
   fi
 fi
 
-# 검사 기본값: 배포용 stable 과 web 은 실행, dev·admin 과 로컬 빌드는 --check 때만
+# 검사 기본값: 배포용 stable 과 web 은 실행, dev 와 로컬 빌드는 --check 때만
 if [ -z "$run_check" ]; then
   run_check=false
-  [ "$legacy" = false ] && [ "$channel" != "windows-dev" ]     && [ "$channel" != "windows-admin" ] && run_check=true
+  [ "$legacy" = false ] && [ "$channel" != "windows-dev" ] && run_check=true
 fi
 
 resolve_godot || exit 2
@@ -196,7 +186,7 @@ fi
 
 tag_policy="warn"
 [ "$legacy" = false ] && [ "$channel" = "windows-stable" ] && tag_policy="strict"
-if [ "$channel" != "windows-dev" ] && [ "$channel" != "windows-admin" ]; then
+if [ "$channel" != "windows-dev" ]; then
   check_release_tag "$base" "$tag_policy" || exit 1
 fi
 
@@ -290,14 +280,6 @@ if [ -n "$errors" ] || [ ! -e "$target" ]; then
   grep -vE "^\s*savepack" "$out_file" | tail -20 >&2
   exit 1
 fi
-
-# 배포 빌드에 어드민 패널이 없는지(관리자용 빌드면 있는지) 산출물로 확인한다
-pck_args=("$target")
-[ "$mode" != "pack" ] && pck_args=("$BUILD_DIR")
-[ "$channel" = "windows-admin" ] && pck_args+=(--expect-admin)
-echo
-echo "== 검사: check-release-pck.py"
-"$PYTHON_BIN" "$REPO_DIR/scripts/check-release-pck.py" "${pck_args[@]}"   || { echo "FAIL 산출물의 어드민 패널 포함 여부가 프리셋과 다릅니다" >&2; exit 1; }
 
 [ "$mode" = "pack" ] && { echo; echo "완료"; ls -la "$BUILD_DIR"; exit 0; }
 

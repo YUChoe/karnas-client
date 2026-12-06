@@ -116,7 +116,7 @@ func _on_export() -> void:
 	if export_error.is_empty():
 		var npc_id: String = _document.get("npc_id", "")
 		_say("내보냈습니다.\nLua: %s\n문장: %s"
-			% [DialogueIO.lua_path(npc_id), DialogueIO.TRANSLATION_PATH])
+			% [DialogueIO.lua_path(npc_id), DialogueIO.translation_path()])
 	else:
 		_say(export_error)
 

@@ -34,14 +34,7 @@ DEFAULT_SERVER = CLIENT_ROOT.parent / "karnas-server"
 TRANSLATIONS = CLIENT_ROOT / "godot" / "resources" / "translations"
 KEY_ALLOWLIST = Path(__file__).resolve().parent / "server-key-allowlist.txt"
 
-# 어드민 요청 타입은 절 제목에 나온다
-ADMIN_HEADING = re.compile(
-    r"### ((?:admin|service|account)_[a-z_]+"
-    r"(?: / (?:admin|service|account)_[a-z_]+)*)"
-)
 TABLE_ROW = re.compile(r"\|\s*`([a-z_]+)`\s*\|")
-JSON_BLOCK = re.compile(r"```json\n(.*?)```", re.S)
-TYPE_FIELD = re.compile(r'"type":\s*"([a-z_]+)"')
 GD_CONST = re.compile(r'^const ([A-Z_]+) := "([a-z_]+)"$', re.M)
 
 
@@ -55,21 +48,12 @@ def table_before_first_section(text: str) -> set[str]:
             if (m := TABLE_ROW.match(line))}
 
 
-def contract_types(docs: Path) -> tuple[set[str], set[str], set[str]]:
+def contract_types(docs: Path) -> tuple[set[str], set[str]]:
     server = table_before_first_section(
         (docs / "server-to-client.md").read_text(encoding="utf-8"))
     client = table_before_first_section(
         (docs / "client-to-server.md").read_text(encoding="utf-8"))
-
-    admin_text = (docs / "admin.md").read_text(encoding="utf-8")
-    admin: set[str] = set()
-    for block in JSON_BLOCK.findall(admin_text):
-        admin |= set(TYPE_FIELD.findall(block))
-    for line in admin_text.splitlines():
-        if m := ADMIN_HEADING.match(line):
-            admin |= {part.strip() for part in m.group(1).split(" / ")}
-
-    return server, client, admin
+    return server, client
 
 
 def client_types(protocol: Path) -> tuple[set[str], set[str]]:
@@ -83,15 +67,7 @@ def client_types(protocol: Path) -> tuple[set[str], set[str]]:
         return {consts[token] for token in re.findall(r"\b([A-Z_]+)\b", match.group(1))
                 if token in consts}
 
-    inbound = group("SERVER_TYPES") | group("ADMIN_SERVER_TYPES")
-    requests = (
-        "ADMIN_LOGIN", "SERVICE_LOGIN", "ACCOUNT_CREATE", "ADMIN_LIST",
-        "ADMIN_GET", "ADMIN_CREATE", "ADMIN_UPDATE", "ADMIN_DELETE",
-        "ADMIN_STATS", "ADMIN_MAP", "ADMIN_ACTION",
-    )
-    outbound = group("CLIENT_TYPES") | {
-        consts[name] for name in requests if name in consts}
-    return inbound, outbound
+    return group("SERVER_TYPES"), group("CLIENT_TYPES")
 
 
 EMOTE_TUPLE = re.compile(r"EMOTE_IDS = \((.*?)\)", re.S)
@@ -253,19 +229,18 @@ def main() -> int:
               file=sys.stderr)
         return 2
 
-    server, client, admin = contract_types(docs)
+    server, client = contract_types(docs)
     inbound, outbound = client_types(
         CLIENT_ROOT / "godot" / "scripts" / "net" / "protocol.gd")
 
-    print("계약: 서버 메시지 %d종, 클라이언트 메시지 %d종, 어드민 타입 %d종"
-          % (len(server), len(client), len(admin)))
+    print("계약: 서버 메시지 %d종, 클라이언트 메시지 %d종"
+          % (len(server), len(client)))
     print("클라이언트: 수신 %d종, 송신 %d종\n" % (len(inbound), len(outbound)))
 
     failures = 0
     checks = (
         ("서버 메시지 수신 처리", server, inbound),
         ("클라이언트 메시지 송신 상수", client, outbound),
-        ("어드민 타입", admin, inbound | outbound),
     )
     for title, expected, actual in checks:
         missing = sorted(expected - actual)
