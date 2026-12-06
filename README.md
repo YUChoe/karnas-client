@@ -130,8 +130,11 @@ sudo cp build/web/* /var/www/mud/play/
 
 `godot/tools/` 는 개발용이며 게임 빌드에 넣지 않습니다(`exclude_filter`).
 
-대화 도구는 NPC 대사를 편집해 서버의 Lua 와 이 저장소의 번역 파일을 함께
-만듭니다. 편집기에서 `tools/dialogue/dialogue_tool.tscn` 을 열어 실행합니다.
+대화 도구는 NPC 대사를 편집해 서버의 Lua 와 서버 콘텐츠 루트의 대사 묶음 원본을
+함께 만듭니다. NPC 대사 문장은 이 저장소와 실행 파일에 두지 않고, 접속할 때 서버
+대사 묶음으로 내려받습니다(content-download). 편집기에서
+`tools/dialogue/dialogue_tool.tscn` 을 열어 실행합니다. 내보낸 .pck 에 대사가 없는지는
+`scripts/check-pck-dialogue.py <산출물 폴더>` 로 봅니다(`SERVER_REPO` 를 주면 문장까지 대조).
 자세한 것은 [docs/dialogue-tool.md](docs/dialogue-tool.md) 를 보십시오.
 
 ## 구조
