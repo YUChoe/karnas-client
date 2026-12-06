@@ -1,0 +1,27 @@
+{
+  "description": "인벤토리 모달에서 곤봉·가죽 모자·가죽 조끼를 장착하고 칸을 고른다",
+  "locale": "ko",
+  "setup": {
+    "accounts": [
+      {
+        "username": "capinv01",
+        "password": "capinvpass01",
+        "display_name": "장비시험",
+        "stats": {"strength": 4},
+        "items": [{"template": "club"}, {"template": "leather_cap"}, {"template": "leather_jerkin"}]
+      }
+    ]
+  },
+  "steps": [
+    {"login": {"username": "capinv01", "password": "capinvpass01"}},
+    {"inventory": true},
+    {"shot": "capture-inv-1-empty"},
+    {"equip": "Club"},
+    {"equip": "Leather Cap"},
+    {"equip": "Leather Jerkin"},
+    {"shot": "capture-inv-2-equipped"},
+    {"select_slot": "right_hand"},
+    {"shot": "capture-inv-3-club-selected"},
+    {"inventory": false}
+  ]
+}

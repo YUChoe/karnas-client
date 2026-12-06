@@ -1,0 +1,26 @@
+{
+  "description": "넬 상점에서 놋쇠 반지를 사서 소지품에서 확인한다",
+  "locale": "ko",
+  "setup": {
+    "accounts": [
+      {
+        "username": "capnell01",
+        "password": "capnellpass01",
+        "display_name": "반지손님",
+        "near_npc": "general_store_nell",
+        "items": [{"template": "silver_coin", "quantity": 30}]
+      }
+    ]
+  },
+  "steps": [
+    {"login": {"username": "capnell01", "password": "capnellpass01"}},
+    {"talk": "Nell the Shopkeeper"},
+    {"choose": 1},
+    {"shot": "capture-nell-1-shop"},
+    {"buy": "Brass Ring"},
+    {"shot": "capture-nell-2-bought"},
+    {"end_dialogue": true},
+    {"inventory": true},
+    {"shot": "capture-nell-3-inventory"}
+  ]
+}
