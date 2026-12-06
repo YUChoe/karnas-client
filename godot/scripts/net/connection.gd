@@ -246,17 +246,31 @@ func _on_welcome_received(payload: Dictionary) -> void:
 		close("channel mismatch")
 		return
 
-	_set_state(State.READY)
+	# READY 신호를 받은 쪽이 바로 login 을 보낼 수 있다(자동 로그인). 서버의 버전 게이트는
+	# client_info 전의 login 을 CLIENT_INFO_REQUIRED 로 거절하므로 READY 전에 먼저 보낸다
 	if announce_client_info:
 		_send_client_info()
+	_set_state(State.READY)
 
 
-## 접속 후 단방향 통지. 응답을 기다리지 않는다.
+## 접속 후 단방향 통지. 응답을 기다리지 않는다. READY 전이라 소켓에 바로 쓴다
 func _send_client_info() -> void:
-	send({
+	var status := _socket.send_text(JSON.stringify(client_info_payload(next_seq(), locale)))
+	if status != OK:
+		push_warning("client_info 송신 실패 (%d)" % status)
+
+
+## `client_info` 본문. 채널은 빌드 정보 파일이 있을 때만 싣는다(편집기 실행은 생략, 배포 tasks 4.2)
+static func client_info_payload(seq: int, client_locale: String, info: BuildInfo = null) -> Dictionary:
+	if info == null:
+		info = BuildInfo.load_current()
+	var payload := {
 		"type": Protocol.CLIENT_INFO,
-		"seq": next_seq(),
-		"client_version": BuildInfo.load_current().client_version,
+		"seq": seq,
+		"client_version": info.client_version,
 		"platform": OS.get_name().to_lower(),
-		"locale": locale,
-	})
+		"locale": client_locale,
+	}
+	if info.from_file:
+		payload["channel"] = info.channel
+	return payload

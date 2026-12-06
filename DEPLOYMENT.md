@@ -98,8 +98,8 @@ HEAD 에 `client-vX.Y.Z` 태그가 없음, HEAD 의 `client-v*` 태그가 `proje
 
 빌드 정보 파일: 스크립트가 내보내기 직전에 `godot/build_info.cfg`(gitignore)를 쓰고 내보낸 뒤 지웁니다.
 프리셋의 `include_filter` 로 pck 에 들어갑니다. 클라이언트(`scripts/net/build_info.gd`)가 읽어 `client_info`
-의 `client_version` 으로 보내고 기동 로그에 남깁니다. 파일이 없으면(편집기) `application/config/version` 과
-채널 `dev` 입니다.
+의 `client_version`, `channel` 로 보내고 기동 로그와 로그인 화면 오른쪽 아래(작은 글씨 `v0.1.0 · web`)에 보입니다.
+파일이 없으면(편집기) `application/config/version` 과 채널 `dev` 이고 `client_info` 에 `channel` 을 싣지 않습니다.
 
 ```
 클라이언트 버전: 0.1.0-dev.202612021530.a7d2df0 (채널 windows-dev, build_info.cfg)
@@ -174,9 +174,8 @@ exe·pck 를 지우고 새 이름의 파일을 올린다. 사용자 데이터 �
 - 어떻게: 깨끗한 트리에서 `bash scripts/godot-build.sh --platform windows --channel dev --push`.
   버전은 4장의 dev 규칙으로 자동으로 정해집니다. `--allow-dirty` 빌드는 올리지 않는 것을 원칙으로 합니다.
 - 접근: itch.io 페이지는 Restricted + 비밀번호입니다. 비밀번호는 암호 관리 도구에만 두고 저장소와 문서에 쓰지 않습니다.
-- 서버 버전 게이트(서버 spec `client-version-gate`)가 켜진 개발 서버에서는, 새 dev 빌드를 올리면 서버가 최대
-  60초 안에 새 최신을 알고 그때부터 옛 dev 빌드의 새 접속을 거부합니다(접속 중인 세션은 유지). 게이트는 아직
-  구현 전이라 지금은 거부가 없습니다.
+- 서버 버전 게이트(13장)는 최저 버전만 봅니다. dev 빌드 버전은 선행 릴리스라 같은 `X.Y.Z` 보다 낮으므로, 서버의
+  `min_version` 이 `0.2.0` 이면 `0.2.0-dev.*` 도 거부됩니다. dev 빌드를 운영에 붙이려면 `0.2.0-0` 처럼 둡니다.
 
 로컬 개발 서버 띄우기(예):
 
@@ -240,7 +239,7 @@ ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push
 3. 실행해 SmartScreen 안내대로 열리고, 기동 로그에 `클라이언트 버전: ... (채널 <채널>, build_info.cfg)` 와
    `접속 대상:` 줄, `연결 상태: READY` 가 나온다. 로그는
    `%APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log`(`user://logs/godot.log`)에 남는다.
-4. 서버 로그에 `클라이언트 정보: version=<버전>, platform=windows` 가 남는다.
+4. 서버 로그에 `클라이언트 정보: version=<버전>, channel=<채널>, platform=windows` 가 남는다.
 
 ## 10. 롤백(Windows)
 
@@ -251,13 +250,44 @@ unzip ~/karnas-client-releases/windows-stable/<이전 버전>/karnas-client-wind
 bash scripts/itch-push.sh /tmp/rollback/karnas-client-windows-stable-<이전 버전> --push
 ```
 
-서버 버전 게이트가 생긴 뒤에는 같은 점검에서 서버의 클라이언트 최신 값도 이전 값으로 되돌립니다. 판단은 owner 가 합니다.
+서버 버전 게이트(13장)의 최저 버전을 이번 릴리스로 올렸다면 같은 점검에서 이전 값으로 되돌립니다. 판단은 owner 가 합니다.
 
 ## 11. 웹
 
-웹은 아직 수동 업로드입니다(해시 파일 이름과 올리는 순서는 spec 2단계). `build/web/` 을 묶어 호스트의 `/play/`
-로 옮기며 절차는 웹사이트 저장소의 `DEPLOYMENT.md` 를 따릅니다. 2026-12-01 배포 때 손으로 만든 `version.json`,
-`licenses/`, `SHA256SUMS` 는 이제 빌드 스크립트가 만듭니다.
+웹 빌드(`--platform web`, `--web`)는 내보낸 뒤 `scripts/web-hash.py` 가 로더·wasm·pck 이름에 내용 해시를 붙입니다.
+nginx 의 wasm 캐시(1시간)와 브라우저 캐시 때문에 새 pck 와 옛 wasm 이 섞여 로드되는 일을 막습니다.
+
+Godot 4.7.1 웹 로더는 `index.html` 의 `GODOT_CONFIG.executable` 하나로 `<exe>.wasm`, `<exe>.pck`,
+`<exe>.audio.worklet.js`, `<exe>.audio.position.worklet.js` 를 찾고, 로더 자신은 `<script src="index.js">` 입니다.
+그래서 바꾸는 참조는 `executable`, `fileSizes` 의 키, `<script src>` 셋입니다(2026-12-06 확인).
+
+| 단계 | 내용 |
+|---|---|
+| 해시 | `index.js`, `.wasm`, `.pck`, 두 worklet 의 내용을 이어 sha256 앞 12자. 같은 입력이면 같은 해시 |
+| 이름 | `index.<해시>.js`, `.wasm`, `.pck`, `.audio.worklet.js`, `.audio.position.worklet.js` |
+| 그대로 | `index.html`, `version.json`(캐시하지 않음, 마지막에 올림), 아이콘 `index*.png`, `licenses/` |
+| 기록 | `version.json` 의 `web_hash`, `web_files`(이름 → 크기), `SHA256SUMS` 는 바꾼 이름으로 |
+| 검증 | `index.html` 이 가리키는 파일이 모두 있고 크기가 `fileSizes` 와 같다(`web-hash.py --verify`) |
+
+올리기(호스트에서, 운영 폴더에 쓰는 것은 owner 승인 뒤):
+
+```bash
+bash scripts/web-publish.sh --assets-only build/web /var/www/mud/play   # 점검 전 미리(옛 index.html 은 그대로)
+bash scripts/web-publish.sh build/web /var/www/mud/play                 # 점검 중: 해시 파일 → version.json → index.html
+bash scripts/verify-web.sh https://mud.noizze.net/play/ --expect-version 0.2.0
+```
+
+- `web-publish.sh` 는 해시 파일을 먼저, `version.json` 과 `index.html` 을 마지막에 올립니다. 마지막 두 파일이
+  전환점이고 그 전까지 열린 탭과 새로고침은 옛 해시 파일을 씁니다. 옛 해시 파일은 지우지 않습니다.
+- 올릴 때마다 지금 판과 새 판의 `index.html`·`version.json` 을 `<대상>/.releases/<client_version>/` 에 남깁니다.
+  최근 3개 릴리스를 남기고 그보다 오래된 해시 파일과 보관본은 손으로 지웁니다(`web-publish.sh --list`).
+- 롤백: `bash scripts/web-publish.sh --rollback <이전 버전> /var/www/mud/play`. 보관본이 가리키는 해시 파일이
+  남아 있는지 확인한 뒤 같은 순서로 되돌립니다. 서버 최저 버전(13장)도 같은 점검에서 되돌립니다.
+- `verify-web.sh` 는 읽기 전용입니다. `index.html` 200, 해시 이름, 다섯 파일의 200, wasm 의 `application/wasm`,
+  wasm·pck 크기, `version.json` 의 `web_hash` 와 기대 버전을 봅니다. `index.html`·`version.json` 의
+  `Cache-Control: no-cache` 가 없으면 경고(`--strict` 면 실패)합니다.
+- 웹사이트 저장소(nginx) 요청: `/play/index.html`, `/play/version.json` 에 `Cache-Control: no-cache`, 해시 파일에
+  긴 `max-age`(선택). 적용 전에는 `index.html` 이 브라우저 휴리스틱 캐시에 남을 수 있어 해시 방식이 반쪽입니다.
 
 ## 12. 릴리스 체크리스트(초안)
 
@@ -265,11 +295,30 @@ bash scripts/itch-push.sh /tmp/rollback/karnas-client-windows-stable-<이전 버
 1. 작업 트리가 깨끗하고 검사가 통과한다.
 2. `project.godot` 의 버전을 올리고 태그 `client-vX.Y.Z` 를 만든다.
 3. `--platform web`, `--platform windows --channel stable` 로 빌드한다. `windows-stable` 은 올리지 않는다.
+4. (선택) `web-publish.sh --assets-only` 로 웹 해시 파일을 미리 올린다.
 
 점검
-4. 공지 → 서버 종료 → 서버 패치 준비(서버 쪽).
-5. `bash scripts/itch-push.sh build/windows --push` 와 `butler status` 로 처리 완료 확인. 웹 파일 교체.
-6. 서버 기동.
+5. 공지 → 서버 종료 → 서버 패치 준비(서버 쪽). 서버 `configs/client_versions.json` 의 `min_version` 을 새 버전으로(13장).
+6. `bash scripts/itch-push.sh build/windows --push` 와 `butler status` 로 처리 완료 확인. `web-publish.sh` 로 웹 교체.
+7. 서버 기동. 기동 로그의 `클라이언트 버전 게이트: on, min_version=...` 확인.
 
 확인
-7. 9장과 웹 확인. 문제가 있으면 owner 가 판단해 10장으로 롤백한다.
+8. 9장, `verify-web.sh`, 옛 버전 클라이언트가 안내 화면을 받는지. 문제가 있으면 owner 가 판단해 10장·11장으로 롤백한다.
+
+## 13. 서버 버전 게이트(최소판)
+
+서버(`karnas-server` `server/client_gate.py`)는 인증 전 `client_info` 의 `client_version` 을 서버 설정 파일
+`configs/client_versions.json` 의 `min_version` 과 SemVer 로 비교합니다(owner 결정 2026-12-06 item 54, 최저 버전과
+안내 화면만). 채널별 최신 일치, itch 최신 조회, 점검 공지는 아직 없습니다.
+
+| 경우 | 서버 | 클라이언트 |
+|---|---|---|
+| 같거나 높음 | 통과(`content_manifest`) | 그대로 로그인 |
+| 낮음, 버전 없음, SemVer 아님 | `error` `CLIENT_VERSION_MISMATCH`(`message` 안내 키, `data` 의 `client_version`·`channel`·`min_version`) 후 연결 닫음 | 재연결을 멈추고 안내 화면만. 웹은 새로고침 버튼, Windows 는 itch 페이지(`https://noizzegame.itch.io/karnas`, 빌드 상수) |
+| `client_info` 전에 `login`·`register` | `error` `CLIENT_INFO_REQUIRED`, 연결 유지 | 경고 로그(클라이언트 버그). 클라이언트는 READY 전에 `client_info` 를 먼저 보낸다 |
+
+- SemVer 라 선행 릴리스(`0.2.0-dev.*`, `0.2.0-admin.*`)는 `0.2.0` 보다 낮습니다. dev·admin 빌드까지 받으려면
+  `min_version` 을 `0.2.0-0` 처럼 씁니다.
+- 끄기: 서버 환경 `CLIENT_VERSION_CHECK=off` 로 재기동(롤백 수단). 값은 기동 때 한 번 읽습니다.
+- 이 기능이 들어가기 전의 클라이언트(`6f9f787` 까지)는 `CLIENT_VERSION_MISMATCH` 를 몰라 경고 로그만 남기고
+  재연결을 되풀이합니다. 그 클라이언트를 막으려면 이 판을 먼저 배포한 뒤 최저 버전을 올립니다.

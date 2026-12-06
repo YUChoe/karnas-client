@@ -1562,5 +1562,21 @@
     "ui.inventory.detail_bonus": {
         "en": "{stat} +{value}",
         "ko": "{stat} +{value}"
+    },
+    "ui.version_gate.title": {
+        "en": "A new version is required",
+        "ko": "새 버전이 필요합니다"
+    },
+    "ui.version_gate.open_download": {
+        "en": "Open the download page",
+        "ko": "내려받기 페이지 열기"
+    },
+    "ui.version_gate.reload": {
+        "en": "Reload the page",
+        "ko": "페이지 새로고침"
+    },
+    "ui.version_gate.required": {
+        "en": "Required: {min_version} or later",
+        "ko": "필요한 버전: {min_version} 이상"
     }
 }

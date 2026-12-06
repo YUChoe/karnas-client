@@ -40,6 +40,8 @@ const SUSPENDED_UNTIL_KEY := "account.suspended_until"
 @onready var _message: Label = %MessageLabel
 @onready var _register: Button = %RegisterButton
 @onready var _settings: Button = %SettingsButton
+## 클라이언트 버전·채널. 번역하지 않는 값이라 한 번만 쓴다
+@onready var _version: Label = %VersionLabel
 
 var _translator: TranslatorService = null
 var _message_key := ""
@@ -58,6 +60,7 @@ func _ready() -> void:
 	_password.text_submitted.connect(_on_text_submitted)
 	_register.pressed.connect(_on_register_pressed)
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
+	_version.text = BuildInfo.load_current().short_label()
 
 
 func bind(translator: TranslatorService) -> void:

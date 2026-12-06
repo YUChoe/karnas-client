@@ -153,6 +153,7 @@ func _build_screens() -> void:
 
 	_admin = AdminEntry.build(_screens, _translator, _config, _show_main, _set_notice)
 	ShopEntry.build(_screens, _store, _translator, _config, _dispatcher, _main, _router, _show_main, _on_screen_action)
+	VersionGateEntry.build(_screens, _translator, _connection, _dispatcher, _router)
 
 	# 설정 화면의 연결 상태·언어 선택은 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
 	_settings = SETTINGS_SCENE.instantiate()
