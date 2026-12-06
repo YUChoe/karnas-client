@@ -104,12 +104,16 @@
         "ko": "{actor}이(가) {weapon}(으)로 {target}을(를) 공격합니다!"
     },
     "combat.roll_info": {
-        "en": "🎲 Attack roll: {roll} vs AC {ac}",
-        "ko": "🎲 공격 굴림: {roll} vs AC {ac}"
+        "en": "🎲 Attack roll {roll} (d20 {natural}, bonus {bonus}) vs AC {ac}",
+        "ko": "🎲 공격 굴림 {roll} (d20 {natural}, 보너스 {bonus}) vs AC {ac}"
     },
     "combat.roll_info_dice": {
-        "en": "🎲 Attack roll({dice}): {roll} vs AC {ac}",
-        "ko": "🎲 공격 굴림({dice}): {roll} vs AC {ac}"
+        "en": "🎲 Attack roll {roll} (d20 {natural}, bonus {bonus}) vs AC {ac} · damage dice {dice}",
+        "ko": "🎲 공격 굴림 {roll} (d20 {natural}, 보너스 {bonus}) vs AC {ac} · 피해 주사위 {dice}"
+    },
+    "combat.fumble": {
+        "en": "🎲 Natural 1. A critical miss!",
+        "ko": "🎲 자연 1, 대실패입니다!"
     },
     "combat.miss": {
         "en": "❌ {actor}'s attack missed!",
