@@ -58,6 +58,14 @@ bash 에서 Godot 출력을 `$(...)` 나 파이프(`| tail` 등)로 받지 말�
 `--import` 를 쓰면 스캔이 끝까지 간다. 두 스크립트가 캐시가 없으면 먼저 그것을
 돌린다.
 
+Orca 가 새 작업 공간을 만들 때 `orca.yaml` 의 setup 으로 `scripts/dev/setup-worktree.sh`
+를 돌려 `--import` 를 미리 해 둔다(첫 임포트가 깨지면 캐시를 지우고 한 번 더).
+출력은 `setup-worktree.log` 에 남는다. `.godot` 가 없는 작업 공간에서는 손으로 돌린다.
+
+```bash
+bash scripts/dev/setup-worktree.sh
+```
+
 ## 파일
 
 한 스크립트는 500행을 넘지 않는다. `test_quality.gd` 가 강제한다.
