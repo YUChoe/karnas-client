@@ -49,6 +49,11 @@ static func load_from(path: String) -> BuildInfo:
 	return info
 
 
+## 화면 구석에 작게 보이는 표시(배포 tasks 5.4, UI/UX 2.5). 예: `v0.1.0 · web`
+func short_label() -> String:
+	return "v%s · %s" % [client_version, channel]
+
+
 ## 로그 한 줄. 배포 확인 때 이 줄로 채널을 본다
 func describe() -> String:
 	var source := "build_info.cfg" if from_file else "기본값"

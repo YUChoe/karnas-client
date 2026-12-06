@@ -134,5 +134,13 @@
     "player.overweight.cleared": {
         "en": "Your load is light enough again ({carry_weight:.1f} / {max_weight:.1f}).",
         "ko": "짐이 다시 감당할 만해졌습니다 ({carry_weight:.1f} / {max_weight:.1f})."
+    },
+    "error.client_version_mismatch": {
+        "en": "The client version does not match the server. Please get the latest version and reconnect. If maintenance is in progress, try again after it ends. (yours {client_version})",
+        "ko": "클라이언트 버전이 서버와 맞지 않습니다. 새 버전을 받은 뒤 다시 접속해 주세요. 점검 중이라면 점검이 끝난 뒤 다시 시도해 주세요. (내 버전 {client_version})"
+    },
+    "error.client_version_mismatch.web": {
+        "en": "A new version is available. Please reload the page.",
+        "ko": "새 버전이 나왔습니다. 페이지를 새로고침해 주세요."
     }
 }
