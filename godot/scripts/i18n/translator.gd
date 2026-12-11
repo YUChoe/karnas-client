@@ -233,7 +233,7 @@ static func format_value(value: Variant, decimals: int = -1) -> String:
 		return str(value)
 	if value is int and decimals < 0:
 		return str(value)
-	# `%.Nf` 의 0.5 처리는 플랫폼 C 라이브러리를 따른다(Windows 는 0 의 반대쪽, Linux·웹은
+	# `%.Nf` 의 0.5 처리는 플랫폼 C 라이브러리를 따른다(Windows 는 0 의 반대쪽, Linux 는
 	# 짝수 쪽). 그래서 `round` 로 먼저 반올림하고 `%.Nf` 에는 끝자리가 정해진 값만 넘긴다.
 	# `roundi` 는 int 범위를 넘으면 깨지므로 float 그대로 둔다
 	var places := maxi(decimals, 0)
