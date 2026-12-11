@@ -168,8 +168,8 @@ engine="$("$GODOT_BIN" --version | tr -d '\r')"
 
 # 버전
 base="$(base_version)"
-if ! [[ "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "project.godot 의 application/config/version 이 X.Y.Z 가 아닙니다: '$base'" >&2
+if ! [[ "$base" =~ ^[1-9][0-9]*$ ]]; then
+  echo "project.godot 의 application/config/version 이 양의 정수(예: 2)가 아닙니다: '$base'" >&2
   exit 2
 fi
 

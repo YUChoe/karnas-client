@@ -5,10 +5,12 @@
 # `scripts/godot-build.sh` 가 source 한다. REPO_DIR, PROJECT_DIR 가 정해져 있어야 한다.
 #
 # 버전 규칙(spec.client.client-distribution R3)
-#   web, windows-stable  X.Y.Z
-#   windows-dev          X.Y.Z-dev.<yyyymmddHHMM>.<커밋 7자>   시각은 UTC
+#   web, windows-stable  N                                    양의 정수. 예 2
+#   windows-dev          N-dev.<yyyymmddHHMM>.<커밋 7자>      시각은 UTC. 예 2-dev.202612111530.abc1234
 #   작업 트리가 더러우면 끝에 -dirty 를 붙인다(--allow-dirty 로만 만들어진다)
-# X.Y.Z 의 원본은 project.godot 의 application/config/version 이다.
+# N 의 원본은 project.godot 의 application/config/version 이다. dev 빌드는 같은 N 의
+# 릴리스보다 낮은 선행 릴리스로 비교된다(scripts/lib/semver.sh, 서버 게이트도 같다).
+# 0.1.0 은 정수 판 이전의 옛 형식이며 1 로 본다(비교에서 0.1.0 < 1).
 
 BUILD_INFO_FILE="build_info.cfg"
 
@@ -32,7 +34,7 @@ git_is_dirty() {
 }
 
 # 채널과 시각으로 클라이언트 버전을 만든다.
-#   $1 channel  $2 X.Y.Z  $3 커밋 7자  $4 yyyymmddHHMM  $5 dirty(true|false)
+#   $1 channel  $2 N  $3 커밋 7자  $4 yyyymmddHHMM  $5 dirty(true|false)
 make_client_version() {
   local channel="$1" base="$2" short="$3" stamp="$4" dirty="$5" version
   case "$channel" in
@@ -43,7 +45,7 @@ make_client_version() {
   echo "$version"
 }
 
-# 릴리스 태그 client-vX.Y.Z 와 project.godot 값을 대조한다.
+# 릴리스 태그 client-v<N>(예: client-v2) 과 project.godot 값을 대조한다.
 # HEAD 의 client-v* 태그가 다른 값이면 언제나 실패. 태그가 없으면 $2 가 strict 일 때 실패.
 check_release_tag() {
   local base="$1" policy="$2" tags tag
