@@ -1,0 +1,90 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/journal/journal.gd" id="1_journal"]
+[ext_resource type="Script" path="res://scripts/ui/stone_panel.gd" id="2_stone"]
+
+[node name="Journal" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_journal")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Frame" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.1
+anchor_top = 0.02
+anchor_right = 0.9
+anchor_bottom = 0.98
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_stone")
+
+[node name="Box" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Frame/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="JournalTitle" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.83, 0.66, 0.29, 1)
+horizontal_alignment = 1
+
+[node name="JournalClose" type="Button" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Close"
+
+[node name="Tabs" type="HBoxContainer" parent="Frame/Box"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ActiveTab" type="Button" parent="Frame/Box/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "In progress"
+
+[node name="DoneTab" type="Button" parent="Frame/Box/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "Done"
+
+[node name="TabSeparator" type="HSeparator" parent="Frame/Box"]
+layout_mode = 2
+
+[node name="EntryScroll" type="ScrollContainer" parent="Frame/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="EntryList" type="VBoxContainer" parent="Frame/Box/EntryScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="JournalEmpty" type="Label" parent="Frame/Box/EntryScroll/EntryList"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.6, 0.56, 1)
+autowrap_mode = 3

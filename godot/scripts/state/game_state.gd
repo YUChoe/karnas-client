@@ -41,6 +41,8 @@ signal who_result_received(players: Array)
 signal chat_received(entry: Dictionary)
 signal event_received(entry: Dictionary)
 signal connection_changed()
+## `quest_log` 를 받았거나 세션이 비워졌다(journal spec R8)
+signal quest_log_changed()
 ## 스냅샷 메시지가 도착했다. 값은 `room_info`, `player_state`, `inventory`,
 ## `combat_state` 중 하나다. 로그인 직후 셋을 모두 받았는지 세는 데 쓴다.
 signal snapshot_received(kind: String)
@@ -85,6 +87,11 @@ var event_log: Array = []
 ## 치장 지갑: 잔액, 스킨, 상점 카탈로그(`wallet_state`·`skin_state`·`store_catalog`)
 var wallet := WalletStore.new()
 
+## 마지막 `quest_log.quests`. 서버 순서 그대로다
+var quests: Array = []
+## 이 세션에 `quest_log` 를 한 번이라도 받았는가. 받기 전에는 기록 진입점을 감춘다
+var quest_log_received := false
+
 var connection_state: int = 0
 var reconnect_attempt := 0
 
@@ -105,12 +112,15 @@ func reset_session() -> void:
 	combat = {}
 	dialogue = {}
 	wallet.reset()
+	quests = []
+	quest_log_received = false
 	player_changed.emit()
 	room_changed.emit()
 	entities_changed.emit()
 	inventory_changed.emit()
 	combat_changed.emit()
 	dialogue_changed.emit()
+	quest_log_changed.emit()
 
 
 func set_connection_state(state: int, attempt: int) -> void:
@@ -335,6 +345,12 @@ func apply_dialogue(payload: Dictionary) -> void:
 	else:
 		dialogue = {}
 	dialogue_changed.emit()
+
+
+func apply_quest_log(payload: Dictionary) -> void:
+	quests = Protocol.as_array(payload.get("quests")).duplicate(true)
+	quest_log_received = true
+	quest_log_changed.emit()
 
 
 func apply_who_result(payload: Dictionary) -> void:

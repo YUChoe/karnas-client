@@ -32,6 +32,7 @@ var _register_flow: RegisterFlow = null
 var _login_flow: LoginFlow = null
 var _main: MainScreen = null
 var _inventory: InventoryScreen = null
+var _journal: JournalScreen = null
 var _combat: CombatScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
@@ -130,6 +131,10 @@ func _build_screens() -> void:
 	_main.status_requested.connect(_show_status)
 	# 소지품은 화면이 아니라 탐험 화면 가운데 영역 위 모달이다
 	_inventory = InventoryEntry.build(_main, _store, _translator, _on_screen_action, _report)
+	_journal = JournalEntry.build(_main, _store, _translator, _on_screen_action)
+	# 두 모달은 겹쳐 열지 않는다
+	_inventory.open_changed.connect(func(open: bool) -> void: if open: _journal.close())
+	_journal.open_changed.connect(func(open: bool) -> void: if open: _inventory.close())
 
 	_combat = COMBAT_SCENE.instantiate()
 	_screens.add_child(_combat)
@@ -177,7 +182,7 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _inventory.handle_escape() or _main.handle_escape())
+		func() -> bool: return _inventory.handle_escape() or _journal.handle_escape() or _main.handle_escape())
 	for screen: Control in [_status, _reading]:
 		_router.add(screen, _show_main)
 	_router.add(_combat)
@@ -338,6 +343,7 @@ func _on_snapshot_received(kind: String) -> void:
 func _on_entry_opened() -> void:
 	_in_game = true
 	_show_main()
+	_journal.prime()
 
 
 func _on_logout_requested() -> void:
