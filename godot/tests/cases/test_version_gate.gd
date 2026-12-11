@@ -10,8 +10,9 @@ const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
 const REJECTION := {
 	"type": "error", "reason_code": "CLIENT_VERSION_MISMATCH",
 	"message": {"key": "error.client_version_mismatch",
-		"params": {"client_version": "0.1.0", "min_version": "0.2.0"}},
-	"data": {"client_version": "0.1.0", "channel": "web", "min_version": "0.2.0"},
+		"params": {"client_version": "2-dev.202612111530.abc1234", "min_version": "2"}},
+	"data": {"client_version": "2-dev.202612111530.abc1234", "channel": "web",
+		"min_version": "2"},
 }
 
 var _translator: TranslatorService = null
@@ -50,7 +51,7 @@ func _gate(is_web: bool) -> VersionGateScreen:
 
 func _info(channel: String, from_file: bool) -> BuildInfo:
 	var info := BuildInfo.new()
-	info.client_version = "0.2.0"
+	info.client_version = "2"
 	info.channel = channel
 	info.from_file = from_file
 	return info
@@ -60,7 +61,7 @@ func test_client_info_는_빌드_정보의_채널을_싣는다() -> void:
 	var payload := Connection.client_info_payload(3, "ko", _info(BuildInfo.CHANNEL_WEB, true))
 	assert_eq(payload.get("type"), Protocol.CLIENT_INFO)
 	assert_eq(payload.get("seq"), 3)
-	assert_eq(payload.get("client_version"), "0.2.0")
+	assert_eq(payload.get("client_version"), "2")
 	assert_eq(payload.get("channel"), "web")
 	assert_eq(payload.get("locale"), "ko")
 
@@ -75,7 +76,7 @@ func test_Windows_안내는_내려받기_페이지와_버전을_보인다() -> v
 	gate.show_rejection(REJECTION)
 	assert_eq(gate.message_key(), "error.client_version_mismatch")
 	var message: Label = gate.get_node("%MessageLabel")
-	assert_contains(message.text, "0.1.0")
+	assert_contains(message.text, "2-dev.202612111530.abc1234")
 	var link: Label = gate.get_node("%LinkLabel")
 	assert_true(link.visible)
 	assert_eq(link.text, VersionGateScreen.DOWNLOAD_URL)
@@ -83,7 +84,7 @@ func test_Windows_안내는_내려받기_페이지와_버전을_보인다() -> v
 	var button: Button = gate.get_node("%ActionButton")
 	assert_eq(button.text, "Open the download page")
 	var version: Label = gate.get_node("%VersionLabel")
-	assert_eq(version.text, "Required: 0.2.0 or later")
+	assert_eq(version.text, "Required: 2 or later")
 
 
 func test_웹_안내는_새로고침이고_주소를_보이지_않는다() -> void:

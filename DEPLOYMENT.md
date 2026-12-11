@@ -69,31 +69,34 @@ bash scripts/godot-build.sh --pack-only  # .pck 만. 템플릿 불필요
 ```
 
 스크립트가 멈추는 경우: Godot 를 찾지 못함, 템플릿 버전 불일치, 작업 트리가 더러움(배포용), `windows-stable` 인데
-HEAD 에 `client-vX.Y.Z` 태그가 없음, HEAD 의 `client-v*` 태그가 `project.godot` 의 버전과 다름, 검사 실패, 내보내기 오류.
+HEAD 에 `client-v<N>` 태그가 없음, HEAD 의 `client-v*` 태그가 `project.godot` 의 버전과 다름, 검사 실패, 내보내기 오류.
 
 빌드 때마다 산출물 폴더를 비우고 다시 만듭니다. 지난 빌드의 파일이 함께 올라가지 않게 하려는 것입니다.
 
 ## 4. 버전
 
-원본은 `godot/project.godot` 의 `application/config/version`(`X.Y.Z`)입니다.
+원본은 `godot/project.godot` 의 `application/config/version` 이고 소수점 없는 양의 정수 `N` 입니다(owner 결정
+2026-12-11 item 130). 첫 정수 판은 `2` 이며, 그 전에 나간 `0.1.0` 을 `1` 로 봅니다.
 
 | 채널 | 버전 | 예 |
 |---|---|---|
-| `web`, `windows-stable` | `X.Y.Z` | `0.1.0` |
-| `windows-dev` | `X.Y.Z-dev.<yyyymmddHHMM>.<커밋 7자>` | `0.1.0-dev.202612021530.a7d2df0` |
+| `web`, `windows-stable` | `N` | `2` |
+| `windows-dev` | `N-dev.<yyyymmddHHMM>.<커밋 7자>` | `2-dev.202612021530.a7d2df0` |
 
-- 시각은 UTC 입니다. 분 단위라 같은 날 빌드도 순서가 정해지고, SemVer 선행 릴리스라 같은 `X.Y.Z` 보다 낮습니다.
+- 시각은 UTC 입니다. 분 단위라 같은 날 빌드도 순서가 정해지고, 선행 릴리스라 같은 `N` 보다 낮습니다.
+- 비교(서버 게이트, `scripts/lib/semver.sh`): `N` 과 `N-선행` 은 `N.0.0` 과 같게 읽고 선행 릴리스는 SemVer 규칙
+  그대로입니다. 옛 형식 `X.Y.Z[-선행]` 도 계속 받습니다. 그래서 `0.1.0 < 1 < 2-dev.* < 2 < 3` 입니다.
 - `--allow-dirty` 빌드는 끝에 `-dirty` 가 붙습니다. `windows-stable` 에는 올리지 않습니다.
-- 릴리스는 `project.godot` 의 버전을 올리는 커밋과 태그 `client-vX.Y.Z` 로 표시합니다. `windows-stable` 빌드는
+- 릴리스는 `project.godot` 의 버전을 올리는 커밋과 태그 `client-v<N>`(예: `client-v2`)로 표시합니다. `windows-stable` 빌드는
   그 태그가 HEAD 에 있어야 합니다. 웹은 태그가 없으면 경고만 합니다.
 
 빌드 정보 파일: 스크립트가 내보내기 직전에 `godot/build_info.cfg`(gitignore)를 쓰고 내보낸 뒤 지웁니다.
 프리셋의 `include_filter` 로 pck 에 들어갑니다. 클라이언트(`scripts/net/build_info.gd`)가 읽어 `client_info`
-의 `client_version`, `channel` 로 보내고 기동 로그와 로그인 화면 오른쪽 아래(작은 글씨 `v0.1.0 · web`)에 보입니다.
+의 `client_version`, `channel` 로 보내고 기동 로그와 로그인 화면 오른쪽 아래(작은 글씨 `v2 · web`)에 보입니다.
 파일이 없으면(편집기) `application/config/version` 과 채널 `dev` 이고 `client_info` 에 `channel` 을 싣지 않습니다.
 
 ```
-클라이언트 버전: 0.1.0-dev.202612021530.a7d2df0 (채널 windows-dev, build_info.cfg)
+클라이언트 버전: 2-dev.202612021530.a7d2df0 (채널 windows-dev, build_info.cfg)
 접속 대상: wss://mud.noizze.net/ws (production)
 ```
 
@@ -101,7 +104,7 @@ HEAD 에 `client-vX.Y.Z` 태그가 없음, HEAD 의 `client-v*` 태그가 `proje
 
 ```json
 {
-  "client_version": "0.1.0-dev.202612021530.a7d2df0",
+  "client_version": "2-dev.202612021530.a7d2df0",
   "channel": "windows-dev",
   "commit": "<전체 커밋>",
   "godot": "4.7.1.stable.official.a13da4feb",
@@ -165,8 +168,8 @@ exe·pck 를 지우고 새 이름의 파일을 올린다. 사용자 데이터 �
 - 어떻게: 깨끗한 트리에서 `bash scripts/godot-build.sh --platform windows --channel dev --push`.
   버전은 4장의 dev 규칙으로 자동으로 정해집니다. `--allow-dirty` 빌드는 올리지 않는 것을 원칙으로 합니다.
 - 접근: itch.io 페이지는 Restricted + 비밀번호입니다. 비밀번호는 암호 관리 도구에만 두고 저장소와 문서에 쓰지 않습니다.
-- 서버 버전 게이트(13장)는 최저 버전만 봅니다. dev 빌드 버전은 선행 릴리스라 같은 `X.Y.Z` 보다 낮으므로, 서버의
-  `min_version` 이 `0.2.0` 이면 `0.2.0-dev.*` 도 거부됩니다. dev 빌드를 운영에 붙이려면 `0.2.0-0` 처럼 둡니다.
+- 서버 버전 게이트(13장)는 최저 버전만 봅니다. dev 빌드 버전은 선행 릴리스라 같은 `N` 보다 낮으므로, 서버의
+  `min_version` 이 `3` 이면 `3-dev.*` 도 거부됩니다. dev 빌드를 운영에 붙이려면 `3-0` 처럼 둡니다.
 
 로컬 개발 서버 띄우기(예):
 
@@ -284,7 +287,7 @@ bash scripts/verify-web.sh https://mud.noizze.net/play/ --expect-version 0.2.0
 
 사전(영향 없음)
 1. 작업 트리가 깨끗하고 검사가 통과한다.
-2. `project.godot` 의 버전을 올리고 태그 `client-vX.Y.Z` 를 만든다.
+2. `project.godot` 의 버전(정수)을 하나 올리고 태그 `client-v<N>` 을 만든다.
 3. `--platform web`, `--platform windows --channel stable` 로 빌드한다. `windows-stable` 은 올리지 않는다.
 4. (선택) `web-publish.sh --assets-only` 로 웹 해시 파일을 미리 올린다.
 
@@ -299,17 +302,19 @@ bash scripts/verify-web.sh https://mud.noizze.net/play/ --expect-version 0.2.0
 ## 13. 서버 버전 게이트(최소판)
 
 서버(`karnas-server` `server/client_gate.py`)는 인증 전 `client_info` 의 `client_version` 을 서버 설정 파일
-`configs/client_versions.json` 의 `min_version` 과 SemVer 로 비교합니다(owner 결정 2026-12-06 item 54, 최저 버전과
-안내 화면만). 채널별 최신 일치, itch 최신 조회, 점검 공지는 아직 없습니다.
+`configs/client_versions.json` 의 `min_version` 과 4장의 규칙으로 비교합니다(owner 결정 2026-12-06 item 54, 최저 버전과
+안내 화면만. 정수 판은 2026-12-11 item 130). 채널별 최신 일치, itch 최신 조회, 점검 공지는 아직 없습니다.
 
 | 경우 | 서버 | 클라이언트 |
 |---|---|---|
 | 같거나 높음 | 통과(`content_manifest`) | 그대로 로그인 |
-| 낮음, 버전 없음, SemVer 아님 | `error` `CLIENT_VERSION_MISMATCH`(`message` 안내 키, `data` 의 `client_version`·`channel`·`min_version`) 후 연결 닫음 | 재연결을 멈추고 안내 화면만. 웹은 새로고침 버튼, Windows 는 itch 페이지(`https://noizzegame.itch.io/karnas`, 빌드 상수) |
+| 낮음, 버전 없음, 형식 아님(`N[-선행]`·`X.Y.Z[-선행]` 이 아님) | `error` `CLIENT_VERSION_MISMATCH`(`message` 안내 키, `data` 의 `client_version`·`channel`·`min_version`) 후 연결 닫음 | 재연결을 멈추고 안내 화면만. 웹은 새로고침 버튼, Windows 는 itch 페이지(`https://noizzegame.itch.io/karnas`, 빌드 상수) |
 | `client_info` 전에 `login`·`register` | `error` `CLIENT_INFO_REQUIRED`, 연결 유지 | 경고 로그(클라이언트 버그). 클라이언트는 READY 전에 `client_info` 를 먼저 보낸다 |
 
-- SemVer 라 선행 릴리스(`0.2.0-dev.*`)는 `0.2.0` 보다 낮습니다. dev 빌드까지 받으려면 `min_version` 을
-  `0.2.0-0` 처럼 씁니다.
+- 선행 릴리스(`3-dev.*`)는 `3` 보다 낮습니다. dev 빌드까지 받으려면 `min_version` 을 `3-0` 처럼 씁니다.
+  `min_version` 은 두 형식 모두 쓸 수 있습니다. 정수 판 2 를 낼 때는 `0.1.0-0` 그대로 둡니다(옛 클라이언트도 통과).
+- 정수 버전을 읽지 못하는 서버(item 130 이전)는 `2` 를 형식 아님으로 거부합니다. 정수 판 클라이언트는 두 형식을
+  모두 받는 서버를 먼저 반영한 뒤에 올립니다.
 - 끄기: 서버 환경 `CLIENT_VERSION_CHECK=off` 로 재기동(롤백 수단). 값은 기동 때 한 번 읽습니다.
 - 이 기능이 들어가기 전의 클라이언트(`6f9f787` 까지)는 `CLIENT_VERSION_MISMATCH` 를 몰라 경고 로그만 남기고
   재연결을 되풀이합니다. 그 클라이언트를 막으려면 이 판을 먼저 배포한 뒤 최저 버전을 올립니다.

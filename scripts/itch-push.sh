@@ -77,7 +77,7 @@ case "$channel" in
   windows-dev|windows-stable) ;;
   *) echo "itch.io 에 올리는 채널이 아닙니다: '$channel' ($json)" >&2; exit 2 ;;
 esac
-semver_valid "$version" || { echo "버전 형식이 SemVer 가 아닙니다: '$version'" >&2; exit 2; }
+semver_valid "$version" || { echo "버전 형식이 N[-선행] 도 X.Y.Z[-선행] 도 아닙니다: '$version'" >&2; exit 2; }
 
 if [ "$channel" = "windows-stable" ] && [ "$dirty" = "true" ]; then
   echo "더러운 트리의 빌드는 windows-stable 에 올리지 않습니다: $version" >&2
@@ -111,6 +111,7 @@ if [ -n "$target" ] && command -v curl > /dev/null 2>&1; then
   echo "itch 최신($channel): ${latest:-알 수 없음}"
 fi
 
+# itch 에 아직 옛 형식(0.1.0)이 있어도 semver_cmp 가 정수 판과 비교한다(0.1.0 < 1 < 2)
 if [ -n "$latest" ]; then
   if cmp="$(semver_cmp "$version" "$latest")" && [ "$cmp" -le 0 ]; then
     echo "경고: 올릴 버전 $version 이 itch 의 최신 $latest 보다 같거나 낮습니다(롤백이 아니면 버전을 확인하세요)"

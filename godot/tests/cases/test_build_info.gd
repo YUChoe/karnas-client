@@ -18,7 +18,7 @@ func test_파일이_없으면_프로젝트_버전과_dev_다() -> void:
 
 func test_파일의_버전과_채널을_읽는다() -> void:
 	var file := ConfigFile.new()
-	file.set_value("build", "client_version", "0.1.0-dev.202612021530.abc1234")
+	file.set_value("build", "client_version", "2-dev.202612021530.abc1234")
 	file.set_value("build", "channel", "windows-dev")
 	file.set_value("build", "commit", "abc1234")
 	assert_eq(file.save(TEST_PATH), OK)
@@ -27,7 +27,7 @@ func test_파일의_버전과_채널을_읽는다() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
 
 	assert_true(info.from_file)
-	assert_eq(info.client_version, "0.1.0-dev.202612021530.abc1234")
+	assert_eq(info.client_version, "2-dev.202612021530.abc1234")
 	assert_eq(info.channel, BuildInfo.CHANNEL_WINDOWS_DEV)
 	assert_eq(info.commit, "abc1234")
 

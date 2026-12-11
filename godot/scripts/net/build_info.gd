@@ -19,7 +19,7 @@ const CHANNEL_WINDOWS_DEV := "windows-dev"
 ## 빌드 정보가 없을 때의 채널. 서버가 아는 채널 이름이 아니다
 const CHANNEL_DEV := "dev"
 
-var client_version := "0.0.0"
+var client_version := "0"
 var channel := CHANNEL_DEV
 var commit := ""
 ## 파일에서 읽었는가. 거짓이면 기본값이다
@@ -33,7 +33,7 @@ static func load_current() -> BuildInfo:
 static func load_from(path: String) -> BuildInfo:
 	var info := BuildInfo.new()
 	info.client_version = Protocol.as_string(
-		ProjectSettings.get_setting("application/config/version"), "0.0.0")
+		ProjectSettings.get_setting("application/config/version"), "0")
 
 	var file := ConfigFile.new()
 	if not FileAccess.file_exists(path) or file.load(path) != OK:
@@ -49,7 +49,8 @@ static func load_from(path: String) -> BuildInfo:
 	return info
 
 
-## 화면 구석에 작게 보이는 표시(배포 tasks 5.4, UI/UX 2.5). 예: `v0.1.0 · web`
+## 화면 구석에 작게 보이는 표시(배포 tasks 5.4, UI/UX 2.5).
+## 예: `v2 · web`, `v2-dev.202612111530.abc1234 · windows-dev`
 func short_label() -> String:
 	return "v%s · %s" % [client_version, channel]
 
