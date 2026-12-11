@@ -116,8 +116,10 @@ func current_tab() -> String:
 
 func select_tab(tab: String) -> void:
 	_tab = tab
-	var button: Button = _tab_buttons[tab]
-	button.set_pressed_no_signal(true)
+	# `set_pressed_no_signal` 은 ButtonGroup 의 다른 버튼을 풀지 않는다. 탭마다 맞춘다
+	for name: String in JournalModel.TABS:
+		var button: Button = _tab_buttons[name]
+		button.set_pressed_no_signal(name == tab)
 	_refresh()
 
 
@@ -162,16 +164,15 @@ func _build_entry(entry: Dictionary) -> Control:
 
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
-	var title := _label(_translator.text_of(entry.get("title")), TITLE_COLOR)
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var title := _label(_translator.text_of(entry.get("title")), TITLE_COLOR, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	head.add_child(title)
 	if JournalModel.is_failed(entry):
-		head.add_child(_label(_translator.t("ui.journal.failed"), FAILED_COLOR))
+		head.add_child(_label(_translator.t("ui.journal.failed"), FAILED_COLOR, false))
 	var day := JournalModel.day_of(entry)
 	if day >= 0:
-		head.add_child(_label(_translator.t("ui.journal.day", {"n": day}), MUTED_COLOR))
+		head.add_child(_label(_translator.t("ui.journal.day", {"n": day}), MUTED_COLOR, false))
 	box.add_child(head)
 
 	var summary := _translator.text_of(entry.get("summary"))
@@ -186,10 +187,12 @@ func _build_entry(entry: Dictionary) -> Control:
 	return box
 
 
-func _label(text: String, color: Variant = null) -> Label:
+## 머리 줄(제목·꼬리표·날짜)은 줄바꿈을 끈다. 켜면 HBox 안에서 폭이 0 으로 줄어 한 글자씩 세로로 선다
+func _label(text: String, color: Variant = null, wrap: bool = true) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if wrap:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if color is Color:
 		label.add_theme_color_override("font_color", color)
 	return label
