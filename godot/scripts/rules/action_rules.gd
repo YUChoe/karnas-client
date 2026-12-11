@@ -12,13 +12,15 @@ extends RefCounted
 ##
 ## 서버가 보낸 속성만 판단 근거로 쓴다. 파생 계산을 하지 않는다.
 ##
-## `examine` 은 목록에 없다. 그 verb 는 대상 엔티티를 `entity_update` 로 다시
-## 보내 사본을 갱신하는 경로이고, 값이 같으면 화면에 아무 변화가 없다. 눌러도
-## 반응이 없는 버튼이었다. 이름과 설명, HP 는 대상을 고르면 팝오버가 이미
-## 보여준다. 계약에는 남아 있으므로 사본이 오래되는 문제가 실제로 드러나면 그때
-## 다시 쓴다.
+## 방 대상에는 `examine`(살펴보기)을 둔다(owner item 128). 고르면 팝오버는 이름과
+## 동사만 보이고, 살펴보기를 누르면 서버에 `examine` 을 보내 `entity_update` 로 사본을
+## 갱신하며 세력·평판·설명·다친 정도·사물 성질을 팝오버 안에 펼친다.
+##
+## 더블클릭(`default_verb`)은 종류별 첫 동작이다. 팝오버의 버튼과 같은 길로 보내므로
+## 우호·세력 NPC 공격 확인 창(`needs_confirm`)을 건너뛰지 않는다.
 
 const ATTACK := "attack"
+const EXAMINE := "examine"
 const TALK := "talk"
 const GET := "get"
 const OPEN := "open"
@@ -32,6 +34,9 @@ const FOLLOW := "follow"
 const FLEE := "flee"
 const USE_ITEM := "use_item"
 const END_TURN := "end_turn"
+
+## 시체의 그림 열쇠(서버 `CORPSE_SPRITE`)
+const CORPSE_SPRITE := "object/corpse"
 
 const KIND_MONSTER := "monster"
 const KIND_OBJECT := "object"
@@ -69,17 +74,28 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ##
 ## 상인 구분이 없다. 거래는 대화 안에서 이루어지므로 `talk` 하나로 닿는다.
 ##
-## 우호(`friendly`) 대상과 지금 대화할 수 있는(`can_talk`) 대상은 대화를 앞에 둔다.
-## 우호 대상 공격은 남기되 확인 창을 거쳐 보낸다(`needs_confirm`). 서버가 우호 대상
-## 공격을 막지 않으므로 잘못 누르면 전투가 열린다. 그 밖의 동물(`neutral`)과
-## 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다.
+## 우호(`friendly`) 대상, 지금 대화할 수 있는(`can_talk`) 대상, 공격 전에 묻는 세력
+## NPC(`needs_confirm`)는 대화를 앞에 둔다. 그 공격은 남기되 확인 창을 거쳐 보낸다.
+## 서버가 우호 대상 공격을 막지 않으므로 잘못 누르면 전투가 열린다. 그 밖의
+## 동물(`neutral`)과 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다. 살펴보기는
+## 늘 둘째다.
 static func for_monster(entity: Dictionary) -> Array[String]:
 	if not Protocol.as_bool(entity.get("is_alive"), true):
 		return []
 
-	if is_friendly(entity) or Protocol.as_bool(entity.get("can_talk")):
-		return [TALK, ATTACK]
-	return [ATTACK, TALK]
+	if (is_friendly(entity) or Protocol.as_bool(entity.get("can_talk"))
+			or needs_confirm(entity, ATTACK)):
+		return [TALK, EXAMINE, ATTACK]
+	return [ATTACK, EXAMINE, TALK]
+
+
+## 더블클릭에 보낼 동사. 그 대상의 동사 목록 첫째다(목록이 비면 빈 문자열).
+##
+## 우호·세력 NPC 는 말 걸기, 적과 동물은 공격, 읽을거리는 읽기, 상자·시체는 열기,
+## 바닥 아이템은 줍기, 고정 사물과 다른 플레이어는 살펴보기가 된다. 서버가 적용
+## 불가라고 답해 지운 동사는 목록에 없으므로 다음 동사가 된다.
+static func default_verb(verbs: Array[String]) -> String:
+	return "" if verbs.is_empty() else verbs[0]
 
 
 static func is_friendly(entity: Dictionary) -> bool:
@@ -107,16 +123,25 @@ static func needs_confirm(entity: Dictionary, verb: String) -> bool:
 ##
 ## 고정 사물(`is_fixed`, 게시판·우물 등)은 서버가 `get` 을 거절하므로 줍기를 넣지
 ## 않는다. 그 필드가 없는 옛 서버에서는 버튼이 보이고, 누르면 서버가 실은 거절
-## 문구(`obj.get.fixed`)가 알림 줄에 뜬다.
+## 문구(`obj.get.fixed`)가 알림 줄에 뜬다. 시체(`is_corpse`)도 서버가 늘 거절하므로
+## 줍기를 넣지 않는다.
+##
+## 순서는 읽기·열기·줍기 가운데 첫째, 살펴보기, 나머지다. 첫째가 더블클릭 동작이다.
 static func for_room_object(entity: Dictionary) -> Array[String]:
 	var verbs: Array[String] = []
-	if not Protocol.as_bool(entity.get("is_fixed")):
-		verbs.append(GET)
-	if Protocol.as_bool(entity.get("is_container")):
-		verbs.append(OPEN)
 	if Protocol.as_bool(entity.get("is_readable")):
 		verbs.append(READ)
+	if Protocol.as_bool(entity.get("is_container")):
+		verbs.append(OPEN)
+	if not Protocol.as_bool(entity.get("is_fixed")) and not is_corpse(entity):
+		verbs.append(GET)
+	verbs.insert(mini(1, verbs.size()), EXAMINE)
 	return verbs
+
+
+## 시체인가. 서버는 시체에 템플릿 대신 고정 그림 열쇠를 싣는다(entities.md `sprite`).
+static func is_corpse(entity: Dictionary) -> bool:
+	return Protocol.as_string(entity.get("sprite")) == CORPSE_SPRITE
 
 
 ## 같은 방의 다른 플레이어.
@@ -124,7 +149,7 @@ static func for_room_object(entity: Dictionary) -> Array[String]:
 ## 귓속말은 동사가 아니라 채팅 채널이므로 이 목록에 넣지 않는다. 대상 선택은
 ## 채팅 UI 가 담당한다(Task 5.7).
 static func for_room_player(_entity: Dictionary, context: Dictionary = {}) -> Array[String]:
-	var verbs: Array[String] = [FOLLOW]
+	var verbs: Array[String] = [EXAMINE, FOLLOW]
 	if Protocol.as_bool(context.get("has_inventory_items")):
 		verbs.append(GIVE)
 	return verbs

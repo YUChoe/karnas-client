@@ -9,6 +9,8 @@ extends Button
 ## 로 고른다. 최종적으로 스프라이트로 교체하되 이 매핑 구조는 유지한다.
 
 signal selected(entity_id: String)
+## 더블클릭했다. 탐험 화면이 그 대상의 기본 동작을 누른다(owner item 128)
+signal activated(entity_id: String)
 
 const DISPOSITION_ICONS := {
 	"friendly": "👤",
@@ -27,6 +29,8 @@ const ICON_CURRENCY := "💰"
 const ICON_FALLBACK := "❔"
 
 var entity_id := ""
+## 더블클릭으로 기본 동작을 보냈다. 이어지는 `pressed` 를 건너뛴다
+var _skip_press := false
 
 var _entity: Dictionary = {}
 var _translator: TranslatorService = null
@@ -36,7 +40,28 @@ func _ready() -> void:
 	# 눌린 모습으로 선택을 보인다. 누름 상태는 화면이 정하고 버튼이 스스로
 	# 바꾸지 않는다. 같은 버튼을 다시 눌러도 선택이 풀려서는 안 된다.
 	toggle_mode = true
-	pressed.connect(func() -> void: selected.emit(entity_id))
+	# 우클릭도 고르기다(메뉴). 설명은 툴팁으로 보이지 않는다. 살펴보기의 몫이다
+	button_mask = MOUSE_BUTTON_MASK_LEFT | MOUSE_BUTTON_MASK_RIGHT
+	pressed.connect(_on_pressed)
+	gui_input.connect(_on_gui_input)
+
+
+## 더블클릭의 둘째 누름은 떼는 `pressed` 대신 누를 때 기본 동작으로 보낸다. 그 뒤의
+## `pressed` 는 건너뛴다. 대화 모달이 열린 뒤 팝오버를 다시 띄우지 않게 한다.
+func _on_gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.double_click 			and button.button_index == MOUSE_BUTTON_LEFT:
+		_skip_press = true
+		activated.emit(entity_id)
+
+
+func _on_pressed() -> void:
+	if _skip_press:
+		# 떼면서 뒤집힌 눌림 모양을 되돌린다. 선택 모양은 화면이 정한다
+		_skip_press = false
+		set_pressed_no_signal(not button_pressed)
+		return
+	selected.emit(entity_id)
 
 
 ## 선택 여부를 겉모습에 반영한다.
@@ -80,7 +105,6 @@ func refresh() -> void:
 		label = "%s · %s" % [label, _translator.t("ui.entity.resting")]
 
 	text = "%s %s" % [_icon(), label]
-	tooltip_text = _translator.pick(_entity.get("description"))
 
 
 func _icon() -> String:

@@ -15,6 +15,7 @@ extends VBoxContainer
 ## 엔티티가 없으면 목록째 숨긴다.
 
 signal entity_selected(entity_id: String)
+signal entity_activated(entity_id: String)
 
 const BUTTON_SCENE := preload("res://scenes/main/entity_button.tscn")
 
@@ -53,6 +54,7 @@ func set_entities(entities: Array) -> void:
 		_buttons.add_child(button)
 		button.setup(entity, _translator)
 		button.selected.connect(_on_button_selected)
+		button.activated.connect(func(id: String) -> void: entity_activated.emit(id))
 
 	_count = entities.size()
 	visible = not entities.is_empty()

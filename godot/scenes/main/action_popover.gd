@@ -1,7 +1,13 @@
 class_name ActionPopover
 extends PanelContainer
 
-## 대상 상세와 동사 버튼.
+## 대상 이름과 동사 버튼. 살펴보기를 누르면 상세를 그 아래에 펼친다.
+##
+## 고르면 이름과 동사만 보인다(owner item 128). 살펴보기(`examine`)를 누르면 서버에
+## 보내고 지금 사본으로 상세(세력·평판, 다친 정도, 설명, 사물 성질)를 펼친다. 서버의
+## `entity_update` 가 사본을 갱신하면 `refresh_target` 이 다시 그린다. 닫거나 다른 대상을
+## 고르면 접힌다. 상세는 `DETAILS_MAX_HEIGHT` 를 넘으면 스크롤한다. 내용 규칙은
+## `TargetDetails` 다.
 ##
 ## 엔티티 버튼 아래에 인라인으로 나타난다. 시선 이동이 적은 대신 레이아웃이
 ## 흔들린다. 대안인 우측 고정 패널은 흔들림이 없지만 엔티티 목록에서 시선이
@@ -23,11 +29,17 @@ signal closed()
 ## 대상만으로는 보낼 수 없는 동사. `give` 는 건넬 아이템이 있어야 한다.
 ## 아이템 선택은 인벤토리 화면의 일이며 Task 7 에서 이어 붙인다.
 const VERBS_NEEDING_ITEM: Array[String] = ["give"]
+## 펼친 상세의 최대 높이(px). 넘으면 스크롤한다. 방을 지나치게 덮지 않게 한다
+const DETAILS_MAX_HEIGHT := 168.0
 
 @onready var _name: Label = %TargetName
+@onready var _details_scroll: ScrollContainer = %DetailsScroll
+## 펼친 상세 줄들. 오른쪽 여백이 스크롤 막대 자리다
+@onready var _details: MarginContainer = %DetailsMargin
 @onready var _meta: Label = %TargetMeta
-@onready var _hp: Label = %TargetHp
+@onready var _condition: Label = %TargetCondition
 @onready var _description: Label = %TargetDescription
+@onready var _traits: Label = %TargetTraits
 @onready var _verbs: HFlowContainer = %VerbButtons
 @onready var _close: Button = %PopoverClose
 @onready var _confirm: ConfirmationDialog = %AttackConfirm
@@ -40,6 +52,10 @@ var _removed: Array[String] = []
 ## 확인 창이 묻고 있는 동사와 대상. 없으면 빈 문자열이다
 var _pending_verb := ""
 var _pending_target := ""
+## 살펴보기로 상세를 펼쳤는가. 대상이 바뀌거나 닫으면 접는다
+var _expanded := false
+## 마지막으로 그린 내용(`_wanted`). 사본이 제자리에서 바뀌므로 이것과 비교한다
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -63,6 +79,7 @@ func show_target(entity: Dictionary, verbs: Array[String]) -> void:
 	_entity = entity
 	_verb_list = verbs.duplicate()
 	_removed.clear()
+	_expanded = false
 	_render()
 	visible = true
 
@@ -73,15 +90,14 @@ func show_target(entity: Dictionary, verbs: Array[String]) -> void:
 func refresh_target(entity: Dictionary, verbs: Array[String]) -> void:
 	if not visible or entity.is_empty() or _translator == null:
 		return
-	var shown := [_name.text, _meta.text, _hp.text, _verb_list]
 	_entity = entity
-	if _meta_text() != _meta.text:
+	if _drawn.is_empty() or TargetDetails.meta_text(_entity, _translator) != str(_drawn[1]):
 		_removed.clear()
 	_verb_list = []
 	for verb: String in verbs:
 		if not _removed.has(verb):
 			_verb_list.append(verb)
-	if shown != [_translator.pick(_entity.get("name")), _meta_text(), _hp_text(), _verb_list]:
+	if _wanted() != _drawn:
 		_render()
 
 
@@ -90,12 +106,27 @@ func clear() -> void:
 	_entity = {}
 	_verb_list.clear()
 	_removed.clear()
+	_expanded = false
+	_drawn = []
 	visible = false
 
 
 ## 확인 창이 묻고 있는 동사. 없으면 빈 문자열이다.
 func pending_verb() -> String:
 	return _pending_verb
+
+
+## 살펴보기로 상세를 펼쳤는가.
+func is_expanded() -> bool:
+	return _expanded
+
+
+## 더블클릭. 그 대상의 기본 동작(`ActionRules.default_verb`)을 버튼과 같은 길로 누른다.
+## 확인 창이 필요한 공격이면 묻는다.
+func activate() -> void:
+	var verb := ActionRules.default_verb(_verb_list)
+	if not verb.is_empty() and not _entity.is_empty():
+		_on_verb_pressed(verb)
 
 
 ## 서버가 적용 불가라고 답한 동사를 지운다. 오류로 표시하지 않는다.
@@ -109,15 +140,9 @@ func _render() -> void:
 	if _translator == null or _entity.is_empty():
 		return
 
-	_name.text = _translator.pick(_entity.get("name"))
-	_meta.text = _meta_text()
-
-	_hp.text = _hp_text()
-	_hp.visible = not _hp.text.is_empty()
-
-	var description := _translator.pick(_entity.get("description"))
-	_description.text = (description if not description.is_empty()
-		else _translator.t("ui.target.no_description"))
+	_drawn = _wanted()
+	_name.text = TargetDetails.name_text(_entity, _translator)
+	_render_details()
 
 	for child: Node in _verbs.get_children():
 		_verbs.remove_child(child)
@@ -137,38 +162,51 @@ func _render() -> void:
 		{"name": _translator.pick(_entity.get("name"))})
 
 
-## HP 줄. 최대 HP 가 없는 대상(오브젝트)은 빈 문자열이다.
-func _hp_text() -> String:
-	var max_hp := Protocol.as_int(_entity.get("max_hp"), 0)
-	if max_hp <= 0:
-		return ""
-	return _translator.t("ui.target.hp", {"hp": Protocol.as_int(_entity.get("hp")), "max_hp": max_hp})
+## 지금 사본으로 그릴 내용. 둘째가 관계 줄이다
+func _wanted() -> Array:
+	return [TargetDetails.name_text(_entity, _translator), TargetDetails.meta_text(_entity, _translator),
+		TargetDetails.condition_key(_entity), TargetDetails.description_text(_entity, _translator),
+		TargetDetails.traits_text(_entity, _translator), _verb_list.duplicate(), _expanded,
+		_translator.get_locale()]
 
 
-## 종족과 관계, 스택 수량을 한 줄에 담는다.
-func _meta_text() -> String:
-	var parts: Array[String] = []
+## 상세 줄. 펼치지 않았으면 숨긴다. 빈 줄은 숨긴다.
+func _render_details() -> void:
+	_details_scroll.visible = _expanded
+	if not _expanded:
+		for label: Label in [_meta, _condition, _description, _traits]:
+			label.text = ""
+		return
+	_meta.text = TargetDetails.meta_text(_entity, _translator)
+	var condition := TargetDetails.condition_key(_entity)
+	_condition.text = "" if condition.is_empty() else _translator.t(condition)
+	_description.text = TargetDetails.description_text(_entity, _translator)
+	_traits.text = TargetDetails.traits_text(_entity, _translator)
+	for label: Label in [_meta, _condition, _description, _traits]:
+		label.visible = not label.text.is_empty()
+	_fit_details.call_deferred()
 
-	var faction := Protocol.as_string(_entity.get("faction_id"))
-	if not faction.is_empty():
-		parts.append(ReputationView.faction_name(_translator, faction))
 
-	# 평판 단계가 오면 그것을, 없으면(옛 서버) 관계 묶음을 보인다
-	var stage := ReputationView.stage_key(_entity.get("standing"))
-	var disposition := Protocol.as_string(_entity.get("disposition"))
-	if not stage.is_empty():
-		parts.append(_translator.t(stage))
-	elif not disposition.is_empty():
-		parts.append(_translator.t("ui.disposition.%s" % disposition))
-
-	var stack := Protocol.as_int(_entity.get("stack_count"), 1)
-	if stack > 1:
-		parts.append(_translator.t("ui.target.stack", {"count": stack}))
-
-	return "  ".join(parts)
+## 펼친 상세의 높이를 내용에 맞추되 `DETAILS_MAX_HEIGHT` 를 넘지 않게 한다. 줄바꿈 높이는
+## 폭이 정해진 뒤에 알 수 있어 한 프레임 미룬다.
+func _fit_details() -> void:
+	if not _details_scroll.visible or not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not _details_scroll.visible:
+		return
+	var want := _details.get_combined_minimum_size().y
+	_details_scroll.custom_minimum_size.y = minf(want, DETAILS_MAX_HEIGHT)
+	reset_size()
 
 
 func _on_verb_pressed(verb: String) -> void:
+	if verb == ActionRules.EXAMINE:
+		# 지금 사본으로 펼치고 서버에 묻는다. 갱신은 `refresh_target` 이 다시 그린다
+		_expanded = true
+		_render()
+		action_requested.emit(verb, target_id())
+		return
 	if ActionRules.needs_confirm(_entity, verb):
 		_ask(verb)
 		return

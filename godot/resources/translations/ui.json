@@ -417,7 +417,7 @@
     },
     "ui.verb.examine": {
         "en": "Examine",
-        "ko": "조사"
+        "ko": "살펴보기"
     },
     "ui.verb.attack": {
         "en": "Attack",
@@ -425,7 +425,7 @@
     },
     "ui.verb.talk": {
         "en": "Talk",
-        "ko": "대화"
+        "ko": "말 걸기"
     },
     "ui.attack_confirm.title": {
         "en": "Attack?",
@@ -491,17 +491,37 @@
         "en": "hostile",
         "ko": "적대"
     },
-    "ui.target.hp": {
-        "en": "HP {hp}/{max_hp}",
-        "ko": "HP {hp}/{max_hp}"
-    },
     "ui.target.no_description": {
         "en": "Nothing more to note.",
         "ko": "더 볼 것이 없습니다."
     },
-    "ui.target.stack": {
-        "en": "Quantity {count}",
-        "ko": "수량 {count}"
+    "ui.target.condition.unhurt": {
+        "en": "Looks unhurt.",
+        "ko": "다친 데가 없어 보인다."
+    },
+    "ui.target.condition.light": {
+        "en": "Lightly wounded.",
+        "ko": "조금 다쳤다."
+    },
+    "ui.target.condition.wounded": {
+        "en": "Wounded.",
+        "ko": "다쳤다."
+    },
+    "ui.target.condition.badly": {
+        "en": "Badly wounded.",
+        "ko": "크게 다쳤다."
+    },
+    "ui.target.trait.readable": {
+        "en": "It can be read.",
+        "ko": "읽을 수 있다."
+    },
+    "ui.target.trait.container": {
+        "en": "It can be opened.",
+        "ko": "열 수 있다."
+    },
+    "ui.target.trait.fixed": {
+        "en": "It cannot be moved.",
+        "ko": "옮길 수 없다."
     },
     "ui.action.needs_item": {
         "en": "Choose an item from the inventory first.",

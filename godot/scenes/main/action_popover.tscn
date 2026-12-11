@@ -26,33 +26,57 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-clip_text = true
-text_overrun_behavior = 3
-
-[node name="TargetMeta" type="Label" parent="Margin/Box/TopRow"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 2
+autowrap_mode = 3
 
 [node name="PopoverClose" type="Button" parent="Margin/Box/TopRow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 0
 text = "Close"
-
-[node name="TargetHp" type="Label" parent="Margin/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="TargetDescription" type="Label" parent="Margin/Box"]
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
 
 [node name="VerbButtons" type="HFlowContainer" parent="Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 4
+
+[node name="DetailsScroll" type="ScrollContainer" parent="Margin/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="DetailsMargin" type="MarginContainer" parent="Margin/Box/DetailsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_right = 14
+
+[node name="Details" type="VBoxContainer" parent="Margin/Box/DetailsScroll/DetailsMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="TargetMeta" type="Label" parent="Margin/Box/DetailsScroll/DetailsMargin/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="TargetCondition" type="Label" parent="Margin/Box/DetailsScroll/DetailsMargin/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="TargetDescription" type="Label" parent="Margin/Box/DetailsScroll/DetailsMargin/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="TargetTraits" type="Label" parent="Margin/Box/DetailsScroll/DetailsMargin/Details"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="AttackConfirm" type="ConfirmationDialog" parent="."]
 unique_name_in_owner = true

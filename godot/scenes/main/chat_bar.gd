@@ -69,6 +69,21 @@ func apply_texts() -> void:
 		_target.set_item_text(0, _translator.t("ui.chat.no_target"))
 
 
+## 귓속말 대상 `{uuid: 표시 이름}`. 같은 방의 플레이어이고 자신은 제외한다.
+##
+## 접속자 전체 목록(`who`)을 없앴으므로 다른 방 사람은 대상에 오르지 않는다.
+## 방을 넘는 귓속말이 필요해지면 대상을 확보할 경로를 다시 만들어야 한다.
+static func room_targets(state: GameStateStore, translator: TranslatorService) -> Dictionary:
+	var my_id := Protocol.as_string(state.player.get("id"))
+	var targets: Dictionary = {}
+	for value: Variant in state.entities.values():
+		var entity: Dictionary = Protocol.as_dict(value)
+		var id := Protocol.as_string(entity.get("id"))
+		if Protocol.as_string(entity.get("kind")) == ActionRules.KIND_PLAYER 				and not id.is_empty() and id != my_id:
+			targets[id] = translator.pick(entity.get("name"))
+	return targets
+
+
 ## `{uuid: 표시 이름}` 을 받아 귓속말 대상 목록을 채운다.
 func set_targets(targets: Dictionary) -> void:
 	var previous := current_target()

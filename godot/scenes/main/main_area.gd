@@ -61,6 +61,8 @@ var _slide: Tween = null
 func _ready() -> void:
 	clip_contents = true
 	_handle.pressed.connect(toggle_panel)
+	# 살펴보기로 팝오버가 커지면 영역 밖으로 나가지 않게 당긴다
+	_popover.resized.connect(_keep_popover_inside)
 	_panel.close_requested.connect(set_panel_open.bind(false))
 	_panel.visible = false
 	_handle.visible = false
@@ -194,6 +196,15 @@ func _float_popover(entity_id: String) -> void:
 	at.x = clampf(at.x, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.x - box.x - FLOAT_MARGIN))
 	at.y = clampf(at.y, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.y - box.y - FLOAT_MARGIN))
 	_popover.position = at
+
+
+func _keep_popover_inside() -> void:
+	if _popover.get_parent() != _popover_layer or not _popover.visible:
+		return
+	var box := _popover.size
+	_popover.position = Vector2(
+		clampf(_popover.position.x, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.x - box.x - FLOAT_MARGIN)),
+		clampf(_popover.position.y, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.y - box.y - FLOAT_MARGIN)))
 
 
 func _slide_room(left: float) -> void:
