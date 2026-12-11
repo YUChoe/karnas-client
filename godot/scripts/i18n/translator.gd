@@ -17,7 +17,7 @@ extends Node
 ## - `{name}`: 숫자면 정수로 보인다. 반올림은 0.5 에서 0 의 반대쪽으로 올린다
 ##   (2.5 → 3, -2.5 → -3). 문자열은 그대로 둔다.
 ## - `{name:.Nf}`: 숫자를 소수 N 자리(0~9)로 고정해 보인다(3 → "3.0"). 반올림은
-##   Godot `%.Nf` 를 따른다. 숫자가 아닌 값에는 형식을 무시한다.
+##   `{name}` 과 같이 0 의 반대쪽이다. 숫자가 아닌 값에는 형식을 무시한다.
 ##
 ## 그 밖의 Python 포맷 스펙(`{v:>10}`)과 `{{` 이스케이프는 지원하지 않는다. params 에
 ## 없는 자리는 원문 그대로 남는다.
@@ -231,14 +231,16 @@ static func format_value(value: Variant, decimals: int = -1) -> String:
 		return value
 	if not (value is int or value is float):
 		return str(value)
-	if decimals >= 0:
-		return "%.*f" % [decimals, float(value)]
-	if value is int:
+	if value is int and decimals < 0:
 		return str(value)
-	# `roundi` 는 int 범위를 넘으면 깨지므로 `%.0f` 로 반올림한다. 둘 다 0.5 를
-	# 0 의 반대쪽으로 올린다. -0.4 처럼 0 으로 반올림되는 음수는 "-0" 이 된다
-	var text := "%.0f" % value
-	return "0" if text == "-0" else text
+	# `%.Nf` 의 0.5 처리는 플랫폼 C 라이브러리를 따른다(Windows 는 0 의 반대쪽, Linux 는
+	# 짝수 쪽). 그래서 `round` 로 먼저 반올림하고 `%.Nf` 에는 끝자리가 정해진 값만 넘긴다.
+	# `roundi` 는 int 범위를 넘으면 깨지므로 float 그대로 둔다
+	var places := maxi(decimals, 0)
+	var scale := pow(10.0, places)
+	var text := "%.*f" % [places, round(float(value) * scale) / scale]
+	# -0.4 처럼 0 으로 반올림되는 음수는 "-0" 이 된다
+	return text.substr(1) if text.begins_with("-") and text.to_float() == 0.0 else text
 
 
 ## params 값이 언어별 dict 면 현재 locale 값을 고르고 스칼라면 그대로 둔다.

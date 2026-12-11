@@ -185,6 +185,8 @@ func test_소수_형식은_자리_수를_고정한다() -> void:
 	assert_eq(_fixture("{v:.1f}", {"v": 2.46}), "2.5")
 	assert_eq(_fixture("{v:.2f}", {"v": 0.3}), "0.30")
 	assert_eq(_fixture("{v:.0f}", {"v": 2.5}), "3")
+	assert_eq(_fixture("{v:.1f}", {"v": 0.25}), "0.3")
+	assert_eq(_fixture("{v:.1f}", {"v": -0.04}), "0.0")
 
 
 func test_숫자가_아니면_형식을_무시한다() -> void:

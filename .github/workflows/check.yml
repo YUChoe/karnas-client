@@ -1,0 +1,58 @@
+# PR(base mvp)마다 Godot 정적 검사와 단위 테스트를 돌린다.
+#
+# 계약 대조(check-contract-coverage.py)는 비공개 서버 저장소를 읽어야 해서 여기서는 돌리지 않는다.
+# 로컬 빠른 시험(scripts/check.sh)에서 돌린다.
+name: check
+
+on:
+  pull_request:
+    branches: [mvp]
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # 저장소가 쓰는 엔진과 같게 둔다(README 의 요구 사항, project.godot 의 config/features)
+  GODOT_VERSION: 4.7.1-stable
+
+jobs:
+  godot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Godot 캐시
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Godot 내려받기
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}_linux.x86_64 ~/godot/godot
+
+      - name: godot-check + godot-test
+        env:
+          GODOT_BIN: /home/runner/godot/godot
+          CHECK_JOBS: 4
+          CHECK_LOG_DIR: ${{ runner.temp }}/check-logs
+        run: bash scripts/check.sh --no-contract
+
+      - name: 로그 올리기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: check-logs
+          path: ${{ runner.temp }}/check-logs

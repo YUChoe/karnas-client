@@ -26,6 +26,18 @@ bash scripts/godot-test.sh               # 단위 테스트 (224건)
 python scripts/check-contract-coverage.py <서버 저장소 경로>  # 계약·서버 번역 키 대조
 ```
 
+빠른 시험은 위 셋을 한 명령으로 돌리고 단계별 결과·시간과 실패 줄만 찍습니다. 하나라도 실패하면
+종료 코드 1, 서버 저장소 경로가 없으면 2 입니다. 전체 출력은 마지막 줄의 로그 디렉터리에 남습니다.
+
+```bash
+bash scripts/check.sh <서버 저장소 경로>   # 또는 SERVER_REPO 환경 변수. 이 PC 에서 약 46초
+bash scripts/check.sh --no-contract        # 계약 대조 없이
+```
+
+GitHub Actions(`.github/workflows/check.yml`)가 base 가 `mvp` 인 PR 마다 Linux 용 Godot 4.7.1 로
+`scripts/check.sh --no-contract` 를 돌립니다. 계약 대조는 비공개 서버 저장소를 읽어야 해서 Actions 에서
+돌리지 않으므로, 서버 계약이나 번역 키에 닿는 PR 은 로컬에서 서버 경로를 주어 돌립니다.
+
 `godot/addons/godot_mcp` 는 저장소에 없습니다. 자동 로드 `MCPGameBridge` 는 저장소의
 `scripts/dev/mcp_bridge_loader.gd` 를 가리키며, 편집기에서 띄운 실행에서 애드온이 있을 때만
 브리지를 붙입니다. 내보내기는 `addons/*` 를 빼므로 배포 빌드에는 들어가지 않습니다.
