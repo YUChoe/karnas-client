@@ -1,6 +1,6 @@
 extends TestCase
 
-## 동작 팝오버의 우호 대상 공격 확인 창(owner item 74).
+## 동작 팝오버의 우호 대상 공격 확인 창(owner item 74)과 살펴보기·더블클릭(owner item 128).
 ##
 ## 공격을 누르면 확인 창이 묻고 보내지 않는다. "공격한다" 를 눌러야 보낸다. 취소하거나
 ## 대상이 바뀌거나 사라지면 보내지 않는다. 적은 바로 보낸다.
@@ -61,7 +61,7 @@ func _button(text: String) -> Button:
 func test_우호_대상은_확인_창에서_공격한다를_눌러야_보낸다() -> void:
 	_show("friendly")
 	var buttons := _popover.get_node("%VerbButtons").get_children()
-	assert_eq((buttons[0] as Button).text, "대화")
+	assert_eq((buttons[0] as Button).text, "말 걸기")
 	_button("공격").pressed.emit()
 	assert_eq(_sent, [] as Array[String], "누르기만 해서는 보내지 않는다")
 	assert_eq(_popover.pending_verb(), "attack")
@@ -134,6 +134,7 @@ func _first_verb() -> String:
 func test_관계가_바뀌면_동사와_단계를_다시_그린다() -> void:
 	var entity := _monster("friendly", "friendly", true)
 	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_button("살펴보기").pressed.emit()
 	assert_contains((_popover.get_node("%TargetMeta") as Label).text, "우호")
 	# 같은 사본이 제자리에서 바뀐다(GameStateStore.apply_entity_update)
 	entity.merge({"disposition": "neutral", "standing": "unfriendly", "can_talk": false}, true)
@@ -155,14 +156,93 @@ func test_거절로_지운_동사는_관계가_바뀔_때까지_돌아오지_않
 	_popover.show_target(entity, ActionRules.for_room_entity(entity))
 	_popover.remove_verb("talk")
 	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
-	assert_eq(_button("대화"), null, "다른 엔티티 변화로 되살리지 않는다")
+	assert_eq(_button("말 걸기"), null, "다른 엔티티 변화로 되살리지 않는다")
 	entity.merge({"standing": "neutral", "can_talk": true}, true)
 	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
-	assert_eq(_first_verb(), "대화")
+	assert_eq(_first_verb(), "말 걸기")
 
 
 func test_관계_줄의_세력은_id_가_아니라_이름이다() -> void:
 	var entity := _monster("friendly", "friendly", true)
 	entity["faction_id"] = "ash_knights"
 	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_button("살펴보기").pressed.emit()
 	assert_eq((_popover.get_node("%TargetMeta") as Label).text, "잿빛 기사단  우호")
+
+
+# 살펴보기와 더블클릭(owner item 128)
+
+func _label(name: String) -> Label:
+	return _popover.get_node("%" + name) as Label
+
+
+func test_고르면_이름과_동사만_보인다() -> void:
+	var entity := _monster("friendly", "friendly", true)
+	entity.merge({"hp": 10, "max_hp": 30, "description": {"ko": "조용한 수도승이다."}})
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq(_label("TargetName").text, "경장 경비병")
+	assert_false((_popover.get_node("%DetailsScroll") as Control).visible)
+	assert_false(_popover.is_expanded())
+
+
+func test_살펴보기는_examine_을_보내고_상세를_펼친다() -> void:
+	var entity := _monster("hostile", "hostile", false)
+	entity.merge({"hp": 1, "max_hp": 6, "faction_id": "animals", "description": {"ko": "작은 쥐다."}})
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_button("살펴보기").pressed.emit()
+	assert_eq(_sent, ["examine"] as Array[String])
+	assert_eq(_targets, ["m1"] as Array[String])
+	assert_true((_popover.get_node("%DetailsScroll") as Control).visible)
+	assert_eq(_label("TargetCondition").text, "크게 다쳤다.")
+	assert_eq(_label("TargetDescription").text, "작은 쥐다.")
+	# 서버의 entity_update 가 사본을 제자리에서 바꾼다
+	entity.merge({"hp": 6}, true)
+	_popover.refresh_target(entity, ActionRules.for_room_entity(entity))
+	assert_eq(_label("TargetCondition").text, "다친 데가 없어 보인다.")
+
+
+func test_빈_설명은_더_볼_것이_없다고_한_줄() -> void:
+	var entity := {"id": "o1", "kind": "object", "name": {"ko": "돌"}, "description": {"ko": ""},
+		"is_fixed": true}
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_button("살펴보기").pressed.emit()
+	assert_eq(_label("TargetDescription").text, "더 볼 것이 없습니다.")
+	assert_eq(_label("TargetTraits").text, "옮길 수 없다.")
+	assert_false(_label("TargetCondition").visible, "HP 없는 사물")
+
+
+func test_다른_대상을_고르거나_닫으면_접힌다() -> void:
+	_show("hostile")
+	_button("살펴보기").pressed.emit()
+	_show("hostile", "m2")
+	assert_false(_popover.is_expanded())
+	_button("살펴보기").pressed.emit()
+	_popover.clear()
+	assert_false(_popover.is_expanded())
+
+
+func test_더블클릭은_첫_동사를_누른다() -> void:
+	_show("hostile")
+	_popover.activate()
+	assert_eq(_sent, ["attack"] as Array[String], "적은 공격")
+	_sent = []
+	_show("friendly")
+	_popover.activate()
+	assert_eq(_sent, ["talk"] as Array[String], "우호는 말 걸기")
+
+
+func test_더블클릭_공격도_확인_창을_건너뛰지_않는다() -> void:
+	var entity := _monster("friendly", "friendly", true)
+	_popover.show_target(entity, ["attack"] as Array[String])
+	_popover.activate()
+	assert_eq(_sent, [] as Array[String])
+	assert_eq(_popover.pending_verb(), "attack")
+
+
+func test_말_걸기를_지우면_더블클릭은_살펴보기다() -> void:
+	var entity := _monster("friendly", "friendly", true)
+	_popover.show_target(entity, ActionRules.for_room_entity(entity))
+	_popover.remove_verb("talk")
+	_popover.activate()
+	assert_eq(_sent, ["examine"] as Array[String])
+	assert_true(_popover.is_expanded())

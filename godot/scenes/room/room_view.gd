@@ -2,13 +2,14 @@ class_name RoomView
 extends Control
 
 ## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 2.12). `GameState` 만 읽는 표시 계층이다.
-## 엔티티를 누르면 목록 버튼과 같은 선택 신호를, 빈 칸은 `move_to`, 출구·통로 칸은
+## 엔티티를 누르면 목록 버튼과 같은 선택 신호를(더블클릭은 기본 동작 `entity_activated`), 빈 칸은 `move_to`, 출구·통로 칸은
 ## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은
 ## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 영역보다 크면
 ## 끌어 옮긴다(`DRAG_THRESHOLD` 미만 움직임은 누르기). 방이 바뀌거나 내 칸이 영역
 ## 밖으로 바뀌면 내 칸을 가운데로 맞춘다. `room_cells` 나 레이아웃이 없으면 숨는다.
 
 signal entity_selected(entity_id: String)
+signal entity_activated(entity_id: String)
 signal exit_requested(direction: String)
 signal passage_requested()
 ## 빈 칸 목표를 보냈다. sender 가 있으면 `move_to` 는 이 화면이 보낸다
@@ -43,6 +44,7 @@ var _pressing := false
 var _dragging := false
 var _press_at := Vector2.ZERO
 var _press_offset := Vector2.ZERO
+var _double_press := false
 var _sender: ActionSender = null
 var _walker := RoomWalker.new()
 var _walks := WalkAnimator.new()
@@ -279,12 +281,8 @@ func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dict
 		name = Appearance.display_name(entity, _translator.pick(entity.get("name")), _translator)
 	var sprite := EntitySprites.resolve(entity)
 	return {
-		"id": Protocol.as_string(entity.get("id")),
-		"cell": cell,
-		"zone": zone,
-		"name": name,
-		"resting": Protocol.as_bool(entity.get("resting")),
-		"is_me": Protocol.as_bool(entity.get("is_me")),
+		"id": Protocol.as_string(entity.get("id")), "cell": cell, "zone": zone, "name": name,
+		"resting": Protocol.as_bool(entity.get("resting")), "is_me": Protocol.as_bool(entity.get("is_me")),
 		"stack": stack, "colour": Appearance.name_colour(entity), "tint": Appearance.tint(entity),
 		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
 		"sprite": sprite, "shape": EntitySprites.shape_of(entity), "armed": EntitySprites.is_armed(entity),
@@ -407,10 +405,14 @@ func _gui_input(event: InputEvent) -> void:
 			_update_hover(motion.position)
 	elif event is InputEventMouseButton:
 		var button: InputEventMouseButton = event
+		# 우클릭은 엔티티를 고르기만 한다(메뉴). 빈 칸이면 빈 id 라 탐험 화면이 무시한다
+		if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
+			entity_selected.emit(entity_at(button.position))
 		if button.button_index != MOUSE_BUTTON_LEFT:
 			return
 		if button.pressed:
 			_pressing = true
+			_double_press = button.double_click
 			_dragging = false
 			_press_at = button.position
 			_press_offset = _camera.offset
@@ -447,7 +449,7 @@ func _press(point: Vector2) -> void:
 	var me := _self_actor()
 	if not hit.is_empty():
 		if me.is_empty() or hit != Protocol.as_string(me.get("id")):
-			entity_selected.emit(hit)
+			(entity_activated if _double_press else entity_selected).emit(hit)
 		elif _walker.destination != null:
 			_walker.request(me.get("cell"))
 		return
@@ -488,10 +490,8 @@ func entity_at(point: Vector2) -> String:
 func _update_hover(point: Vector2) -> void:
 	var hover_id := entity_at(point)
 	var cell := IsoGrid.local_to_cell(_view_transform().affine_inverse() * point)
-	var clickable := not hover_id.is_empty() or (IsoGrid.in_bounds(cell)
-		and not _layout.is_blocked(cell))
-	mouse_default_cursor_shape = (Control.CURSOR_POINTING_HAND if clickable
-		else Control.CURSOR_ARROW)
+	var clickable := not hover_id.is_empty() or (IsoGrid.in_bounds(cell) and not _layout.is_blocked(cell))
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 	if hover_id == _hover_id and cell == _hover_cell:
 		return
 	_hover_id = hover_id

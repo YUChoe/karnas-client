@@ -285,10 +285,41 @@ func test_작은_영역에서는_가운데_큰_영역보다_크게_그린다() -
 	assert_eq(IsoCamera.SCALE, 1.0)
 
 
-func _click(view: RoomView, at: Vector2, travel: Vector2) -> void:
+func test_엔티티를_더블클릭하면_기본_동작_신호를_낸다() -> void:
+	var view := _ready_view()
+	var picked: Array[String] = []
+	var activated: Array[String] = []
+	view.entity_selected.connect(func(id: String) -> void: picked.append(id))
+	view.entity_activated.connect(func(id: String) -> void: activated.append(id))
+	var at := view.cell_position(Vector2i(2, 5)) + Vector2(0, -20)
+	_click(view, at, Vector2.ZERO)
+	_click(view, at, Vector2.ZERO, true)
+	assert_eq(picked, [RAIDER], "첫 누름은 고르기")
+	assert_eq(activated, [RAIDER], "둘째 누름은 기본 동작")
+	view.free()
+
+
+func test_우클릭은_엔티티를_고르기만_하고_걷지_않는다() -> void:
+	var view := _ready_view()
+	var picked: Array[String] = []
+	view.entity_selected.connect(func(id: String) -> void: picked.append(id))
+	for at: Vector2 in [view.cell_position(Vector2i(2, 5)) + Vector2(0, -20),
+			view.cell_position(Vector2i(6, 2))]:
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_RIGHT
+		press.pressed = true
+		press.position = at
+		view._gui_input(press)
+	assert_eq(picked, [RAIDER, ""], "빈 칸은 빈 id 다")
+	assert_eq(view.walker().destination, null)
+	view.free()
+
+
+func _click(view: RoomView, at: Vector2, travel: Vector2, double := false) -> void:
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_LEFT
 	press.pressed = true
+	press.double_click = double
 	press.position = at
 	view._gui_input(press)
 	var motion := InputEventMouseMotion.new()

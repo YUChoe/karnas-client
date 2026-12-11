@@ -123,9 +123,11 @@ func bind(
 
 	for zone: EntityZone in [_creatures, _objects]:
 		zone.entity_selected.connect(_on_entity_selected)
+		zone.entity_activated.connect(_on_entity_activated)
 	_room_view.bind(_state, _translator, _sender)
 	_room_view.notice_requested.connect(log_movement_notice)
 	_room_view.entity_selected.connect(_on_entity_selected)
+	_room_view.entity_activated.connect(_on_entity_activated)
 	_room_view.exit_requested.connect(
 		func(direction: String) -> void: _send_move(VERB_MOVE, {"direction": direction}))
 	_room_view.passage_requested.connect(_send_move.bind(VERB_ENTER, {}))
@@ -285,7 +287,7 @@ func _on_entities_changed() -> void:
 	# 선만 남아 떠다니지 않게 한다
 	_group_separator.visible = _creatures.visible and _objects.visible
 	_refresh_counts()
-	_refresh_chat_targets()
+	_chat.set_targets(ChatBar.room_targets(_state, _translator))
 	_room_view.refresh_entities()
 
 	# 대상이 방에서 사라지면 선택을 푼다
@@ -321,26 +323,6 @@ func _on_log_filter_changed(channel: String) -> void:
 	_chat.set_active(EventLog.allows_chat(channel))
 
 
-## 귓속말 대상은 같은 방의 플레이어다. 자신은 제외한다.
-##
-## 접속자 전체 목록(`who`)을 없앴으므로 다른 방 사람은 대상에 오르지 않는다.
-## 방을 넘는 귓속말이 필요해지면 대상을 확보할 경로를 다시 만들어야 한다.
-func _refresh_chat_targets() -> void:
-	var my_id := Protocol.as_string(_state.player.get("id"))
-	var targets: Dictionary = {}
-
-	for entity_id: Variant in _state.entities:
-		var entity: Dictionary = Protocol.as_dict(_state.entities[entity_id])
-		if Protocol.as_string(entity.get("kind")) != ActionRules.KIND_PLAYER:
-			continue
-		var id := Protocol.as_string(entity.get("id"))
-		if id.is_empty() or id == my_id:
-			continue
-		targets[id] = _translator.pick(entity.get("name"))
-
-	_chat.set_targets(targets)
-
-
 func _on_room_changed() -> void:
 	# 새 방 정보가 곧 이동 완료 신호다. 성공한 액션에는 seq 가 실려 오지 않는다.
 	_nav_busy = false
@@ -371,6 +353,13 @@ func _on_entity_selected(entity_id: String) -> void:
 	_apply_selection()
 	_popover.show_target(entity, _verbs_for(entity))
 	_area.place_popover(entity_id)
+
+
+## 더블클릭. 고르고 그 대상의 기본 동작을 팝오버 버튼과 같은 길로 누른다(확인 창 포함).
+func _on_entity_activated(entity_id: String) -> void:
+	_on_entity_selected(entity_id)
+	if _selected_id == entity_id:
+		_popover.activate()
 
 
 func _verbs_for(entity: Dictionary) -> Array[String]:

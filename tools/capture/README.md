@@ -84,6 +84,10 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"wait_event": "combat.victory"}` | 이 단계 직전 단계 이후 받은 이벤트 키가 이것으로 시작할 때까지 |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격 |
+| `{"click": "Small Rat"}`, `{"click": "Small Rat", "double": true}`, `{"click": "...", "right": true}` | 아이소 화면의 그 엔티티를 마우스로 누른다(더블클릭, 우클릭) |
+| `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |
+| `{"panel": true}` | 목록 패널을 열고 닫는다 |
+| `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
 실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계, 받은 이벤트와 번역 문장)과 로그

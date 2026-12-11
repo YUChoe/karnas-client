@@ -15,7 +15,7 @@ const TURN_GAP := 0.8
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
-	"wait", "wait_for", "wait_event", "seek", "fight", "shot",
+	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb",
 ]
 
 var _state: GameStateStore = null
@@ -190,6 +190,28 @@ func _start() -> void:
 				_send("attack", _target_id)
 		"shot":
 			_shot(str(value))
+		"click":
+			_click(_entity_id(str(value)))
+		"list_click":
+			var id := _entity_id(str(value))
+			var row := _find(get_tree().root, func(n: Node) -> bool:
+				return n is EntityButton and (n as EntityButton).entity_id == id and (n as Control).is_visible_in_tree()) as EntityButton
+			if row == null:
+				_fail("목록에 %s 이 없다" % value)
+			elif Protocol.as_bool(_step.get("double")):
+				row.activated.emit(id)
+			else:
+				row.pressed.emit()
+		"panel":
+			(_find(get_tree().root, func(n: Node) -> bool: return n is MainArea) as MainArea).set_panel_open(Protocol.as_bool(value))
+		"verb":
+			var label := _translator.t("ui.verb.%s" % value)
+			var verb_button := _find(get_tree().root, func(n: Node) -> bool:
+				return n is Button and (n as Button).text == label and n.get_parent().name == "VerbButtons") as Button
+			if verb_button == null:
+				_fail("팝오버에 %s 버튼이 없다" % label)
+			else:
+				verb_button.pressed.emit()
 
 
 ## 단계가 끝났으면 참
@@ -426,6 +448,25 @@ func _press(name: String) -> void:
 		_fail("버튼 %s 이 보이지 않는다" % name)
 		return
 	button.pressed.emit()
+
+
+## 아이소 화면의 엔티티를 마우스로 누른다(`RoomView._gui_input` 그대로). `double`·`right` 를 받는다
+func _click(id: String) -> void:
+	var view := _find(get_tree().root, func(n: Node) -> bool: return n is RoomView) as RoomView
+	var foot: Variant = view.actor_position(id)
+	if not (foot is Vector2):
+		_fail("아이소에 %s 이 그려지지 않았다" % id)
+		return
+	var point: Vector2 = foot
+	var double := Protocol.as_bool(_step.get("double"))
+	for turn: int in range(2 if double else 1):
+		for pressed: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_RIGHT if Protocol.as_bool(_step.get("right")) else MOUSE_BUTTON_LEFT
+			event.pressed = pressed
+			event.double_click = pressed and turn == 1
+			event.position = point - Vector2(0, 14)
+			view._gui_input(event)
 
 
 func _shot(name: String) -> void:
