@@ -535,6 +535,42 @@
         "en": "Nothing here.",
         "ko": "가진 것이 없습니다."
     },
+    "ui.journal.open": {
+        "en": "Journal",
+        "ko": "기록"
+    },
+    "ui.journal.title": {
+        "en": "Journal",
+        "ko": "기록"
+    },
+    "ui.journal.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.journal.tab.active": {
+        "en": "In progress",
+        "ko": "진행 중"
+    },
+    "ui.journal.tab.done": {
+        "en": "Done",
+        "ko": "끝난 일"
+    },
+    "ui.journal.failed": {
+        "en": "Abandoned",
+        "ko": "그만둔 일"
+    },
+    "ui.journal.day": {
+        "en": "Day {n}",
+        "ko": "{n}일째"
+    },
+    "ui.journal.empty.active": {
+        "en": "You have no task at hand.",
+        "ko": "지금 맡은 일이 없다."
+    },
+    "ui.journal.empty.done": {
+        "en": "You have not finished any task yet.",
+        "ko": "아직 끝낸 일이 없다."
+    },
     "ui.inventory.row": {
         "en": "{name}  ({weight:.1f})",
         "ko": "{name}  ({weight:.1f})"

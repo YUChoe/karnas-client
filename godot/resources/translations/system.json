@@ -75,6 +75,14 @@
         "en": "🚫 An administrator removed you from the server. Reason: {reason}",
         "ko": "🚫 관리자에 의해 서버에서 추방되었습니다. 사유: {reason}"
     },
+    "system.quest.started": {
+        "en": "You take on a new task: {quest}",
+        "ko": "새 일을 맡는다: {quest}"
+    },
+    "system.quest.completed": {
+        "en": "You finish a task: {quest}",
+        "ko": "일을 마친다: {quest}"
+    },
     "death.respawned": {
         "en": "✨ You return from death and awaken.",
         "ko": "✨ 죽음에서 돌아와 깨어났습니다."

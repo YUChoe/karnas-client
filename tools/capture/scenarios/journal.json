@@ -1,0 +1,33 @@
+{
+  "description": "기록(저널) 모달: 진행 중·끝난 일 탭을 한국어와 영어로 찍는다(journal spec R8, tasks 4.2)",
+  "locale": "ko",
+  "setup": {
+    "accounts": [
+      {
+        "username": "capjournal01",
+        "password": "capjournalpass01",
+        "display_name": "기록시험",
+        "quests": [
+          {"id": "tutorial_basic_equipment", "status": "completed", "stage": "done", "rewards_granted": 1},
+          {"id": "ch1_failing_fields", "status": "in_progress", "stage": "appraise"},
+          {"id": "ch1_junkyard_rift", "status": "in_progress", "stage": "descend"},
+          {"id": "ch1_expedition_testimony", "status": "failed", "stage": "hunt"},
+          {"id": "ch1_a_round", "status": "in_progress", "stage": "offered"}
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {"login": {"username": "capjournal01", "password": "capjournalpass01"}},
+    {"press": "JournalButton"},
+    {"shot": "client-journal-ko-active"},
+    {"press": "DoneTab"},
+    {"shot": "client-journal-ko-done"},
+    {"locale": "en"},
+    {"press": "ActiveTab"},
+    {"shot": "client-journal-en-active"},
+    {"press": "DoneTab"},
+    {"shot": "client-journal-en-done"},
+    {"press": "JournalClose"}
+  ]
+}
