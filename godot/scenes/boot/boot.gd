@@ -259,8 +259,9 @@ func _on_combat_changed() -> void:
 	if _store.combat.is_empty():
 		return
 	if Protocol.as_bool(_store.combat.get("is_over")):
-		if _combat.visible:
-			_show_main()
+		# "전투 종료" 알림을 짧게 띄운 뒤 방 화면으로(전투 UI D4)
+		if _combat.visible and not _combat.end_notice().is_playing():
+			_combat.play_end(_show_main)
 		return
 	if not _combat.visible:
 		_show_combat()

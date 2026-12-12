@@ -14,18 +14,18 @@ extends VBoxContainer
 signal action_requested(verb: String, target_id: String, params: Dictionary)
 signal notice_requested(key: String, params: Dictionary)
 
-const STRIP_ENEMY := Color("e8a39c")
-const STRIP_TEXT := Color("b9a98c")
-const STRIP_NOW := Color("fff3cf")
-const STRIP_BORDER := Color("5c4a33")
-const STRIP_BORDER_NOW := Color("f2c14e")
-const FALLEN := Color(1, 1, 1, 0.45)
 const LOG_COLLAPSED := Vector4(-250, -150, 250, -8)
+const POP_DAMAGE := Color("ffe1d9")
+const POP_CRITICAL := Color("ffd166")
+const POP_HEAL := Color("9be39b")
+const POP_MISS := Color("c9d6e3")
+const BAND_ACTION_SECONDS := 1.4
+const BAND_START_SECONDS := 0.8
 
 @onready var _stage: CombatStage = %Stage
-@onready var _strip: HBoxContainer = %TurnStrip
-@onready var _band_panel: PanelContainer = %BandPanel
-@onready var _band: Label = %Band
+@onready var _strip: CombatTurnStrip = %TurnStrip
+@onready var _banner: CombatBanner = %BandPanel
+@onready var _end_notice: CombatEndNotice = %EndNotice
 @onready var _log_toggle: Button = %LogToggle
 @onready var _log_panel: PanelContainer = %LogPanel
 @onready var _log: EventLog = %CombatLog
@@ -45,6 +45,14 @@ var _names: Dictionary = {}
 ## 전투에서 쓸 수 있는 아이템 묶음(`Items.group`)
 var _item_groups: Array[Dictionary] = []
 var _log_open := false
+## 피드백(데미지 숫자, 빗나감)과 끝 판정
+var _feedback := CombatFeedback.new()
+## 직전 `combat_state`. HP 차이를 낸다
+var _previous: Dictionary = {}
+## 마지막으로 보낸 행동. 도주로 끝났는지 본다
+var _last_verb := ""
+## 그리는 상태. 보통은 `combat_state` 그대로이고 끝 상태만 `_ended_view` 다
+var _view: Dictionary = {}
 
 
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
@@ -119,6 +127,17 @@ func flow() -> CombatFlow:
 	return _flow
 
 
+## 전투가 끝났다(`is_over`, boot 가 부른다). "전투 종료" 알림을 짧게 띄우고 `done` 을 부른다(D4).
+func play_end(done: Callable) -> void:
+	_banner.clear_flash()
+	_end_notice.play(_translator.t("ui.combat.end.%s" % _feedback.outcome(_last_verb)), done)
+
+
+## "전투 종료" 알림. 시험이 쓴다.
+func end_notice() -> CombatEndNotice:
+	return _end_notice
+
+
 ## 클라이언트가 센 라운드. 시험이 쓴다.
 func current_round() -> int:
 	return _round
@@ -141,8 +160,17 @@ func apply_texts() -> void:
 	_enemies_title.text = _translator.t("ui.combat.enemies")
 	_allies_title.text = _translator.t("ui.combat.allies")
 	_log_toggle.text = _translator.t("ui.combat.log")
-	_names = CombatRounds.display_names(_state.combat, _translator)
+	_names = CombatRounds.display_names(_view, _translator)
 	_render()
+
+
+## "전투 종료" 알림 중에는 아무 키나 클릭으로 바로 넘긴다.
+func _input(event: InputEvent) -> void:
+	if not _end_notice.is_playing() or not is_visible_in_tree():
+		return
+	if (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed() and not event.is_echo():
+		_end_notice.skip()
+		get_viewport().set_input_as_handled()
 
 
 ## 키보드(design 4.3). Esc 는 라우터가 `handle_escape` 로 넘긴다.
@@ -190,6 +218,7 @@ func _back() -> void:
 func _apply(result: Dictionary) -> void:
 	if result.has("send"):
 		var pair := Protocol.as_array(result.get("send"))
+		_last_verb = Protocol.as_string(pair[0])
 		action_requested.emit(Protocol.as_string(pair[0]), Protocol.as_string(pair[1]), {})
 	elif result.has("notice"):
 		notice_requested.emit(Protocol.as_string(result.get("notice")), {})
@@ -208,11 +237,66 @@ func _on_actor_hovered(combatant_id: String) -> void:
 func _on_combat_changed() -> void:
 	if _state == null:
 		return
-	_flow.apply_state(_state.combat, _my_id())
-	if not _state.combat.is_empty():
-		_round = _rounds.update(_state.combat)
-	_names = CombatRounds.display_names(_state.combat, _translator)
+	var snapshot := _state.combat
+	var over := Protocol.as_bool(snapshot.get("is_over"))
+	_flow.apply_state(snapshot, _my_id())
+	# 끝 상태는 떠난 사람이 빠지고 순서가 줄어 라운드를 세지 않는다
+	if not snapshot.is_empty() and not over:
+		_round = _rounds.update(snapshot)
+	var combat_id := Protocol.as_string(snapshot.get("combat_id"))
+	var started := not over and not combat_id.is_empty() and combat_id != Protocol.as_string(_previous.get("combat_id"))
+	_view = _ended_view(snapshot) if over else snapshot
+	_names = CombatRounds.display_names(_view, _translator)
+	if started:
+		_on_combat_started(snapshot)
+	_pop_hp_changes(snapshot)
+	_previous = snapshot.duplicate(true)
 	_render()
+
+
+## 끝 상태(`is_over`)의 보이는 모습. 떠나는 사람(나)은 참가자 목록에서 빠져 오므로 직전 상태의
+## 참가자로 채우고, 차례는 비운다. "전투 종료" 알림 동안 무대가 비지 않게 한다.
+func _ended_view(snapshot: Dictionary) -> Dictionary:
+	var view := snapshot.duplicate(true)
+	view["current_turn"] = ""
+	if Protocol.as_string(_previous.get("combat_id")) != Protocol.as_string(snapshot.get("combat_id")):
+		return view
+	for side: String in ["enemies", "allies"]:
+		var listed: Array = Protocol.as_array(view.get(side)).duplicate()
+		var ids: Array[String] = []
+		for value: Variant in listed:
+			ids.append(Protocol.as_string(Protocol.as_dict(value).get("id")))
+		for value: Variant in Protocol.as_array(_previous.get(side)):
+			if not ids.has(Protocol.as_string(Protocol.as_dict(value).get("id"))):
+				listed.append(value)
+		view[side] = listed
+	return view
+
+
+## 새 전투. 끝 알림이 떠 있었으면 거두고 시작 띠를 띄운다.
+func _on_combat_started(snapshot: Dictionary) -> void:
+	_feedback.begin(snapshot)
+	_end_notice.cancel()
+	_banner.clear_flash()
+	_last_verb = ""
+	var enemies := Protocol.as_array(snapshot.get("enemies"))
+	if not enemies.is_empty():
+		var first := Protocol.as_string(Protocol.as_dict(enemies[0]).get("id"))
+		_banner.flash(_translator.t("ui.combat.band.start", {"name": _name_of(first)}), BAND_START_SECONDS, true)
+
+
+## 직전 상태와 HP 가 달라진 참가자 위에 숫자를 띄운다. 치명타는 크게, 회복은 초록이다.
+func _pop_hp_changes(snapshot: Dictionary) -> void:
+	for change: Dictionary in CombatFeedback.hp_changes(_previous, snapshot):
+		var id := Protocol.as_string(change.get("id"))
+		var amount := Protocol.as_int(change.get("amount"))
+		if amount > 0:
+			_stage.pop(id, "+%d" % amount, POP_HEAL)
+		else:
+			var hit := _feedback.take_hit(-amount, Protocol.as_bool(change.get("dead")))
+			var critical := Protocol.as_bool(hit.get("critical"))
+			_stage.pop(id, str(Protocol.as_int(hit.get("damage"))), POP_CRITICAL if critical else POP_DAMAGE, critical)
+	_feedback.clear_hits()
 
 
 ## 전투 중 쓸 수 있는 아이템만 같은 것끼리 묶어 담는다.
@@ -239,11 +323,11 @@ func _my_id() -> String:
 func _render() -> void:
 	if _state == null or _translator == null or _stage == null:
 		return
-	var combat := _state.combat
+	var combat := _view
 	var turn := Protocol.as_string(combat.get("current_turn"))
 	var targets := _flow.targets()
 	var cursor := _flow.current_target()
-	_render_strip(combat, turn)
+	_strip.show_turns(combat, turn, _round, _names, _translator)
 	_render_band(turn)
 	_stage.show_actors(_stage_actors(combat), turn)
 	_stage.show_cursor(cursor, targets)
@@ -252,48 +336,11 @@ func _render() -> void:
 	_commands.render(_flow, _item_groups, _translator, _name_of(turn))
 
 
-func _render_strip(combat: Dictionary, turn: String) -> void:
-	for child: Node in _strip.get_children():
-		_strip.remove_child(child)
-		child.queue_free()
-	if combat.is_empty():
-		return
-	_strip.add_child(_chip(_translator.t("ui.combat.round", {"round": _round}), STRIP_NOW, false, true))
-	var enemy_ids := _ids(Protocol.as_array(combat.get("enemies")))
-	for value: Variant in Protocol.as_array(combat.get("turn_order")):
-		var id := Protocol.as_string(value)
-		var now := id == turn
-		var colour := STRIP_ENEMY if enemy_ids.has(id) else STRIP_TEXT
-		var chip := _chip(("▶ " if now else "") + _name_of(id), STRIP_NOW if now else colour, now, false)
-		if not _is_alive(combat, id):
-			chip.modulate = FALLEN
-		_strip.add_child(chip)
-
-
-func _chip(text: String, colour: Color, now: bool, plain: bool) -> Label:
-	var chip := Label.new()
-	chip.text = text
-	chip.add_theme_color_override("font_color", colour)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.066, 0.05, 0.88)
-	style.border_color = STRIP_BORDER_NOW if now else STRIP_BORDER
-	style.set_border_width_all(2 if now else 1)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 2
-	style.content_margin_bottom = 2
-	if plain:
-		style.border_color = STRIP_BORDER
-	chip.add_theme_stylebox_override("normal", style)
-	return chip
-
-
 func _render_band(turn: String) -> void:
 	var text := ""
 	match _flow.stage:
 		CombatFlow.Stage.WAIT:
-			if not turn.is_empty() and not _state.combat.is_empty():
+			if not turn.is_empty() and not _view.is_empty():
 				text = _translator.t("ui.combat.turn_of", {"name": _name_of(turn)})
 		CombatFlow.Stage.COMMAND:
 			text = _translator.t("ui.combat.guide.command")
@@ -302,8 +349,7 @@ func _render_band(turn: String) -> void:
 		CombatFlow.Stage.TARGET:
 			text = _translator.t("ui.combat.guide.target",
 				{"action": _translator.t("ui.combat.%s" % _flow.verb)})
-	_band.text = text
-	_band_panel.visible = not text.is_empty()
+	_banner.show_guide(text)
 
 
 ## 무대에 세울 참가자. 적 먼저, 그다음 우리 편.
@@ -359,22 +405,6 @@ func _rows(combatants: Array, turn: String, cursor: String, allies: bool) -> Arr
 	return rows
 
 
-func _ids(combatants: Array) -> Array[String]:
-	var ids: Array[String] = []
-	for value: Variant in combatants:
-		ids.append(Protocol.as_string(Protocol.as_dict(value).get("id")))
-	return ids
-
-
-func _is_alive(combat: Dictionary, combatant_id: String) -> bool:
-	for side: String in ["enemies", "allies"]:
-		for value: Variant in Protocol.as_array(combat.get(side)):
-			var combatant: Dictionary = Protocol.as_dict(value)
-			if Protocol.as_string(combatant.get("id")) == combatant_id:
-				return Protocol.as_bool(combatant.get("is_alive"), true)
-	return true
-
-
 func _name_of(combatant_id: String) -> String:
 	return Protocol.as_string(_names.get(combatant_id))
 
@@ -403,6 +433,26 @@ func _set_log_open(open: bool) -> void:
 func _on_event_received(entry: Dictionary) -> void:
 	if CombatScreen.accepts_event(entry, is_visible_in_tree()):
 		_log.add_event(entry)
+	if Protocol.as_string(entry.get("category")) == "combat":
+		_on_combat_event(entry)
+
+
+## 행동 이름 띠와 빗나감 글자(design 6장). 로그 줄은 서버 문구 그대로다.
+func _on_combat_event(entry: Dictionary) -> void:
+	var message := Protocol.as_dict(entry.get("message"))
+	var key := Protocol.as_string(message.get("key"))
+	var params := Protocol.as_dict(message.get("params"))
+	_feedback.note_event(key, params)
+	match key:
+		"combat.attack_swing":
+			_banner.flash(_translator.t("ui.combat.band.action", {
+				"actor": _translator.pick(params.get("actor")), "weapon": _translator.pick(params.get("weapon")),
+			}), BAND_ACTION_SECONDS)
+		"combat.miss", "combat.miss.self":
+			var target := CombatFeedback.miss_target(_state.combat, _translator.pick(params.get("actor")),
+				key == "combat.miss.self", _flow.last_target(), _translator.pick)
+			if not target.is_empty():
+				_stage.pop(target, _translator.t("ui.combat.miss"), POP_MISS)
 
 
 func _on_locale_changed(_locale: String) -> void:

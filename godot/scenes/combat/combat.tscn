@@ -1,10 +1,13 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat.gd" id="1_combat"]
 [ext_resource type="PackedScene" path="res://scenes/main/event_log.tscn" id="2_log"]
 [ext_resource type="Script" path="res://scenes/combat/combat_stage.gd" id="3_stage"]
 [ext_resource type="Script" path="res://scenes/combat/combat_roster.gd" id="4_roster"]
 [ext_resource type="Script" path="res://scenes/combat/combat_commands.gd" id="5_commands"]
+[ext_resource type="Script" path="res://scenes/combat/combat_banner.gd" id="6_banner"]
+[ext_resource type="Script" path="res://scenes/combat/combat_end_notice.gd" id="7_end"]
+[ext_resource type="Script" path="res://scenes/combat/combat_turn_strip.gd" id="8_strip"]
 
 [node name="Combat" type="VBoxContainer"]
 offset_right = 1232.0
@@ -30,6 +33,7 @@ offset_right = 600.0
 offset_bottom = 38.0
 mouse_filter = 2
 theme_override_constants/separation = 6
+script = ExtResource("8_strip")
 
 [node name="BandPanel" type="PanelContainer" parent="Stage"]
 unique_name_in_owner = true
@@ -44,10 +48,37 @@ offset_right = 240.0
 offset_bottom = 84.0
 grow_horizontal = 2
 mouse_filter = 2
+script = ExtResource("6_banner")
 
 [node name="Band" type="Label" parent="Stage/BandPanel"]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EndNotice" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+visible = false
+z_index = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -48.0
+offset_right = 220.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_end")
+
+[node name="EndText" type="Label" parent="Stage/EndNotice"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.757, 0.306, 1)
+theme_override_font_sizes/font_size = 30
 horizontal_alignment = 1
 vertical_alignment = 1
 

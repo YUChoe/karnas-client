@@ -815,6 +815,34 @@
         "en": "Your commands open on your turn",
         "ko": "내 차례가 오면 명령을 고릅니다"
     },
+    "ui.combat.band.start": {
+        "en": "Battle with {name}",
+        "ko": "{name}와(과) 전투"
+    },
+    "ui.combat.band.action": {
+        "en": "{actor} · {weapon}",
+        "ko": "{actor} · {weapon}"
+    },
+    "ui.combat.miss": {
+        "en": "Miss",
+        "ko": "빗나감"
+    },
+    "ui.combat.end.victory": {
+        "en": "Combat over · Victory",
+        "ko": "전투 종료 · 승리"
+    },
+    "ui.combat.end.defeat": {
+        "en": "Combat over · You fell",
+        "ko": "전투 종료 · 쓰러졌다"
+    },
+    "ui.combat.end.fled": {
+        "en": "Combat over · You fled",
+        "ko": "전투 종료 · 도망쳤다"
+    },
+    "ui.combat.end.ended": {
+        "en": "Combat over",
+        "ko": "전투 종료"
+    },
     "ui.dialogue.title": {
         "en": "Conversation",
         "ko": "대화"
