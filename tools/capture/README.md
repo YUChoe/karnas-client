@@ -97,6 +97,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 `scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 실버 내고 바꾸기),
 `scenarios/look-create.json`(외형 만들기 → 방 → 장비 가림 → 무료 바꾸기 → 전투. 두 번째 계정 capluxb 는 도구 밖에서
 외형을 정하고 방에 머물다가 내 감정 표현을 보면 작은 쥐를 공격하게 한다).
+`scenarios/look3d.json`(외형 2단계 3D: 만들기 실시간 미리보기 → 방 여럿(굽기 그림) → 장비 가림 → 무료 바꾸기 → 전투.
+계정 capl3b~f 다섯은 도구 밖 봇이 로그인해 무작위 외형을 정하고 방에 머물게 한다).
 
 이 도구는 클라이언트 하나만 띄운다. 2인 전투 장면 `scenarios/combat-duo.json` 은 두 번째 계정(capduob)을 도구 밖에서
 움직여야 한다. 실행 출력의 `(게임 <포트>)` 로 같은 로컬 서버에 서버 저장소 하니스 클라이언트(`scripts/harness/client.py`)를

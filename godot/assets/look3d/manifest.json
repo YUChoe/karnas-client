@@ -1,0 +1,561 @@
+{
+  "format": 1,
+  "rev": "s2-9efbbd5091",
+  "rig": "rig.glb",
+  "anims": {
+    "idle": "Idle",
+    "walk": "Walk",
+    "rest": "Sitting_Idle",
+    "attack": "Sword_Attack",
+    "hit": "Hit_Chest",
+    "death": "Death01"
+  },
+  "body_regions": {
+    "torso": [
+      "spine_01",
+      "spine_02",
+      "spine_03",
+      "clavicle_l",
+      "clavicle_r"
+    ],
+    "arms": [
+      "upperarm_l",
+      "upperarm_r",
+      "lowerarm_l",
+      "lowerarm_r"
+    ],
+    "hands": [
+      "hand_l",
+      "hand_r"
+    ],
+    "legs": [
+      "pelvis",
+      "thigh_l",
+      "thigh_r"
+    ],
+    "feet": [
+      "calf_l",
+      "calf_r",
+      "foot_l",
+      "foot_r",
+      "ball_l",
+      "ball_r"
+    ]
+  },
+  "materials": {
+    "M_Skin_M": {
+      "tex": "tex/body_m.png",
+      "colour": "skin",
+      "mid": 0.5
+    },
+    "M_Skin_F": {
+      "tex": "tex/body_f.png",
+      "colour": "skin",
+      "mid": 0.5
+    },
+    "M_SkinR_M": {
+      "tex": "tex/skinr_m.png",
+      "colour": "skin",
+      "mid": 0.5
+    },
+    "M_SkinR_F": {
+      "tex": "tex/skinr_f.png",
+      "colour": "skin",
+      "mid": 0.5
+    },
+    "M_Hair_1": {
+      "tex": "tex/hair_1.png",
+      "colour": "hair",
+      "mid": 0.5
+    },
+    "M_Hair_2": {
+      "tex": "tex/hair_2.png",
+      "colour": "hair",
+      "mid": 0.5
+    },
+    "M_Eyes": {
+      "tex": "tex/eye.png",
+      "colour": "none",
+      "mid": 0.5
+    },
+    "M_Peasant": {
+      "tex": "tex/peasant.png",
+      "colour": "slot",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Peasant_Feet": {
+      "tex": "tex/peasant.png",
+      "colour": "slot",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Peasant_Patched": {
+      "tex": "tex/peasant_patched.png",
+      "colour": "slot",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Peasant_Padded": {
+      "tex": "tex/peasant_padded.png",
+      "colour": "slot",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Ranger": {
+      "tex": "tex/ranger.png",
+      "colour": "slot",
+      "mask": "tex/ranger_mask.png",
+      "mask_colours": {
+        "g": "feet",
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Ranger_Vest": {
+      "tex": "tex/ranger.png",
+      "colour": "slot",
+      "mask": "tex/ranger_mask.png",
+      "mask_colours": {
+        "b": "#cfc6b4",
+        "g": "slot",
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Ranger_Feet": {
+      "tex": "tex/ranger.png",
+      "colour": "slot",
+      "mask": "tex/ranger_feet_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Leather": {
+      "tex": "tex/ranger.png",
+      "colour": "#5a4330",
+      "mid": 0.5
+    },
+    "M_Wrap": {
+      "tex": "tex/peasant.png",
+      "colour": "#cfc6b4",
+      "mid": 0.5
+    },
+    "M_Wrap_Legs": {
+      "tex": "tex/peasant.png",
+      "colour": "#b8a98c",
+      "mid": 0.5
+    }
+  },
+  "parts": {
+    "body_1": {
+      "body_1": [
+        "parts/body_1.glb"
+      ]
+    },
+    "body_2": {
+      "body_2": [
+        "parts/body_2.glb"
+      ]
+    },
+    "hair_none": {
+      "body_1": [],
+      "body_2": []
+    },
+    "hair_buzz": {
+      "body_1": [
+        "parts/hair_buzz_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_buzz_f.glb"
+      ]
+    },
+    "hair_short": {
+      "body_1": [
+        "parts/hair_short.glb"
+      ],
+      "body_2": [
+        "parts/hair_short.glb"
+      ]
+    },
+    "hair_twin_buns": {
+      "body_1": [
+        "parts/hair_twin_buns.glb"
+      ],
+      "body_2": [
+        "parts/hair_twin_buns.glb"
+      ]
+    },
+    "hair_long": {
+      "body_1": [
+        "parts/hair_long.glb"
+      ],
+      "body_2": [
+        "parts/hair_long.glb"
+      ]
+    },
+    "beard_none": {
+      "body_1": [],
+      "body_2": []
+    },
+    "beard_full": {
+      "body_1": [
+        "parts/beard_full.glb"
+      ],
+      "body_2": [
+        "parts/beard_full.glb"
+      ]
+    },
+    "beard_stubble": {
+      "body_1": [
+        "parts/beard_stubble.glb"
+      ],
+      "body_2": [
+        "parts/beard_stubble.glb"
+      ]
+    },
+    "beard_moustache": {
+      "body_1": [
+        "parts/beard_moustache.glb"
+      ],
+      "body_2": [
+        "parts/beard_moustache.glb"
+      ]
+    },
+    "beard_goatee": {
+      "body_1": [
+        "parts/beard_goatee.glb"
+      ],
+      "body_2": [
+        "parts/beard_goatee.glb"
+      ]
+    },
+    "beard_chinstrap": {
+      "body_1": [
+        "parts/beard_chinstrap.glb"
+      ],
+      "body_2": [
+        "parts/beard_chinstrap.glb"
+      ]
+    },
+    "beard_short": {
+      "body_1": [
+        "parts/beard_short.glb"
+      ],
+      "body_2": [
+        "parts/beard_short.glb"
+      ]
+    },
+    "beard_sideburns": {
+      "body_1": [
+        "parts/beard_sideburns.glb"
+      ],
+      "body_2": [
+        "parts/beard_sideburns.glb"
+      ]
+    },
+    "hair_crop": {
+      "body_1": [
+        "parts/hair_crop_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_crop_f.glb"
+      ]
+    },
+    "hair_side_part": {
+      "body_1": [
+        "parts/hair_side_part_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_side_part_f.glb"
+      ]
+    },
+    "hair_swept": {
+      "body_1": [
+        "parts/hair_swept_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_swept_f.glb"
+      ]
+    },
+    "hair_tail": {
+      "body_1": [
+        "parts/hair_tail_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_tail_f.glb"
+      ]
+    },
+    "hair_low_tail": {
+      "body_1": [
+        "parts/hair_low_tail_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_low_tail_f.glb"
+      ]
+    },
+    "hair_bun": {
+      "body_1": [
+        "parts/hair_bun_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_bun_f.glb"
+      ]
+    },
+    "hair_top_knot": {
+      "body_1": [
+        "parts/hair_top_knot_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_top_knot_f.glb"
+      ]
+    },
+    "hair_braid": {
+      "body_1": [
+        "parts/hair_braid_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_braid_f.glb"
+      ]
+    },
+    "hair_twin_braids": {
+      "body_1": [
+        "parts/hair_twin_braids_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_twin_braids_f.glb"
+      ]
+    },
+    "hair_crown_braid": {
+      "body_1": [
+        "parts/hair_crown_braid_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_crown_braid_f.glb"
+      ]
+    },
+    "torso_tunic": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_tunic_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_tunic_f.glb"
+      ]
+    },
+    "torso_jerkin": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_jerkin_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_jerkin_f.glb"
+      ]
+    },
+    "arms_long": {
+      "covers": [
+        "arms"
+      ],
+      "body_1": [
+        "parts/arms_long_m.glb"
+      ],
+      "body_2": [
+        "parts/arms_long_f.glb"
+      ]
+    },
+    "arms_short": {
+      "body_1": [
+        "parts/arms_short_m.glb"
+      ],
+      "body_2": [
+        "parts/arms_short_f.glb"
+      ]
+    },
+    "arms_rolled": {
+      "body_1": [
+        "parts/arms_rolled_m.glb"
+      ],
+      "body_2": [
+        "parts/arms_rolled_f.glb"
+      ]
+    },
+    "arms_cuffed": {
+      "covers": [
+        "arms",
+        "hands"
+      ],
+      "body_1": [
+        "parts/arms_cuffed_m.glb"
+      ],
+      "body_2": [
+        "parts/arms_cuffed_f.glb"
+      ]
+    },
+    "arms_bare": {
+      "body_1": [],
+      "body_2": []
+    },
+    "hands_bare": {
+      "body_1": [],
+      "body_2": []
+    },
+    "hands_leather": {
+      "body_1": [
+        "parts/hands_leather_m.glb"
+      ],
+      "body_2": [
+        "parts/hands_leather_f.glb"
+      ]
+    },
+    "hands_wraps": {
+      "body_1": [
+        "parts/hands_wraps_m.glb"
+      ],
+      "body_2": [
+        "parts/hands_wraps_f.glb"
+      ]
+    },
+    "legs_trousers": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_trousers_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_trousers_f.glb"
+      ]
+    },
+    "legs_reinforced": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_reinforced_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_reinforced_f.glb"
+      ]
+    },
+    "legs_shorts": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_shorts_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_shorts_f.glb"
+      ]
+    },
+    "legs_patched": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_patched_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_patched_f.glb"
+      ]
+    },
+    "legs_wrapped": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_wrapped_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_wrapped_f.glb"
+      ]
+    },
+    "torso_vest": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_vest_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_vest_f.glb"
+      ]
+    },
+    "torso_shirt": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_shirt_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_shirt_f.glb"
+      ]
+    },
+    "torso_patched": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_patched_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_patched_f.glb"
+      ]
+    },
+    "torso_padded": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_padded_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_padded_f.glb"
+      ]
+    },
+    "feet_bare": {
+      "body_1": [],
+      "body_2": []
+    },
+    "feet_shoes": {
+      "covers": [
+        "feet"
+      ],
+      "body_1": [
+        "parts/feet_shoes_m.glb"
+      ],
+      "body_2": [
+        "parts/feet_shoes_f.glb"
+      ]
+    },
+    "feet_boots": {
+      "covers": [
+        "feet"
+      ],
+      "body_1": [
+        "parts/feet_boots_m.glb"
+      ],
+      "body_2": [
+        "parts/feet_boots_f.glb"
+      ]
+    }
+  }
+}

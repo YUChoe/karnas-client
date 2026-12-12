@@ -50,6 +50,8 @@ const STATS: Array[String] = [
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
+## 머리줄 왼쪽의 내 초상(머리·어깨, owner item 137)
+var _portrait := LookPortrait.new()
 ## 서버만 판정하는 이름 거절(예약어·NPC·중복). 칸을 고칠 때까지 보인다
 var _rename_server_key := ""
 
@@ -60,6 +62,14 @@ func _ready() -> void:
 	_rename_button.pressed.connect(_on_rename_pressed)
 	_rename_edit.text_submitted.connect(func(_text: String) -> void: _on_rename_pressed())
 	_rename_edit.text_changed.connect(_on_rename_changed)
+	_portrait.bust = true
+	_portrait.custom_minimum_size = Vector2(96, 96)
+	_title.get_parent().add_child(_portrait)
+	_title.get_parent().move_child(_portrait, 0)
+	# 초상이 머리줄을 높이므로 단추는 늘이지 않고 가운데에 둔다
+	for child: Node in _title.get_parent().get_children():
+		if child is Button:
+			(child as Button).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
@@ -68,6 +78,8 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 
 	_state.player_changed.connect(_refresh)
 	_state.room_changed.connect(_refresh)
+	# 장비를 바꾸면 초상의 가린 부위가 바뀐다
+	_state.inventory_changed.connect(_refresh_portrait)
 	_state.event_received.connect(_on_event)
 	_translator.locale_changed.connect(_on_locale_changed)
 
@@ -123,6 +135,7 @@ func _refresh() -> void:
 
 	var player := _state.player
 	_look.visible = Protocol.as_bool(player.get("look_free"))
+	_refresh_portrait()
 	_identity.text = _translator.t("ui.status.identity", {
 		"display_name": _name_text(player.get("display_name")),
 		"username": Protocol.as_string(player.get("username"), "?"),
@@ -159,6 +172,14 @@ func _refresh() -> void:
 
 
 ## 세력별 평판 행: 세력 이름과 단계 이름(owner item 81: 값·막대는 보이지 않는다).
+func _refresh_portrait() -> void:
+	if _state == null:
+		return
+	var figure := LookLayers.self_figure(_state.player, _state.equipped, Protocol.as_array(_state.inventory.get("items")))
+	_portrait.visible = not figure.is_empty()
+	_portrait.set_figure(figure)
+
+
 func _refresh_reputation(player: Dictionary) -> void:
 	for child: Node in _reputation.get_children():
 		_reputation.remove_child(child)
