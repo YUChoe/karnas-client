@@ -76,6 +76,10 @@ func _ready() -> void:
 	_still = parts.has("still")
 	Look3DSprites.force_shapes = parts.has("shapes")
 	Look3DSprites.use_cache = not parts.has("nocache")
+	# assets: 도형으로 그리되 3D 자산(메시·텍스처·뼈대)을 모두 읽어 둔다(자산 상주 메모리 측정)
+	if parts.has("assets"):
+		Look3DSprites.force_shapes = true
+		_load_all_assets()
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("shot="):
 			_shot = arg.trim_prefix("shot=")
@@ -188,6 +192,19 @@ func _looks_ready() -> bool:
 	return true
 
 
+func _load_all_assets() -> void:
+	for name: Variant in Protocol.as_dict(Look3DAssets.manifest().get("materials")):
+		var info := Look3DAssets.material(String(name))
+		for key: String in ["tex", "mask"]:
+			if info.has(key):
+				Look3DAssets.load_resource(Look3DAssets.ROOT + Protocol.as_string(info[key]))
+	for value: Variant in Protocol.as_dict(Look3DAssets.manifest().get("parts")):
+		for body: String in Look3DAssets.BODIES:
+			for file: String in Look3DAssets.files_of(String(value), body):
+				Look3DAssets.pieces(file)
+	Look3DAssets.rig()
+
+
 func _bake_stats() -> Dictionary:
 	for node: Node in _view.get_children():
 		if node is Look3DSprites:
@@ -243,6 +260,10 @@ func _finish() -> void:
 		"ms_p95": snappedf(sorted[int(frames * 0.95)], 0.01), "ms_max": snappedf(sorted[frames - 1], 0.01),
 		"ready_ms": snappedf(_ready_ms, 0.1), "engine_ms": snappedf(_engine_ms, 0.1), "page_ms": snappedf(_page_ms, 0.1),
 		"video_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"texture_mb": snappedf(Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, 0.1),
+		"buffer_mb": snappedf(Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0, 0.1),
+		"static_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1),
+		"static_max_mb": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC_MAX) / 1048576.0, 0.1),
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"label": OS.get_environment("LOOK_BENCH_LABEL"),
 	}
