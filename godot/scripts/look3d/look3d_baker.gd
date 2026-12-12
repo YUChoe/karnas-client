@@ -61,7 +61,7 @@ func rows_of(set_name: String, spec: Dictionary) -> Array[Texture2D]:
 
 
 func is_idle() -> bool:
-	return _job.is_empty() and _queue.is_empty()
+	return _job.is_empty() and _queue.is_empty() and _save_queue.is_empty()
 
 
 func size() -> int:

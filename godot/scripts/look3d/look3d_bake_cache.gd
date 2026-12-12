@@ -70,11 +70,15 @@ static func save_rows(key: String, images: Array[Image]) -> bool:
 
 ## 지금 폴더가 아닌 옛 폴더를 지우고, 지금 폴더는 `LIMIT` 개까지 남긴다(오래된 것부터 지움)
 static func prune() -> void:
+	if not DirAccess.dir_exists_absolute(ROOT):
+		return
 	var current := folder().trim_prefix(ROOT).trim_suffix("/")
 	for dir: String in DirAccess.get_directories_at(ROOT):
 		if dir != current:
 			_remove_dir(ROOT + dir)
 	var files: Array[Dictionary] = []
+	if not DirAccess.dir_exists_absolute(folder()):
+		return
 	for name: String in DirAccess.get_files_at(folder()):
 		files.append({"path": folder() + name, "time": FileAccess.get_modified_time(folder() + name)})
 	if files.size() <= LIMIT:

@@ -5,8 +5,10 @@ extends Control
 ##
 ## 실제 `RoomView`·`CombatStage` 에 외형이 있는 플레이어 N 명을 세운다. 방에서는 0.4초마다 셋 중 한 명꼴로
 ## 한 칸씩 걷는다(`entity_move`). 화면은 매 프레임 다시 그리도록 맞추고, 2초 데운 뒤 `초` 동안 프레임 시간을 모은다.
-## 인자: `lookbench=<room|combat>,<N>[,<초>][,preset][,still]`. preset 은 정해 둔 외형 여섯을 돌려 쓰고,
-## still 은 걷지 않는다(캡처 비교).
+## 인자: `lookbench=<room|combat>,<N>[,<초>][,preset][,still][,shapes][,nocache]`. preset 은 정해 둔 외형 여섯을
+## 돌려 쓰고, still 은 걷지 않는다(캡처 비교). 3D 자산이 있으면 굽기 그림으로 그리고 굽기가 다 끝난 뒤 잰다.
+## shapes 는 3D 를 끄고 1단계 도형으로, nocache 는 user:// 굽기 캐시를 쓰지 않는다(굽기 시간 측정).
+## 전투에서는 0.8초마다 한 명꼴로 공격·맞음 동작을 건다.
 ## 결과는 표준 출력 `LOOK_BENCH {json}` 한 줄과 `out=<파일>`(줄 덧붙임), 웹은 `/result` 로 POST 한다.
 ##
 ## `tools/*` 는 내보내기에서 빠지므로 평소 빌드에는 없다. 편집기 실행 파일로는
@@ -72,6 +74,8 @@ func _ready() -> void:
 	_preset = 0 if parts.has("preset") else -1
 	# still: 걷지 않는다(캡처 비교용)
 	_still = parts.has("still")
+	Look3DSprites.force_shapes = parts.has("shapes")
+	Look3DSprites.use_cache = not parts.has("nocache")
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("shot="):
 			_shot = arg.trim_prefix("shot=")
@@ -153,8 +157,12 @@ func _process(delta: float) -> void:
 	_view.queue_redraw()
 	if _scene == "room" and not _still:
 		_walk(delta)
+	elif _scene == "combat" and not _still:
+		_act(delta)
 	match _phase:
 		0:
+			if not _looks_ready():
+				return
 			_ready_ms = (Time.get_ticks_usec() - _started) / 1000.0
 			_engine_ms = Time.get_ticks_msec()
 			if OS.has_feature("web"):
@@ -171,6 +179,33 @@ func _process(delta: float) -> void:
 			if _elapsed >= _seconds:
 				_phase = 3
 				_finish()
+
+
+func _looks_ready() -> bool:
+	for node: Node in _view.get_children():
+		if node is Look3DSprites and not (node as Look3DSprites).is_ready():
+			return false
+	return true
+
+
+func _bake_stats() -> Dictionary:
+	for node: Node in _view.get_children():
+		if node is Look3DSprites:
+			var looks := node as Look3DSprites
+			return {"looks3d": looks.enabled, "bake_ms": snappedf(looks.baker.bake_ms, 0.1),
+				"bakes": looks.baker.bake_count, "cache_hits": looks.baker.cache_hits}
+	return {}
+
+
+func _act(delta: float) -> void:
+	_move_left -= delta
+	if _move_left > 0.0:
+		return
+	_move_left = 0.8
+	var stage := _view as CombatStage
+	var actor := "p%d" % _rng.randi_range(0, _count - 1)
+	stage.note_event("combat.attack_swing", {"actor_id": actor, "target_id": "rat0"})
+	stage.note_event("combat.hit", {"actor_id": "rat0", "target_id": "p%d" % _rng.randi_range(0, _count - 1)})
 
 
 func _walk(delta: float) -> void:
@@ -211,6 +246,7 @@ func _finish() -> void:
 		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		"label": OS.get_environment("LOOK_BENCH_LABEL"),
 	}
+	result.merge(_bake_stats())
 	var text := JSON.stringify(result)
 	print("LOOK_BENCH " + text)
 	if not _shot.is_empty():

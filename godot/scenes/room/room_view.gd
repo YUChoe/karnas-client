@@ -53,8 +53,8 @@ var _refused_cell := Vector2i(-1, -1)
 var _refused_left := 0.0
 ## 거짓이면 방향키 이동을 받지 않는다(대화 모달이 열린 동안)
 var keys_enabled := true
-## 외형 도형을 모습별로 구워 둔다(웹 20명 성능)
-var _figures := FigureCache.new()
+## 외형 인물: 3D 굽기 그림, 굽기 전·자산 없음이면 모습별로 구운 도형(웹 20명 성능)
+var _looks := Look3DSprites.new()
 
 
 func _ready() -> void:
@@ -62,7 +62,8 @@ func _ready() -> void:
 	clip_contents = true
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # Kenney 그림은 줄여 그린다
 	resized.connect(_on_resized)
-	add_child(_figures)
+	add_child(_looks)
+	_looks.changed.connect(queue_redraw)
 	set_process(false)
 
 
@@ -364,7 +365,7 @@ func _draw_sprites() -> void:
 		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
 			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture, icon)
 		else:
-			RoomActors.draw(self, item, _foot(item), _walks.bob_of(Protocol.as_string(item.get("id"))), _figures)
+			RoomActors.draw(self, item, _foot(item), _walks.bob_of(Protocol.as_string(item.get("id"))), _looks, _walks)
 
 
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.

@@ -52,12 +52,15 @@ static func ring_of(actor: Dictionary) -> Variant:
 	return PLAYER_RING
 
 
-## 엔티티를 그린다. 외형이 있으면 외형 도형, 아니면 `RoomPainter.draw_actor`
-## cache: 모습별로 구워 둔 텍스처(`FigureCache`). 없으면 바로 그린다
-static func draw(canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: float, cache: FigureCache = null) -> void:
+## 엔티티를 그린다. 외형이 있으면 3D 굽기 그림(굽기 전·자산 없음이면 외형 도형), 아니면 `RoomPainter.draw_actor`
+## looks: 외형 그리기(`Look3DSprites`). 없으면 도형을 바로 그린다. walks: 걷기·방향(`WalkAnimator`)
+static func draw(
+	canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: float, looks: Look3DSprites = null,
+	walks: WalkAnimator = null
+) -> void:
 	var figure := Protocol.as_dict(actor.get("figure"))
-	if not figure.is_empty() and cache != null:
-		cache.draw(canvas, foot, figure, Protocol.as_bool(actor.get("resting")), lift, Color.WHITE, false, IsoCamera.SCALE)
+	if not figure.is_empty() and looks != null:
+		looks.draw(canvas, foot, figure, pose_of(actor, walks), lift, Color.WHITE, false, IsoCamera.SCALE)
 		return
 	if not figure.is_empty():
 		FigurePainter.draw(canvas, foot, figure, Protocol.as_bool(actor.get("resting")), lift, Color.WHITE, false)
@@ -66,3 +69,18 @@ static func draw(canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: flo
 		RoomPainter.zone_colour(Protocol.as_string(actor.get("zone")), Protocol.as_bool(actor.get("is_me"))),
 		Protocol.as_bool(actor.get("resting")), lift, actor.get("texture"), actor.get("tint", Color.WHITE),
 		Protocol.as_string(actor.get("shape")), Protocol.as_bool(actor.get("armed")))
+
+
+## 3D 외형의 장면: 방향은 마지막 걸음(from → to, 없으면 남서), 걷는 중이면 걷기, 쉬면 쉬기, 아니면 서기
+static func pose_of(actor: Dictionary, walks: WalkAnimator) -> Dictionary:
+	var id := Protocol.as_string(actor.get("id"))
+	var role := "idle"
+	if walks != null and walks.is_walking(id):
+		role = "walk"
+	elif Protocol.as_bool(actor.get("resting")):
+		role = "rest"
+	var facing := walks.facing_of(id) if walks != null else Vector2.ZERO
+	return {
+		"set": Look3DBaker.ROOM, "row": Look3DStudio.diagonal_of(facing), "role": role,
+		"phase": float(posmod(hash(id), 1000)) / 1000.0,
+	}
