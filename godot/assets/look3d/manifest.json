@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "rev": "s2-097c1d3f02",
+  "rev": "s2-253609b2cd",
   "rig": "rig.glb",
   "anims": {
     "idle": "Idle",
@@ -143,12 +143,12 @@
         "parts/hair_short.glb"
       ]
     },
-    "hair_bun": {
+    "hair_twin_buns": {
       "body_1": [
-        "parts/hair_bun.glb"
+        "parts/hair_twin_buns.glb"
       ],
       "body_2": [
-        "parts/hair_bun.glb"
+        "parts/hair_twin_buns.glb"
       ]
     },
     "hair_long": {
@@ -169,6 +169,134 @@
       ],
       "body_2": [
         "parts/beard_full.glb"
+      ]
+    },
+    "beard_stubble": {
+      "body_1": [
+        "parts/beard_stubble.glb"
+      ],
+      "body_2": [
+        "parts/beard_stubble.glb"
+      ]
+    },
+    "beard_moustache": {
+      "body_1": [
+        "parts/beard_moustache.glb"
+      ],
+      "body_2": [
+        "parts/beard_moustache.glb"
+      ]
+    },
+    "beard_goatee": {
+      "body_1": [
+        "parts/beard_goatee.glb"
+      ],
+      "body_2": [
+        "parts/beard_goatee.glb"
+      ]
+    },
+    "beard_chinstrap": {
+      "body_1": [
+        "parts/beard_chinstrap.glb"
+      ],
+      "body_2": [
+        "parts/beard_chinstrap.glb"
+      ]
+    },
+    "beard_short": {
+      "body_1": [
+        "parts/beard_short.glb"
+      ],
+      "body_2": [
+        "parts/beard_short.glb"
+      ]
+    },
+    "beard_sideburns": {
+      "body_1": [
+        "parts/beard_sideburns.glb"
+      ],
+      "body_2": [
+        "parts/beard_sideburns.glb"
+      ]
+    },
+    "hair_crop": {
+      "body_1": [
+        "parts/hair_crop_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_crop_f.glb"
+      ]
+    },
+    "hair_side_part": {
+      "body_1": [
+        "parts/hair_side_part_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_side_part_f.glb"
+      ]
+    },
+    "hair_swept": {
+      "body_1": [
+        "parts/hair_swept_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_swept_f.glb"
+      ]
+    },
+    "hair_tail": {
+      "body_1": [
+        "parts/hair_tail_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_tail_f.glb"
+      ]
+    },
+    "hair_low_tail": {
+      "body_1": [
+        "parts/hair_low_tail_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_low_tail_f.glb"
+      ]
+    },
+    "hair_bun": {
+      "body_1": [
+        "parts/hair_bun_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_bun_f.glb"
+      ]
+    },
+    "hair_top_knot": {
+      "body_1": [
+        "parts/hair_top_knot_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_top_knot_f.glb"
+      ]
+    },
+    "hair_braid": {
+      "body_1": [
+        "parts/hair_braid_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_braid_f.glb"
+      ]
+    },
+    "hair_twin_braids": {
+      "body_1": [
+        "parts/hair_twin_braids_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_twin_braids_f.glb"
+      ]
+    },
+    "hair_crown_braid": {
+      "body_1": [
+        "parts/hair_crown_braid_m.glb"
+      ],
+      "body_2": [
+        "parts/hair_crown_braid_f.glb"
       ]
     },
     "torso_tunic": {
