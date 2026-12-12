@@ -20,6 +20,11 @@ const TICK := 0.075
 ## 이만큼 그리지 않으면 장 바뀜을 알리지 않는다(프레임)
 const QUIET_FRAMES := 30
 
+## 측정 비교용: 참이면 새로 만드는 그리기가 모두 도형으로 그린다(`tools/look_bench`)
+static var force_shapes := false
+## 측정용: 거짓이면 user:// 캐시를 쓰지 않는다(굽기 시간을 잰다)
+static var use_cache := true
+
 var baker := Look3DBaker.new()
 var figures := FigureCache.new()
 ## 거짓이면 늘 도형으로 그린다(자산 없음, 측정 비교)
@@ -32,7 +37,8 @@ var _specs: Dictionary = {}
 
 
 func _ready() -> void:
-	enabled = enabled and Look3DAssets.available()
+	enabled = enabled and not force_shapes and Look3DAssets.available()
+	baker.cache_enabled = use_cache
 	add_child(figures)
 	add_child(baker)
 	baker.sheet_ready.connect(func(_key: String) -> void: changed.emit())
@@ -70,10 +76,11 @@ func draw(
 			column = column_of(set_name, role, Protocol.as_float(pose.get("time")),
 				_clock + Protocol.as_float(pose.get("phase")) * SECONDS.get(role, 1.0))
 	if texture == null or column < 0:
-		figures.draw(canvas, foot, figure, role == "rest" or role == "death", lift, modulate, detail, pixel_scale)
+		figures.draw(canvas, foot, figure, role == "rest", lift, modulate, detail, pixel_scale)
 		return
+	# 걷는 몸의 오르내림은 걷기 동작에 들어 있으므로 lift(도형의 흔들림)는 쓰지 않는다
 	FigurePainter.draw_shadow(canvas, foot, modulate)
-	var at := foot - Vector2(SIZE.x * 0.5, SIZE.y - Look3DStudio.FOOT * 0.5 + lift)
+	var at := foot - Vector2(SIZE.x * 0.5, SIZE.y - Look3DStudio.FOOT * 0.5)
 	# 양옆을 비운 장(쓰러짐)은 빈 칸까지 넓게 그린다
 	var pad := Look3DBaker.pad_of(Protocol.as_string(pose.get("set"), Look3DBaker.ROOM), role)
 	var cell := Vector2(Look3DStudio.CELL)

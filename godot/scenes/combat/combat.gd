@@ -459,6 +459,7 @@ func _on_combat_event(entry: Dictionary) -> void:
 	var key := Protocol.as_string(message.get("key"))
 	var params := Protocol.as_dict(message.get("params"))
 	_feedback.note_event(key, params)
+	_stage.note_event(key, params)
 	var pop := CombatFeedback.event_pop(key, params)
 	if not pop.is_empty():
 		_pop_event(pop)

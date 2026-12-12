@@ -12,13 +12,18 @@ const BOB_HEIGHT := 4.0
 
 ## id → {from: Vector2, to: Vector2, cell: Vector2i, elapsed: float, duration: float}
 var _walks: Dictionary = {}
+## id → 마지막 걸음의 화면 방향(to - from). 걸음이 끝나도 남는다(3D 외형이 그 방향을 본다)
+var _facing: Dictionary = {}
 
 
 ## 걸음을 시작한다. 이미 걷는 중이면 지금 자리에서 출발한다.
 func start(id: String, from: Vector2, cell: Vector2i, seconds: float) -> void:
+	var to := IsoGrid.cell_to_local(cell)
+	if not to.is_equal_approx(from):
+		_facing[id] = to - from
 	_walks[id] = {
 		"from": position_of(id, from),
-		"to": IsoGrid.cell_to_local(cell),
+		"to": to,
 		"cell": cell,
 		"elapsed": 0.0,
 		"duration": maxf(seconds, 0.001),
@@ -58,6 +63,11 @@ func bob_of(id: String) -> float:
 	return sin(_progress(Protocol.as_dict(_walks[id])) * PI) * BOB_HEIGHT
 
 
+## 마지막 걸음 방향(화면). 걸은 적이 없으면 Vector2.ZERO(기본 방향)
+func facing_of(id: String) -> Vector2:
+	return _facing.get(id, Vector2.ZERO)
+
+
 ## 서버 칸과 어긋난 걸음을 버린다(`entity_update`·`room_info` 로 맞춘 경우 스냅).
 ## cells: id → 지금 칸. 없는 id 도 버린다.
 func keep_matching(cells: Dictionary) -> void:
@@ -69,6 +79,7 @@ func keep_matching(cells: Dictionary) -> void:
 
 func clear() -> void:
 	_walks.clear()
+	_facing.clear()
 
 
 static func _progress(walk: Dictionary) -> float:

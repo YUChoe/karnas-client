@@ -45,15 +45,18 @@ var _targets: Array[String] = []
 var _turn_id := ""
 ## [{"id", "text", "colour", "size", "age"}]
 var _pops: Array[Dictionary] = []
-## 외형 도형을 모습별로 구워 둔다(웹 성능). 쓰러진 우리 편(반투명)은 바로 그린다
-var _figures := FigureCache.new()
+## 외형 인물: 3D 굽기 그림(전투 묶음), 굽기 전·자산 없음이면 모습별로 구운 도형
+var _looks := Look3DSprites.new()
+## 3D 외형의 전투 동작: 참가자 id → {"role", "at": 시작 초}
+var _motions: Dictionary = {}
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	resized.connect(_layout)
-	add_child(_figures)
+	add_child(_looks)
+	_looks.changed.connect(queue_redraw)
 	set_process(false)
 
 
@@ -100,6 +103,54 @@ func show_actors(actors: Array[Dictionary], turn_id: String) -> void:
 	_actors = actors.duplicate(true)
 	_turn_id = turn_id
 	_layout()
+
+
+## 전투 이벤트의 동작을 그 참가자에 건다(공격·맞음·쓰러짐, 서버 params 의 `actor_id`·`target_id`).
+func note_event(key: String, params: Dictionary) -> void:
+	var motion := motion_of(key, params)
+	if motion.is_empty():
+		return
+	_motions[motion["id"]] = {"role": motion["role"], "at": Time.get_ticks_msec() / 1000.0}
+	queue_redraw()
+
+
+## 이벤트 → {"id", "role"}. 동작이 없는 이벤트면 빈 Dictionary
+static func motion_of(key: String, params: Dictionary) -> Dictionary:
+	var role := ""
+	var id := ""
+	match key:
+		"combat.attack_swing":
+			role = "attack"
+			id = Protocol.as_string(params.get("actor_id"))
+		"combat.hit", "combat.critical_hit":
+			role = "hit"
+			id = Protocol.as_string(params.get("target_id"))
+		"combat.death":
+			role = "death"
+			id = Protocol.as_string(params.get("target_id"))
+	if id.is_empty():
+		return {}
+	return {"id": id, "role": role}
+
+
+## 3D 외형의 장면. 우리 편은 남서, 적은 남동을 본다. 동작은 끝날 때까지, 쓰러지면 쓰러짐 마지막 장에 멈춘다
+static func pose_of(actor: Dictionary, motion: Dictionary, now: float) -> Dictionary:
+	var id := Protocol.as_string(actor.get("id"))
+	var role := "idle"
+	var time := 0.0
+	if not motion.is_empty():
+		var started := Protocol.as_float(motion.get("at"))
+		var moving := Protocol.as_string(motion.get("role"))
+		if now - started < Protocol.as_float(Look3DSprites.SECONDS.get(moving, 0.0)) or moving == "death":
+			role = moving
+			time = now - started
+	if not Protocol.as_bool(actor.get("alive"), true) and role != "death":
+		role = "death"
+		time = 1000.0
+	return {
+		"set": Look3DBaker.COMBAT, "role": role, "time": time, "phase": float(posmod(hash(id), 1000)) / 1000.0,
+		"row": Look3DStudio.SOUTH_EAST if Protocol.as_bool(actor.get("enemy")) else Look3DStudio.SOUTH_WEST,
+	}
 
 
 ## 대상 고르기 커서. `targets` 가 비면 커서를 그리지 않는다.
@@ -218,7 +269,8 @@ func _draw_actor(actor: Dictionary) -> void:
 	var figure := LookLayers.of_entity(entity) if zone == EntityGroups.PLAYERS and texture == null else {}
 	draw_set_transform(foot, 0.0, Vector2(SCALE, SCALE))
 	if not figure.is_empty():
-		_figures.draw(self, Vector2.ZERO, figure, false, 0.0, Color.WHITE if alive else FALLEN_TINT, true, SCALE)
+		var pose := pose_of(actor, Protocol.as_dict(_motions.get(id)), Time.get_ticks_msec() / 1000.0)
+		_looks.draw(self, Vector2.ZERO, figure, pose, 0.0, Color.WHITE if alive else FALLEN_TINT, true, SCALE)
 	else:
 		RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not alive, 0.0,
 			texture, tint, EntitySprites.shape_of(entity), EntitySprites.is_armed(entity))
