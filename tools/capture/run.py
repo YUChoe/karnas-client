@@ -230,13 +230,21 @@ def user_dir(name: str) -> Path:
     return Path.home() / ".local/share" / name
 
 
-def prepare_client(ws_port: int, locale: str, dir_name: str) -> None:
-    if OVERRIDE.exists():
-        raise CaptureError(f"{OVERRIDE} 가 이미 있다(다른 캡처가 도는 중이거나 남은 파일). 확인 뒤 지운다")
-    OVERRIDE.write_text(
+def override_of(exe: Path | None) -> Path:
+    """설정 덮어쓰기 파일 자리. 내보낸 실행 파일이면 그 옆(Godot 가 실행 파일 폴더의 override.cfg 를 읽는다)"""
+    return exe.parent / "override.cfg" if exe is not None else OVERRIDE
+
+
+def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = None) -> None:
+    override = override_of(exe)
+    if override.exists():
+        raise CaptureError(f"{override} 가 이미 있다(다른 캡처가 도는 중이거나 남은 파일). 확인 뒤 지운다")
+    # 내보낸 빌드는 tools/ 를 빼므로 드라이버를 저장소 파일 경로로 붙인다
+    driver = (GODOT_PROJECT / "tools/capture/capture_driver.gd").as_posix() if exe is not None else DRIVER
+    override.write_text(
         "[application]\n\nconfig/use_custom_user_dir=true\n"
         f'config/custom_user_dir_name="{dir_name}"\n\n'
-        f'[autoload]\n\nCaptureDriver="*{DRIVER}"\n', encoding="utf-8")
+        f'[autoload]\n\nCaptureDriver="*{driver}"\n', encoding="utf-8")
     folder = user_dir(dir_name)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "client.cfg").write_text(
@@ -262,10 +270,10 @@ def ensure_import() -> None:
                    timeout=300, check=False)
 
 
-def run_client(tmp: Path, scenario: dict, out: Path, timeout: float) -> tuple[int, list[str]]:
+def run_client(tmp: Path, scenario: dict, out: Path, timeout: float, exe: Path | None = None) -> tuple[int, list[str]]:
     (tmp / "scenario.json").write_text(json.dumps(scenario, ensure_ascii=False), encoding="utf-8")
     env = dict(os.environ, KARNAS_CAPTURE_SCENARIO=str(tmp / "scenario.json"), KARNAS_CAPTURE_OUT=out.as_posix())
-    command = [GODOT, "--path", str(GODOT_PROJECT)]
+    command = [str(exe)] if exe is not None else [GODOT, "--path", str(GODOT_PROJECT)]
     if scenario.get("window"):
         command += ["--resolution", "%dx%d" % tuple(scenario["window"])]
     command += ["--", "--profile=custom"]
@@ -289,6 +297,7 @@ def main() -> int:
     parser.add_argument("--web", action="store_true", help="웹 서비스도 띄운다")
     parser.add_argument("--keep", action="store_true", help="임시 폴더(로그, 시험 DB)를 지우지 않는다")
     parser.add_argument("--timeout", type=float, default=0, help="클라이언트 제한 시간(초, 기본 장면 timeout+60)")
+    parser.add_argument("--exe", type=Path, help="편집기 대신 내보낸 Windows 실행 파일(릴리스 빌드 확인). override.cfg 를 그 옆에 둔다")
     args = parser.parse_args()
 
     started = time.monotonic()
@@ -308,11 +317,12 @@ def main() -> int:
         log(f"서버 준비 {time.monotonic() - started:.1f}초 (게임 {ready['game_port']})")
         gateway, ws_port = start_gateway(tmp, ready["game_port"])
         log(f"게이트웨이 {ws_port}")
-        ensure_import()
-        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name)
+        if args.exe is None:
+            ensure_import()
+        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name, args.exe.resolve() if args.exe else None)
         client_started = time.monotonic()
         timeout = args.timeout or float(scenario.get("timeout", 300)) + 60
-        exit_code, lines = run_client(tmp, scenario, out, timeout)
+        exit_code, lines = run_client(tmp, scenario, out, timeout, args.exe.resolve() if args.exe else None)
         for line in lines:
             print(f"  {line}")
         shots = [line.split(" ")[2] for line in lines if " saved " in line]
@@ -321,7 +331,7 @@ def main() -> int:
     except CaptureError as exc:
         log(f"실패: {exc}")
     finally:
-        OVERRIDE.unlink(missing_ok=True)
+        override_of(args.exe.resolve() if args.exe else None).unlink(missing_ok=True)
         shutil.rmtree(user_dir(dir_name), ignore_errors=True)
         if gateway is not None:
             gateway.terminate()
