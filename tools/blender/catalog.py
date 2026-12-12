@@ -5,16 +5,10 @@ VALUES: 카탈로그 값 id → {"covers": [...], "body_1": [glb 이름], "body_
 manifest 에 넣지 않는다(클라이언트가 가까운 모양으로 대신 그린다).
 """
 
+import variants_hair
 from lib import ops
-from lib.parts import HAIR, MCO, UBC, load
+from lib.parts import HAIR, MAT, MCO, UBC, load
 
-# 원본 재질 → 형식 재질(manifest materials 열쇠)
-MAT = {
-    "MI_Superhero_Male": "M_Skin_M", "MI_Superhero_Female": "M_Skin_F",
-    "MI_Regular_Male": "M_SkinR_M", "MI_Regular_Female": "M_SkinR_F",
-    "MI_Hair_1": "M_Hair_1", "MI_Hair_2": "M_Hair_2", "MI_Eyes": "M_Eyes",
-    "MI_Peasant": "M_Peasant", "MI_Ranger": "M_Ranger",
-}
 MAT_FEET = {**MAT, "MI_Peasant": "M_Peasant_Feet", "MI_Ranger": "M_Ranger_Feet"}
 MAT_BRACER = {**MAT, "MI_Ranger": "M_Leather"}
 
@@ -82,7 +76,9 @@ def peasant_sleeves(ctx, sex):
 OUTPUTS = {
     "body_1": (body, "m"), "body_2": (body, "f"),
     "hair_buzz_m": (hair, "Hair_Buzzed", "hair_small"), "hair_buzz_f": (hair, "Hair_BuzzedFemale", "hair_small"),
-    "hair_short": (hair, "Hair_SimpleParted", "hair"), "hair_bun": (hair, "Hair_Buns", "hair_big"),
+    "hair_short": (hair, "Hair_SimpleParted", "hair"),
+    # Buns 는 양쪽에 틀어 올린 모양이라 hair_twin_buns 다. hair_bun(한 쪽)은 스크립트 변형
+    "hair_twin_buns": (hair, "Hair_Buns", "hair_big"),
     "hair_long": (hair, "Hair_Long", "hair_big"),
     "beard_full": (hair, "Hair_Beard", "beard"),
 }
@@ -96,6 +92,11 @@ for _s in "mf":
     OUTPUTS[f"legs_trousers_{_s}"] = (outfit, _s, "Peasant", "Legs", "legs")
     OUTPUTS[f"legs_reinforced_{_s}"] = (outfit, _s, "Ranger", "Legs", "legs")
     OUTPUTS[f"feet_shoes_{_s}"] = (outfit, _s, "Peasant", "Feet", "feet", MAT_FEET)
+for _value, _fn in variants_hair.HAIR_VARIANTS.items():
+    for _s in "mf":
+        OUTPUTS[f"{_value}_{_s}"] = (_fn, _s)
+for _value, _fn in variants_hair.BEARD_VARIANTS.items():
+    OUTPUTS[_value] = (_fn,)
 OUTPUTS["feet_boots_m"] = (outfit, "m", "Ranger", "Feet", "boots", MAT_FEET, None, "Male_Ranger_Feet_Boots")
 OUTPUTS["feet_boots_f"] = (outfit, "f", "Ranger", "Feet", "boots", MAT_FEET)
 OUTPUTS["arms_rolled_m"] = (outfit, "m", "Peasant", "Arms", "arms")
@@ -124,10 +125,12 @@ VALUES = {
     "hair_none": EMPTY,
     "hair_buzz": {"body_1": ["hair_buzz_m"], "body_2": ["hair_buzz_f"]},
     "hair_short": _shared("hair_short"),
-    "hair_bun": _shared("hair_bun"),
+    "hair_twin_buns": _shared("hair_twin_buns"),
     "hair_long": _shared("hair_long"),
     "beard_none": EMPTY,
     "beard_full": _shared("beard_full"),
+    **{v: _shared(v) for v in variants_hair.BEARD_VARIANTS},
+    **{v: _both(v) for v in variants_hair.HAIR_VARIANTS},
     "torso_tunic": _both("torso_tunic", ["torso"]),
     "torso_jerkin": _both("torso_jerkin", ["torso"]),
     "arms_long": _both("arms_long", ["arms"]),
@@ -149,9 +152,9 @@ STAND_IN = {
     "hair_crop": "hair_buzz", "hair_side_part": "hair_short", "hair_swept": "hair_short",
     "hair_messy": "hair_short", "hair_curls": "hair_short", "hair_bob": "hair_long", "hair_shoulder": "hair_long",
     "hair_long_straight": "hair_long", "hair_tail": "hair_long", "hair_low_tail": "hair_long",
-    "hair_top_knot": "hair_bun", "hair_twin_buns": "hair_bun", "hair_braid": "hair_long",
-    "hair_twin_braids": "hair_long", "hair_crown_braid": "hair_bun", "hair_side_shave": "hair_buzz",
-    "hair_tonsure": "hair_buzz", "hair_mane": "hair_long", "hair_windswept": "hair_swept",
+    "hair_top_knot": "hair_bun", "hair_bun": "hair_twin_buns", "hair_braid": "hair_long",
+    "hair_twin_braids": "hair_long", "hair_crown_braid": "hair_bun", "hair_side_shave": "hair_crop",
+    "hair_tonsure": "hair_crop", "hair_mane": "hair_long", "hair_windswept": "hair_swept",
     "beard_stubble": "beard_short", "beard_moustache": "beard_full", "beard_goatee": "beard_full",
     "beard_chinstrap": "beard_full", "beard_short": "beard_full", "beard_long": "beard_full",
     "beard_braided": "beard_full", "beard_sideburns": "beard_chinstrap",

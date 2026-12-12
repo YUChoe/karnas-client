@@ -171,11 +171,15 @@ def resolve(manifest: dict, value: str, body: str):
     return None, None
 
 
-def figure(lib: Library, look: dict, tints: dict, x: float, z: float, action) -> None:
+def figure(lib: Library, look: dict, tints: dict, x: float, z: float, action, yaw: float = -25.0) -> None:
+    # 동작이 뼈대 객체의 변환도 움직이므로 빈 객체를 부모로 두고 그것을 옮기고 돌린다
+    pivot = bpy.data.objects.new("pivot", None)
+    bpy.context.scene.collection.objects.link(pivot)
+    pivot.location = (x, 0, z)
+    pivot.rotation_euler = (0, 0, math.radians(yaw))
     arm = lib.rig.copy()
     bpy.context.scene.collection.objects.link(arm)
-    arm.location = (x, 0, z)
-    arm.rotation_euler = (0, 0, math.radians(-25))
+    arm.parent = pivot
     arm.animation_data_create()
     arm.animation_data.action = action
     arm.animation_data.action_slot = action.slots[0]

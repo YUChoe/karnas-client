@@ -8,6 +8,14 @@ UBC = "ubc/Base Characters/Godot - UE/"
 HAIR = "ubc/Hairstyles/Rigged to Head Bone/glTF (Godot -Unreal)/"
 MCO = "mco/Legacy/Exports/glTF (Godot-Unreal)/Modular Parts/"
 
+# 원본 재질 → 형식 재질(manifest materials 열쇠)
+MAT = {
+    "MI_Superhero_Male": "M_Skin_M", "MI_Superhero_Female": "M_Skin_F",
+    "MI_Regular_Male": "M_SkinR_M", "MI_Regular_Female": "M_SkinR_F",
+    "MI_Hair_1": "M_Hair_1", "MI_Hair_2": "M_Hair_2", "MI_Eyes": "M_Eyes",
+    "MI_Peasant": "M_Peasant", "MI_Ranger": "M_Ranger",
+}
+
 
 class Context:
     """한 번 돌리는 동안 함께 쓰는 값: 팩을 푼 폴더, rig, rig 뼈 전역 행렬."""
@@ -18,7 +26,7 @@ class Context:
         self.rig_globals = rig_globals
 
 
-def load(ctx: Context, rel: str, meshes: list[str] | None = None, materials: dict[str, str] | None = None):
+def load(ctx: Context, rel: str, meshes: list[str] | None = None, materials: dict[str, str] = MAT):
     """팩 안 gltf 하나의 메시들을 rig 휴식 자세로 옮겨 돌려준다(뼈대·나머지는 지운다)."""
     path = ctx.packs + rel
     objs = ops.import_gltf(path)
