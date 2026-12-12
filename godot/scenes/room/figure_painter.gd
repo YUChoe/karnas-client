@@ -34,11 +34,24 @@ static func draw(
 	canvas: CanvasItem, foot: Vector2, figure: Dictionary, resting: bool = false, lift: float = 0.0,
 	modulate: Color = Color.WHITE, detail: bool = true
 ) -> void:
+	draw_shadow(canvas, foot, modulate)
+	foot.y -= lift
+	draw_body(canvas, foot, figure, resting, modulate, detail)
+
+
+## 발밑 그림자. 걸어도 바닥에 남는다
+static func draw_shadow(canvas: CanvasItem, foot: Vector2, modulate: Color = Color.WHITE) -> void:
+	canvas.draw_colored_polygon(RoomPainter.ellipse(foot, 18.0, 7.0), SHADOW * Color(1, 1, 1, modulate.a))
+
+
+## 그림자 없이 몸만. `FigureCache` 가 텍스처로 구울 때도 이것을 쓴다
+static func draw_body(
+	canvas: CanvasItem, foot: Vector2, figure: Dictionary, resting: bool = false,
+	modulate: Color = Color.WHITE, detail: bool = true
+) -> void:
 	var painter := FigurePainter.new()
 	painter._canvas = canvas
 	painter._modulate = modulate
-	canvas.draw_colored_polygon(RoomPainter.ellipse(foot, 18.0, 7.0), SHADOW * Color(1, 1, 1, modulate.a))
-	foot.y -= lift
 	painter._paint(foot, figure, resting, detail)
 
 

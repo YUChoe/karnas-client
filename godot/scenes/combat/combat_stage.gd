@@ -45,12 +45,15 @@ var _targets: Array[String] = []
 var _turn_id := ""
 ## [{"id", "text", "colour", "size", "age"}]
 var _pops: Array[Dictionary] = []
+## 외형 도형을 모습별로 구워 둔다(웹 성능). 쓰러진 우리 편(반투명)은 바로 그린다
+var _figures := FigureCache.new()
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	resized.connect(_layout)
+	add_child(_figures)
 	set_process(false)
 
 
@@ -215,7 +218,7 @@ func _draw_actor(actor: Dictionary) -> void:
 	var figure := LookLayers.of_entity(entity) if zone == EntityGroups.PLAYERS and texture == null else {}
 	draw_set_transform(foot, 0.0, Vector2(SCALE, SCALE))
 	if not figure.is_empty():
-		FigurePainter.draw(self, Vector2.ZERO, figure, false, 0.0, Color.WHITE if alive else FALLEN_TINT)
+		_figures.draw(self, Vector2.ZERO, figure, false, 0.0, Color.WHITE if alive else FALLEN_TINT, true, SCALE)
 	else:
 		RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not alive, 0.0,
 			texture, tint, EntitySprites.shape_of(entity), EntitySprites.is_armed(entity))

@@ -53,8 +53,12 @@ static func ring_of(actor: Dictionary) -> Variant:
 
 
 ## 엔티티를 그린다. 외형이 있으면 외형 도형, 아니면 `RoomPainter.draw_actor`
-static func draw(canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: float) -> void:
+## cache: 모습별로 구워 둔 텍스처(`FigureCache`). 없으면 바로 그린다
+static func draw(canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: float, cache: FigureCache = null) -> void:
 	var figure := Protocol.as_dict(actor.get("figure"))
+	if not figure.is_empty() and cache != null:
+		cache.draw(canvas, foot, figure, Protocol.as_bool(actor.get("resting")), lift, Color.WHITE, false, IsoCamera.SCALE)
+		return
 	if not figure.is_empty():
 		FigurePainter.draw(canvas, foot, figure, Protocol.as_bool(actor.get("resting")), lift, Color.WHITE, false)
 		return
