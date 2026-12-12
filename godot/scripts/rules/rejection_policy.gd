@@ -63,6 +63,8 @@ const EFFECTS := {
 	# 경매장 단계 1. 서버 문구(obj.item_moved·server.busy)를 보인다. 소지품은 서버가 다시 보낸다
 	Protocol.ITEM_MOVED: Effect.SHOW_NOTICE,
 	Protocol.BUSY: Effect.SHOW_NOTICE,
+	# 외형 표가 서버 카탈로그와 어긋났다. 외형 화면이 로그에 남기고 다시 그린다
+	Protocol.INVALID_LOOK: Effect.LOG_CLIENT_BUG,
 }
 
 const NOTICE_PREFIX := "ui.rejection."
@@ -76,6 +78,8 @@ const DIALOGUE_MODAL_VERBS: Array[String] = ["dialogue_choice"]
 
 ## 거절 안내를 상점 화면이 직접 하는 verb. 구매·장착 결과와 같은 상점 안내 줄에 남는다.
 const SHOP_SCREEN_VERBS: Array[String] = ["skin_buy", "skin_equip"]
+## 외형 화면이 스스로 안내하는 verb(spec.client.char-appearance design 3.2)
+const LOOK_SCREEN_VERBS: Array[String] = ["look_set"]
 
 ## 게임 행동의 거절·안내를 남길 곳(이슈 #45, item 79).
 enum Sink {
@@ -136,7 +140,7 @@ static func handled_by_shop(verb: String, shop_visible: bool) -> bool:
 
 ## 그 거절을 떠 있는 화면(대화 모달, 상점)이 직접 안내하는가. 그러면 공통 경로는 남기지 않는다.
 static func handled_by_screen(verb: String, shop_visible: bool) -> bool:
-	return handled_by_dialogue(verb) or handled_by_shop(verb, shop_visible)
+	return handled_by_dialogue(verb) or handled_by_shop(verb, shop_visible) or LOOK_SCREEN_VERBS.has(verb)
 
 
 ## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가

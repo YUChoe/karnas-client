@@ -1,0 +1,29 @@
+{
+  "description": "캐릭터 외형 1단계: 튜토리얼을 마친 캐릭터가 첫 로그인 만들기 화면에서 그대로 정한 뒤 재단사 브리타의 '차림 손질' 로 실버를 내고 바꾼다",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [
+    {"username": "caplooktl", "password": "caplooktlpass01", "display_name": "하얀서리", "near_npc": "tailor_britta",
+     "items": [{"template": "silver_coin", "quantity": 112}],
+     "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done", "rewards_granted": 1}]}
+  ]},
+  "steps": [
+    {"login": {"username": "caplooktl", "password": "caplooktlpass01"}},
+    {"wait": 1.0},
+    {"press": "LookKeep", "settle": 2.0},
+    {"shot": "11-kept-room"},
+    {"talk": "Britta the Tailor"},
+    {"wait_for": "dialogue"},
+    {"choose": 3, "settle": 1.5},
+    {"press": "LookTab_clothes"},
+    {"press": "LookNext_torso"}, {"press": "LookNext_torso"}, {"press": "LookNext_torso"},
+    {"press": "LookNext_legs"}, {"press": "LookNext_legs"}, {"press": "LookNext_legs"},
+    {"press": "LookNext_legs"}, {"press": "LookNext_legs"}, {"press": "LookNext_legs"},
+    {"press": "LookNext_legs"}, {"press": "LookNext_legs"}, {"press": "LookNext_legs"},
+    {"press": "LookSwatch_cl_teal"},
+    {"shot": "12-change-npc"},
+    {"press": "LookApply", "settle": 2.0},
+    {"shot": "13-change-done"}
+  ]
+}

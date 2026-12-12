@@ -73,6 +73,8 @@ func bind(
 	_state.entities_moved.connect(_on_entities_moved)
 	# 걸음이 멈췄다(경로 포기·기력 부족). 목표와 미리보기 선을 지운다
 	_state.self_walk_stopped.connect(_walker.clear)
+	# 장비를 바꾸면 내 외형 도형의 가린 부위가 바뀐다
+	_state.inventory_changed.connect(refresh_entities)
 	_walker.requested.connect(_on_walker_requested)
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -276,18 +278,8 @@ func _on_resized() -> void:
 
 
 func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dictionary:
-	var name := ""
-	if _translator != null:
-		name = Appearance.display_name(entity, _translator.pick(entity.get("name")), _translator)
-	var sprite := EntitySprites.resolve(entity)
-	return {
-		"id": Protocol.as_string(entity.get("id")), "cell": cell, "zone": zone, "name": name,
-		"resting": Protocol.as_bool(entity.get("resting")), "is_me": Protocol.as_bool(entity.get("is_me")),
-		"stack": stack, "colour": Appearance.name_colour(entity), "tint": Appearance.tint(entity),
-		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
-		"sprite": sprite, "shape": EntitySprites.shape_of(entity), "armed": EntitySprites.is_armed(entity),
-		"texture": EntitySprites.texture_of(sprite), "icon": IconSheet.room_texture_of(ItemIcons.number_of_item(entity)) if zone == EntityGroups.OBJECTS else null,
-	}
+	var gear := LookLayers.gear_of(_state.equipped, Protocol.as_array(_state.inventory.get("items"))) 		if Protocol.as_bool(entity.get("is_me")) else {}
+	return RoomActors.build(entity, cell, zone, stack, _translator, gear)
 
 
 func _view_transform() -> Transform2D:
@@ -310,6 +302,8 @@ func _draw() -> void:
 			RoomPainter.draw_ring(self, _foot(actor), RoomPainter.SELF_RING)
 		if Protocol.as_string(actor.get("id")) == _selected_id:
 			RoomPainter.draw_ring(self, _foot(actor), RoomPainter.SELECT_RING)
+		elif RoomActors.ring_of(actor) is Color:
+			RoomPainter.draw_ring(self, _foot(actor), RoomActors.ring_of(actor))
 
 	_draw_sprites()
 	RoomPainter.draw_front_walls(self, _layout)
@@ -367,11 +361,7 @@ func _draw_sprites() -> void:
 		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
 			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture, icon)
 		else:
-			RoomPainter.draw_actor(self, _foot(item),
-				RoomPainter.zone_colour(Protocol.as_string(item.get("zone")), Protocol.as_bool(item.get("is_me"))),
-				Protocol.as_bool(item.get("resting")), _walks.bob_of(Protocol.as_string(item.get("id"))),
-				texture, item.get("tint", Color.WHITE), Protocol.as_string(item.get("shape")),
-				Protocol.as_bool(item.get("armed")))
+			RoomActors.draw(self, item, _foot(item), _walks.bob_of(Protocol.as_string(item.get("id"))))
 
 
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.

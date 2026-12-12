@@ -41,13 +41,17 @@ static func self_entity(player: Dictionary) -> Dictionary:
 	if not (value is Dictionary):
 		var display_name := Protocol.as_string(value, "?")
 		name = {"en": display_name, "ko": display_name}
-	return {
+	var me := {
 		"id": my_id,
 		"kind": ActionRules.KIND_PLAYER,
 		"is_me": true,
 		"resting": Protocol.as_bool(player.get("resting")),
 		"name": name,
 	}
+	# 외형(spec.client.char-appearance). 외형 적재 전 서버면 없다
+	if player.get("look") is Dictionary:
+		me["look"] = player.get("look")
+	return me
 
 
 ## 목록 순서로 나눈다. {"creatures": Array, "objects": Array}

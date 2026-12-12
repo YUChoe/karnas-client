@@ -40,7 +40,11 @@ CLIENT_FIELDS = {
     "combat_state": ("combat_id", "round", "turn_number", "current_turn", "is_my_turn",
                      "turn_order", "allies", "enemies", "is_over", "stamina", "max_stamina"),
     "event": ("actor_id", "target_id"),
+    # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117)
+    "player_state": ("look", "look_confirmed", "look_free"),
+    "dialogue": ("input", "cost_per_item"),
 }
+LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
 
 TABLE_ROW = re.compile(r"\|\s*`([a-z_]+)`\s*\|")
 GD_CONST = re.compile(r'^const ([A-Z_]+) := "([a-z_]+)"$', re.M)
@@ -251,6 +255,51 @@ def check_fields(docs: Path) -> int:
     return failures
 
 
+def free_values(values: list[dict]) -> list[str]:
+    """켜진 무료 값의 id. 스킨 값(`sku`)은 1단계 화면에서 고르지 않는다"""
+    return [v["id"] for v in values if v.get("enabled", True) and not v.get("sku")]
+
+
+def check_looks(server_repo: Path) -> int:
+    """외형 카탈로그: 클라이언트 표가 서버 `configs/looks.json` 의 켜진 무료 값·색·기본값과 같은가"""
+    path = server_repo / "configs" / "looks.json"
+    if not path.is_file():
+        print("FAIL 외형 카탈로그: 서버에 configs/looks.json 이 없습니다")
+        return 1
+    server = json.loads(path.read_text(encoding="utf-8"))
+    client = json.loads(LOOK_CATALOG.read_text(encoding="utf-8"))
+    problems: list[str] = []
+    for key, part in server["parts"].items():
+        mine = client["parts"].get(key, {})
+        if mine.get("values") != free_values(part["values"]):
+            problems.append("parts.%s 값 목록(순서 포함)" % key)
+        if mine.get("default") != part["default"]:
+            problems.append("parts.%s 기본값" % key)
+    for key in set(client["parts"]) - set(server["parts"]):
+        problems.append("parts.%s 는 서버에 없음" % key)
+    for name, values in server["palettes"].items():
+        theirs = [(v["id"], v["rgb"]) for v in values if v["id"] in free_values(values)]
+        ours = [(v["id"], v["rgb"]) for v in client["palettes"].get(name, [])]
+        if ours != theirs:
+            problems.append("palettes.%s id·색" % name)
+    if client["colours"] != server["colours"]:
+        problems.append("colours(색 자리 → 팔레트·기본값)")
+    known = client_keys()
+    ids = [i for p in client["parts"].values() for i in p["values"]]
+    ids += [v["id"] for vs in client["palettes"].values() for v in vs]
+    unnamed = [i for i in ids if "look.value." + i not in known]
+    if unnamed:
+        problems.append("이름 번역 없는 값 %d종(look.value.*): %s" % (len(unnamed), ", ".join(unnamed[:5])))
+    skus = sum(1 for p in server["parts"].values() for v in p["values"] if v.get("sku"))
+    skus += sum(1 for vs in server["palettes"].values() for v in vs if v.get("sku"))
+    status = "OK  " if not problems else "FAIL"
+    print("%s 외형 카탈로그: 서버 rev %s, 클라이언트 rev %s, 값 %d종, 스킨 값 %d종(1단계 화면 밖), 어긋남 %d건"
+          % (status, server.get("rev"), client.get("rev"), len(ids), skus, len(problems)))
+    for problem in problems:
+        print("       -", problem)
+    return len(problems)
+
+
 def main() -> int:
     server_repo = Path(sys.argv[1] if len(sys.argv) > 1
                        else os.environ.get("SERVER_REPO", DEFAULT_SERVER))
@@ -294,6 +343,7 @@ def main() -> int:
             print("       - 순서가 다릅니다")
 
     failures += check_fields(docs)
+    failures += check_looks(server_repo)
     failures += check_server_keys(server_repo)
 
     print()

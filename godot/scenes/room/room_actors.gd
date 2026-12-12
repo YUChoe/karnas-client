@@ -1,0 +1,64 @@
+class_name RoomActors
+extends RefCounted
+
+## 아이소 방에 그릴 엔티티 항목(`RoomView`). 그림 열쇠, 스킨 색, 외형 모습을 한 번에 정한다.
+##
+## 플레이어는 외형(`look`)으로 그리므로 옷 색이 몸 색을 대신한다. 그래서 묶음은 발밑 고리
+## (나 `RoomPainter.SELF_RING`, 다른 플레이어 `PLAYER_RING`)와 이름표 색으로 가른다
+## (spec.client.char-appearance requirements C3.4). NPC·몬스터는 지금 도형과 묶음 색 그대로다.
+
+const PLAYER_RING := Color(0.39, 0.71, 0.96, 0.8)
+## 스킨 이름 색이 없을 때 플레이어 이름표 색
+const SELF_LABEL := Color("f6dc8c")
+const PLAYER_LABEL := Color("a9d4fa")
+
+
+## 엔티티 하나. gear: 본인의 장착 칸 → 재질(`LookLayers.gear_of`). 다른 플레이어는 엔티티의 `gear_look` 을 쓴다
+static func build(
+	entity: Dictionary, cell: Variant, zone: String, stack: int, translator: TranslatorService,
+	gear: Dictionary = {}
+) -> Dictionary:
+	var name := ""
+	if translator != null:
+		name = Appearance.display_name(entity, translator.pick(entity.get("name")), translator)
+	var sprite := EntitySprites.resolve(entity)
+	var is_me := Protocol.as_bool(entity.get("is_me"))
+	var texture := EntitySprites.texture_of(sprite)
+	var figure: Dictionary = {}
+	if zone == EntityGroups.PLAYERS and texture == null:
+		var source := entity
+		if is_me and not gear.is_empty():
+			source = entity.duplicate()
+			source["gear_look"] = gear
+		figure = LookLayers.of_entity(source)
+	var colour: Variant = Appearance.name_colour(entity)
+	if colour == null and not figure.is_empty():
+		colour = SELF_LABEL if is_me else PLAYER_LABEL
+	return {
+		"id": Protocol.as_string(entity.get("id")), "cell": cell, "zone": zone, "name": name,
+		"resting": Protocol.as_bool(entity.get("resting")), "is_me": is_me,
+		"stack": stack, "colour": colour, "tint": Appearance.tint(entity),
+		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
+		"sprite": sprite, "shape": EntitySprites.shape_of(entity), "armed": EntitySprites.is_armed(entity),
+		"texture": texture, "figure": figure,
+		"icon": IconSheet.room_texture_of(ItemIcons.number_of_item(entity)) if zone == EntityGroups.OBJECTS else null,
+	}
+
+
+## 발밑 고리 색. 없으면 null(나는 `RoomView` 가 따로 그린다)
+static func ring_of(actor: Dictionary) -> Variant:
+	if Protocol.as_bool(actor.get("is_me")) or Protocol.as_dict(actor.get("figure")).is_empty():
+		return null
+	return PLAYER_RING
+
+
+## 엔티티를 그린다. 외형이 있으면 외형 도형, 아니면 `RoomPainter.draw_actor`
+static func draw(canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: float) -> void:
+	var figure := Protocol.as_dict(actor.get("figure"))
+	if not figure.is_empty():
+		FigurePainter.draw(canvas, foot, figure, Protocol.as_bool(actor.get("resting")), lift, Color.WHITE, false)
+		return
+	RoomPainter.draw_actor(canvas, foot,
+		RoomPainter.zone_colour(Protocol.as_string(actor.get("zone")), Protocol.as_bool(actor.get("is_me"))),
+		Protocol.as_bool(actor.get("resting")), lift, actor.get("texture"), actor.get("tint", Color.WHITE),
+		Protocol.as_string(actor.get("shape")), Protocol.as_bool(actor.get("armed")))
