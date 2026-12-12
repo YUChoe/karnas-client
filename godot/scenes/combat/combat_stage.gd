@@ -225,7 +225,7 @@ func _draw_pops() -> void:
 		for actor: Dictionary in _actors:
 			if Protocol.as_string(actor.get("id")) == id:
 				entity = Protocol.as_dict(actor.get("entity"))
-		var height := RoomPainter.actor_size(EntitySprites.shape_of(entity)).y * SCALE
+		var height := _height_of(entity) * SCALE
 		var anchor: Vector2 = foot
 		var pos := anchor + Vector2(-100.0, -height - 34.0 - POP_RISE * t - 30.0 * order)
 		var colour: Color = item.get("colour", Color.WHITE)
@@ -284,7 +284,7 @@ func _draw_actor(actor: Dictionary) -> void:
 func _draw_label(actor: Dictionary) -> void:
 	var font := get_theme_default_font()
 	var entity: Dictionary = Protocol.as_dict(actor.get("entity"))
-	var height := RoomPainter.actor_size(EntitySprites.shape_of(entity)).y * SCALE
+	var height := _height_of(entity) * SCALE
 	var foot: Vector2 = actor.get("foot", Vector2.ZERO)
 	var text := Protocol.as_string(actor.get("name"))
 	var width := 200.0
@@ -331,3 +331,11 @@ func _gui_input(event: InputEvent) -> void:
 			if not pressed.is_empty():
 				actor_pressed.emit(pressed)
 				accept_event()
+
+
+## 이름표·떠오르는 숫자를 둘 높이(배율 1). 3D 외형 플레이어는 `Look3DSprites.HEIGHT`, 그 밖은 도형 크기
+func _height_of(entity: Dictionary) -> float:
+	var figure_player := EntityGroups.zone_of(entity) == EntityGroups.PLAYERS 		and EntitySprites.texture_of(EntitySprites.resolve(entity)) == null and entity.get("look") is Dictionary
+	if _looks.enabled and figure_player:
+		return Look3DSprites.HEIGHT
+	return RoomPainter.actor_size(EntitySprites.shape_of(entity)).y

@@ -377,7 +377,7 @@ func _label_items() -> Array[Dictionary]:
 		var is_object := Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS
 		if is_object and id != _hover_id and id != _selected_id:
 			continue
-		var height := RoomPainter.object_size(actor.get("icon") != null).y + 4.0 if is_object else RoomPainter.actor_size(actor.get("shape")).y
+		var height := RoomPainter.object_size(actor.get("icon") != null).y + 4.0 if is_object else RoomActors.height_of(actor, _looks)
 		items.append({
 			"text": Protocol.as_string(actor.get("name")),
 			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),

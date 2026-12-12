@@ -13,6 +13,8 @@ signal changed()
 
 ## 굽기 그림 한 칸의 화면 크기(배율 1)
 const SIZE := Vector2(Look3DStudio.CELL) * 0.5
+## 발에서 머리(머리카락 포함) 위까지(배율 1). 키 1.75m 가 60, 머리 모양 여유 4. 이름표·숫자를 이 위에 둔다
+const HEIGHT := 64.0
 ## 장면 한 바퀴·한 번의 초
 const SECONDS := {"walk": 0.9, "idle": 1.6, "rest": 1.0, "attack": 0.55, "hit": 0.4, "death": 0.6}
 ## 장 바뀜을 살피는 간격(초)
@@ -83,7 +85,7 @@ func draw(
 	var at := foot - Vector2(SIZE.x * 0.5, SIZE.y - Look3DStudio.FOOT * 0.5)
 	# 양옆을 비운 장(쓰러짐)은 빈 칸까지 넓게 그린다
 	var pad := Look3DBaker.pad_of(Protocol.as_string(pose.get("set"), Look3DBaker.ROOM), role)
-	var cell := Vector2(Look3DStudio.CELL)
+	var cell := Vector2(Look3DBaker.cell_size(Protocol.as_string(pose.get("set"), Look3DBaker.ROOM)))
 	var region := Rect2(Vector2((column - pad) * cell.x, 0), Vector2(cell.x * (1 + 2 * pad), cell.y))
 	var rect := Rect2(at - Vector2(SIZE.x * pad, 0), Vector2(SIZE.x * (1 + 2 * pad), SIZE.y))
 	canvas.draw_texture_rect_region(texture, rect, region, modulate)
