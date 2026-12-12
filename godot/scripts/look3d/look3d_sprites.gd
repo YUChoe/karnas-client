@@ -72,8 +72,12 @@ func draw(
 		return
 	FigurePainter.draw_shadow(canvas, foot, modulate)
 	var at := foot - Vector2(SIZE.x * 0.5, SIZE.y - Look3DStudio.FOOT * 0.5 + lift)
-	var region := Rect2(Vector2(column * Look3DStudio.CELL.x, 0), Vector2(Look3DStudio.CELL))
-	canvas.draw_texture_rect_region(texture, Rect2(at, SIZE), region, modulate)
+	# 양옆을 비운 장(쓰러짐)은 빈 칸까지 넓게 그린다
+	var pad := Look3DBaker.pad_of(Protocol.as_string(pose.get("set"), Look3DBaker.ROOM), role)
+	var cell := Vector2(Look3DStudio.CELL)
+	var region := Rect2(Vector2((column - pad) * cell.x, 0), Vector2(cell.x * (1 + 2 * pad), cell.y))
+	var rect := Rect2(at - Vector2(SIZE.x * pad, 0), Vector2(SIZE.x * (1 + 2 * pad), SIZE.y))
+	canvas.draw_texture_rect_region(texture, rect, region, modulate)
 
 
 func is_ready() -> bool:
@@ -99,9 +103,10 @@ static func column_of(set_name: String, role: String, time: float, clock: float)
 	if cols.x < 0 or cols.y <= 0:
 		return -1
 	var seconds: float = SECONDS.get(role, 1.0)
+	var stride := 1 + 2 * Look3DBaker.pad_of(set_name, role)
 	if Look3DAssets.LOOPED_ANIMS.has(role):
-		return cols.x + posmod(int(floor(clock / seconds * cols.y)), cols.y)
-	return cols.x + clampi(int(floor(time / seconds * cols.y)), 0, cols.y - 1)
+		return cols.x + posmod(int(floor(clock / seconds * cols.y)), cols.y) * stride
+	return cols.x + clampi(int(floor(time / seconds * cols.y)), 0, cols.y - 1) * stride
 
 
 func _spec_of(figure: Dictionary) -> Dictionary:

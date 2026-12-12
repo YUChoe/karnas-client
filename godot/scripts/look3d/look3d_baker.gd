@@ -15,10 +15,11 @@ signal sheet_ready(key: String)
 
 const ROOM := "room"
 const COMBAT := "combat"
-## 묶음 → 줄(대각선 번호, `Look3DStudio.DIAGONALS`)과 칸([역할, 장 수])
+## 묶음 → 줄(대각선 번호, `Look3DStudio.DIAGONALS`)과 칸([역할, 장 수, 장 양옆 빈 칸 수(없으면 0)]).
+## 쓰러짐은 누운 몸이 칸 너비를 넘으므로 장마다 양옆을 한 칸씩 비우고 세 칸 너비로 그린다
 const LAYOUTS := {
 	ROOM: {"rows": [0, 1, 2, 3], "cols": [["walk", 6], ["idle", 2], ["rest", 1]]},
-	COMBAT: {"rows": [0, 1], "cols": [["idle", 2], ["attack", 4], ["hit", 2], ["death", 2]]},
+	COMBAT: {"rows": [0, 1], "cols": [["idle", 2], ["attack", 4], ["hit", 2], ["death", 2, 1]]},
 }
 ## 한 프레임에 인물을 짓는 데 쓸 시간(ms). 적어도 하나는 짓는다
 const BUILD_BUDGET_MS := 6.0
@@ -67,23 +68,37 @@ func size() -> int:
 	return _sheets.size()
 
 
-## 묶음에서 역할의 첫 칸과 장 수
+## 묶음에서 역할의 첫 장(가운데 칸)과 장 수. 장 사이 간격은 1 + 2 x `pad_of`
 static func columns_of(set_name: String, role: String) -> Vector2i:
 	var start := 0
 	for value: Variant in Protocol.as_array(Protocol.as_dict(LAYOUTS.get(set_name)).get("cols")):
 		var col: Array = value
+		var pad := _pad(col)
 		if col[0] == role:
-			return Vector2i(start, int(col[1]))
-		start += int(col[1])
+			return Vector2i(start + pad, int(col[1]))
+		start += int(col[1]) * (1 + 2 * pad)
 	return Vector2i(-1, 0)
+
+
+## 역할의 장 양옆 빈 칸 수
+static func pad_of(set_name: String, role: String) -> int:
+	for value: Variant in Protocol.as_array(Protocol.as_dict(LAYOUTS.get(set_name)).get("cols")):
+		var col: Array = value
+		if col[0] == role:
+			return _pad(col)
+	return 0
 
 
 static func column_count(set_name: String) -> int:
 	var total := 0
 	for value: Variant in Protocol.as_array(Protocol.as_dict(LAYOUTS.get(set_name)).get("cols")):
 		var col: Array = value
-		total += int(col[1])
+		total += int(col[1]) * (1 + 2 * _pad(col))
 	return total
+
+
+static func _pad(col: Array) -> int:
+	return int(col[2]) if col.size() > 2 else 0
 
 
 ## 역할의 i 번째 장을 동작의 어느 순간(0~1)으로 굽는가. 반복 동작은 고르게, 쓰러짐은 끝으로 모인다
@@ -130,11 +145,13 @@ func _start(key: String) -> void:
 			world = viewport.find_world_3d()
 		viewports.append(viewport)
 	sheet["viewports"] = viewports
+	# [역할, 동작 순간, 칸]
 	var cells: Array[Array] = []
 	for value: Variant in Protocol.as_array(Protocol.as_dict(LAYOUTS[set_name]).get("cols")):
 		var col: Array = value
+		var first := columns_of(set_name, String(col[0])).x
 		for i: int in int(col[1]):
-			cells.append([col[0], sample_t(String(col[0]), i, int(col[1]))])
+			cells.append([col[0], sample_t(String(col[0]), i, int(col[1])), first + i * (1 + 2 * _pad(col))])
 	_job = {"key": key, "cells": cells, "chars": [], "row": -1, "rows": rows, "usec": 0}
 
 
@@ -159,7 +176,7 @@ func _step() -> void:
 				_job = {}
 				return
 			first.add_child(character)
-			character.position = Look3DStudio.cell_position(first, 0, chars.size())
+			character.position = Look3DStudio.cell_position(first, 0, int(cell[2]))
 			character.pose(String(cell[0]), float(cell[1]))
 			chars.append(character)
 			if (Time.get_ticks_usec() - started) / 1000.0 >= BUILD_BUDGET_MS:

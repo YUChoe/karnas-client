@@ -19,8 +19,10 @@ func test_묶음의_역할_칸() -> void:
 	assert_eq(Look3DBaker.columns_of(Look3DBaker.ROOM, "rest"), Vector2i(8, 1))
 	assert_eq(Look3DBaker.columns_of(Look3DBaker.ROOM, "attack"), Vector2i(-1, 0), "방은 전투 동작을 굽지 않는다")
 	assert_eq(Look3DBaker.column_count(Look3DBaker.ROOM), 9)
-	assert_eq(Look3DBaker.columns_of(Look3DBaker.COMBAT, "death"), Vector2i(8, 2))
-	assert_eq(Look3DBaker.column_count(Look3DBaker.COMBAT), 10)
+	assert_eq(Look3DBaker.columns_of(Look3DBaker.COMBAT, "death"), Vector2i(9, 2), "쓰러짐은 양옆 빈 칸")
+	assert_eq(Look3DBaker.pad_of(Look3DBaker.COMBAT, "death"), 1)
+	assert_eq(Look3DBaker.pad_of(Look3DBaker.COMBAT, "attack"), 0)
+	assert_eq(Look3DBaker.column_count(Look3DBaker.COMBAT), 14)
 
 
 func test_굽는_순간() -> void:
@@ -42,7 +44,8 @@ func test_일회_동작은_마지막_장에_멈춘다() -> void:
 	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "attack", 0.0, 9.0), 2)
 	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "attack", attack * 0.99, 9.0), 5)
 	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "attack", attack * 5.0, 9.0), 5)
-	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "death", 10.0, 0.0), 9)
+	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "death", 0.0, 0.0), 9)
+	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "death", 10.0, 0.0), 12, "쓰러짐 둘째 장은 세 칸 뒤")
 
 
 func test_묶음에_없는_역할은_서기로() -> void:
