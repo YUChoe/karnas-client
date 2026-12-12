@@ -4,7 +4,7 @@
 #
 # `scripts/godot-build.sh` 가 source 한다. REPO_DIR, PROJECT_DIR, PYTHON_BIN 이 필요하다.
 
-# licenses/ 에 글꼴(Noto, Anton, SIL OFL 1.1) 라이선스, godot/assets 아래 에셋 출처 파일
+# licenses/ 에 글꼴(Noto, Anton, 아이콘 글자의 Berkshire Swash, SIL OFL 1.1) 라이선스, godot/assets 아래 에셋 출처 파일
 # (licenses/assets/<원래 경로>), 한 장짜리 THIRD_PARTY.md 를 둔다
 copy_licenses() {
   local dir="$1"
