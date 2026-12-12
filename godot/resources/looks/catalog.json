@@ -1,0 +1,85 @@
+{
+  "_comment": "외형 카탈로그의 클라이언트 표(spec.client.char-appearance requirements 4.2). 서버 configs/looks.json 의 켜진 무료 값과 같아야 한다(scripts/check-contract-coverage.py 가 대조). 모르는 id 는 그 키의 기본값으로 그린다.",
+  "rev": 1,
+  "parts": {
+    "body": {"default": "body_1", "values": ["body_1", "body_2"]},
+    "hair": {"default": "hair_short", "values": ["hair_none", "hair_buzz", "hair_crop", "hair_short", "hair_side_part", "hair_swept", "hair_messy", "hair_curls", "hair_bob", "hair_shoulder", "hair_long", "hair_long_straight", "hair_tail", "hair_low_tail", "hair_bun", "hair_top_knot", "hair_twin_buns", "hair_braid", "hair_twin_braids", "hair_crown_braid", "hair_side_shave", "hair_tonsure", "hair_mane", "hair_windswept"]},
+    "beard": {"default": "beard_none", "values": ["beard_none", "beard_stubble", "beard_moustache", "beard_goatee", "beard_chinstrap", "beard_short", "beard_full", "beard_long", "beard_braided", "beard_sideburns"]},
+    "torso": {"default": "torso_tunic", "values": ["torso_tunic", "torso_shirt", "torso_vest", "torso_jerkin", "torso_short_coat", "torso_robe", "torso_wrap", "torso_laced", "torso_patched", "torso_torn", "torso_padded", "torso_mantle"]},
+    "arms": {"default": "arms_long", "values": ["arms_long", "arms_short", "arms_bare", "arms_rolled", "arms_puffed", "arms_cuffed", "arms_wrapped", "arms_torn"]},
+    "hands": {"default": "hands_bare", "values": ["hands_bare", "hands_wraps", "hands_leather"]},
+    "legs": {"default": "legs_trousers", "values": ["legs_trousers", "legs_shorts", "legs_wrapped", "legs_patched", "legs_torn", "legs_reinforced", "legs_wide", "legs_short_skirt", "legs_long_skirt", "legs_split_skirt", "legs_pleated_skirt", "legs_robe"]},
+    "feet": {"default": "feet_shoes", "values": ["feet_bare", "feet_shoes", "feet_boots", "feet_wraps"]}
+  },
+  "palettes": {
+    "skin": [
+      {"id": "skin_1", "rgb": "#f3d9c2"},
+      {"id": "skin_2", "rgb": "#ebc7a6"},
+      {"id": "skin_3", "rgb": "#e0b48f"},
+      {"id": "skin_4", "rgb": "#d1a07a"},
+      {"id": "skin_5", "rgb": "#c68e64"},
+      {"id": "skin_6", "rgb": "#b07a52"},
+      {"id": "skin_7", "rgb": "#a26a45"},
+      {"id": "skin_8", "rgb": "#8a5737"},
+      {"id": "skin_9", "rgb": "#6f442a"},
+      {"id": "skin_10", "rgb": "#553222"}
+    ],
+    "hair": [
+      {"id": "hc_black", "rgb": "#1f1b19"},
+      {"id": "hc_soot", "rgb": "#2b2724"},
+      {"id": "hc_dark_brown", "rgb": "#3a2a20"},
+      {"id": "hc_brown", "rgb": "#4a3324"},
+      {"id": "hc_walnut", "rgb": "#5c3a24"},
+      {"id": "hc_chestnut", "rgb": "#6b3f26"},
+      {"id": "hc_rust", "rgb": "#7d3b2c"},
+      {"id": "hc_copper", "rgb": "#9a5a33"},
+      {"id": "hc_amber", "rgb": "#a8743f"},
+      {"id": "hc_straw", "rgb": "#c2a36b"},
+      {"id": "hc_flax", "rgb": "#d6c08a"},
+      {"id": "hc_dark_grey", "rgb": "#5a5550"},
+      {"id": "hc_ash", "rgb": "#8a8580"},
+      {"id": "hc_silver", "rgb": "#a9a49c"},
+      {"id": "hc_pale", "rgb": "#c9c4bb"},
+      {"id": "hc_white", "rgb": "#e3e0d8"}
+    ],
+    "cloth": [
+      {"id": "cl_ash", "rgb": "#6b6760"},
+      {"id": "cl_charcoal", "rgb": "#2f2c29"},
+      {"id": "cl_bone", "rgb": "#cfc6b4"},
+      {"id": "cl_linen", "rgb": "#b8a98c"},
+      {"id": "cl_straw", "rgb": "#a8915a"},
+      {"id": "cl_ochre", "rgb": "#9a7a3c"},
+      {"id": "cl_rust", "rgb": "#8a4b2c"},
+      {"id": "cl_brick", "rgb": "#7a3a30"},
+      {"id": "cl_wine", "rgb": "#5e2a35"},
+      {"id": "cl_plum", "rgb": "#4e3548"},
+      {"id": "cl_dusk", "rgb": "#3d3b55"},
+      {"id": "cl_navy", "rgb": "#2c3a4e"},
+      {"id": "cl_slate", "rgb": "#4a5a66"},
+      {"id": "cl_teal", "rgb": "#2f5452"},
+      {"id": "cl_moss", "rgb": "#4f5a35"},
+      {"id": "cl_olive", "rgb": "#6b6a3a"},
+      {"id": "cl_forest", "rgb": "#2f4a33"},
+      {"id": "cl_umber", "rgb": "#5a4330"},
+      {"id": "cl_tan", "rgb": "#8c6c4a"},
+      {"id": "cl_white", "rgb": "#dcd8cc"}
+    ],
+    "leather": [
+      {"id": "fc_brown", "rgb": "#3b2a1e"},
+      {"id": "fc_dark_brown", "rgb": "#4e3523"},
+      {"id": "fc_tan", "rgb": "#6b5136"},
+      {"id": "fc_black", "rgb": "#2a2622"},
+      {"id": "fc_grey", "rgb": "#545048"},
+      {"id": "fc_olive", "rgb": "#5d4a2e"},
+      {"id": "fc_russet", "rgb": "#7a5a3a"},
+      {"id": "fc_moss", "rgb": "#3a3a30"}
+    ]
+  },
+  "colours": {
+    "skin": {"palette": "skin", "default": "skin_5"},
+    "hair_c": {"palette": "hair", "default": "hc_brown"},
+    "torso_c": {"palette": "cloth", "default": "cl_ash"},
+    "legs_c": {"palette": "cloth", "default": "cl_umber"},
+    "feet_c": {"palette": "leather", "default": "fc_brown"}
+  }
+}

@@ -41,6 +41,12 @@ static func tint(entity: Dictionary) -> Color:
 	return Color.WHITE.lerp(Color.html(value), 0.5)
 
 
+## 색조 스킨의 원래 색. 없으면 null. 외형 도형은 옷 부위에만 섞는다(`LookLayers`)
+static func tint_colour(entity: Dictionary) -> Variant:
+	var value := Protocol.as_string(_value(Appearance.of(entity), "tint"))
+	return Color.html(value) if Color.html_is_valid(value) else null
+
+
 ## 칭호 문구. 없으면 빈 문자열. 서식 문자는 걸러 낸다
 static func title_text(entity: Dictionary, translator: TranslatorService) -> String:
 	var value: Variant = _value(Appearance.of(entity), "title")

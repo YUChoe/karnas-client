@@ -210,9 +210,15 @@ func _draw_actor(actor: Dictionary) -> void:
 	var zone := EntityGroups.zone_of(entity)
 	var is_me := Protocol.as_bool(actor.get("is_me"))
 	var tint := Appearance.tint(entity) if alive else FALLEN_TINT
+	var texture := EntitySprites.texture_of(sprite)
+	# 플레이어는 외형 도형이다. 쓰러지면 옅게 그린다(색조는 옷 부위에만, `LookLayers`)
+	var figure := LookLayers.of_entity(entity) if zone == EntityGroups.PLAYERS and texture == null else {}
 	draw_set_transform(foot, 0.0, Vector2(SCALE, SCALE))
-	RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not alive, 0.0,
-		EntitySprites.texture_of(sprite), tint, EntitySprites.shape_of(entity), EntitySprites.is_armed(entity))
+	if not figure.is_empty():
+		FigurePainter.draw(self, Vector2.ZERO, figure, false, 0.0, Color.WHITE if alive else FALLEN_TINT)
+	else:
+		RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not alive, 0.0,
+			texture, tint, EntitySprites.shape_of(entity), EntitySprites.is_armed(entity))
 	draw_set_transform(Vector2.ZERO)
 
 	if targeted:

@@ -13,6 +13,8 @@ extends VBoxContainer
 
 signal closed()
 signal action_requested(verb: String, target_id: String, params: Dictionary)
+## "외형 고치기". 튜토리얼 전(`look_free`)에만 보인다(spec.client.char-appearance requirements C2.1)
+signal look_requested()
 
 ## 기본 스탯 6종. `base_stats` 는 `players.stat_*` 열, `stats` 는 장비를 더한
 ## 효과 스탯이다.
@@ -23,6 +25,7 @@ const STATS: Array[String] = [
 
 @onready var _title: Label = %StatusTitle
 @onready var _close: Button = %StatusClose
+@onready var _look: Button = %LookButton
 @onready var _identity: Label = %IdentityLabel
 @onready var _faction: Label = %FactionLabel
 @onready var _hp: Label = %HpLabel
@@ -53,6 +56,7 @@ var _rename_server_key := ""
 
 func _ready() -> void:
 	_close.pressed.connect(func() -> void: closed.emit())
+	_look.pressed.connect(func() -> void: look_requested.emit())
 	_rename_button.pressed.connect(_on_rename_pressed)
 	_rename_edit.text_submitted.connect(func(_text: String) -> void: _on_rename_pressed())
 	_rename_edit.text_changed.connect(_on_rename_changed)
@@ -75,6 +79,7 @@ func apply_texts() -> void:
 		return
 	_title.text = _translator.t("ui.status.title")
 	_close.text = _translator.t("ui.status.close")
+	_look.text = _translator.t("ui.status.look")
 	_stats_title.text = _translator.t("ui.status.stats")
 	_bonuses_title.text = _translator.t("ui.status.bonuses")
 	_effects_title.text = _translator.t("ui.status.effects")
@@ -117,6 +122,7 @@ func _refresh() -> void:
 		return
 
 	var player := _state.player
+	_look.visible = Protocol.as_bool(player.get("look_free"))
 	_identity.text = _translator.t("ui.status.identity", {
 		"display_name": _name_text(player.get("display_name")),
 		"username": Protocol.as_string(player.get("username"), "?"),

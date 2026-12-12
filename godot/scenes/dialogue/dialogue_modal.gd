@@ -262,7 +262,7 @@ func _fit_choices() -> void:
 ## 서버가 입력을 요청한 동안만 입력칸을 보인다. 응답을 기다리는 동안은 막는다.
 func _render_input() -> void:
 	var request := _transcript.input
-	_input_row.visible = _transcript.is_open() and not request.is_empty()
+	_input_row.visible = _transcript.is_open() and _transcript.text_input()
 	if not _input_row.visible:
 		return
 	_input.max_length = maxi(0, Protocol.as_int(request.get("max_length")))

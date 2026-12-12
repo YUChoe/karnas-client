@@ -377,7 +377,9 @@ func _stage_actors(combat: Dictionary) -> Array[Dictionary]:
 func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 	var id := Protocol.as_string(combatant.get("id"))
 	if is_me:
-		return EntityGroups.self_entity(_state.player)
+		var me := EntityGroups.self_entity(_state.player)
+		me["gear_look"] = LookLayers.gear_of(_state.equipped, Protocol.as_array(_state.inventory.get("items")))
+		return me
 	var entity: Dictionary = Protocol.as_dict(_state.entities.get(id))
 	if not entity.is_empty():
 		return entity

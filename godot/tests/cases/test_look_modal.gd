@@ -1,0 +1,157 @@
+extends TestCase
+
+## 외형 만들기·바꾸기 화면의 흐름(spec.client.char-appearance requirements C1·C2).
+## 서버 PR #117 본문의 메시지 예시를 쓴다.
+
+const MAIN_SCENE := preload("res://scenes/main/main.tscn")
+const STATUS_SCENE := preload("res://scenes/status/status.tscn")
+const ExploreCase := preload("res://tests/cases/test_explore_layout.gd")
+const LooksCase := preload("res://tests/cases/test_looks.gd")
+
+var _state: GameStateStore = null
+var _translator: TranslatorService = null
+var _sender: ActionSender = null
+var _connection: ExploreCase.FakeConnection = null
+var _dispatcher: Dispatcher = null
+var _main: MainScreen = null
+var _status: StatusScreen = null
+var _root: Node = null
+var _modal: LookModal = null
+
+
+func before_each() -> void:
+	for node: Node in [_root, _main, _status, _sender, _connection, _state, _translator]:
+		if node != null:
+			node.free()
+	KeyBindings.ensure()
+	_state = GameStateStore.new()
+	_dispatcher = Dispatcher.new()
+	_dispatcher.state = _state
+	_translator = TranslatorService.new()
+	_translator.load_translations()
+	_translator.set_locale("ko")
+	_connection = ExploreCase.FakeConnection.new()
+	_sender = ActionSender.new()
+	_sender.connection = _connection
+	_sender.set_dispatcher(_dispatcher)
+	_main = MAIN_SCENE.instantiate()
+	_notify_ready(_main)
+	_main.bind(_state, _translator, _sender)
+	_status = STATUS_SCENE.instantiate()
+	_notify_ready(_status)
+	_status.bind(_state, _translator)
+	_root = Node.new()
+	_modal = LookEntry.build(_root, _main, _status, _state, _translator, _sender, func() -> void: pass)
+	_modal.notification(Node.NOTIFICATION_READY)
+	_modal.set_gate(true)
+
+
+func _notify_ready(node: Node) -> void:
+	for child: Node in node.get_children():
+		_notify_ready(child)
+	if node.get_script() != null:
+		node.notification(Node.NOTIFICATION_READY)
+
+
+func _receive(payload: Dictionary) -> void:
+	_dispatcher.handle_frame(JSON.stringify(payload))
+
+
+func _player(confirmed: bool, free: bool, seq: int = 0) -> void:
+	var message := {"type": "player_state", "player": {"id": "me", "display_name": "Rowan", "look": LooksCase.LOOK,
+		"look_confirmed": confirmed, "look_free": free}}
+	if seq > 0:
+		message["seq"] = seq
+	_receive(message)
+
+
+func _last_action() -> Dictionary:
+	for i: int in range(_connection.sent.size() - 1, -1, -1):
+		if Protocol.as_string(_connection.sent[i].get("type")) == "action":
+			return _connection.sent[i]
+	return {}
+
+
+func _tailor(input: Variant) -> void:
+	_receive({"type": "dialogue", "dialogue_id": "d1", "speaker": {"name": {"en": "Britta", "ko": "브리타"}},
+		"lines": [{"key": "npc.tailor_britta.look.text.1", "params": {}}],
+		"choices": [{"index": 8, "text": {"key": "npc.shop.choice.back", "params": {}}},
+			{"index": 9, "text": {"key": "npc.dialogue.farewell", "params": {}}}],
+		"is_active": true, "input": input})
+
+
+func test_정하지_않았으면_만들기를_열고_정하면_닫는다() -> void:
+	_player(true, true)
+	assert_false(_modal.visible, "정한 캐릭터는 열지 않는다")
+	_player(false, true)
+	assert_true(_modal.visible)
+	assert_eq(_modal.mode(), LookEdit.Mode.CREATE)
+	assert_true(_modal.handle_escape(), "Esc 는 삼킨다")
+	assert_true(_modal.visible, "만들기는 Esc 로 닫히지 않는다")
+	_modal.edit().set_value("hair", "hair_bun")
+	_modal.submit(false)
+	var action := _last_action()
+	assert_eq(action.get("verb"), "look_set")
+	assert_eq(action["params"]["look"]["hair"], "hair_bun")
+	assert_eq(action["params"]["expected_cost"], 0)
+	_player(true, true, Protocol.as_int(action.get("seq")))
+	assert_false(_modal.visible)
+	assert_false(_modal.is_active())
+
+
+func test_그대로는_상태를_다시_받아_닫는다() -> void:
+	_player(false, true)
+	_modal.submit(true)
+	var verbs: Array[String] = []
+	for sent: Dictionary in _connection.sent:
+		verbs.append(Protocol.as_string(sent.get("verb")))
+	assert_eq(verbs, ["look_set", "request_state"] as Array[String])
+	assert_true(_modal.visible, "응답 전에는 남는다")
+	_player(true, true, Protocol.as_int(_last_action().get("seq")))
+	assert_false(_modal.visible)
+
+
+func test_재단사_비용과_다시_확인() -> void:
+	_player(true, false)
+	_receive({"type": "inventory", "items": [], "equipped": {}, "silver": 112})
+	_tailor({"kind": "look", "max_length": 0, "cost_per_item": {"silver": 15}})
+	assert_true(_modal.visible)
+	assert_eq(_modal.mode(), LookEdit.Mode.NPC)
+	_modal.edit().set_value("torso", "torso_jerkin")
+	_modal.edit().set_value("legs", "legs_split_skirt")
+	_modal.refresh()
+	_modal.submit(false)
+	var action := _last_action()
+	assert_eq(action["params"]["expected_cost"], 30)
+	_receive({"type": "action_rejected", "seq": action.get("seq"), "verb": "look_set", "reason_code": "COST_CHANGED",
+		"message": {"key": "look.reject.cost_changed", "params": {"cost": 45}}})
+	assert_eq(_modal.edit().cost(), 45)
+	_modal.submit(false)
+	assert_eq(_last_action()["params"]["expected_cost"], 45)
+	# 저장 뒤 재단사의 다음 대사(입력 없음)가 오면 닫는다
+	_tailor(null)
+	assert_false(_modal.visible)
+
+
+func test_취소는_돌아가기_선택지를_보낸다() -> void:
+	_player(true, false)
+	_tailor({"kind": "look", "max_length": 0, "cost_per_item": {"silver": 15}})
+	assert_true(_modal.handle_escape())
+	assert_false(_modal.visible)
+	var action := _last_action()
+	assert_eq(action.get("verb"), "dialogue_choice")
+	assert_eq(action["params"]["choice"], 8)
+
+
+func test_튜토리얼_전에는_상태_화면_단추로_무료로_바꾼다() -> void:
+	_player(true, true)
+	var button: Button = _status.get_node("%LookButton")
+	assert_true(button.visible)
+	button.pressed.emit()
+	assert_eq(_modal.mode(), LookEdit.Mode.FREE)
+	_modal.edit().set_value("skin", "skin_2")
+	assert_eq(_modal.edit().cost(), 0)
+	_modal.submit(false)
+	assert_eq(_last_action()["params"]["expected_cost"], 0)
+	_player(true, false)
+	assert_false(button.visible, "튜토리얼 뒤에는 숨는다")

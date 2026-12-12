@@ -36,6 +36,8 @@ var _combat: CombatScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
 var _settings: SettingsScreen = null
+## 외형 만들기·바꾸기(모든 화면 위 막)
+var _look: LookModal = null
 ## 화면 전환과 Esc
 var _router := ScreenRouter.new()
 ## 설정 화면이 담고 있다. 예전에는 화면 최상단 줄에 있었다
@@ -170,6 +172,8 @@ func _build_screens() -> void:
 	_locale_selector.bind(_translator)
 	_locale_selector.locale_selected.connect(_on_locale_selected)
 
+	_look = LookEntry.build(self, _main, _status, _store, _translator, _action_sender, _show_main)
+
 	_store.container_contents_received.connect(_on_container_contents)
 	_store.readable_content_received.connect(_on_readable_content)
 	_store.combat_changed.connect(_on_combat_changed)
@@ -178,7 +182,7 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _inventory.handle_escape() or _journal.handle_escape() or _main.handle_escape())
+		func() -> bool: return _look.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() 			or _main.handle_escape())
 	for screen: Control in [_status, _reading]:
 		_router.add(screen, _show_main)
 	_router.add(_combat, Callable(), _combat.handle_escape)

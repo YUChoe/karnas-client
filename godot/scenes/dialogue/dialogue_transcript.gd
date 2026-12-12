@@ -18,6 +18,8 @@ enum State { IDLE, OPEN, WAITING, CLOSED }
 const WHO_NPC := "npc"
 const WHO_ME := "me"
 const WHO_SYSTEM := "system"
+## 외형 바꾸기 입력 종류(재단사). 글자 입력이 아니다
+const KIND_LOOK := "look"
 
 var state: State = State.IDLE
 var dialogue_id := ""
@@ -87,7 +89,12 @@ func submit(text: String) -> String:
 
 
 func input_enabled() -> bool:
-	return state == State.OPEN and not input.is_empty()
+	return state == State.OPEN and text_input()
+
+
+## 글자 입력칸을 띄울 요청인가. 외형 입력(`kind` 가 `look`)은 외형 화면이 맡는다(`LookEntry`)
+func text_input() -> bool:
+	return not input.is_empty() and Protocol.as_string(input.get("kind")) != KIND_LOOK
 
 
 ## 고른 선택이 거절되거나 응답이 없었다. 선택지를 되살리고 사유 한 줄을 남긴다.
