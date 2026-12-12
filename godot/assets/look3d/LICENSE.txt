@@ -1,0 +1,20 @@
+Quaternius - Universal Base Characters, Modular Character Outfits - Fantasy, Universal Animation Library
+(free Standard versions, downloaded from quaternius.itch.io on 2026-12-12)
+
+The license files inside the downloaded packs (License_Standard.txt, License_Standard.txt, License.txt) read:
+
+-------------------------------------------------------
+License:
+CC0 1.0 Universal (CC0 1.0)
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/
+
+------------------------------------------------------
+Models by @Quaternius
+
+The files in this folder are modified copies made by tools/blender/ in the karnas client repository
+(retargeted skeleton, finger bones removed, decimated meshes, 512px grayscale textures and colour masks).
+
+Note: the Quaternius website license page (https://quaternius.com/license.html) shows the
+"Quaternius Asset License (QAL) v1.0" since 2026-08-28. The packs used here were downloaded on 2026-12-12
+and the license files inside them are CC0 1.0 Universal.
