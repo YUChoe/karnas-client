@@ -12,7 +12,7 @@ config_version=5
 
 config/name="The Karnas Chronicles"
 config/description="버튼 기반 MUD 클라이언트. 서버가 보내는 구조화 JSON 을 화면으로 옮긴다."
-config/version="3"
+config/version="4"
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.239, 0.239, 0.467, 1)
