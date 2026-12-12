@@ -8,8 +8,8 @@ extends Control
 ## 바뀌어 다시 굽고, 같은 모습이면 굽기 캐시(`user://`)를 다시 쓴다.
 
 ## 초상 칸 안에서 인물이 차지하는 곳(픽셀, 칸 288x384, 발은 아래에서 40, 키 240)
-const FULL_REGION := Rect2(64, 92, 160, 260)
-const BUST_REGION := Rect2(84, 92, 120, 120)
+const FULL_REGION := Rect2(64, 80, 160, 272)
+const BUST_REGION := Rect2(84, 86, 120, 120)
 ## 도형으로 그릴 때 키(배율 1)와 머리·어깨가 보이는 높이
 const FIGURE_HEIGHT := 60.0
 const FIGURE_BUST := 30.0
@@ -18,7 +18,8 @@ const FIGURE_BUST := 30.0
 var bust := false
 var _figure: Dictionary = {}
 var _looks := Look3DSprites.new()
-## 그리는 동안 텍스처를 붙잡아 둔다(굽기 쪽이 오래 쓰지 않은 묶음을 버려도 화면에서 사라지지 않게)
+## 그리는 동안 텍스처를 붙잡아 둔다(굽기 쪽이 오래 쓰지 않은 묶음을 버려도 화면에서 사라지지 않게).
+## 굽기 쪽이 뷰포트 텍스처를 그림 텍스처로 바꾸면 `sheet_ready` 로 다시 그려 새 것을 받는다
 var _texture: Texture2D = null
 
 
@@ -28,6 +29,13 @@ func _ready() -> void:
 	add_child(_looks)
 	_looks.baker.sheet_ready.connect(func(_key: String) -> void: queue_redraw())
 	resized.connect(queue_redraw)
+
+
+## 닫혀 있던 모달(소지품·상태)이 다시 보이면 그 동안 바뀐 모습으로 다시 그린다
+## (보이지 않는 동안의 다시 그리기 요청은 버려진다)
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		queue_redraw()
 
 
 ## 그릴 모습(`LookLayers.figure`). 비면 아무것도 그리지 않는다

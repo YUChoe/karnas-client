@@ -264,6 +264,8 @@ func _save(key: String) -> void:
 	for viewport: SubViewport in viewports:
 		viewport.queue_free()
 	sheet["viewports"] = []
+	# 텍스처가 바뀌었다. 뷰포트 텍스처를 붙잡고 있던 쪽(멈춰 있는 화면)이 새 텍스처로 다시 그리게 한다
+	sheet_ready.emit(key)
 
 
 ## 오래 그리지 않은 묶음을 버린다(2초마다 살핀다)

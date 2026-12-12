@@ -1,0 +1,124 @@
+{
+  "description": "캐릭터 외형 2단계 초상(owner item 137): 만들기 → 상태 화면(머리·어깨) → 장비 판(칸 뒤 온몸) → 투구·사슬 셔츠를 입은 뒤 다시 상태 화면·장비 판(장비 가림)",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "accounts": [
+      {
+        "username": "capl3p",
+        "password": "capl3ppass01",
+        "display_name": "하얀서리",
+        "room": [
+          2,
+          -3
+        ],
+        "items": [
+          {
+            "template": "club"
+          },
+          {
+            "template": "iron_cap"
+          },
+          {
+            "template": "chain_shirt"
+          }
+        ],
+        "stats": {
+          "strength": 6
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "capl3p",
+        "password": "capl3ppass01"
+      }
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "press": "LookBody_body_2"
+    },
+    {
+      "press": "LookNext_hair"
+    },
+    {
+      "press": "LookNext_hair"
+    },
+    {
+      "press": "LookNext_hair"
+    },
+    {
+      "press": "LookNext_torso"
+    },
+    {
+      "press": "LookNext_torso"
+    },
+    {
+      "press": "LookSwatch_skin_4"
+    },
+    {
+      "press": "LookSwatch_hc_copper"
+    },
+    {
+      "press": "LookSwatch_cl_navy"
+    },
+    {
+      "press": "LookConfirm",
+      "settle": 1.5
+    },
+    {
+      "status": true,
+      "settle": 2.0
+    },
+    {
+      "shot": "18-status-portrait"
+    },
+    {
+      "press": "StatusClose"
+    },
+    {
+      "inventory": true,
+      "settle": 2.0
+    },
+    {
+      "shot": "19-inventory-portrait"
+    },
+    {
+      "inventory": false
+    },
+    {
+      "equip": "Iron Cap"
+    },
+    {
+      "equip": "Chain Shirt"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "inventory": true,
+      "settle": 2.0
+    },
+    {
+      "shot": "20-inventory-portrait-gear"
+    },
+    {
+      "inventory": false
+    },
+    {
+      "status": true,
+      "settle": 2.0
+    },
+    {
+      "shot": "21-status-portrait-gear"
+    }
+  ]
+}
