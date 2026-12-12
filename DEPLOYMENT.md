@@ -136,7 +136,8 @@ exe·pck 를 지우고 새 이름의 파일을 올린다. 사용자 데이터 �
 폴더를 묶은 `build/karnas-client-<채널>-<버전>.zip` 과 `.zip.sha256` 이 함께 나옵니다. itch.io 없이 전달할 때
 이 zip 을 씁니다. 웹 폴더에는 `version.json`, `licenses/`, `SHA256SUMS` 가 더해집니다.
 
-아이콘(임시, noizze games 타이틀 스타일)은 `godot/resources/icon/` 에 있고 `scripts/build-icon.py` 로 다시 그립니다.
+아이콘(세리프 K, 원본 `icon.svg`·작은 벌 `icon-small.svg`)은 `godot/resources/icon/` 에 있고
+`scripts/build-icon.py` 로 다시 그립니다. 48px 이하는 작은 벌에서, 그보다 크면 큰 벌에서 그 크기로 바로 그립니다.
 `icon.ico` 는 Windows 프리셋의 `application/icon`(실행 파일 아이콘, `modify_resources=true`)과
 `config/windows_native_icon`(창·작업 표시줄)에, `icon-512.png` 는 `config/icon` 으로 웹의 favicon
 (`index.icon.png`)과 `index.apple-touch-icon.png` 에 쓰입니다.

@@ -16,6 +16,10 @@
 유지한다. 예약 글꼴 이름은 Noto Sans KR 의 'Source' 하나이며 쓰지 않는다. Anton 은 예약 글꼴
 이름이 없다. `Anton-Title.woff2` 는 테마에 걸지 않고 타이틀 화면(`scenes/title/title.gd`)만 쓴다.
 
+앱 아이콘(`resources/icon/`)의 'K' 는 Berkshire Swash 글리프를 외곽선 path 로 바꾼 그림이다.
+글꼴 파일은 넣지 않고 라이선스(`OFL-BerkshireSwash.txt`)와 아래 표의 한 줄만 둔다. 예약 글꼴
+이름은 글꼴을 고쳐 배포할 때의 제한이라 그림에는 해당하지 않는다. 다시 그리는 법은 `scripts/build-icon.py`.
+
 번역 문구나 코드에 새 기호를 넣었으면 `scripts/build-fonts.py` 를 다시 돌린다. 어느 글꼴에도
 없는 글자가 있으면 그 스크립트가 실패한다. 다시 돌리지 않고 커밋하면 데스크톱은 OS 글꼴로
 대체해 멀쩡해 보여도 웹에서만 네모가 나온다. 단위 테스트 `tests/cases/test_font_coverage.gd` 가
@@ -33,3 +37,4 @@
 | Noto Sans Symbols 2 (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2 | OFL-NotoSansSymbols2.txt |
 | Noto Sans Symbols (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols | OFL-NotoSansSymbols.txt |
 | Anton (font) | The Anton Project Authors | SIL OFL 1.1 | https://fonts.google.com/specimen/Anton | OFL-Anton.txt |
+| Berkshire Swash (font, outlined in the app icon) | Brian J. Bonislawsky DBA Astigmatic (AOETI) | SIL OFL 1.1 | https://fonts.google.com/specimen/Berkshire+Swash | OFL-BerkshireSwash.txt |
