@@ -89,3 +89,8 @@ func test_자산_판이_바뀌면_캐시_폴더가_바뀐다() -> void:
 	changed["rev"] = "test-bake-2"
 	Look3DAssets.use_manifest(changed)
 	assert_ne(Look3DBakeCache.folder(), before)
+
+
+func test_방_묶음은_1_5배_전투_묶음은_2배로_굽는다() -> void:
+	assert_eq(Look3DBaker.cell_size(Look3DBaker.ROOM), Vector2i(108, 144))
+	assert_eq(Look3DBaker.cell_size(Look3DBaker.COMBAT), Look3DStudio.CELL)

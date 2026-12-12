@@ -84,3 +84,10 @@ static func pose_of(actor: Dictionary, walks: WalkAnimator) -> Dictionary:
 		"set": Look3DBaker.ROOM, "row": Look3DStudio.diagonal_of(facing), "role": role,
 		"phase": float(posmod(hash(id), 1000)) / 1000.0,
 	}
+
+
+## 이름표를 둘 높이(발에서 머리 위). 3D 외형 인물은 `Look3DSprites.HEIGHT`, 그 밖은 도형 크기
+static func height_of(actor: Dictionary, looks: Look3DSprites = null) -> float:
+	if looks != null and looks.enabled and not Protocol.as_dict(actor.get("figure")).is_empty():
+		return Look3DSprites.HEIGHT
+	return RoomPainter.actor_size(actor.get("shape")).y

@@ -69,3 +69,14 @@ func test_전투_장면() -> void:
 	assert_eq(pose["role"], "death")
 	assert_eq(Look3DSprites.column_of(Look3DBaker.COMBAT, "death", pose["time"], 0.0),
 		Look3DBaker.columns_of(Look3DBaker.COMBAT, "death").x + 3, "쓰러짐 마지막 장(양옆 빈 칸)")
+
+
+func test_이름표는_3D_인물_키_위에() -> void:
+	var actor := {"id": "a", "shape": "person", "figure": LookLayers.figure({})}
+	var looks := Look3DSprites.new()
+	looks.enabled = true
+	assert_eq(RoomActors.height_of(actor, looks), Look3DSprites.HEIGHT)
+	looks.enabled = false
+	assert_eq(RoomActors.height_of(actor, looks), RoomPainter.actor_size("person").y, "3D 를 안 쓰면 도형 키")
+	assert_eq(RoomActors.height_of({"shape": "person"}, null), RoomPainter.actor_size("person").y, "외형 없는 엔티티")
+	looks.free()

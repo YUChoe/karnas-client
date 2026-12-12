@@ -145,7 +145,9 @@ func _figure(foot: Vector2, figure: Dictionary, scale: float, live: bool = false
 		_caption(Rect2(foot.x - 160.0, foot.y - HEAD_TOP * scale - 22.0, 320.0, 18), Protocol.as_string(captions.get("turn")))
 		return
 	else:
-		var pose := {"set": Look3DBaker.ROOM, "row": Look3DStudio.SOUTH_WEST, "role": "idle"}
+		# 크게 그리는 인물은 2배로 구운 전투 묶음(서기, 남서), 방 화면 크기는 방 묶음
+		var set_name := Look3DBaker.COMBAT if scale >= 1.5 else Look3DBaker.ROOM
+		var pose := {"set": set_name, "row": Look3DStudio.SOUTH_WEST, "role": "idle"}
 		_looks.draw(self, Vector2.ZERO, figure, pose, 0.0, Color.WHITE, scale >= 1.5, scale)
 	draw_set_transform(Vector2.ZERO)
 

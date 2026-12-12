@@ -108,6 +108,8 @@ static func material_for(name: String, spec: Dictionary, part: Dictionary, masks
 	var key := "%s|%s|%s|%s|%s" % [tex_path, mask_path, base, channels, masks]
 	if _materials.has(key):
 		return _materials[key]
+	if _materials.size() > 512:
+		_materials.clear()
 	var material := ShaderMaterial.new()
 	material.shader = Look3DAssets.load_resource(SHADER) as Shader
 	var texture := Look3DAssets.load_resource(Look3DAssets.ROOT + tex_path) as Texture2D
