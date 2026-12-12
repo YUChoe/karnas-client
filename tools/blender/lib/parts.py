@@ -24,6 +24,8 @@ class Context:
         self.packs = packs.rstrip("/\\") + "/"
         self.rig = rig
         self.rig_globals = rig_globals
+        # 무늬 텍스처 작업: 이름 → (바탕 회색조 이름, 회색조 → 회색조 함수). textures.build 가 그린다
+        self.textures: dict = {}
 
 
 def load(ctx: Context, rel: str, meshes: list[str] | None = None, materials: dict[str, str] = MAT):
@@ -52,6 +54,7 @@ def finish(ctx: Context, objs: list, name: str):
     """하나로 합쳐 rig 에 붙인다(삼각형 줄이기는 조각마다 미리 한다)."""
     obj = ops.join(objs, name)
     obj.data.name = name
+    ops.sort_faces(obj)
     # 줄인 뒤 가중치를 다시 4 개 이하·합 1 로
     names, w = ops.weights(obj)
     ops.set_weights(obj, names, w)

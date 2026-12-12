@@ -103,15 +103,21 @@ class Library:
         return self.images[rel]
 
     def material(self, name: str, tints: dict):
-        """tints: skin, hair, slot → 선형 RGBA."""
+        """tints: skin, hair, slot, torso_c, legs_c, feet_c → 선형 RGBA. 형식 2판 mask_colours 를 따른다."""
         entry = self.manifest["materials"][name]
-        colour = entry["colour"]
         mid = srgb_to_linear(entry.get("mid", 0.5))
         neutral = (mid, mid, mid, 1.0)
-        base = {"skin": tints["skin"], "hair": tints["hair"], "slot": tints.get("slot", neutral),
-                "none": neutral}.get(colour) or hex_rgb(colour)
-        accent = hex_rgb(entry["accent"]) if "accent" in entry else neutral
-        key = (name, base, accent, tints["skin"], tints["hair"], tints.get("slot"))
+
+        def colour_of(key: str):
+            named = {"skin": tints["skin"], "hair": tints["hair"], "slot": tints.get("slot", neutral),
+                     "torso": tints["torso_c"], "legs": tints["legs_c"], "feet": tints["feet_c"], "none": neutral}
+            return named[key] if key in named else hex_rgb(key)
+
+        base = colour_of(entry["colour"])
+        channels = {"r": "skin", "g": "hair", "b": "slot", "a": entry.get("accent", "none")}
+        channels.update(entry.get("mask_colours", {}))
+        chan_rgb = {c: colour_of(v) for c, v in channels.items()}
+        key = (name, base, tuple(sorted(chan_rgb.items())))
         if key in self.materials:
             return self.materials[key]
         mat = bpy.data.materials.new(name)
@@ -141,8 +147,8 @@ class Library:
             mask.image = self.image(entry["mask"], False)
             sep = nodes.new("ShaderNodeSeparateColor")
             links.new(mask.outputs["Color"], sep.inputs[0])
-            chans = [(sep.outputs[0], tints["skin"]), (sep.outputs[1], tints["hair"]),
-                     (sep.outputs[2], tints.get("slot", base)), (mask.outputs["Alpha"], accent)]
+            chans = [(sep.outputs[0], chan_rgb["r"]), (sep.outputs[1], chan_rgb["g"]),
+                     (sep.outputs[2], chan_rgb["b"]), (mask.outputs["Alpha"], chan_rgb["a"])]
             for weight, c in chans:
                 mix = nodes.new("ShaderNodeMix")
                 mix.data_type = "RGBA"

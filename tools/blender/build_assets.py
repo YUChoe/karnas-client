@@ -50,7 +50,7 @@ def main() -> int:
         print(f"부위 {name}: 삼각형 {meta[name]['tris']} 재질 {meta[name]['materials']}")
 
     used = {m for v in meta.values() for m in v["materials"]}
-    materials = textures.build(str(packs), str(out / "tex"), used)
+    materials = textures.build(str(packs), str(out / "tex"), used, ctx.textures)
     missing = used - set(materials)
     if missing:
         raise KeyError(f"manifest 재질 표에 없는 재질: {sorted(missing)}")

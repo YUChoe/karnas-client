@@ -41,11 +41,16 @@ def _short(ctx, sex, factor, budget=BUDGET_BASE):
     return base, body, tree, _frame(ctx, sex)
 
 
-def _done(base, extra, body):
-    """덧붙인 도형을 몸 겉면 밖으로 맞추고 합친다."""
+def _done(base, extra, body, reduce=True):
+    """덧붙인 도형을 몸 겉면 밖으로 맞추고 합친다. reduce: 도형 삼각형을 몫으로 줄인다.
+
+    땋음(겹친 작은 타원체 여럿)은 줄이면 같은 비용의 모서리가 많아 실행마다 결과가 달라지므로
+    처음부터 낮은 다각형으로 만들고 줄이지 않는다.
+    """
     if extra is not None:
         ops.fit_outside(extra, body, margin=0.006)
-        ops.decimate(extra, EXTRA_BUDGET)
+        if reduce:
+            ops.decimate(extra, EXTRA_BUDGET)
         base = shapes.join_to(base, extra)
     ops.remove([body])
     return [base]
@@ -85,13 +90,13 @@ def swept(ctx, sex):
     return _done(base, None, body)
 
 
-def _tied(ctx, sex, add):
-    """묶은 머리: 짧게 줄인 머리에 add(Builder, 머리 틀) 가 붙인 도형."""
-    base, body, tree, frame = _short(ctx, sex, 0.35, 360)
+def _tied(ctx, sex, add, reduce=True, base_budget=360):
+    """묶은 머리: 짧게 줄인 머리에 add(Builder, 머리 틀, 겉면) 가 붙인 도형."""
+    base, body, tree, frame = _short(ctx, sex, 0.35, base_budget)
     b = shapes.Builder()
     add(b, frame, tree)
     extra = b.finish("extra", base)
-    return _done(base, extra, body)
+    return _done(base, extra, body, reduce)
 
 
 def _band(b, center, r, axis_rot=(0, 0, 0)):
@@ -137,14 +142,14 @@ def _side_braid(f, side):
 def braid(ctx, sex):
     def add(b, f, tree):
         b.braid(_side_braid(f, 1), 0.021, 0.6)
-    return _tied(ctx, sex, add)
+    return _tied(ctx, sex, add, reduce=False)
 
 
 def twin_braids(ctx, sex):
     def add(b, f, tree):
         for side in (1, -1):
             b.braid(_side_braid(f, side), 0.020, 0.6)
-    return _tied(ctx, sex, add)
+    return _tied(ctx, sex, add, reduce=False)
 
 
 def crown_braid(ctx, sex):
@@ -155,7 +160,7 @@ def crown_braid(ctx, sex):
             loop.append(f.at(0.85 * math.cos(t), 0.85 * math.sin(t), 0.30 - 0.20 * math.sin(t)))
         # 두피 겉면에 붙인다(짧게 줄인 머리 바로 위)
         b.braid(shapes.on_surface(tree, loop, 0.014), 0.016, 1.0, closed=True)
-    return _tied(ctx, sex, add)
+    return _tied(ctx, sex, add, reduce=False, base_budget=300)
 
 
 HAIR_VARIANTS = {

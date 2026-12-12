@@ -5,6 +5,7 @@ VALUES: 카탈로그 값 id → {"covers": [...], "body_1": [glb 이름], "body_
 manifest 에 넣지 않는다(클라이언트가 가까운 모양으로 대신 그린다).
 """
 
+import variants_cloth
 import variants_hair
 from lib import ops
 from lib.parts import HAIR, MAT, MCO, UBC, load
@@ -60,19 +61,6 @@ def outfit(ctx, sex, outfit, kind, budget, materials=MAT, meshes=None, file=None
     return piece(ctx, MCO + name + ".gltf", meshes or [name], BUDGET[budget], materials)
 
 
-def peasant_sleeves(ctx, sex):
-    """긴 소매: 여 Peasant 팔에서 장갑(손이 주인인 면)을 지우고, 남 체형이면 남 몸 팔 겉면 밖으로 맞춘다."""
-    o = load(ctx, MCO + "Female_Peasant_Arms.gltf", ["Female_Peasant_Arms"], MAT)[0]
-    dom = ops.dominant_bones(o)
-    ops.delete_faces(o, lambda vs: all(dom[v].startswith("hand_") for v in vs))
-    if sex == "m":
-        body = load(ctx, UBC + "Superhero_Male_FullBody.gltf", [BODY_MESH["m"]], MAT)[0]
-        ops.fit_outside(o, body, bones=set(BODY_REGIONS["arms"]))
-        ops.remove([body])
-    ops.decimate(o, BUDGET["arms"])
-    return [o]
-
-
 OUTPUTS = {
     "body_1": (body, "m"), "body_2": (body, "f"),
     "hair_buzz_m": (hair, "Hair_Buzzed", "hair_small"), "hair_buzz_f": (hair, "Hair_BuzzedFemale", "hair_small"),
@@ -87,7 +75,7 @@ for _s in "mf":
     OUTPUTS[f"torso_jerkin_{_s}"] = (outfit, _s, "Ranger", "Body", "torso", MAT,
                                      [f"{SEX[_s]}_Ranger_Body", f"{SEX[_s]}_Ranger_Body_Belt_1",
                                       f"{SEX[_s]}_Ranger_Body_Belt_2"])
-    OUTPUTS[f"arms_long_{_s}"] = (peasant_sleeves, _s)
+    OUTPUTS[f"arms_long_{_s}"] = (variants_cloth.sleeves, _s)
     OUTPUTS[f"arms_cuffed_{_s}"] = (outfit, _s, "Ranger", "Arms", "arms", MAT, [f"{SEX[_s]}_Ranger_Arms"])
     OUTPUTS[f"legs_trousers_{_s}"] = (outfit, _s, "Peasant", "Legs", "legs")
     OUTPUTS[f"legs_reinforced_{_s}"] = (outfit, _s, "Ranger", "Legs", "legs")
@@ -99,7 +87,13 @@ for _value, _fn in variants_hair.BEARD_VARIANTS.items():
     OUTPUTS[_value] = (_fn,)
 OUTPUTS["feet_boots_m"] = (outfit, "m", "Ranger", "Feet", "boots", MAT_FEET, None, "Male_Ranger_Feet_Boots")
 OUTPUTS["feet_boots_f"] = (outfit, "f", "Ranger", "Feet", "boots", MAT_FEET)
-OUTPUTS["arms_rolled_m"] = (outfit, "m", "Peasant", "Arms", "arms")
+for _group in (variants_cloth.TORSO, variants_cloth.ARMS, variants_cloth.LEGS, {"hands_wraps": variants_cloth.hands_wraps}):
+    for _value, _fn in _group.items():
+        for _s in "mf":
+            OUTPUTS[f"{_value}_{_s}"] = (_fn, _s)
+# 남 걷은 소매는 무료 판 남 Peasant 팔(맨살 면만 지움), 남 가죽 손목은 여 보호대를 맞춘 것
+OUTPUTS["arms_rolled_m"] = (variants_cloth.arms_rolled_m,)
+OUTPUTS["hands_leather_m"] = (variants_cloth.hands_leather_m,)
 OUTPUTS["hands_leather_f"] = (outfit, "f", "Ranger", "Arms", "bracer", MAT_BRACER, ["Female_Ranger_Arms_Bracer"])
 
 
@@ -134,13 +128,18 @@ VALUES = {
     "torso_tunic": _both("torso_tunic", ["torso"]),
     "torso_jerkin": _both("torso_jerkin", ["torso"]),
     "arms_long": _both("arms_long", ["arms"]),
-    "arms_rolled": {"covers": ["arms", "hands"], "body_1": ["arms_rolled_m"]},
+    # 짧은·걷은 소매는 아래팔이 보여 몸 구역을 덮지 않는다(소매 안 윗팔은 소매가 가린다)
+    "arms_short": _both("arms_short"),
+    "arms_rolled": _both("arms_rolled"),
     "arms_cuffed": _both("arms_cuffed", ["arms", "hands"]),
     "arms_bare": EMPTY,
     "hands_bare": EMPTY,
-    "hands_leather": {"body_2": ["hands_leather_f"]},
+    "hands_leather": _both("hands_leather"),
+    "hands_wraps": _both("hands_wraps"),
     "legs_trousers": _both("legs_trousers", ["legs"]),
     "legs_reinforced": _both("legs_reinforced", ["legs"]),
+    **{v: _both(v, ["legs"]) for v in variants_cloth.LEGS},
+    **{v: _both(v, ["torso"]) for v in variants_cloth.TORSO},
     "feet_bare": EMPTY,
     "feet_shoes": _both("feet_shoes", ["feet"]),
     "feet_boots": _both("feet_boots", ["feet"]),
@@ -149,24 +148,14 @@ VALUES = {
 # 아직 모양이 없는 값을 검수 장면·대응표에서 무엇으로 대신 보일지(제안). 클라이언트의 실제 대신 그리기 표는
 # scripts/look3d/look3d_fallback.gd 한 곳이다. 여기 값이 VALUES 에 생기면 그 값을 쓴다.
 STAND_IN = {
-    "hair_crop": "hair_buzz", "hair_side_part": "hair_short", "hair_swept": "hair_short",
     "hair_messy": "hair_short", "hair_curls": "hair_short", "hair_bob": "hair_long", "hair_shoulder": "hair_long",
-    "hair_long_straight": "hair_long", "hair_tail": "hair_long", "hair_low_tail": "hair_long",
-    "hair_top_knot": "hair_bun", "hair_bun": "hair_twin_buns", "hair_braid": "hair_long",
-    "hair_twin_braids": "hair_long", "hair_crown_braid": "hair_bun", "hair_side_shave": "hair_crop",
-    "hair_tonsure": "hair_crop", "hair_mane": "hair_long", "hair_windswept": "hair_swept",
-    "beard_stubble": "beard_short", "beard_moustache": "beard_full", "beard_goatee": "beard_full",
-    "beard_chinstrap": "beard_full", "beard_short": "beard_full", "beard_long": "beard_full",
-    "beard_braided": "beard_full", "beard_sideburns": "beard_chinstrap",
-    "torso_shirt": "torso_tunic", "torso_vest": "torso_jerkin", "torso_short_coat": "torso_jerkin",
-    "torso_robe": "torso_tunic", "torso_wrap": "torso_tunic", "torso_laced": "torso_jerkin",
-    "torso_patched": "torso_tunic", "torso_torn": "torso_patched", "torso_padded": "torso_jerkin",
-    "torso_mantle": "torso_jerkin",
-    "arms_short": "arms_long", "arms_rolled": "arms_short", "arms_puffed": "arms_long",
-    "arms_wrapped": "arms_cuffed", "arms_torn": "arms_short",
-    "hands_wraps": "hands_bare", "hands_leather": "hands_bare",
-    "legs_shorts": "legs_trousers", "legs_wrapped": "legs_trousers", "legs_patched": "legs_trousers",
-    "legs_torn": "legs_patched", "legs_wide": "legs_trousers", "legs_short_skirt": "legs_trousers",
+    "hair_long_straight": "hair_long", "hair_side_shave": "hair_crop", "hair_tonsure": "hair_crop",
+    "hair_mane": "hair_long", "hair_windswept": "hair_swept",
+    "beard_long": "beard_full", "beard_braided": "beard_full",
+    "torso_short_coat": "torso_jerkin", "torso_robe": "torso_tunic", "torso_wrap": "torso_tunic",
+    "torso_laced": "torso_vest", "torso_torn": "torso_patched", "torso_mantle": "torso_jerkin",
+    "arms_puffed": "arms_long", "arms_wrapped": "arms_cuffed", "arms_torn": "arms_short",
+    "legs_torn": "legs_patched", "legs_wide": "legs_trousers", "legs_short_skirt": "legs_shorts",
     "legs_long_skirt": "legs_trousers", "legs_split_skirt": "legs_trousers", "legs_pleated_skirt": "legs_trousers",
     "legs_robe": "legs_trousers",
     "feet_wraps": "feet_shoes",

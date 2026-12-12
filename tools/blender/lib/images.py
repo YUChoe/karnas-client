@@ -65,6 +65,27 @@ def flatten(lum: np.ndarray, zones: list[np.ndarray], keep: float = 0.35, mid: f
     return np.clip(out, 0.0, 1.0)
 
 
+def raster(tris: np.ndarray, size: int) -> np.ndarray:
+    """UV 삼각형(n, 3, 2)을 size 격자에 채운 0/1 구역(위쪽 줄이 먼저, v 는 아래가 0)."""
+    out = np.zeros((size, size), dtype=np.float32)
+    pts = np.stack([tris[..., 0] * size, (1.0 - tris[..., 1]) * size], axis=-1)
+    for a, b, c in pts:
+        x0, y0 = np.floor(np.minimum(np.minimum(a, b), c)).astype(int)
+        x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int)
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, size), min(y1, size)
+        if x0 >= x1 or y0 >= y1:
+            continue
+        xs, ys = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(d) < 1e-12:
+            continue
+        w0 = ((b[1] - c[1]) * (xs - c[0]) + (c[0] - b[0]) * (ys - c[1])) / d
+        w1 = ((c[1] - a[1]) * (xs - c[0]) + (a[0] - c[0]) * (ys - c[1])) / d
+        inside = (w0 >= -0.02) & (w1 >= -0.02) & (w0 + w1 <= 1.02)
+        out[y0:y1, x0:x1] = np.maximum(out[y0:y1, x0:x1], inside)
+    return out
+
+
 def _png(path: str, data: np.ndarray, colour_type: int) -> None:
     h, w = data.shape[:2]
     raw = data.reshape(h, -1)
