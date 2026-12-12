@@ -88,6 +88,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
+| `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
 실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계, 받은 이벤트와 번역 문장)과 로그

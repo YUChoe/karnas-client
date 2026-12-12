@@ -15,7 +15,7 @@ const TURN_GAP := 0.8
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
-	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb",
+	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key",
 ]
 
 var _state: GameStateStore = null
@@ -190,6 +190,14 @@ func _start() -> void:
 				_send("attack", _target_id)
 		"shot":
 			_shot(str(value))
+		"key":
+			# 한 번 눌렀다 뗀다. 이름은 `OS.find_keycode_from_string` 이 읽는 것(1, Enter, Escape, Down, L)
+			for pressed: bool in [true, false]:
+				var event := InputEventKey.new()
+				event.keycode = OS.find_keycode_from_string(str(value))
+				event.physical_keycode = event.keycode
+				event.pressed = pressed
+				Input.parse_input_event(event)
 		"click":
 			_click(_entity_id(str(value)))
 		"list_click":

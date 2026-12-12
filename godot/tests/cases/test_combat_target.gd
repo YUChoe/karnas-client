@@ -51,63 +51,78 @@ func _apply(combat_id: String, enemies: Array, is_over: bool = false) -> void:
 		"is_over": is_over})
 
 
+## 공격을 고르고 커서의 대상으로 확정한다(행동 → 대상, owner item 133 D2).
 func _attack() -> void:
-	_combat._on_action_pressed(CombatKeys.ATTACK)
+	_combat._apply(_combat.flow().choose(CombatKeys.ATTACK))
+	_combat._apply(_combat.flow().confirm())
 
 
-func test_고른_적을_공격한다() -> void:
+func test_공격을_고르면_유일한_적을_대상으로_보낸다() -> void:
 	_apply("c1", [_enemy("recruiter")])
-	_combat._on_enemy_pressed("recruiter")
 	_attack()
 	assert_eq(_sent, [["attack", "recruiter"]])
+	assert_eq(_combat.selected_enemy(), "recruiter")
+
+
+func test_명령을_고르기_전에_적을_눌러도_공격하지_않는다() -> void:
+	_apply("c1", [_enemy("recruiter")])
+	_combat._on_actor_pressed("recruiter")
+	assert_eq(_sent, [])
 
 
 func test_사망으로_전투가_끝나면_고른_적을_비운다() -> void:
 	_apply("c1", [_enemy("recruiter")])
-	_combat._on_enemy_pressed("recruiter")
+	_attack()
 	# 사망 처리: combat_state(is_over) → 부활 방 room_info
 	_apply("c1", [_enemy("recruiter")], true)
 	assert_eq(_combat.selected_enemy(), "")
-	# 부활 뒤 새 전투. 옛 대상으로 보내지 않고 고르라고 알린다
+	# 부활 뒤 새 전투. 옛 대상이 아니라 새 전투의 적을 친다
 	_apply("c2", [_enemy("rat")])
 	_attack()
-	assert_eq(_sent, [])
-	assert_eq(_notices, ["ui.combat.no_target"])
+	assert_eq(_sent, [["attack", "recruiter"], ["attack", "rat"]])
 
 
 func test_다른_전투가_열리면_고른_적을_비운다() -> void:
 	_apply("c1", [_enemy("recruiter")])
-	_combat._on_enemy_pressed("recruiter")
+	_attack()
 	_apply("c2", [_enemy("recruiter"), _enemy("rat")])
 	assert_eq(_combat.selected_enemy(), "")
 
 
 func test_쓰러지거나_목록에서_빠진_적은_비운다() -> void:
 	_apply("c1", [_enemy("a"), _enemy("b")])
-	_combat._on_enemy_pressed("a")
+	_attack()
+	assert_eq(_combat.selected_enemy(), "a")
 	_apply("c1", [_enemy("a", false), _enemy("b")])
 	assert_eq(_combat.selected_enemy(), "")
-	_combat._on_enemy_pressed("b")
+	_attack()
+	assert_eq(_combat.selected_enemy(), "b")
 	_apply("c1", [_enemy("a", false)])
 	assert_eq(_combat.selected_enemy(), "")
 
 
 func test_NOT_FOUND_로_거절된_대상으로_다시_보내지_않는다() -> void:
 	_apply("c1", [_enemy("recruiter")])
-	_combat._on_enemy_pressed("recruiter")
 	_attack()
 	_combat.forget_target("look", "recruiter")
 	assert_eq(_combat.selected_enemy(), "recruiter", "공격 거절만 본다")
 	_combat.forget_target("attack", "recruiter")
+	_combat.release_lock()
 	for i: int in 5:
 		_attack()
 	assert_eq(_sent, [["attack", "recruiter"]], "거절 뒤 반복 전송 없음")
-	# 서버 목록에 남아 있어도 다시 고를 수 없다
-	_combat._on_enemy_pressed("recruiter")
-	_attack()
-	assert_eq(_sent.size(), 1)
+	assert_eq(_notices[-1], "ui.combat.no_target")
 	# 다음 전투에서는 다시 칠 수 있다
 	_apply("c2", [_enemy("recruiter")])
-	_combat._on_enemy_pressed("recruiter")
+	_attack()
+	assert_eq(_sent.size(), 2)
+
+
+func test_응답_전에는_두_번_보내지_않는다() -> void:
+	_apply("c1", [_enemy("recruiter")])
+	_attack()
+	_attack()
+	assert_eq(_sent.size(), 1)
+	_combat.release_lock()
 	_attack()
 	assert_eq(_sent.size(), 2)

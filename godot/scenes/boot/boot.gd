@@ -8,7 +8,6 @@ extends Node
 const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
 const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
-const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 const STATUS_SCENE := preload("res://scenes/status/status.tscn")
 const READING_SCENE := preload("res://scenes/reading/reading.tscn")
 const SETTINGS_SCENE := preload("res://scenes/settings/settings.tscn")
@@ -136,11 +135,8 @@ func _build_screens() -> void:
 	_inventory.open_changed.connect(func(open: bool) -> void: if open: _journal.close())
 	_journal.open_changed.connect(func(open: bool) -> void: if open: _inventory.close())
 
-	_combat = COMBAT_SCENE.instantiate()
-	_screens.add_child(_combat)
-	_combat.bind(_store, _translator)
-	_combat.action_requested.connect(_on_screen_action)
-	_combat.notice_requested.connect(_report)
+	# 전투 화면의 방 배경 뜨기는 아래 `_on_combat_changed`(화면 전환)보다 먼저 연결된다
+	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
 	_status = STATUS_SCENE.instantiate()
 	_screens.add_child(_status)
@@ -185,7 +181,7 @@ func _build_screens() -> void:
 		func() -> bool: return _inventory.handle_escape() or _journal.handle_escape() or _main.handle_escape())
 	for screen: Control in [_status, _reading]:
 		_router.add(screen, _show_main)
-	_router.add(_combat)
+	_router.add(_combat, Callable(), _combat.handle_escape)
 	_router.add(_settings, _on_settings_closed)
 
 	_login_flow.prefill()

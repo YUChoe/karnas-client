@@ -1,0 +1,114 @@
+class_name CombatRoster
+extends VBoxContainer
+
+## 아래 창의 적·우리 편 목록(spec.client.combat-ui.design 3장).
+##
+## 한 행이 한 참가자다. 커서(▶), 이름, HP 막대와 n/max, 우리 편이면 기력과 상태를 보인다.
+## 행을 누르거나 위에 올리면 신호로만 알린다. 대상이 되는지는 `CombatFlow` 가 정한다.
+
+signal row_pressed(combatant_id: String)
+signal row_hovered(combatant_id: String)
+
+const ROW_HEIGHT := 32.0
+const CURSOR_WIDTH := 18.0
+const NAME_WIDTH := 132.0
+const BAR_SIZE := Vector2(100, 14)
+const STAMINA_BAR_SIZE := Vector2(64, 14)
+const VALUE_WIDTH := 58.0
+const FALLEN := Color(1, 1, 1, 0.45)
+const CURSOR_COLOUR := Color("f2c14e")
+
+## 행 id 목록(위에서 아래). 시험이 쓴다
+var row_ids: Array[String] = []
+
+
+## 행을 다시 만든다. `rows` 의 항목은 {"id", "name", "hp", "max_hp", "alive", "cursor",
+## "current", "stamina"(null 또는 [값, 최대]), "status"}. `columns` 가 참이면 기력·상태 칸을 둔다.
+func show_rows(rows: Array[Dictionary], columns: bool) -> void:
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	row_ids.clear()
+	for row: Dictionary in rows:
+		add_child(_row(row, columns))
+		row_ids.append(Protocol.as_string(row.get("id")))
+
+
+func _row(row: Dictionary, columns: bool) -> Button:
+	var id := Protocol.as_string(row.get("id"))
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	button.focus_mode = Control.FOCUS_NONE
+	button.flat = not Protocol.as_bool(row.get("cursor")) and not Protocol.as_bool(row.get("current"))
+	button.pressed.connect(func() -> void: row_pressed.emit(id))
+	button.mouse_entered.connect(func() -> void: row_hovered.emit(id))
+	if not Protocol.as_bool(row.get("alive"), true):
+		button.modulate = FALLEN
+
+	var line := HBoxContainer.new()
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	line.offset_left = 6
+	line.offset_right = -6
+	line.add_theme_constant_override("separation", 8)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(line)
+
+	var cursor := _label("▶" if Protocol.as_bool(row.get("cursor")) else "", CURSOR_WIDTH)
+	cursor.add_theme_color_override("font_color", CURSOR_COLOUR)
+	line.add_child(cursor)
+	var name_label := _label(Protocol.as_string(row.get("name")), NAME_WIDTH)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not columns else Control.SIZE_FILL
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	line.add_child(name_label)
+
+	var hp := Protocol.as_int(row.get("hp"))
+	var max_hp := maxi(1, Protocol.as_int(row.get("max_hp"), 1))
+	line.add_child(_bar(hp, max_hp, BAR_SIZE))
+	line.add_child(_label("%d/%d" % [hp, max_hp], VALUE_WIDTH))
+
+	if columns:
+		var pair := Protocol.as_array(row.get("stamina"))
+		if pair.size() == 2:
+			var value := Protocol.as_int(pair[0])
+			var top := maxi(1, Protocol.as_int(pair[1], 1))
+			line.add_child(_bar(value, top, STAMINA_BAR_SIZE, true))
+			line.add_child(_label("%d/%d" % [value, top], VALUE_WIDTH - 14.0))
+		else:
+			line.add_child(_spacer(STAMINA_BAR_SIZE.x))
+			line.add_child(_label("—", VALUE_WIDTH - 14.0))
+		var status := _label(Protocol.as_string(row.get("status")), 0.0)
+		status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(status)
+	return button
+
+
+func _label(text: String, width: float) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size = Vector2(width, 0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+func _bar(value: int, top: int, bar_size: Vector2, stamina: bool = false) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = bar_size
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.show_percentage = false
+	bar.max_value = top
+	bar.value = value
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if stamina:
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("c9a248")
+		bar.add_theme_stylebox_override("fill", fill)
+	return bar
+
+
+func _spacer(width: float) -> Control:
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(width, 0)
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return spacer
