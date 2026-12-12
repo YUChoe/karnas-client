@@ -1,0 +1,226 @@
+class_name LookBench
+extends Control
+
+## 외형 1단계 도형 그리기 측정 장면(spec.client.char-appearance, 2단계 시범 보고서 3.2 의 곁가지).
+##
+## 실제 `RoomView`·`CombatStage` 에 외형이 있는 플레이어 N 명을 세운다. 방에서는 0.4초마다 셋 중 한 명꼴로
+## 한 칸씩 걷는다(`entity_move`). 화면은 매 프레임 다시 그리도록 맞추고, 2초 데운 뒤 `초` 동안 프레임 시간을 모은다.
+## 인자: `lookbench=<room|combat>,<N>[,<초>][,preset][,still]`. preset 은 정해 둔 외형 여섯을 돌려 쓰고,
+## still 은 걷지 않는다(캡처 비교).
+## 결과는 표준 출력 `LOOK_BENCH {json}` 한 줄과 `out=<파일>`(줄 덧붙임), 웹은 `/result` 로 POST 한다.
+##
+## `tools/*` 는 내보내기에서 빠지므로 평소 빌드에는 없다. 편집기 실행 파일로는
+## `godot --path godot res://tools/look_bench/look_bench.tscn -- lookbench=room,20,10` 처럼 띄운다.
+## 내보낸 빌드로 잴 때는 `README.md` 의 순서를 따른다.
+
+const WARM := 2.0
+const ROOM_ID := "bench-room"
+const PRESETS: Array[Dictionary] = [
+	{"body": "body_1", "torso": "torso_tunic", "legs": "legs_trousers", "feet": "feet_shoes", "hair": "hair_short"},
+	{"body": "body_2", "torso": "torso_vest", "arms": "arms_rolled", "hands": "hands_wraps", "legs": "legs_long_skirt",
+		"feet": "feet_boots", "hair": "hair_braid", "torso_c": "cl_rust", "legs_c": "cl_navy", "hair_c": "hc_copper"},
+	{"body": "body_1", "torso": "torso_jerkin", "legs": "legs_reinforced", "feet": "feet_boots", "hair": "hair_buzz",
+		"beard": "beard_full", "skin": "skin_8"},
+	{"body": "body_2", "torso": "torso_robe", "legs": "legs_robe", "feet": "feet_wraps", "hair": "hair_twin_buns",
+		"torso_c": "cl_forest", "legs_c": "cl_forest", "skin": "skin_10", "hair_c": "hc_white"},
+	{"body": "body_1", "torso": "torso_torn", "arms": "arms_bare", "legs": "legs_shorts", "feet": "feet_bare",
+		"hair": "hair_none", "beard": "beard_stubble"},
+	{"body": "body_2", "torso": "torso_padded", "legs": "legs_pleated_skirt", "feet": "feet_shoes", "hair": "hair_mane",
+		"torso_c": "cl_ochre", "legs_c": "cl_wine", "hair_c": "hc_black", "skin": "skin_3"},
+]
+
+var _scene := "room"
+var _count := 4
+var _seconds := 10.0
+var _preset := -1
+var _still := false
+var _shot := ""
+var _out := ""
+var _started := 0
+var _ready_ms := -1.0
+var _engine_ms := 0.0
+var _page_ms := 0.0
+var _phase := 0
+var _elapsed := 0.0
+var _move_left := 0.4
+var _deltas: PackedFloat64Array = []
+var _rng := RandomNumberGenerator.new()
+var _state: GameStateStore = null
+var _view: Control = null
+var _cells: Dictionary = {}
+
+
+static func request() -> String:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("lookbench="):
+			return arg.trim_prefix("lookbench=")
+	if OS.has_feature("web"):
+		var search := str(JavaScriptBridge.eval("window.location.search", true))
+		var at := search.find("lookbench=")
+		if at >= 0:
+			return search.substr(at + 10).split("&")[0].uri_decode()
+	return ""
+
+
+func _ready() -> void:
+	_started = Time.get_ticks_usec()
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var parts := request().split(",")
+	_scene = parts[0] if not parts[0].is_empty() else "room"
+	_count = int(parts[1]) if parts.size() > 1 else 4
+	_seconds = float(parts[2]) if parts.size() > 2 else 10.0
+	_preset = 0 if parts.has("preset") else -1
+	# still: 걷지 않는다(캡처 비교용)
+	_still = parts.has("still")
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("shot="):
+			_shot = arg.trim_prefix("shot=")
+		elif arg.begins_with("out="):
+			_out = arg.trim_prefix("out=")
+	if not OS.has_feature("web"):
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	Engine.max_fps = 0
+	_rng.seed = 135
+	var translator := TranslatorService.new()
+	add_child(translator)
+	translator.load_translations()
+	translator.set_locale("ko")
+	_state = GameStateStore.new()
+	add_child(_state)
+	if _scene == "combat":
+		_build_combat()
+	else:
+		_build_room(translator)
+
+
+func _build_room(translator: TranslatorService) -> void:
+	var view := RoomView.new()
+	add_child(view)
+	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	view.bind(_state, translator)
+	_view = view
+	_state.apply_welcome({"features": ["room_cells"], "move_tick_ms": 300})
+	_state.apply_player_state({"player": {"id": "me", "display_name": "하얀서리", "look": _look()}})
+	var entities: Array = []
+	_cells[Vector2i(4, 4)] = "me"
+	for i: int in _count - 1:
+		var cell := _free_cell()
+		var id := "p%d" % i
+		_cells[cell] = id
+		entities.append({"id": id, "kind": "player", "name": {"en": "P%d" % i, "ko": "손님%d" % i},
+			"cell": [cell.x, cell.y], "look": _look(), "sprite": "default/player"})
+	_state.apply_room_info({"room": {"id": ROOM_ID, "x": 0, "y": 7, "room_type": "gate", "layout": {
+		"version": 1, "size": [9, 9], "floor": "gate", "walls": {"style": "stone", "front": "low"},
+		"exits": {"north": [4, 8], "east": [8, 4], "south": [4, 0]}, "blocked": [[0, 4]], "entry": [4, 4],
+		"props": [{"id": "torch_l", "sprite": "prop/torch", "cell": [3, 0], "blocks": false}]}},
+		"self_cell": [4, 4], "time_of_day": "day", "entities": entities})
+	view.show_room()
+
+
+func _build_combat() -> void:
+	var stage := CombatStage.new()
+	add_child(stage)
+	stage.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_view = stage
+	var actors: Array[Dictionary] = []
+	for i: int in 2:
+		actors.append({"id": "rat%d" % i, "name": "작은 쥐", "enemy": true, "alive": true, "entity": {
+			"id": "rat%d" % i, "kind": "monster", "disposition": "hostile", "sprite_template": "monster/template_small_rat"}})
+	for i: int in _count:
+		actors.append({"id": "p%d" % i, "name": "손님%d" % i, "enemy": false, "alive": i != 3, "is_me": i == 0,
+			"entity": {"id": "p%d" % i, "kind": "player", "look": _look()}})
+	stage.show_actors(actors, "p0")
+
+
+func _look() -> Dictionary:
+	if _preset >= 0:
+		_preset += 1
+		return PRESETS[(_preset - 1) % PRESETS.size()]
+	return Looks.random_look(_rng)
+
+
+func _free_cell() -> Vector2i:
+	while true:
+		var cell := Vector2i(_rng.randi_range(1, 7), _rng.randi_range(1, 7))
+		if not _cells.has(cell) and cell != Vector2i(6, 6):
+			return cell
+	return Vector2i.ZERO
+
+
+func _process(delta: float) -> void:
+	if _view == null:
+		return
+	_view.queue_redraw()
+	if _scene == "room" and not _still:
+		_walk(delta)
+	match _phase:
+		0:
+			_ready_ms = (Time.get_ticks_usec() - _started) / 1000.0
+			_engine_ms = Time.get_ticks_msec()
+			if OS.has_feature("web"):
+				_page_ms = float(str(JavaScriptBridge.eval("performance.now()", true)))
+			_phase = 1
+		1:
+			_elapsed += delta
+			if _elapsed >= WARM:
+				_phase = 2
+				_elapsed = 0.0
+		2:
+			_deltas.append(delta * 1000.0)
+			_elapsed += delta
+			if _elapsed >= _seconds:
+				_phase = 3
+				_finish()
+
+
+func _walk(delta: float) -> void:
+	_move_left -= delta
+	if _move_left > 0.0:
+		return
+	_move_left = 0.4
+	var moves: Array = []
+	var steps: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for cell: Vector2i in _cells.keys():
+		var id: String = _cells[cell]
+		if id == "me" or _rng.randf() > 0.33:
+			continue
+		var to: Vector2i = cell + steps[_rng.randi_range(0, 3)]
+		if to.x < 1 or to.y < 1 or to.x > 7 or to.y > 7 or _cells.has(to) or to == Vector2i(6, 6):
+			continue
+		_cells.erase(cell)
+		_cells[to] = id
+		moves.append({"entity_id": id, "from": [cell.x, cell.y], "to": [to.x, to.y]})
+	if not moves.is_empty():
+		_state.apply_entity_move({"room_id": ROOM_ID, "moves": moves, "tick_ms": 600})
+
+
+func _finish() -> void:
+	var sorted := _deltas.duplicate()
+	sorted.sort()
+	var total := 0.0
+	for value: float in _deltas:
+		total += value
+	var frames := _deltas.size()
+	var result := {
+		"platform": "web" if OS.has_feature("web") else OS.get_name(), "scene": _scene, "n": _count,
+		"frames": frames, "fps": snappedf(frames / maxf(total / 1000.0, 0.001), 0.1),
+		"ms_avg": snappedf(total / maxi(frames, 1), 0.01), "ms_p50": snappedf(sorted[frames / 2], 0.01),
+		"ms_p95": snappedf(sorted[int(frames * 0.95)], 0.01), "ms_max": snappedf(sorted[frames - 1], 0.01),
+		"ready_ms": snappedf(_ready_ms, 0.1), "engine_ms": snappedf(_engine_ms, 0.1), "page_ms": snappedf(_page_ms, 0.1),
+		"video_mb": snappedf(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, 0.1),
+		"draw_calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		"label": OS.get_environment("LOOK_BENCH_LABEL"),
+	}
+	var text := JSON.stringify(result)
+	print("LOOK_BENCH " + text)
+	if not _shot.is_empty():
+		get_viewport().get_texture().get_image().save_png(_shot)
+	if not _out.is_empty():
+		var file := FileAccess.open(_out, FileAccess.READ_WRITE if FileAccess.file_exists(_out) else FileAccess.WRITE)
+		file.seek_end()
+		file.store_line(text)
+		file.close()
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("fetch('/result', {method: 'POST', body: %s})" % JSON.stringify(text), true)
+	else:
+		get_tree().quit()
