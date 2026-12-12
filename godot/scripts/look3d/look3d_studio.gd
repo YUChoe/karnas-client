@@ -21,11 +21,15 @@ const NORTH_WEST := 2
 const NORTH_EAST := 3
 
 
-## rows x cols 칸을 한 카메라로 덮는 무대. 뷰포트는 부르는 쪽이 트리에 넣는다
-static func make_viewport(rows: int, cols: int) -> SubViewport:
+## rows x cols 칸을 한 카메라로 덮는 무대. 뷰포트는 부르는 쪽이 트리에 넣는다.
+## world 를 주면 그 세계(빛·주변광 포함)를 함께 보고 카메라만 더한다(굽기의 줄별 뷰포트)
+static func make_viewport(rows: int, cols: int, world: World3D = null) -> SubViewport:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(CELL.x * cols, CELL.y * rows)
-	viewport.own_world_3d = true
+	if world != null:
+		viewport.world_3d = world
+	else:
+		viewport.own_world_3d = true
 	viewport.transparent_bg = true
 	viewport.msaa_3d = Viewport.MSAA_DISABLED
 	var camera := Camera3D.new()
@@ -39,6 +43,8 @@ static func make_viewport(rows: int, cols: int) -> SubViewport:
 	camera.size = _ortho_size(rows)
 	viewport.set_meta("rows", rows)
 	viewport.set_meta("cols", cols)
+	if world != null:
+		return viewport
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-50.0, AZIMUTH - 30.0, 0.0)
 	light.light_energy = 1.1
