@@ -719,21 +719,9 @@
         "en": "No one is here to receive it.",
         "ko": "받을 사람이 이 방에 없습니다."
     },
-    "ui.combat.title": {
-        "en": "⚔ In combat",
-        "ko": "⚔ 전투 중"
-    },
     "ui.combat.round": {
         "en": "Round {round}",
         "ko": "라운드 {round}"
-    },
-    "ui.combat.your_turn": {
-        "en": "▶ Your turn",
-        "ko": "▶ 당신의 턴입니다"
-    },
-    "ui.combat.waiting": {
-        "en": "Waiting for {name}",
-        "ko": "{name}의 턴입니다"
     },
     "ui.combat.enemies": {
         "en": "Enemies",
@@ -743,17 +731,9 @@
         "en": "Allies",
         "ko": "우리 편"
     },
-    "ui.combat.turn_order": {
-        "en": "Turn order",
-        "ko": "턴 순서"
-    },
     "ui.combat.hp": {
         "en": "{hp}/{max_hp}",
         "ko": "{hp}/{max_hp}"
-    },
-    "ui.combat.stats": {
-        "en": "ATK {attack}  DEF {defense}",
-        "ko": "공격 {attack}  방어 {defense}"
     },
     "ui.combat.defending": {
         "en": "defending",
@@ -764,32 +744,76 @@
         "ko": "쓰러짐"
     },
     "ui.combat.attack": {
-        "en": "⚔ Attack ({key})",
-        "ko": "⚔ 공격 ({key})"
+        "en": "⚔ Attack",
+        "ko": "⚔ 공격"
     },
     "ui.combat.use_item": {
-        "en": "🎒 Item ({key})",
-        "ko": "🎒 아이템 ({key})"
+        "en": "🎒 Item",
+        "ko": "🎒 아이템"
     },
     "ui.combat.flee": {
-        "en": "🏃 Flee ({key})",
-        "ko": "🏃 도주 ({key})"
+        "en": "🏃 Flee",
+        "ko": "🏃 도주"
     },
     "ui.combat.end_turn": {
-        "en": "⏭ End turn ({key})",
-        "ko": "⏭ 턴 종료 ({key})"
+        "en": "⏭ End turn",
+        "ko": "⏭ 턴 넘기기"
     },
     "ui.combat.no_target": {
-        "en": "Choose an enemy first.",
-        "ko": "먼저 적을 선택하십시오."
+        "en": "There is no enemy to attack.",
+        "ko": "공격할 대상이 없습니다."
     },
     "ui.combat.no_item": {
         "en": "No usable item.",
         "ko": "사용할 수 있는 아이템이 없습니다."
     },
     "ui.combat.log": {
-        "en": "Combat log",
-        "ko": "전투 기록"
+        "en": "Log (L)",
+        "ko": "기록 (L)"
+    },
+    "ui.combat.commands": {
+        "en": "Commands",
+        "ko": "명령"
+    },
+    "ui.combat.items": {
+        "en": "Items",
+        "ko": "아이템"
+    },
+    "ui.combat.count": {
+        "en": "x{count}",
+        "ko": "{count}개"
+    },
+    "ui.combat.turn_of": {
+        "en": "{name}'s turn",
+        "ko": "{name}의 차례"
+    },
+    "ui.combat.guide.command": {
+        "en": "Choose an action",
+        "ko": "행동을 고르세요"
+    },
+    "ui.combat.guide.item": {
+        "en": "Choose an item",
+        "ko": "쓸 아이템을 고르세요"
+    },
+    "ui.combat.guide.target": {
+        "en": "{action} · choose a target",
+        "ko": "{action} · 대상을 고르세요"
+    },
+    "ui.combat.hint.command": {
+        "en": "↑↓ choose · Enter confirm",
+        "ko": "↑↓ 고르기 · Enter 확정"
+    },
+    "ui.combat.hint.item": {
+        "en": "Enter choose · Esc back",
+        "ko": "Enter 고르기 · Esc 뒤로"
+    },
+    "ui.combat.hint.target": {
+        "en": "←→ target · Enter confirm · Esc back",
+        "ko": "←→ 대상 · Enter 확정 · Esc 뒤로"
+    },
+    "ui.combat.hint.wait": {
+        "en": "Your commands open on your turn",
+        "ko": "내 차례가 오면 명령을 고릅니다"
     },
     "ui.dialogue.title": {
         "en": "Conversation",

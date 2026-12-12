@@ -1,80 +1,142 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/combat/combat.gd" id="1_combat"]
 [ext_resource type="PackedScene" path="res://scenes/main/event_log.tscn" id="2_log"]
+[ext_resource type="Script" path="res://scenes/combat/combat_stage.gd" id="3_stage"]
+[ext_resource type="Script" path="res://scenes/combat/combat_roster.gd" id="4_roster"]
+[ext_resource type="Script" path="res://scenes/combat/combat_commands.gd" id="5_commands"]
 
 [node name="Combat" type="VBoxContainer"]
-offset_right = 900.0
-offset_bottom = 520.0
-theme_override_constants/separation = 8
+offset_right = 1232.0
+offset_bottom = 672.0
 size_flags_vertical = 3
+mouse_filter = 0
+theme_override_constants/separation = 8
 script = ExtResource("1_combat")
 
-[node name="Header" type="HBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 24
-
-[node name="CombatTitle" type="Label" parent="Header"]
+[node name="Stage" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-
-[node name="RoundLabel" type="Label" parent="Header"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="TurnLabel" type="Label" parent="Header"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="EnemiesTitle" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="EnemyRows" type="VBoxContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="AlliesTitle" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="AllyRows" type="VBoxContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 2
-
-[node name="OrderRow" type="HBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="TurnOrderTitle" type="Label" parent="OrderRow"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="TurnOrderLabel" type="Label" parent="OrderRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="ActionRow" type="HBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="CombatActions" type="HFlowContainer" parent="ActionRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 4
-
-[node name="CombatItems" type="OptionButton" parent="ActionRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 0)
-layout_mode = 2
-
-[node name="CombatLog" parent="." instance=ExtResource("2_log")]
-unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 size_flags_vertical = 3
+script = ExtResource("3_stage")
+
+[node name="TurnStrip" type="HBoxContainer" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 600.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BandPanel" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 48.0
+offset_right = 240.0
+offset_bottom = 84.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Band" type="Label" parent="Stage/BandPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LogToggle" type="Button" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -132.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 40.0
+grow_horizontal = 0
+focus_mode = 0
+
+[node name="LogPanel" type="PanelContainer" parent="Stage"]
+unique_name_in_owner = true
+self_modulate = Color(1, 1, 1, 0.88)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -150.0
+offset_right = 250.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="CombatLog" parent="Stage/LogPanel" instance=ExtResource("2_log")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Bottom" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 196)
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 8
+
+[node name="EnemyPanel" type="PanelContainer" parent="Bottom"]
+custom_minimum_size = Vector2(372, 0)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="EnemyBox" type="VBoxContainer" parent="Bottom/EnemyPanel"]
+layout_mode = 2
+mouse_filter = 1
+
+[node name="EnemiesTitle" type="Label" parent="Bottom/EnemyPanel/EnemyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EnemyRows" type="VBoxContainer" parent="Bottom/EnemyPanel/EnemyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 2
+script = ExtResource("4_roster")
+
+[node name="CommandPanel" type="PanelContainer" parent="Bottom"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Commands" type="VBoxContainer" parent="Bottom/CommandPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+script = ExtResource("5_commands")
+
+[node name="PartyPanel" type="PanelContainer" parent="Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+
+[node name="PartyBox" type="VBoxContainer" parent="Bottom/PartyPanel"]
+layout_mode = 2
+mouse_filter = 1
+
+[node name="AlliesTitle" type="Label" parent="Bottom/PartyPanel/PartyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AllyRows" type="VBoxContainer" parent="Bottom/PartyPanel/PartyBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_constants/separation = 2
+script = ExtResource("4_roster")

@@ -268,13 +268,13 @@ RoomView 는 타일 원래 크기(배율 1)로 그려 가운데 영역보다 크
 | 소지품 | `scenes/inventory/` | 화면이 아니라 탐험 화면 위 모달(위 "소지품 모달"). 머리줄 [인벤토리]·`I` |
 | 기록 | `scenes/journal/` | 화면이 아니라 탐험 화면 위 모달(위 "기록 모달"). 머리줄 [기록]·`J` |
 | 설정 | `scenes/settings/` | 머리줄 [설정], 로그인 화면 [설정] |
-| 전투 | `scenes/combat/` | 전투가 시작되면 자동 |
+| 전투 | `scenes/combat/` | 전투가 시작되면 자동. 위는 무대(흐린 방 배경, 적 왼쪽·우리 편 오른쪽, 차례 띠, 안내 띠, 접힌 전투 기록·`L` 로 펼침), 아래는 3칸(적 · 명령 · 우리 편). 행동 → 하위 메뉴 → 대상 순으로 고른다(`CombatFlow`, spec.client.combat-ui.design) |
 | 대화 | `scenes/dialogue/` | 화면이 아니라 탐험 화면 위 모달(DialogueModal). NPC 와 대화하면 자동 |
 | 읽기 | `scenes/reading/` | 읽을 수 있는 물건을 읽으면 자동 |
 
 화면 전환은 `ScreenRouter`(`scenes/boot/screen_router.gd`)가 한다. `Esc` 는
 캐릭터·읽기 화면에서 탐험 화면으로, 설정에서 연 곳으로, 회원가입에서 로그인으로
-돌아간다. 로그인·탐험·전투 화면은 `Esc` 로 바뀌지 않는다.
+돌아간다. 로그인·탐험·전투 화면은 `Esc` 로 바뀌지 않는다. 전투 화면의 `Esc` 는 명령 고르기를 한 단계 되돌린다.
 
 ## 설정 화면 (settings)
 

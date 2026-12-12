@@ -1,0 +1,209 @@
+class_name CombatStage
+extends Control
+
+## 전투 무대(spec.client.combat-ui.design 3장, owner item 133 D1·D5).
+##
+## 흐린 방 배경 위에 적은 왼쪽, 우리 편은 오른쪽에 세운다. 열(전열/후열)은 없다. 그림은
+## 방 화면과 같다(스프라이트 그림이 있으면 그 그림, 없으면 `RoomPainter.draw_actor` 의 절차
+## 도형)이고 `SCALE` 배로 그린다. 대상 고르기 중에는 대상 발밑에 고리와 삼각 커서를 그린다.
+##
+## 클릭과 올림은 신호로만 알린다. 대상이 되는지는 `CombatFlow` 가 정한다(D2).
+
+signal actor_pressed(combatant_id: String)
+signal actor_hovered(combatant_id: String)
+signal back_requested()
+
+const SCALE := 2.0
+## 편마다 발 위치의 가로 비율. 같은 편 안에서는 아래로 갈수록 바깥으로 조금씩 비킨다
+const ENEMY_X := 0.24
+const ALLY_X := 0.74
+const SLANT := 48.0
+const TOP := 0.34
+const BOTTOM := 0.72
+## 누를 수 있는 범위(발 기준, 배율 적용 전)
+const HIT_SIZE := Vector2(44, 56)
+const BACKDROP_TINT := Color(0.5, 0.48, 0.45)
+const FALLBACK_TOP := Color("1d1914")
+const FALLBACK_BOTTOM := Color("2b241d")
+const CURSOR := Color("f2c14e")
+const TARGET_RING := Color("fff176")
+const TURN_RING := Color(0.95, 0.76, 0.3, 0.6)
+const FALLEN_TINT := Color(1, 1, 1, 0.4)
+const LABEL_COLOUR := Color("f2e9a0")
+const LABEL_SIZE := 15
+
+var _backdrop: Texture2D = null
+## [{"id", "foot", "entity", "name", "alive", "is_me", "enemy"}]
+var _actors: Array[Dictionary] = []
+var _cursor_id := ""
+var _targets: Array[String] = []
+var _turn_id := ""
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	clip_contents = true
+	resized.connect(_layout)
+
+
+## 전투 직전 방 화면을 흐리게 한 그림. null 이면 단색 바탕이다.
+func set_backdrop(texture: Texture2D) -> void:
+	_backdrop = texture
+	queue_redraw()
+
+
+func has_backdrop() -> bool:
+	return _backdrop != null
+
+
+## 참가자를 다시 둔다. `actors` 는 편 순서대로 {"id", "entity", "name", "alive", "is_me", "enemy"}.
+func show_actors(actors: Array[Dictionary], turn_id: String) -> void:
+	_actors = actors.duplicate(true)
+	_turn_id = turn_id
+	_layout()
+
+
+## 대상 고르기 커서. `targets` 가 비면 커서를 그리지 않는다.
+func show_cursor(cursor_id: String, targets: Array[String]) -> void:
+	_cursor_id = cursor_id
+	_targets = targets.duplicate()
+	queue_redraw()
+
+
+## 참가자 발의 화면 좌표(이 컨트롤 기준). 없으면 null. 시험과 캡처가 쓴다.
+func actor_position(combatant_id: String) -> Variant:
+	for actor: Dictionary in _actors:
+		if Protocol.as_string(actor.get("id")) == combatant_id:
+			return actor.get("foot")
+	return null
+
+
+func _layout() -> void:
+	var enemies: Array[int] = []
+	var allies: Array[int] = []
+	for i: int in _actors.size():
+		if Protocol.as_bool(_actors[i].get("enemy")):
+			enemies.append(i)
+		else:
+			allies.append(i)
+	_place(enemies, ENEMY_X, -1.0)
+	_place(allies, ALLY_X, 1.0)
+	queue_redraw()
+
+
+## 한 편을 세로로 고르게 둔다. `outward` 는 아래로 갈수록 비키는 방향이다.
+func _place(indices: Array[int], x_ratio: float, outward: float) -> void:
+	var count := indices.size()
+	for n: int in count:
+		var t := 0.5 if count == 1 else float(n) / float(count - 1)
+		var y := lerpf(TOP, BOTTOM, t) * size.y
+		var x := x_ratio * size.x + outward * SLANT * (t - 0.5) * 2.0
+		_actors[indices[n]]["foot"] = Vector2(x, y)
+
+
+func _draw() -> void:
+	var rect := Rect2(Vector2.ZERO, size)
+	if _backdrop != null:
+		# 비율을 지키며 무대를 덮도록 가운데를 잘라 쓴다
+		var source := _backdrop.get_size()
+		var cover := maxf(size.x / source.x, size.y / source.y)
+		var part := size / cover
+		draw_texture_rect_region(_backdrop, rect, Rect2((source - part) * 0.5, part), BACKDROP_TINT)
+	else:
+		draw_polygon(PackedVector2Array([rect.position, Vector2(rect.end.x, 0), rect.end, Vector2(0, rect.end.y)]),
+			PackedColorArray([FALLBACK_TOP, FALLBACK_TOP, FALLBACK_BOTTOM, FALLBACK_BOTTOM]))
+
+	for actor: Dictionary in _sorted_actors():
+		_draw_actor(actor)
+	for actor: Dictionary in _actors:
+		_draw_label(actor)
+
+
+## 위에 선 참가자를 먼저 그린다(아래가 앞).
+func _sorted_actors() -> Array[Dictionary]:
+	var sorted := _actors.duplicate()
+	sorted.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var foot_a: Vector2 = a.get("foot", Vector2.ZERO)
+		var foot_b: Vector2 = b.get("foot", Vector2.ZERO)
+		return foot_a.y < foot_b.y)
+	var out: Array[Dictionary] = []
+	out.assign(sorted)
+	return out
+
+
+func _draw_actor(actor: Dictionary) -> void:
+	var id := Protocol.as_string(actor.get("id"))
+	var foot: Vector2 = actor.get("foot", Vector2.ZERO)
+	var entity: Dictionary = Protocol.as_dict(actor.get("entity"))
+	var alive := Protocol.as_bool(actor.get("alive"), true)
+	var targeted := id == _cursor_id and _targets.has(id)
+
+	if id == _turn_id and alive:
+		draw_polyline(_ring(foot, 30.0, 11.0), TURN_RING, 2.0, true)
+	if targeted:
+		draw_polyline(_ring(foot, 36.0, 13.0), TARGET_RING, 3.0, true)
+
+	var sprite := EntitySprites.resolve(entity)
+	var zone := EntityGroups.zone_of(entity)
+	var is_me := Protocol.as_bool(actor.get("is_me"))
+	var tint := Appearance.tint(entity) if alive else FALLEN_TINT
+	draw_set_transform(foot, 0.0, Vector2(SCALE, SCALE))
+	RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not alive, 0.0,
+		EntitySprites.texture_of(sprite), tint, EntitySprites.shape_of(entity), EntitySprites.is_armed(entity))
+	draw_set_transform(Vector2.ZERO)
+
+	if targeted:
+		var tip := foot + Vector2(-46.0, -18.0)
+		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-16, -10), tip + Vector2(-16, 10)]), CURSOR)
+
+
+func _draw_label(actor: Dictionary) -> void:
+	var font := get_theme_default_font()
+	var entity: Dictionary = Protocol.as_dict(actor.get("entity"))
+	var height := RoomPainter.actor_size(EntitySprites.shape_of(entity)).y * SCALE
+	var foot: Vector2 = actor.get("foot", Vector2.ZERO)
+	var text := Protocol.as_string(actor.get("name"))
+	var width := 200.0
+	var pos := foot + Vector2(-width * 0.5, -height - 14.0)
+	var colour := LABEL_COLOUR if Protocol.as_bool(actor.get("alive"), true) else LABEL_COLOUR * FALLEN_TINT
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, LABEL_SIZE, 4, Color(0, 0, 0, 0.8))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, LABEL_SIZE, colour)
+
+
+func _ring(centre: Vector2, rx: float, ry: float) -> PackedVector2Array:
+	var points := RoomPainter.ellipse(centre, rx, ry)
+	points.append(points[0])
+	return points
+
+
+## 그 점에 선 참가자. 앞(아래)에 선 쪽이 먼저다. 없으면 빈 문자열이다.
+func actor_at(point: Vector2) -> String:
+	var sorted := _sorted_actors()
+	sorted.reverse()
+	for actor: Dictionary in sorted:
+		var foot: Vector2 = actor.get("foot", Vector2.ZERO)
+		var half := HIT_SIZE * SCALE * 0.5
+		var rect := Rect2(foot - Vector2(half.x, half.y * 2.0), Vector2(half.x * 2.0, half.y * 2.0 + 10.0))
+		if rect.has_point(point):
+			return Protocol.as_string(actor.get("id"))
+	return ""
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = event
+		var hovered := actor_at(motion.position)
+		if not hovered.is_empty():
+			actor_hovered.emit(hovered)
+	elif event is InputEventMouseButton:
+		var button: InputEventMouseButton = event
+		if not button.pressed:
+			return
+		if button.button_index == MOUSE_BUTTON_RIGHT:
+			back_requested.emit()
+			accept_event()
+		elif button.button_index == MOUSE_BUTTON_LEFT:
+			var pressed := actor_at(button.position)
+			if not pressed.is_empty():
+				actor_pressed.emit(pressed)
+				accept_event()
