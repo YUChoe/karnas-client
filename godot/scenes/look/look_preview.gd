@@ -17,6 +17,8 @@ const CAPTION := Color(0.85, 0.8, 0.7)
 const ARROW := Color("e2b04a")
 ## 끌기 1px 에 돌리는 각(라디안)
 const TURN_PER_PX := 0.012
+## 발에서 머리 위까지(배율 1)
+const HEAD_TOP := 64.0
 ## 크기 비교에 곁들이는 다른 플레이어
 const EXAMPLE := {
 	"body": "body_2", "hair": "hair_bun", "beard": "beard_none", "torso": "torso_laced", "arms": "arms_long",
@@ -139,8 +141,8 @@ func _figure(foot: Vector2, figure: Dictionary, scale: float, live: bool = false
 		draw_texture_rect(_live.texture(), rect, false)
 		_live_rect = Rect2(foot + rect.position * scale, rect.size * scale)
 		draw_set_transform(Vector2.ZERO)
-		_caption(Rect2(_live_rect.position.x - 60.0, _live_rect.position.y - 4.0, _live_rect.size.x + 120.0, 18),
-			Protocol.as_string(captions.get("turn")))
+		# 안내는 머리 바로 위(키 약 60 + 여유)
+		_caption(Rect2(foot.x - 160.0, foot.y - HEAD_TOP * scale - 22.0, 320.0, 18), Protocol.as_string(captions.get("turn")))
 		return
 	else:
 		var pose := {"set": Look3DBaker.ROOM, "row": Look3DStudio.SOUTH_WEST, "role": "idle"}
