@@ -18,11 +18,15 @@ signal sheet_ready(key: String)
 
 const ROOM := "room"
 const COMBAT := "combat"
+const PORTRAIT := "portrait"
 ## 묶음 → 줄(대각선 번호, `Look3DStudio.DIAGONALS`)과 칸([역할, 장 수, 장 양옆 빈 칸 수(없으면 0)]).
+## `angles` 가 있으면 줄마다 그 화면 각도(도)로 돌려 세운다. 초상(상태 화면·장비 판)은 정면과 남서 사이 한 장을
+## 2배 해상도(칸 288x384)로 굽는다(owner item 137)
 ## 쓰러짐은 누운 몸이 칸 너비를 넘으므로 장마다 양옆을 한 칸씩 비우고 세 칸 너비로 그린다
 const LAYOUTS := {
 	ROOM: {"rows": [0, 1, 2, 3], "cols": [["walk", 6], ["idle", 2], ["rest", 1]], "res": 0.75},
 	COMBAT: {"rows": [0, 1], "cols": [["idle", 2], ["attack", 4], ["hit", 2], ["death", 2, 1]], "res": 1.0},
+	PORTRAIT: {"rows": [1], "cols": [["idle", 1]], "res": 2.0, "angles": [112.5]},
 }
 ## 한 프레임에 인물을 짓는 데 쓸 시간(ms). 적어도 하나는 짓는다
 const BUILD_BUDGET_MS := 6.0
@@ -105,6 +109,15 @@ static func column_count(set_name: String) -> int:
 
 static func _pad(col: Array) -> int:
 	return int(col[2]) if col.size() > 2 else 0
+
+
+## 묶음의 row 번째 줄을 굽는 화면 각도(도)
+static func angle_of(set_name: String, row: int) -> float:
+	var layout := Protocol.as_dict(LAYOUTS.get(set_name))
+	var angles := Protocol.as_array(layout.get("angles"))
+	if row < angles.size():
+		return Protocol.as_float(angles[row])
+	return Look3DStudio.DIAGONALS[Protocol.as_int(Protocol.as_array(layout.get("rows"))[row])]
 
 
 ## 굽기 그림 한 칸의 픽셀 크기
@@ -212,7 +225,7 @@ func _step() -> void:
 			_finish(key, textures)
 			_save_queue.append(key)
 			return
-		var yaw := Look3DStudio.yaw_of(Look3DStudio.DIAGONALS[int(rows[row])])
+		var yaw := Look3DStudio.yaw_of(angle_of(Protocol.as_string(sheet.get("set")), row))
 		for character: Node3D in chars:
 			character.rotation.y = yaw
 		var viewport: SubViewport = viewports[row]
