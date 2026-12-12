@@ -31,6 +31,11 @@ const TURN_RING := Color(0.95, 0.76, 0.3, 0.6)
 const FALLEN_TINT := Color(1, 1, 1, 0.4)
 const LABEL_COLOUR := Color("f2e9a0")
 const LABEL_SIZE := 15
+## 떠오르는 숫자·글자(design 6장): 머리 위에서 `POP_RISE` 만큼 `POP_SECONDS` 동안 오르며 옅어진다
+const POP_SECONDS := 1.1
+const POP_RISE := 36.0
+const POP_SIZE := 26
+const POP_BIG_SIZE := 38
 
 var _backdrop: Texture2D = null
 ## [{"id", "foot", "entity", "name", "alive", "is_me", "enemy"}]
@@ -38,12 +43,43 @@ var _actors: Array[Dictionary] = []
 var _cursor_id := ""
 var _targets: Array[String] = []
 var _turn_id := ""
+## [{"id", "text", "colour", "size", "age"}]
+var _pops: Array[Dictionary] = []
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	clip_contents = true
 	resized.connect(_layout)
+	set_process(false)
+
+
+## 참가자 머리 위에 숫자나 글자를 띄운다. 같은 참가자에 겹치면 조금씩 위로 비킨다.
+func pop(combatant_id: String, text: String, colour: Color, big: bool = false) -> void:
+	_pops.append({"id": combatant_id, "text": text, "colour": colour,
+		"size": POP_BIG_SIZE if big else POP_SIZE, "age": 0.0})
+	set_process(true)
+	queue_redraw()
+
+
+## 떠 있는 글자. 시험이 쓴다.
+func pops() -> Array[String]:
+	var out: Array[String] = []
+	for item: Dictionary in _pops:
+		out.append("%s:%s" % [item.get("id"), item.get("text")])
+	return out
+
+
+func _process(delta: float) -> void:
+	var alive: Array[Dictionary] = []
+	for item: Dictionary in _pops:
+		item["age"] = Protocol.as_float(item.get("age")) + delta
+		if Protocol.as_float(item.get("age")) < POP_SECONDS:
+			alive.append(item)
+	_pops = alive
+	if _pops.is_empty():
+		set_process(false)
+	queue_redraw()
 
 
 ## 전투 직전 방 화면을 흐리게 한 그림. null 이면 단색 바탕이다.
@@ -117,6 +153,33 @@ func _draw() -> void:
 		_draw_actor(actor)
 	for actor: Dictionary in _actors:
 		_draw_label(actor)
+	_draw_pops()
+
+
+func _draw_pops() -> void:
+	var font := get_theme_default_font()
+	var stacked: Dictionary = {}
+	for item: Dictionary in _pops:
+		var foot: Variant = actor_position(Protocol.as_string(item.get("id")))
+		if not (foot is Vector2):
+			continue
+		var id := Protocol.as_string(item.get("id"))
+		var order := Protocol.as_int(stacked.get(id))
+		stacked[id] = order + 1
+		var t := Protocol.as_float(item.get("age")) / POP_SECONDS
+		var entity: Dictionary = {}
+		for actor: Dictionary in _actors:
+			if Protocol.as_string(actor.get("id")) == id:
+				entity = Protocol.as_dict(actor.get("entity"))
+		var height := RoomPainter.actor_size(EntitySprites.shape_of(entity)).y * SCALE
+		var anchor: Vector2 = foot
+		var pos := anchor + Vector2(-100.0, -height - 34.0 - POP_RISE * t - 30.0 * order)
+		var colour: Color = item.get("colour", Color.WHITE)
+		colour.a = 1.0 - maxf(0.0, t - 0.6) / 0.4
+		var font_size := Protocol.as_int(item.get("size"), POP_SIZE)
+		draw_string_outline(font, pos, Protocol.as_string(item.get("text")), HORIZONTAL_ALIGNMENT_CENTER, 200.0,
+			font_size, 6, Color(0, 0, 0, colour.a * 0.85))
+		draw_string(font, pos, Protocol.as_string(item.get("text")), HORIZONTAL_ALIGNMENT_CENTER, 200.0, font_size, colour)
 
 
 ## 위에 선 참가자를 먼저 그린다(아래가 앞).

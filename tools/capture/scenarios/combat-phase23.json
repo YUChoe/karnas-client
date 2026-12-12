@@ -1,0 +1,28 @@
+{
+  "description": "전투 UI 2·3단계: 시작 띠, 데미지 숫자, 빗나감, 행동 이름 띠, 전투 종료 알림(튜토리얼 쥐)",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capcombat02", "password": "capcombatpass02", "display_name": "하얀서리",
+                          "items": [{"template": "club"}, {"template": "health_potion", "quantity": 2}]}]},
+  "steps": [
+    {"login": {"username": "capcombat02", "password": "capcombatpass02"}},
+    {"equip": "Club"},
+    {"move": "east"},
+    {"move": "east"},
+    {"seek": "Small Rat", "path": ["south", "south", "south"], "timeout": 90},
+    {"click": "Small Rat"},
+    {"verb": "attack", "settle": 0.05},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.15},
+    {"shot": "p23-01-start", "settle": 0.05},
+    {"wait_for": "my_turn", "timeout": 20, "settle": 0.1},
+    {"shot": "p23-02-enemy-turn", "settle": 0.05},
+    {"key": "1", "settle": 0.1},
+    {"key": "Enter", "settle": 0.25},
+    {"shot": "p23-03-my-attack", "settle": 0.05},
+    {"fight": "Small Rat", "timeout": 120, "settle": 0.1},
+    {"shot": "p23-04-end-notice", "settle": 0.05},
+    {"wait": 2.0},
+    {"shot": "p23-05-room"}
+  ]
+}

@@ -38,8 +38,11 @@ func render(flow: CombatFlow, groups: Array[Dictionary], translator: TranslatorS
 	var title := translator.t("ui.combat.commands")
 	match flow.stage:
 		CombatFlow.Stage.WAIT:
-			show_waiting(title, translator.t("ui.combat.turn_of", {"name": turn_name}) if not turn_name.is_empty() else "",
-				translator.t("ui.combat.hint.wait"))
+			# 전투가 끝나 차례가 없으면 비워 둔다
+			if turn_name.is_empty():
+				show_waiting(title, "", "")
+			else:
+				show_waiting(title, translator.t("ui.combat.turn_of", {"name": turn_name}), translator.t("ui.combat.hint.wait"))
 			return
 		CombatFlow.Stage.ITEMS:
 			show_items(translator.t("ui.combat.items"), _item_rows(groups, translator), flow.item_index,

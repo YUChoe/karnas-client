@@ -56,7 +56,10 @@ func test_남의_차례에도_차례_띠와_안내를_그린다() -> void:
 	assert_eq(strip, ["라운드 1", "하얀서리", "작은 쥐 A", "▶ 작은 쥐 B"] as Array[String])
 	var commands: CombatCommands = _combat.get_node("%Commands")
 	assert_eq(commands.row_count(), 1, "명령 목록 대신 차례 안내 한 줄")
-	assert_eq((_combat.get_node("%Band") as Label).text, "작은 쥐 B의 차례")
+	# 처음에는 시작 띠가 안내를 덮는다(2단계). 지나면 차례 안내다
+	var banner: CombatBanner = _combat.get_node("%BandPanel")
+	banner._process(2.0)
+	assert_eq(banner.text(), "작은 쥐 B의 차례")
 
 
 func test_같은_이름의_적은_A_B_로_나눈다() -> void:
