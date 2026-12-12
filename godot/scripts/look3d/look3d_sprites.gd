@@ -36,6 +36,8 @@ func _ready() -> void:
 	add_child(figures)
 	add_child(baker)
 	baker.sheet_ready.connect(func(_key: String) -> void: changed.emit())
+	# 도형만 그리면 장 바뀜이 없으므로 다시 그리라고 알리지 않는다
+	set_process(enabled)
 	if enabled:
 		Look3DBakeCache.prune()
 
