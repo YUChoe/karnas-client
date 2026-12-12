@@ -16,7 +16,8 @@ const SLOT_COLOURS := {
 const GEAR_PARTS := {"hair": "head", "torso": "torso", "hands": "hands", "legs": "legs", "feet": "feet"}
 
 
-## {"body": "body_1"|"body_2", "parts": [{"key", "value", "colour"}], "covers": [몸 구역], "skin", "hair", "key"}.
+## {"body": "body_1"|"body_2", "parts": [{"key", "value", "colour"}], "covers": [몸 구역],
+## "palette": {skin, hair, torso, legs, feet}, "key"}.
 ## 자산이 없으면 빈 Dictionary 다
 static func resolve(figure: Dictionary) -> Dictionary:
 	if not Look3DAssets.available():
@@ -47,7 +48,10 @@ static func resolve(figure: Dictionary) -> Dictionary:
 		if Look3DAssets.files_of(shape, body).is_empty():
 			continue
 		parts.append({"key": key, "value": shape, "colour": colour if colour is Color else null})
-	return {"body": body, "parts": parts, "covers": covers, "skin": skin, "hair": hair, "key": _key_of(body, parts, skin, hair)}
+	var palette := {"skin": skin, "hair": hair}
+	for slot: String in ["torso", "legs", "feet"]:
+		palette[slot] = figure.get(slot + "_rgb", Color.GRAY)
+	return {"body": body, "parts": parts, "covers": covers, "palette": palette, "key": _key_of(body, parts, palette)}
 
 
 ## 체형 값. 그 체형 몸이 없으면 있는 몸
@@ -60,8 +64,11 @@ static func _body_of(value: String) -> String:
 	return ""
 
 
-static func _key_of(body: String, parts: Array[Dictionary], skin: Color, hair: Color) -> String:
-	var words: Array[String] = [body, skin.to_html(false), hair.to_html(false)]
+static func _key_of(body: String, parts: Array[Dictionary], palette: Dictionary) -> String:
+	var words: Array[String] = [body]
+	for slot: String in ["skin", "hair", "torso", "legs", "feet"]:
+		var c: Color = palette[slot]
+		words.append(c.to_html(false))
 	for part: Dictionary in parts:
 		var colour: Variant = part.get("colour")
 		var hex := "-"

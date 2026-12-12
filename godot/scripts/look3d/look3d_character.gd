@@ -26,6 +26,10 @@ static func build(spec: Dictionary) -> Look3DCharacter:
 	var character := Look3DCharacter.new()
 	var rig := rig_scene.instantiate() as Node3D
 	rig.name = "Rig"
+	# rig 안의 메시(뼈대를 만들려고 넣은 아주 작은 삼각형 등)는 그리지 않는다
+	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
+		node.get_parent().remove_child(node)
+		node.free()
 	character.add_child(rig)
 	var skeletons := rig.find_children("*", "Skeleton3D", true, false)
 	if skeletons.is_empty():
@@ -87,33 +91,21 @@ func pose(role: String, t: float) -> void:
 	player.pause()
 
 
-## 표면 재질. colour 자리: skin, hair, slot(부위 색), none(텍스처 그대로), #rrggbb(고정)
+## 표면 재질(asset-format 3장). 색 자리: skin, hair, slot(부위 색), torso, legs, feet(그 색 자리),
+## none(텍스처 그대로), #rrggbb(고정). 마스크 채널은 `mask_colours` 로 바꿀 수 있고 기본은 R 피부, G 머리,
+## B 부위 색, A `accent`(없으면 텍스처 그대로)다
 static func material_for(name: String, spec: Dictionary, part: Dictionary, masks: Array) -> ShaderMaterial:
 	var info := Look3DAssets.material(name)
 	var tex_path := Protocol.as_string(info.get("tex"))
 	var mask_path := Protocol.as_string(info.get("mask"))
-	var skin: Color = spec.get("skin", Color.WHITE)
-	var hair: Color = spec.get("hair", Color.WHITE)
-	var slot: Variant = part.get("colour")
-	var slot_colour: Color = slot if slot is Color else Color.WHITE
-	var source := Protocol.as_string(info.get("colour"), "none")
-	var base := Color.WHITE
-	var recolour := 1.0
-	match source:
-		"skin":
-			base = skin
-		"hair":
-			base = hair
-		"slot":
-			base = slot_colour
-			recolour = 1.0 if slot is Color else 0.0
-		"none", "":
-			recolour = 0.0
-		_:
-			base = Color.html(source) if Color.html_is_valid(source) else Color.WHITE
-	var accent := Protocol.as_string(info.get("accent"))
-	var key := "%s|%s|%s|%s|%s|%s|%s|%s" % [tex_path, mask_path, base.to_html(), recolour, skin.to_html(),
-		hair.to_html(), slot_colour.to_html(), masks]
+	var base := colour_of(Protocol.as_string(info.get("colour"), "none"), spec, part)
+	var channels: Array[Color] = []
+	if not mask_path.is_empty():
+		var custom := Protocol.as_dict(info.get("mask_colours"))
+		var defaults := {"r": "skin", "g": "hair", "b": "slot", "a": Protocol.as_string(info.get("accent"), "none")}
+		for channel: String in ["r", "g", "b", "a"]:
+			channels.append(colour_of(Protocol.as_string(custom.get(channel, defaults[channel])), spec, part))
+	var key := "%s|%s|%s|%s|%s" % [tex_path, mask_path, base, channels, masks]
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
@@ -121,22 +113,36 @@ static func material_for(name: String, spec: Dictionary, part: Dictionary, masks
 	var texture := Look3DAssets.load_resource(Look3DAssets.ROOT + tex_path) as Texture2D
 	material.set_shader_parameter("albedo_tex", texture)
 	material.set_shader_parameter("base_colour", base)
-	material.set_shader_parameter("recolour", recolour)
 	material.set_shader_parameter("lum_mid", Protocol.as_float(info.get("mid"), _lum_of(tex_path, texture)))
-	if not mask_path.is_empty():
+	if not channels.is_empty():
 		material.set_shader_parameter("use_mask", true)
 		material.set_shader_parameter("mask_tex", Look3DAssets.load_resource(Look3DAssets.ROOT + mask_path))
-		material.set_shader_parameter("skin_colour", skin)
-		material.set_shader_parameter("hair_colour", hair)
-		material.set_shader_parameter("slot_colour", slot_colour)
-		if Color.html_is_valid(accent):
-			material.set_shader_parameter("accent_colour", Color.html(accent))
-			material.set_shader_parameter("accent_recolour", 1.0)
+		for i: int in 4:
+			material.set_shader_parameter("mask_" + "rgba"[i], channels[i])
 	material.set_shader_parameter("hide0", masks[0])
 	material.set_shader_parameter("hide1", masks[1])
 	material.set_shader_parameter("hide2", masks[2])
 	_materials[key] = material
 	return material
+
+
+## 색 자리 → 칠할 색. 알파는 다시 칠하는 정도다(0 이면 텍스처 그대로)
+static func colour_of(source: String, spec: Dictionary, part: Dictionary) -> Color:
+	var palette := Protocol.as_dict(spec.get("palette"))
+	var colour: Variant = null
+	match source:
+		"slot":
+			colour = part.get("colour")
+		"skin", "hair", "torso", "legs", "feet":
+			colour = palette.get(source)
+		_:
+			if source.begins_with("#") and Color.html_is_valid(source):
+				colour = Color.html(source)
+	if colour is Color:
+		var out: Color = colour
+		out.a = 1.0
+		return out
+	return Color(1, 1, 1, 0)
 
 
 ## 감출 뼈 이름 → Skin 묶음 번호의 비트(32개씩 셋)

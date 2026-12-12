@@ -97,7 +97,21 @@ func test_색조_스킨은_옷_부위_색에_섞인다() -> void:
 	var plain := Look3DParts.resolve(LookLayers.figure({}))
 	var tinted := Look3DParts.resolve(LookLayers.figure({}, {}, Color.RED))
 	assert_ne(plain.get("key"), tinted.get("key"))
-	assert_eq(plain.get("skin"), tinted.get("skin"), "피부는 섞지 않는다")
+	var plain_palette := Protocol.as_dict(plain.get("palette"))
+	var tinted_palette := Protocol.as_dict(tinted.get("palette"))
+	assert_eq(plain_palette["skin"], tinted_palette["skin"], "피부는 섞지 않는다")
+	assert_ne(plain_palette["torso"], tinted_palette["torso"])
+
+
+func test_색_자리() -> void:
+	var spec := Look3DParts.resolve(LookLayers.figure({"feet_c": "fc_black"}))
+	var palette := Protocol.as_dict(spec.get("palette"))
+	var part := {"colour": Color.RED}
+	assert_eq(Look3DCharacter.colour_of("slot", spec, part), Color.RED)
+	assert_eq(Look3DCharacter.colour_of("feet", spec, part), palette["feet"], "가죽 띠가 신발 색을 따른다")
+	assert_eq(Look3DCharacter.colour_of("#8a8580", spec, part), Color("8a8580"))
+	assert_eq(Look3DCharacter.colour_of("none", spec, part).a, 0.0, "텍스처 그대로")
+	assert_eq(Look3DCharacter.colour_of("slot", spec, {}).a, 0.0, "색 자리가 없는 부위")
 
 
 func test_자산이_없거나_형식이_다르면_빈_결과() -> void:
