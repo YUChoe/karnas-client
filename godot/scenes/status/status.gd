@@ -66,6 +66,10 @@ func _ready() -> void:
 	_portrait.custom_minimum_size = Vector2(96, 96)
 	_title.get_parent().add_child(_portrait)
 	_title.get_parent().move_child(_portrait, 0)
+	# 초상이 머리줄을 높이므로 단추는 늘이지 않고 가운데에 둔다
+	for child: Node in _title.get_parent().get_children():
+		if child is Button:
+			(child as Button).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
