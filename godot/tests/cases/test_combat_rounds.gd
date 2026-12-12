@@ -65,3 +65,8 @@ func test_적과_우리_편은_따로_센다() -> void:
 	}, translator)
 	translator.free()
 	assert_eq(names, {"r1": "쥐 A", "r2": "쥐 B", "p1": "쥐"})
+
+
+func test_서버가_센_라운드는_turn_number_가_있을_때만_쓴다() -> void:
+	assert_eq(CombatRounds.server_round({"round": 2, "turn_number": 4}), 2)
+	assert_eq(CombatRounds.server_round({"round": 4}), 0, "옛 서버의 round 는 행동 수다")

@@ -34,6 +34,14 @@ DEFAULT_SERVER = CLIENT_ROOT.parent / "karnas-server"
 TRANSLATIONS = CLIENT_ROOT / "godot" / "resources" / "translations"
 KEY_ALLOWLIST = Path(__file__).resolve().parent / "server-key-allowlist.txt"
 
+# 클라이언트가 읽는 필드(전투 UI D6, 서버 dec318d). 계약 문서의 그 절에 이름이 없으면
+# 계약이 바뀌었는데 클라이언트가 모르는 것이다. 절 이름 → 필드
+CLIENT_FIELDS = {
+    "combat_state": ("combat_id", "round", "turn_number", "current_turn", "is_my_turn",
+                     "turn_order", "allies", "enemies", "is_over", "stamina", "max_stamina"),
+    "event": ("actor_id", "target_id"),
+}
+
 TABLE_ROW = re.compile(r"\|\s*`([a-z_]+)`\s*\|")
 GD_CONST = re.compile(r'^const ([A-Z_]+) := "([a-z_]+)"$', re.M)
 
@@ -219,6 +227,30 @@ def check_server_keys(server_repo: Path) -> int:
     return len(missing) + len(unmatched)
 
 
+def section(text: str, name: str) -> str:
+    """`## name` 절 본문. 하위 절(`###`)은 포함하고 다음 `## ` 에서 끊는다. 없으면 빈 문자열."""
+    head = "\n## %s\n" % name
+    start = text.find(head)
+    if start < 0:
+        return ""
+    end = text.find("\n## ", start + len(head))
+    return text[start:end if end >= 0 else len(text)]
+
+
+def check_fields(docs: Path) -> int:
+    text = (docs / "server-to-client.md").read_text(encoding="utf-8")
+    failures = 0
+    for name, fields in CLIENT_FIELDS.items():
+        body = section(text, name)
+        missing = [f for f in fields if not re.search(r'["`]%s["`]' % re.escape(f), body)]
+        status = "OK  " if not missing else "FAIL"
+        print("%s %s 필드: 클라이언트가 읽는 %d종, 누락 %d종" % (status, name, len(fields), len(missing)))
+        for field in missing:
+            print("       -", field)
+        failures += len(missing)
+    return failures
+
+
 def main() -> int:
     server_repo = Path(sys.argv[1] if len(sys.argv) > 1
                        else os.environ.get("SERVER_REPO", DEFAULT_SERVER))
@@ -261,6 +293,7 @@ def main() -> int:
         if set(server_emotes) == set(client_emotes):
             print("       - 순서가 다릅니다")
 
+    failures += check_fields(docs)
     failures += check_server_keys(server_repo)
 
     print()

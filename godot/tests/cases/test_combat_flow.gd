@@ -170,3 +170,23 @@ func test_전투가_바뀌거나_끝나면_직전_대상과_거절을_비운다(
 	_state([_enemy("a")], true, "c2")
 	_flow.choose("attack")
 	assert_eq(_flow.targets(), ["a"] as Array[String], "다음 전투에서는 다시 칠 수 있다")
+
+
+func test_둘이_싸울_때_seq_없는_방송으로_차례가_넘어간다() -> void:
+	# A 가 공격을 보내 잠근 뒤, 서버는 참가자 전원에게 상태를 보낸다(행동한 A 에게만 seq)
+	var a := CombatFlow.new()
+	var b := CombatFlow.new()
+	var before := {"combat_id": "c1", "current_turn": "a", "turn_order": ["a", "b", "rat"],
+		"enemies": [_enemy("rat")], "allies": [{"id": "a"}, {"id": "b"}], "is_over": false}
+	a.apply_state(before.merged({"is_my_turn": true}), "a")
+	b.apply_state(before.merged({"is_my_turn": false}), "b")
+	a.choose("attack")
+	assert_eq(a.confirm(), {"send": ["attack", "rat"]})
+	assert_eq(b.stage, CombatFlow.Stage.WAIT)
+	var after := before.merged({"current_turn": "b"}, true)
+	a.apply_state(after.merged({"is_my_turn": false, "seq": 12}), "a")
+	b.apply_state(after.merged({"is_my_turn": true}), "b")
+	assert_eq(a.stage, CombatFlow.Stage.WAIT, "A 의 잠금이 풀리고 기다린다")
+	assert_eq(b.stage, CombatFlow.Stage.COMMAND, "B 는 seq 없는 상태로 자기 차례를 안다")
+	assert_eq(b.choose("attack"), {})
+	assert_eq(b.confirm(), {"send": ["attack", "rat"]})

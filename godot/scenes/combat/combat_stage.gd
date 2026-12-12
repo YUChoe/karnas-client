@@ -18,8 +18,8 @@ const SCALE := 2.0
 const ENEMY_X := 0.24
 const ALLY_X := 0.74
 const SLANT := 48.0
-const TOP := 0.34
-const BOTTOM := 0.72
+const TOP := 0.5
+const BOTTOM := 0.78
 ## 누를 수 있는 범위(발 기준, 배율 적용 전)
 const HIT_SIZE := Vector2(44, 56)
 const BACKDROP_TINT := Color(0.5, 0.48, 0.45)

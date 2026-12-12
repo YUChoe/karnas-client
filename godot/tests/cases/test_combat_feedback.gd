@@ -71,3 +71,26 @@ func test_끝_까닭() -> void:
 	assert_eq(feedback.outcome("attack"), CombatFeedback.DEFEAT)
 	feedback.begin({"combat_id": "c2"})
 	assert_eq(feedback.outcome("attack"), CombatFeedback.ENDED, "새 전투는 이벤트를 비운다")
+
+
+func test_대상_id_가_있으면_이벤트로_바로_띄운다() -> void:
+	assert_eq(CombatFeedback.event_pop("combat.hit", {"damage": 3, "actor_id": "me", "target_id": "r1"}),
+		{"id": "r1", "kind": "damage", "damage": 3})
+	assert_eq(CombatFeedback.event_pop("combat.critical_hit", {"damage": 6, "target_id": "r1"}),
+		{"id": "r1", "kind": "critical", "damage": 6})
+	assert_eq(CombatFeedback.event_pop("combat.miss", {"actor_id": "r1", "target_id": "me"}),
+		{"id": "me", "kind": "miss"})
+	assert_eq(CombatFeedback.event_pop("combat.miss.self", {"actor_id": "me", "target_id": "r2"}),
+		{"id": "r2", "kind": "miss"}, "적이 둘이어도 대상을 안다")
+	assert_eq(CombatFeedback.event_pop("combat.attack_swing", {"target_id": "r1"}), {}, "띄울 이벤트가 아니다")
+	assert_eq(CombatFeedback.event_pop("combat.hit", {"damage": 3}), {}, "옛 서버는 HP 차이로 대신한다")
+
+
+func test_이벤트로_띄운_피해는_HP_차이에서_뺀다() -> void:
+	var feedback := CombatFeedback.new()
+	feedback.note_event("combat.hit", {"damage": 4, "target_id": "r1"})
+	assert_true(feedback.covered("r1"))
+	assert_false(feedback.covered("me"))
+	assert_eq(feedback.take_hit(4, false), {"damage": 4, "critical": false}, "id 있는 명중은 HP 차이 짝으로 쓰지 않는다")
+	feedback.clear_hits()
+	assert_false(feedback.covered("r1"))

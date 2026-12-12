@@ -3,10 +3,11 @@ extends RefCounted
 
 ## 전투 피드백과 끝 판정(spec.client.combat-ui.design 6장, 8장, owner item 133 D4).
 ##
-## 서버 전투 이벤트에는 행위자·대상 id 가 없다(D6 묶음 전). 그래서 데미지 숫자는 직전과 새
-## `combat_state` 의 HP 차이(id 기준)로 정하고, 치명타 여부만 이벤트(`combat.critical_hit`)의
-## 피해량과 맞춰 본다. "빗나감" 은 대상을 알 수 있을 때만 띄운다. 로그 줄은 서버 문구 그대로라
-## 빗나감 줄의 공격자 표시는 바뀌지 않는다. 노드가 없어 단위 시험으로 검증한다.
+## 서버 전투 이벤트는 공격과 결과에 행위자·대상 참가자 id(`actor_id`, `target_id`)를 싣는다(D6,
+## 서버 dec318d). 데미지 숫자와 "빗나감" 은 이벤트가 오는 즉시 그 `target_id` 위에 띄운다(`event_pop`).
+## id 가 없는 경우(회복처럼 이벤트가 없는 HP 변화, 옛 서버)만 직전과 새 `combat_state` 의 HP 차이와
+## 이름 추론으로 대신한다. 로그 줄은 서버 문구 그대로라 빗나감 줄의 공격자 표시는 바뀌지 않는다.
+## 노드가 없어 단위 시험으로 검증한다.
 
 const VICTORY := "victory"
 const DEFEAT := "defeat"
@@ -15,8 +16,10 @@ const ENDED := "ended"
 
 ## 이 전투에서 받은 이벤트 키(끝 판정용)
 var _events: Array[String] = []
-## 아직 숫자로 띄우지 않은 명중 [{"damage", "critical"}]
+## 아직 숫자로 띄우지 않은 명중(대상 id 가 없던 것) [{"damage", "critical"}]
 var _hits: Array[Dictionary] = []
+## 이벤트로 이미 숫자를 띄운 참가자. 다음 상태의 HP 차이에서 뺀다
+var _covered: Array[String] = []
 var _combat_id := ""
 
 
@@ -84,14 +87,39 @@ func begin(snapshot: Dictionary) -> void:
 		return
 	_combat_id = combat_id
 	_events.clear()
-	_hits.clear()
+	clear_hits()
 
 
 ## 전투 이벤트 하나를 기록한다.
 func note_event(key: String, params: Dictionary) -> void:
 	_events.append(key)
 	if key == "combat.hit" or key == "combat.critical_hit":
-		_hits.append({"damage": Protocol.as_int(params.get("damage")), "critical": key == "combat.critical_hit"})
+		var target := Protocol.as_string(params.get("target_id"))
+		if not target.is_empty():
+			_covered.append(target)
+		else:
+			_hits.append({"damage": Protocol.as_int(params.get("damage")), "critical": key == "combat.critical_hit"})
+
+
+## 이벤트를 받자마자 띄울 것. {"id", "kind"("damage"|"critical"|"miss"), "damage"}.
+## `target_id` 가 없거나 띄울 이벤트가 아니면 빈 dict 다(HP 차이·추론으로 대신한다).
+static func event_pop(key: String, params: Dictionary) -> Dictionary:
+	var target := Protocol.as_string(params.get("target_id"))
+	if target.is_empty():
+		return {}
+	match key:
+		"combat.hit":
+			return {"id": target, "kind": "damage", "damage": Protocol.as_int(params.get("damage"))}
+		"combat.critical_hit":
+			return {"id": target, "kind": "critical", "damage": Protocol.as_int(params.get("damage"))}
+		"combat.miss", "combat.miss.self":
+			return {"id": target, "kind": "miss"}
+	return {}
+
+
+## 이 참가자의 피해 숫자를 이미 이벤트로 띄웠는가.
+func covered(combatant_id: String) -> bool:
+	return _covered.has(combatant_id)
 
 
 ## HP 가 `lost` 만큼 준 참가자에 띄울 피해. {"damage", "critical"}.
@@ -113,9 +141,10 @@ func take_hit(lost: int, dead: bool) -> Dictionary:
 	return hit
 
 
-## 숫자로 바뀌지 못한 명중을 버린다. 새 상태를 다 반영한 뒤 부른다.
+## 숫자로 바뀌지 못한 명중과 이벤트로 띄운 표시를 버린다. 새 상태를 다 반영한 뒤 부른다.
 func clear_hits() -> void:
 	_hits.clear()
+	_covered.clear()
 
 
 ## 끝난 까닭. 패배 알림이 먼저, 그다음 승리, 마지막으로 보낸 행동이 도주면 도주다.

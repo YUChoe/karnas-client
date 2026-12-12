@@ -23,7 +23,7 @@ var row_ids: Array[String] = []
 
 
 ## 행을 다시 만든다. `rows` 의 항목은 {"id", "name", "hp", "max_hp", "alive", "cursor",
-## "current", "stamina"(null 또는 [값, 최대]), "status"}. `columns` 가 참이면 기력·상태 칸을 둔다.
+## "current", "stamina"(null 또는 [값, 최대], 실수), "status"}. `columns` 가 참이면 기력·상태 칸을 둔다.
 func show_rows(rows: Array[Dictionary], columns: bool) -> void:
 	for child: Node in get_children():
 		remove_child(child)
@@ -69,10 +69,10 @@ func _row(row: Dictionary, columns: bool) -> Button:
 	if columns:
 		var pair := Protocol.as_array(row.get("stamina"))
 		if pair.size() == 2:
-			var value := Protocol.as_int(pair[0])
-			var top := maxi(1, Protocol.as_int(pair[1], 1))
+			var top := maxf(1.0, Protocol.as_float(pair[1], 1.0))
+			var value := clampf(Protocol.as_float(pair[0]), 0.0, top)
 			line.add_child(_bar(value, top, STAMINA_BAR_SIZE, true))
-			line.add_child(_label("%d/%d" % [value, top], VALUE_WIDTH - 14.0))
+			line.add_child(_label("%s/%s" % [_amount(value), _amount(top)], VALUE_WIDTH - 14.0))
 		else:
 			line.add_child(_spacer(STAMINA_BAR_SIZE.x))
 			line.add_child(_label("—", VALUE_WIDTH - 14.0))
@@ -92,7 +92,7 @@ func _label(text: String, width: float) -> Label:
 	return label
 
 
-func _bar(value: int, top: int, bar_size: Vector2, stamina: bool = false) -> ProgressBar:
+func _bar(value: float, top: float, bar_size: Vector2, stamina: bool = false) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = bar_size
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -105,6 +105,11 @@ func _bar(value: int, top: int, bar_size: Vector2, stamina: bool = false) -> Pro
 		fill.bg_color = Color("c9a248")
 		bar.add_theme_stylebox_override("fill", fill)
 	return bar
+
+
+## 기력은 0.5 단위로 회복해 소수가 있다. 정수면 소수점 없이, 아니면 한 자리.
+static func _amount(value: float) -> String:
+	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
 
 
 func _spacer(width: float) -> Control:

@@ -1,0 +1,29 @@
+{
+  "description": "2인 전투(전투 UI 4단계): 두 번째 계정 capduob 가 내가 방에 들어온 뒤 작은 쥐와 전투를 열고 내가 공격으로 합류한다. 내 차례에 턴을 넘겨(9) 동료 차례를 본다. capduob 는 이 도구 밖의 하니스 클라이언트로 움직인다(같은 로컬 서버 포트)",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [
+    {"username": "capduoa", "password": "capduopass01", "display_name": "하얀서리", "room": [2, -3],
+     "items": [{"template": "club"}]},
+    {"username": "capduob", "password": "capduopass02", "display_name": "바람결", "room": [2, -3]}
+  ]},
+  "steps": [
+    {"login": {"username": "capduoa", "password": "capduopass01"}},
+    {"equip": "Club"},
+    {"seek": "Small Rat", "path": [], "timeout": 60},
+    {"wait": 3.0},
+    {"click": "Small Rat"},
+    {"verb": "attack", "settle": 0.1},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.3},
+    {"shot": "p4-duo-01-joined", "settle": 0.05},
+    {"wait_for": "my_turn", "timeout": 30, "settle": 0.1},
+    {"shot": "p4-duo-02-my-turn", "settle": 0.05},
+    {"key": "9", "settle": 0.3},
+    {"shot": "p4-duo-03-handoff", "settle": 0.05},
+    {"wait": 1.6},
+    {"shot": "p4-duo-04-ally-action", "settle": 0.05},
+    {"fight": "Small Rat", "timeout": 120, "settle": 0.1},
+    {"shot": "p4-duo-05-end-notice", "settle": 0.05}
+  ]
+}
