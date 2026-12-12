@@ -4,6 +4,11 @@ extends TestCase
 ## 전투 동작(`CombatStage.motion_of`·`pose_of`).
 
 
+## 뒤 시험(방·전투·외형 화면)이 3D 자산 없이 도는 것을 보게 자산 목록을 비운다(CI 와 같다)
+func before_each() -> void:
+	Look3DAssets.use_manifest({})
+
+
 func test_걸음_방향은_마지막_걸음이고_멈춰도_남는다() -> void:
 	var walks := WalkAnimator.new()
 	assert_eq(walks.facing_of("a"), Vector2.ZERO, "걸은 적이 없으면 기본")

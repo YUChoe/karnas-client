@@ -1,0 +1,237 @@
+{
+  "description": "캐릭터 외형 2단계(3D): 만들기(실시간 3D·돌려 보기) → 방(봇 플레이어 다섯, 굽기 그림) → 장비 가림 → 상태 화면 무료 바꾸기 → 전투. 봇 capl3b~f 는 이 도구 밖의 봇이 로그인해 무작위 외형을 정하고 머문다",
+  "locale": "ko",
+  "timeout": 400,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "accounts": [
+      {
+        "username": "capl3a",
+        "password": "capl3pass01",
+        "display_name": "하얀서리",
+        "room": [
+          2,
+          -3
+        ],
+        "stats": {
+          "strength": 6
+        },
+        "items": [
+          {
+            "template": "club"
+          },
+          {
+            "template": "iron_cap"
+          },
+          {
+            "template": "chain_shirt"
+          }
+        ]
+      },
+      {
+        "username": "capl3b",
+        "password": "capl3pass02",
+        "display_name": "바람결",
+        "room": [
+          2,
+          -3
+        ]
+      },
+      {
+        "username": "capl3c",
+        "password": "capl3pass03",
+        "display_name": "새벽빛",
+        "room": [
+          2,
+          -3
+        ]
+      },
+      {
+        "username": "capl3d",
+        "password": "capl3pass04",
+        "display_name": "물안개",
+        "room": [
+          2,
+          -3
+        ]
+      },
+      {
+        "username": "capl3e",
+        "password": "capl3pass05",
+        "display_name": "들꽃",
+        "room": [
+          2,
+          -3
+        ]
+      },
+      {
+        "username": "capl3f",
+        "password": "capl3pass06",
+        "display_name": "돌개",
+        "room": [
+          2,
+          -3
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "capl3a",
+        "password": "capl3pass01"
+      }
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "03-create-default"
+    },
+    {
+      "press": "LookBody_body_1"
+    },
+    {
+      "press": "LookNext_hair"
+    },
+    {
+      "press": "LookNext_hair"
+    },
+    {
+      "press": "LookNext_hair"
+    },
+    {
+      "press": "LookNext_beard"
+    },
+    {
+      "press": "LookNext_beard"
+    },
+    {
+      "press": "LookNext_beard"
+    },
+    {
+      "press": "LookNext_torso"
+    },
+    {
+      "press": "LookNext_torso"
+    },
+    {
+      "press": "LookNext_arms"
+    },
+    {
+      "press": "LookNext_arms"
+    },
+    {
+      "press": "LookNext_arms"
+    },
+    {
+      "press": "LookNext_hands"
+    },
+    {
+      "press": "LookNext_feet"
+    },
+    {
+      "press": "LookSwatch_skin_6"
+    },
+    {
+      "press": "LookSwatch_hc_copper"
+    },
+    {
+      "press": "LookSwatch_cl_rust"
+    },
+    {
+      "press": "LookSwatch_cl_umber"
+    },
+    {
+      "press": "LookSwatch_fc_tan"
+    },
+    {
+      "shot": "04-create-edited"
+    },
+    {
+      "press": "LookConfirm",
+      "settle": 1.5
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "shot": "05-room-players"
+    },
+    {
+      "equip": "Iron Cap"
+    },
+    {
+      "equip": "Chain Shirt"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "06-room-gear"
+    },
+    {
+      "status": true
+    },
+    {
+      "press": "LookButton",
+      "settle": 1.0
+    },
+    {
+      "press": "LookTab_clothes"
+    },
+    {
+      "press": "LookNext_legs"
+    },
+    {
+      "press": "LookSwatch_cl_teal"
+    },
+    {
+      "shot": "07-change-free"
+    },
+    {
+      "press": "LookCancel"
+    },
+    {
+      "equip": "Club"
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "seek": "Small Rat",
+      "path": [],
+      "timeout": 60
+    },
+    {
+      "click": "Small Rat"
+    },
+    {
+      "verb": "attack",
+      "settle": 0.1
+    },
+    {
+      "wait_for": "combat",
+      "timeout": 20,
+      "settle": 0.3
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "08-combat"
+    },
+    {
+      "fight": "Small Rat",
+      "timeout": 150,
+      "settle": 0.1
+    },
+    {
+      "shot": "09-combat-end",
+      "settle": 0.05
+    }
+  ]
+}

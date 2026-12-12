@@ -23,6 +23,7 @@
     "ui.look.preview.before": {"en": "Now", "ko": "지금"},
     "ui.look.preview.after": {"en": "After", "ko": "바꾼 뒤"},
     "ui.look.preview.small": {"en": "Now · After · Room view (1x)", "ko": "지금 · 바꾼 뒤 · 방 화면(1배)"},
+    "ui.look.preview.turn": {"en": "Drag to turn · double-click to face front", "ko": "끌어서 돌려 보기 · 두 번 누르면 앞으로"},
     "ui.look.change.title": {"en": "Tailoring", "ko": "차림 손질"},
     "ui.look.free.title": {"en": "Change look", "ko": "외형 고치기"},
     "ui.look.close": {"en": "Close", "ko": "닫기"},
