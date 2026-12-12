@@ -128,6 +128,32 @@ def delete_faces(obj, predicate) -> int:
     return len(doomed)
 
 
+def sort_faces(obj) -> None:
+    """점 순서를 좌표로, 면 순서를 재질·중심 좌표로 고정한다. 대칭 도형을 줄일 때 같은 비용의 순서가 실행마다 달라
+    삼각형 순서(glb 인덱스)만 바뀌는 것을 막는다(다시 돌리면 같은 바이트)."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.verts.ensure_lookup_table()
+    vorder = sorted(range(len(bm.verts)), key=lambda i: (tuple(round(x, 6) for x in bm.verts[i].co), i))
+    vrank = {i: r for r, i in enumerate(vorder)}
+    bm.verts.sort(key=lambda v: vrank[v.index])
+    bm.verts.index_update()
+
+    def key(f):
+        c = f.calc_center_median()
+        return (f.material_index, round(c.x, 5), round(c.y, 5), round(c.z, 5),
+                tuple(sorted(v.index for v in f.verts)))
+
+    bm.faces.ensure_lookup_table()
+    order = sorted(range(len(bm.faces)), key=lambda i: key(bm.faces[i]))
+    rank = {i: r for r, i in enumerate(order)}
+    bm.faces.sort(key=lambda f: rank[f.index])
+    bm.faces.index_update()
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
 def tris(obj) -> int:
     return sum(len(p.vertices) - 2 for p in obj.data.polygons)
 

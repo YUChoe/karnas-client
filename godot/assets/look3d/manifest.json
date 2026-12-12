@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "rev": "s2-253609b2cd",
+  "rev": "s2-9efbbd5091",
   "rig": "rig.glb",
   "anims": {
     "idle": "Idle",
@@ -82,33 +82,81 @@
       "tex": "tex/peasant.png",
       "colour": "slot",
       "mask": "tex/peasant_mask.png",
-      "accent": "#5a4330",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
       "mid": 0.5
     },
     "M_Peasant_Feet": {
       "tex": "tex/peasant.png",
       "colour": "slot",
-      "mask": "tex/peasant_feet_mask.png",
-      "accent": "#8a8580",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Peasant_Patched": {
+      "tex": "tex/peasant_patched.png",
+      "colour": "slot",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Peasant_Padded": {
+      "tex": "tex/peasant_padded.png",
+      "colour": "slot",
+      "mask": "tex/peasant_mask.png",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
       "mid": 0.5
     },
     "M_Ranger": {
       "tex": "tex/ranger.png",
       "colour": "slot",
       "mask": "tex/ranger_mask.png",
-      "accent": "#5a4330",
+      "mask_colours": {
+        "g": "feet",
+        "a": "#8a8580"
+      },
+      "mid": 0.5
+    },
+    "M_Ranger_Vest": {
+      "tex": "tex/ranger.png",
+      "colour": "slot",
+      "mask": "tex/ranger_mask.png",
+      "mask_colours": {
+        "b": "#cfc6b4",
+        "g": "slot",
+        "a": "#8a8580"
+      },
       "mid": 0.5
     },
     "M_Ranger_Feet": {
       "tex": "tex/ranger.png",
       "colour": "slot",
       "mask": "tex/ranger_feet_mask.png",
-      "accent": "#8a8580",
+      "mask_colours": {
+        "a": "#8a8580"
+      },
       "mid": 0.5
     },
     "M_Leather": {
       "tex": "tex/ranger.png",
       "colour": "#5a4330",
+      "mid": 0.5
+    },
+    "M_Wrap": {
+      "tex": "tex/peasant.png",
+      "colour": "#cfc6b4",
+      "mid": 0.5
+    },
+    "M_Wrap_Legs": {
+      "tex": "tex/peasant.png",
+      "colour": "#b8a98c",
       "mid": 0.5
     }
   },
@@ -332,13 +380,20 @@
         "parts/arms_long_f.glb"
       ]
     },
-    "arms_rolled": {
-      "covers": [
-        "arms",
-        "hands"
+    "arms_short": {
+      "body_1": [
+        "parts/arms_short_m.glb"
       ],
+      "body_2": [
+        "parts/arms_short_f.glb"
+      ]
+    },
+    "arms_rolled": {
       "body_1": [
         "parts/arms_rolled_m.glb"
+      ],
+      "body_2": [
+        "parts/arms_rolled_f.glb"
       ]
     },
     "arms_cuffed": {
@@ -362,8 +417,19 @@
       "body_2": []
     },
     "hands_leather": {
+      "body_1": [
+        "parts/hands_leather_m.glb"
+      ],
       "body_2": [
         "parts/hands_leather_f.glb"
+      ]
+    },
+    "hands_wraps": {
+      "body_1": [
+        "parts/hands_wraps_m.glb"
+      ],
+      "body_2": [
+        "parts/hands_wraps_f.glb"
       ]
     },
     "legs_trousers": {
@@ -386,6 +452,83 @@
       ],
       "body_2": [
         "parts/legs_reinforced_f.glb"
+      ]
+    },
+    "legs_shorts": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_shorts_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_shorts_f.glb"
+      ]
+    },
+    "legs_patched": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_patched_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_patched_f.glb"
+      ]
+    },
+    "legs_wrapped": {
+      "covers": [
+        "legs"
+      ],
+      "body_1": [
+        "parts/legs_wrapped_m.glb"
+      ],
+      "body_2": [
+        "parts/legs_wrapped_f.glb"
+      ]
+    },
+    "torso_vest": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_vest_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_vest_f.glb"
+      ]
+    },
+    "torso_shirt": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_shirt_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_shirt_f.glb"
+      ]
+    },
+    "torso_patched": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_patched_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_patched_f.glb"
+      ]
+    },
+    "torso_padded": {
+      "covers": [
+        "torso"
+      ],
+      "body_1": [
+        "parts/torso_padded_m.glb"
+      ],
+      "body_2": [
+        "parts/torso_padded_f.glb"
       ]
     },
     "feet_bare": {

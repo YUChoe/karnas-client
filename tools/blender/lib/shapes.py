@@ -123,7 +123,7 @@ class Builder:
     def braid(self, points: list[Vector], radius: float, taper: float = 0.6, closed: bool = False) -> None:
         """땋은 머리: 길을 따라 엇갈려 기운 타원체를 서로 겹치게 잇는다."""
         total = sum((points[i + 1] - points[i]).length for i in range(len(points) - 1))
-        n = max(3, math.ceil(total / (radius * 1.25)) + 1)
+        n = max(3, math.ceil(total / (radius * 1.7)) + 1)
         path = _resample(points, n)
         if closed:
             path = path[:-1]
@@ -133,9 +133,9 @@ class Builder:
             r = radius * (1 - (1 - taper) * i / max(1, len(path) - 1))
             q = a.to_track_quat("Z", "Y")
             tilt = Matrix.Rotation(0.5 if i % 2 else -0.5, 4, "Y")
-            m = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ tilt @                 Matrix.Diagonal((r, r * 0.8, max(r * 1.1, step * 0.85), 1))
+            m = Matrix.Translation(p) @ q.to_matrix().to_4x4() @ tilt @                 Matrix.Diagonal((r, r * 0.8, max(r * 1.1, step * 0.9), 1))
             tmp = bmesh.new()
-            bmesh.ops.create_uvsphere(tmp, u_segments=8, v_segments=5, radius=1.0)
+            bmesh.ops.create_uvsphere(tmp, u_segments=6, v_segments=4, radius=1.0)
             bmesh.ops.transform(tmp, matrix=m, verts=tmp.verts)
             self._merge(tmp)
 
