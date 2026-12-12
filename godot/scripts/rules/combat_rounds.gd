@@ -3,11 +3,11 @@ extends RefCounted
 
 ## 전투 라운드와 참가자 이름(spec.client.combat-ui.design 3장, 5장).
 ##
-## 서버 `combat_state.round` 는 행동마다 1 씩 오르는 행동 수라 라운드로 쓰지 않는다
-## (두 번 행동하면 "라운드 3"). 클라이언트가 센다. 전투가 바뀌면 1 에서 시작하고,
-## 지금 차례의 `turn_order` 위치가 직전 차례보다 앞이면(순서를 한 바퀴 돌아 되감기면)
-## 1 올린다. 같은 차례가 다시 오면(거절 뒤 같은 상태 등) 그대로다. 서버가 실제 라운드를
-## 실어 주면(D6) 그것으로 바꾼다.
+## 서버는 D6(dec318d)부터 `combat_state.round` 에 실제 라운드를, `turn_number` 에 행동 일련번호를
+## 싣는다. `turn_number` 가 있으면 서버 `round` 를 쓴다(`server_round`). 그 전 서버의 `round` 는
+## 행동 수라(두 번 행동하면 "라운드 3") 그때만 클라이언트가 센다(`update`). 전투가 바뀌면 1 에서
+## 시작하고, 지금 차례의 `turn_order` 위치가 직전 차례보다 앞이면(한 바퀴 돌아 되감기면) 1 올린다.
+## 같은 차례가 다시 오면 그대로다.
 
 ## 같은 이름에 붙이는 글자. 다 쓰면 숫자를 붙인다
 const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -31,6 +31,13 @@ func update(snapshot: Dictionary) -> int:
 	_last_turn = turn
 	_last_index = index
 	return value
+
+
+## 서버가 센 실제 라운드. 옛 서버(`turn_number` 없음)면 0 이다.
+static func server_round(snapshot: Dictionary) -> int:
+	if not snapshot.has("turn_number"):
+		return 0
+	return Protocol.as_int(snapshot.get("round"))
 
 
 ## 이름 목록에 같은 이름이 둘 이상이면 순서대로 " A", " B" 를 붙인다. 하나뿐인 이름은 그대로다.

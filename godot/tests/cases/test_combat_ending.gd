@@ -144,3 +144,38 @@ func test_끝_상태에서도_떠난_나를_보이고_라운드를_세지_않는
 	assert_eq(_combat.current_round(), 1)
 	var allies: CombatRoster = _combat.get_node("%AllyRows")
 	assert_eq(allies.row_ids, ["me"] as Array[String])
+
+
+func test_대상_id_로_숫자와_빗나감을_띄우고_HP_차이로_겹치지_않는다() -> void:
+	_apply(6)
+	_event("combat.hit", {"target": {"ko": "작은 쥐"}, "damage": 2, "actor_id": "me", "target_id": "r1"})
+	assert_eq(_stage().pops(), ["r1:2"] as Array[String], "이벤트가 오면 바로")
+	_apply(4, false)
+	assert_eq(_stage().pops(), ["r1:2"] as Array[String], "같은 피해를 HP 차이로 또 띄우지 않는다")
+	_event("combat.miss", {"actor": {"ko": "작은 쥐"}, "actor_id": "r1", "target_id": "me"})
+	assert_eq(_stage().pops(), ["r1:2", "me:빗나감"] as Array[String])
+
+
+func test_서버_라운드와_동료_기력을_보인다() -> void:
+	_state.apply_combat_state({"combat_id": "c1", "round": 3, "turn_number": 7, "current_turn": "me",
+		"is_my_turn": true, "turn_order": ["me", "p2", "r1"], "is_over": false,
+		"allies": [{"id": "me", "name": {"ko": "하얀서리"}, "combatant_type": "player", "hp": 15, "max_hp": 15,
+			"is_alive": true, "stamina": 5.0, "max_stamina": 5.0},
+			{"id": "p2", "name": {"ko": "바람결"}, "combatant_type": "player", "hp": 9, "max_hp": 12,
+			"is_alive": true, "stamina": 2.5, "max_stamina": 5.0}],
+		"enemies": [{"id": "r1", "name": {"ko": "작은 쥐"}, "combatant_type": "monster", "hp": 6, "max_hp": 6,
+			"is_alive": true, "stamina": null, "max_stamina": null}]})
+	assert_eq(_combat.current_round(), 3)
+	var allies: CombatRoster = _combat.get_node("%AllyRows")
+	assert_eq(allies.row_ids, ["me", "p2"] as Array[String])
+	var texts: Array[String] = []
+	_collect_labels(allies.get_child(1), texts)
+	assert_true(texts.has("2.5/5"), "동료 기력 %s" % [texts])
+
+
+
+func _collect_labels(node: Node, out: Array[String]) -> void:
+	for child: Node in node.get_children():
+		if child is Label:
+			out.append((child as Label).text)
+		_collect_labels(child, out)

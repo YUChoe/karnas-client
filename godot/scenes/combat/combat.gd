@@ -242,7 +242,9 @@ func _on_combat_changed() -> void:
 	_flow.apply_state(snapshot, _my_id())
 	# 끝 상태는 떠난 사람이 빠지고 순서가 줄어 라운드를 세지 않는다
 	if not snapshot.is_empty() and not over:
-		_round = _rounds.update(snapshot)
+		var counted := _rounds.update(snapshot)
+		var server := CombatRounds.server_round(snapshot)
+		_round = server if server > 0 else counted
 	var combat_id := Protocol.as_string(snapshot.get("combat_id"))
 	var started := not over and not combat_id.is_empty() and combat_id != Protocol.as_string(_previous.get("combat_id"))
 	_view = _ended_view(snapshot) if over else snapshot
@@ -285,11 +287,14 @@ func _on_combat_started(snapshot: Dictionary) -> void:
 		_banner.flash(_translator.t("ui.combat.band.start", {"name": _name_of(first)}), BAND_START_SECONDS, true)
 
 
-## 직전 상태와 HP 가 달라진 참가자 위에 숫자를 띄운다. 치명타는 크게, 회복은 초록이다.
+## 직전 상태와 HP 가 달라진 참가자 위에 숫자를 띄운다. 이벤트(`target_id`)로 이미 띄운 피해는
+## 빼고, 회복(초록)과 id 없는 피해만 여기서 띄운다.
 func _pop_hp_changes(snapshot: Dictionary) -> void:
 	for change: Dictionary in CombatFeedback.hp_changes(_previous, snapshot):
 		var id := Protocol.as_string(change.get("id"))
 		var amount := Protocol.as_int(change.get("amount"))
+		if amount < 0 and _feedback.covered(id):
+			continue
 		if amount > 0:
 			_stage.pop(id, "+%d" % amount, POP_HEAL)
 		else:
@@ -394,15 +399,24 @@ func _rows(combatants: Array, turn: String, cursor: String, allies: bool) -> Arr
 			status = _translator.t("ui.combat.fallen")
 		elif Protocol.as_bool(combatant.get("is_defending")):
 			status = _translator.t("ui.combat.defending")
-		var stamina: Variant = null
-		if allies and id == me:
-			stamina = [Protocol.as_int(_state.player.get("stamina")), Protocol.as_int(_state.player.get("max_stamina"))]
-		rows.append({
-			"id": id, "name": _name_of(id), "alive": alive, "status": status, "stamina": stamina,
-			"hp": Protocol.as_int(combatant.get("hp")), "max_hp": Protocol.as_int(combatant.get("max_hp"), 1),
-			"cursor": id == cursor, "current": id == turn,
-		})
+		rows.append(_row(combatant, id, alive, status, allies and id == me, turn, cursor))
 	return rows
+
+
+## 한 행. 기력은 우리 편만이고, 나는 자주 오는 `player_state` 값을, 동료는 참가자의
+## `stamina`·`max_stamina`(D6)를 쓴다. 값이 없으면(몬스터, 접속 끊김, 옛 서버) 비운다.
+func _row(combatant: Dictionary, id: String, alive: bool, status: String, is_me: bool, turn: String,
+		cursor: String) -> Dictionary:
+	var source := _state.player if is_me else combatant
+	var player := Protocol.as_string(combatant.get("combatant_type"), "player") == "player"
+	var stamina: Variant = null
+	if player and source.get("stamina") != null and source.get("max_stamina") != null:
+		stamina = [Protocol.as_float(source.get("stamina")), Protocol.as_float(source.get("max_stamina"))]
+	return {
+		"id": id, "name": _name_of(id), "alive": alive, "status": status, "stamina": stamina,
+		"hp": Protocol.as_int(combatant.get("hp")), "max_hp": Protocol.as_int(combatant.get("max_hp"), 1),
+		"cursor": id == cursor, "current": id == turn,
+	}
 
 
 func _name_of(combatant_id: String) -> String:
@@ -443,6 +457,10 @@ func _on_combat_event(entry: Dictionary) -> void:
 	var key := Protocol.as_string(message.get("key"))
 	var params := Protocol.as_dict(message.get("params"))
 	_feedback.note_event(key, params)
+	var pop := CombatFeedback.event_pop(key, params)
+	if not pop.is_empty():
+		_pop_event(pop)
+		return
 	match key:
 		"combat.attack_swing":
 			_banner.flash(_translator.t("ui.combat.band.action", {
@@ -453,6 +471,18 @@ func _on_combat_event(entry: Dictionary) -> void:
 				key == "combat.miss.self", _flow.last_target(), _translator.pick)
 			if not target.is_empty():
 				_stage.pop(target, _translator.t("ui.combat.miss"), POP_MISS)
+
+
+## 이벤트의 `target_id` 위에 숫자나 "빗나감" 을 띄운다.
+func _pop_event(pop: Dictionary) -> void:
+	var id := Protocol.as_string(pop.get("id"))
+	match Protocol.as_string(pop.get("kind")):
+		"miss":
+			_stage.pop(id, _translator.t("ui.combat.miss"), POP_MISS)
+		"critical":
+			_stage.pop(id, str(Protocol.as_int(pop.get("damage"))), POP_CRITICAL, true)
+		_:
+			_stage.pop(id, str(Protocol.as_int(pop.get("damage"))), POP_DAMAGE)
 
 
 func _on_locale_changed(_locale: String) -> void:
