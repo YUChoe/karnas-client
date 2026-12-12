@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6fxk50fvs1t6"
-path="res://.godot/imported/peasant_feet_mask.png-3bdcf800a695e8d3fb41fc4847225104.ctex"
+uid="uid://040nk6cvnr0t"
+path="res://.godot/imported/peasant_patched.png-0f74985de8c1008e984e4ead3fae8dc5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/look3d/tex/peasant_feet_mask.png"
-dest_files=["res://.godot/imported/peasant_feet_mask.png-3bdcf800a695e8d3fb41fc4847225104.ctex"]
+source_file="res://assets/look3d/tex/peasant_patched.png"
+dest_files=["res://.godot/imported/peasant_patched.png-0f74985de8c1008e984e4ead3fae8dc5.ctex"]
 
 [params]
 
