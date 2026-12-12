@@ -254,7 +254,8 @@ func _apply_texts() -> void:
 		shapes.setup(Looks.SHAPE_KEYS, t, false)
 		colours.setup(Looks.COLOUR_KEYS, t, false)
 		var preview: LookPreview = _refs.get("preview")
-		preview.captions = {"room": t.t("ui.look.preview.room"), "combat": t.t("ui.look.preview.combat")}
+		preview.captions = {"room": t.t("ui.look.preview.room"), "combat": t.t("ui.look.preview.combat"),
+			"turn": t.t("ui.look.preview.turn")}
 	else:
 		var npc := _edit.mode == LookEdit.Mode.NPC
 		texts = {
@@ -273,7 +274,7 @@ func _apply_texts() -> void:
 			node.text = t.t("ui.look.tab." + Protocol.as_string(tab))
 		var preview: LookPreview = _refs.get("preview")
 		preview.captions = {"before": t.t("ui.look.preview.before"), "after": t.t("ui.look.preview.after"),
-			"small": t.t("ui.look.preview.small")}
+			"small": t.t("ui.look.preview.small"), "turn": t.t("ui.look.preview.turn")}
 	for key: String in texts:
 		var node: Variant = _refs.get(key)
 		if node is Label:

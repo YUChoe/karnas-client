@@ -39,10 +39,16 @@ static func manifest() -> Dictionary:
 	return _manifest
 
 
-## 시험용: 목록을 바꿔 넣는다. 빈 표면 다음에 다시 읽는다
+## 시험용: 목록을 바꿔 넣는다. 형식이 맞지 않거나 빈 표면 자산이 없는 것으로 본다
 static func use_manifest(value: Dictionary) -> void:
 	_manifest = value if _valid(value) else {}
-	_loaded = not value.is_empty()
+	_loaded = true
+	_pieces.clear()
+
+
+## 다음에 부를 때 목록을 파일에서 다시 읽는다
+static func reload() -> void:
+	_loaded = false
 	_pieces.clear()
 
 
