@@ -95,3 +95,10 @@ static func of_entity(entity: Dictionary) -> Dictionary:
 	if not (entity.get("look") is Dictionary):
 		return {}
 	return figure(entity.get("look"), Protocol.as_dict(entity.get("gear_look")), Appearance.tint_colour(entity))
+
+
+## 내 그릴 모습(초상·전투 화면): 내 엔티티 + 소지품 장착 칸의 장비 가림. 외형이 없으면 빈 Dictionary
+static func self_figure(player: Dictionary, equipped: Dictionary, items: Array) -> Dictionary:
+	var me := EntityGroups.self_entity(player)
+	me["gear_look"] = gear_of(equipped, items)
+	return of_entity(me)

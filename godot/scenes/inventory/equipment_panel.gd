@@ -12,6 +12,9 @@ signal slot_selected(item_id: String)
 
 ## 판 아래 줄 칸 한 변
 const EXTRA_EDGE := 40
+## 내 초상(온몸)을 칸 뒤에 그리는 자리와, 그때 칸 바탕의 불투명도(초상이 칸 사이로 비친다)
+const PORTRAIT_RECT := Rect2(76, 0, 160, 296)
+const CELL_ALPHA_OVER_PORTRAIT := 0.6
 
 @onready var _title: Label = %EquipmentTitle
 @onready var _board: Control = %EquipmentBoard
@@ -22,12 +25,29 @@ var _equipped: Dictionary = {}
 ## uuid → 아이템
 var _items_by_id: Dictionary = {}
 var _selected_id := ""
+## 칸 뒤의 내 초상(owner item 137)
+var _portrait := LookPortrait.new()
 ## 슬롯 → 칸 버튼. 테스트와 선택 표시가 쓴다
 var _cells: Dictionary = {}
 
 
 func _ready() -> void:
 	_board.custom_minimum_size = Paperdoll.BOARD
+	_portrait.position = PORTRAIT_RECT.position
+	_portrait.size = PORTRAIT_RECT.size
+	_portrait.visible = false
+	_board.add_child(_portrait)
+
+
+## 내 그릴 모습(`LookLayers.self_figure`). 비면 초상을 그리지 않는다
+func set_figure(figure: Dictionary) -> void:
+	_portrait.visible = not figure.is_empty()
+	_portrait.set_figure(figure)
+	_apply_cell_alpha()
+
+
+func portrait() -> LookPortrait:
+	return _portrait
 
 
 func bind(translator: TranslatorService) -> void:
@@ -72,7 +92,8 @@ func cell(slot: String) -> Button:
 
 func _rebuild() -> void:
 	for child: Node in _board.get_children() + _extras.get_children():
-		child.queue_free()
+		if child != _portrait:
+			child.queue_free()
 	_cells.clear()
 	if _translator == null:
 		return
@@ -88,6 +109,16 @@ func _rebuild() -> void:
 	for slot: String in extras:
 		_extras.add_child(_cell(slot, Vector2(EXTRA_EDGE, EXTRA_EDGE)))
 	set_selected(_selected_id)
+	_apply_cell_alpha()
+
+
+## 초상이 있으면 판 칸 바탕만 옅게 한다(아이콘·글자는 자식이라 그대로)
+func _apply_cell_alpha() -> void:
+	var alpha := CELL_ALPHA_OVER_PORTRAIT if _portrait.visible else 1.0
+	for slot: Variant in _cells:
+		if Paperdoll.has_cell(String(slot)):
+			var button: Button = _cells[slot]
+			button.self_modulate = Color(1, 1, 1, alpha)
 
 
 func _cell(slot: String, edge: Vector2) -> Button:

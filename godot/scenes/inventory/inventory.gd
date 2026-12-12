@@ -71,6 +71,8 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 
 	_state.inventory_changed.connect(_refresh)
 	_state.player_changed.connect(_refresh_header)
+	# 외형을 바꾸면 장비 판 초상도 바뀐다
+	_state.player_changed.connect(_refresh_figure)
 	_state.entities_changed.connect(_refresh_give_targets)
 	_state.container_contents_received.connect(_on_container_contents)
 	_translator.locale_changed.connect(_on_locale_changed)
@@ -177,8 +179,15 @@ func _refresh() -> void:
 	_refresh_items()
 	_equipment.set_equipped(_state.equipped,
 		Protocol.as_array(_state.inventory.get("items")))
+	_refresh_figure()
 	_unequip_all.visible = not _state.equipped.is_empty()
 	_refresh_detail()
+
+
+func _refresh_figure() -> void:
+	if _state != null:
+		_equipment.set_figure(LookLayers.self_figure(_state.player, _state.equipped,
+			Protocol.as_array(_state.inventory.get("items"))))
 
 
 func _refresh_header() -> void:

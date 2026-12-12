@@ -127,3 +127,11 @@ func _spec_of(figure: Dictionary) -> Dictionary:
 			_specs.clear()
 		_specs[key] = Look3DParts.resolve(figure)
 	return _specs[key]
+
+
+## 초상 한 장(`Look3DBaker.PORTRAIT`, 칸 288x384, 발은 아래에서 40px). 아직이면 null 이고 굽기를 건다
+func portrait_of(figure: Dictionary) -> Texture2D:
+	if not enabled:
+		return null
+	var rows := baker.rows_of(Look3DBaker.PORTRAIT, _spec_of(figure))
+	return rows[0] if not rows.is_empty() else null
