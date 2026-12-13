@@ -91,3 +91,49 @@ func test_라운드는_한_바퀴_돌면_오른다() -> void:
 	assert_eq(_combat.current_round(), 1)
 	_apply("me")
 	assert_eq(_combat.current_round(), 2)
+
+
+const ALLY_LOOK := {"torso": "torso_tunic", "hair": "hair_short"}
+
+
+func _ally(look: Variant) -> Dictionary:
+	var ally := {"id": "p2", "name": {"ko": "바람결"}, "combatant_type": "player", "hp": 9, "max_hp": 12}
+	if look != null:
+		ally["look"] = look
+	return ally
+
+
+func test_먼저_전투에_든_동료는_참가자_look_으로_그린다() -> void:
+	# 동료가 방 목록에서 빠져 방 엔티티가 없다
+	var entity: Dictionary = _combat._entity_of(_ally(ALLY_LOOK), false, false)
+	assert_eq(entity.get("kind"), ActionRules.KIND_PLAYER)
+	assert_eq(entity.get("look"), ALLY_LOOK)
+	assert_false(LookLayers.of_entity(entity).is_empty(), "기본 도형이 아니라 외형으로 그린다")
+
+
+func test_참가자_look_이_방_엔티티_look_보다_먼저다() -> void:
+	var room := {"id": "p2", "kind": "player", "look": {"torso": "torso_robe"}, "gear_look": {"torso": "leather"}}
+	_state.entities["p2"] = room
+	var entity: Dictionary = _combat._entity_of(_ally(ALLY_LOOK), false, false)
+	assert_eq(entity.get("look"), ALLY_LOOK)
+	assert_eq(entity.get("gear_look"), {"torso": "leather"}, "방 엔티티의 다른 값은 그대로 쓴다")
+	assert_eq(room.get("look"), {"torso": "torso_robe"}, "방 엔티티 사본은 바꾸지 않는다")
+
+
+func test_참가자_look_이_없으면_방_엔티티_다음_기본_도형이다() -> void:
+	var room := {"id": "p2", "kind": "player", "look": ALLY_LOOK}
+	_state.entities["p2"] = room
+	assert_eq(_combat._entity_of(_ally(null), false, false), room, "옛 서버는 방 엔티티의 외형")
+	_state.entities.erase("p2")
+	var entity: Dictionary = _combat._entity_of(_ally(null), false, false)
+	assert_false(entity.has("look"))
+	assert_true(LookLayers.of_entity(entity).is_empty(), "둘 다 없으면 기본 도형")
+
+
+func test_같은_외형은_방과_전투에서_같은_굽기_열쇠다() -> void:
+	var in_combat: Dictionary = _combat._entity_of(_ally(ALLY_LOOK), false, false)
+	var in_room := {"id": "p2", "kind": "player", "look": ALLY_LOOK.duplicate()}
+	var spec := Look3DParts.resolve(LookLayers.of_entity(in_combat))
+	assert_eq(spec.get("key"), Look3DParts.resolve(LookLayers.of_entity(in_room)).get("key"))
+	assert_eq(Look3DBaker.key_of(Look3DBaker.ROOM, spec),
+		Look3DBaker.key_of(Look3DBaker.ROOM, Look3DParts.resolve(LookLayers.of_entity(in_room))))

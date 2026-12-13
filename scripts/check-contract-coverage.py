@@ -38,7 +38,9 @@ KEY_ALLOWLIST = Path(__file__).resolve().parent / "server-key-allowlist.txt"
 # 계약이 바뀌었는데 클라이언트가 모르는 것이다. 절 이름 → 필드
 CLIENT_FIELDS = {
     "combat_state": ("combat_id", "round", "turn_number", "current_turn", "is_my_turn",
-                     "turn_order", "allies", "enemies", "is_over", "stamina", "max_stamina"),
+                     "turn_order", "allies", "enemies", "is_over", "stamina", "max_stamina",
+                     # 플레이어 참가자 외형(item 139, 서버 PR #120)
+                     "look"),
     "event": ("actor_id", "target_id"),
     # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117)
     "player_state": ("look", "look_confirmed", "look_free"),
