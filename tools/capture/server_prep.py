@@ -6,10 +6,16 @@ local_up `--serve --pre-start` 가 서버 저장소의 venv·작업 트리에서
 item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 
     {"accounts": [{"username": "...", "password": "...", "locale": "ko", "display_name": "...",
-                   "room": [x, y] 또는 "near_npc": "<npc_key>", "stats": {"strength": 3},
+                   "room": [x, y] 또는 "near_npc": "<npc_key>", "cell": [x, y], "stats": {"strength": 3},
+                   "look": {"body": "body_2", "hair": "hair_bob", ...},
                    "items": [{"template": "silver_coin", "quantity": 30}],
                    "quests": [{"id": "...", "status": "completed", "stage": "done", "rewards_granted": 1}],
-                   "flags": {"key": "value"}}]}
+                   "flags": {"key": "value"}}],
+     "monsters": [{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}]}
+
+- `cell`: 로그인 칸(`players.last_cell_x/y`). 걸을 수 없거나 차 있으면 서버가 가까운 빈 칸에 둔다
+- `look`: 외형을 정한 캐릭터로 만든다(`player_looks`). 빠진 키는 카탈로그 기본값, 없는 키·값은 실패
+- `monsters`: 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸을 고정한다. `roam: false` 면 배회하지 않는다
 """
 
 import asyncio
@@ -25,6 +31,7 @@ from src.mud_engine.config.template_loader import TemplateLoader
 from src.mud_engine.database.connection import DatabaseManager
 from src.mud_engine.game.auth import AuthService
 from src.mud_engine.game.item_quality import SOURCE_REWARD, create_item
+from src.mud_engine.game.looks.catalog import get_catalog
 from src.mud_engine.game.repositories import PlayerRepository
 
 
@@ -53,6 +60,8 @@ def apply_account(con: sqlite3.Connection, loader: TemplateLoader, acc: dict[str
         room = list(row)
     if room is not None:
         updates["last_room_x"], updates["last_room_y"] = room
+    if "cell" in acc:
+        updates["last_cell_x"], updates["last_cell_y"] = acc["cell"]
     for stat, value in acc.get("stats", {}).items():
         updates[f"stat_{stat}"] = value
     unknown = set(updates) - columns
@@ -62,6 +71,15 @@ def apply_account(con: sqlite3.Connection, loader: TemplateLoader, acc: dict[str
         assigns = ", ".join(f"{name} = ?" for name in updates)
         con.execute(f"UPDATE players SET {assigns} WHERE id = ?", (*updates.values(), pid))
 
+    if "look" in acc:
+        catalog = get_catalog()
+        unknown_keys = set(acc["look"]) - set(catalog.slots)
+        shown, replaced = catalog.shown(acc["look"])
+        bad = sorted(unknown_keys | (replaced & set(acc["look"])))
+        if bad:
+            raise SystemExit(f"외형 값이 카탈로그에 없다: {bad}")
+        con.execute("INSERT INTO player_looks (player_id, look, catalog_rev) VALUES (?, ?, ?)",
+                    (pid, json.dumps(shown), catalog.rev))
     for spec in acc.get("items", []):
         item = create_item(loader, spec["template"], "inventory", pid, SOURCE_REWARD)
         if item is None:
@@ -83,18 +101,37 @@ def apply_account(con: sqlite3.Connection, loader: TemplateLoader, acc: dict[str
     return {"username": acc["username"], "room": room, "items": len(acc.get("items", []))}
 
 
+def pin_monster(con: sqlite3.Connection, spec: dict[str, Any]) -> None:
+    x, y = spec["room"]
+    rows = con.execute("SELECT id FROM monsters WHERE x = ? AND y = ? AND name_en = ?", (x, y, spec["name"])).fetchall()
+    if not rows:
+        raise SystemExit(f"방 {x},{y} 에 몬스터 {spec['name']} 이 없다")
+    updates: dict[str, Any] = {}
+    if "cell" in spec:
+        updates["cell_x"], updates["cell_y"] = spec["cell"]
+    if spec.get("roam") is False:
+        updates["roaming_range"] = 0
+    if updates:
+        assigns = ", ".join(f"{name} = ?" for name in updates)
+        con.execute(f"UPDATE monsters SET {assigns} WHERE id = ?", (*updates.values(), rows[0][0]))
+
+
 def main() -> int:
     db_path = Path(sys.argv[1])
     setup = json.loads(Path(os.environ["CAPTURE_SETUP"]).read_text(encoding="utf-8"))
     accounts = setup.get("accounts", [])
-    if not accounts:
+    monsters = setup.get("monsters", [])
+    if not accounts and not monsters:
         return 0
-    asyncio.run(create_accounts(db_path, accounts))
+    if accounts:
+        asyncio.run(create_accounts(db_path, accounts))
     loader = TemplateLoader("configs")
     asyncio.run(loader.load_all_templates())
     con = sqlite3.connect(str(db_path))
     try:
         done = [apply_account(con, loader, acc) for acc in accounts]
+        for spec in monsters:
+            pin_monster(con, spec)
         con.commit()
     finally:
         con.close()

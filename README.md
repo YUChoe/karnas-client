@@ -149,6 +149,20 @@ sudo cp build/web/* /var/www/mud/play/
 `scripts/check-pck-dialogue.py <산출물 폴더>` 로 봅니다(`SERVER_REPO` 를 주면 문장까지 대조).
 자세한 것은 [docs/dialogue-tool.md](docs/dialogue-tool.md) 를 보십시오.
 
+## 랜딩 스크린샷 다시 만들기
+
+랜딩페이지 게임 화면 13장(한·영)은 명령 하나로 다시 만듭니다. 장면(방, 칸, 외형·장비, 봇, 낮밤, 열 화면, 자르기,
+출력 파일)은 `tools/landing-shots/scenes.json` 에 선언하고, 같은 화면에서 언어만 바꿔 ko·en 을 찍습니다.
+
+```bash
+python tools/landing-shots/shots.py --site C:/path/to/karnas-website              # 전부
+python tools/landing-shots/shots.py --site C:/path/to/karnas-website --only combat  # 장면 하나
+```
+
+웹사이트 체크아웃의 `public/img/` 에 같은 이름으로 쓰고 바뀐 파일 목록과 전후 대조표(`compare.png`)를 남깁니다.
+PR·운영 반영은 하지 않습니다. 빌드 캐시가 있으면 전체 약 2분, 장면 하나 약 40초입니다. 장면 추가 방법과 측정은
+[tools/landing-shots/README.md](tools/landing-shots/README.md) 를 보십시오.
+
 ## 구조
 
 ```

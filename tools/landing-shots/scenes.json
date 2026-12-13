@@ -1,0 +1,98 @@
+{
+ "_comment": "랜딩페이지 게임 화면 장면 선언. 형식은 README.md. 장면마다 한 번 세우고 locales 순서로 언어만 바꿔 찍는다",
+ "window": [1280, 720],
+ "locales": ["ko", "en"],
+ "time_of_day": "day",
+ "formats": {"webp": {"quality": 82}, "jpg": {"quality": 88}},
+ "crops": {
+  "iso": [198, 70, 1024, 504],
+  "dialogue": [209, 84, 1071, 496],
+  "combat": [24, 24, 1110, 490],
+  "inventory": [62, 80, 700, 498]
+ },
+ "looks": {
+  "eileen": {"body": "body_2", "skin": "skin_3", "hair": "hair_shoulder", "hair_c": "hc_copper", "beard": "beard_none",
+             "torso": "torso_jerkin", "torso_c": "cl_wine", "legs": "legs_trousers", "legs_c": "cl_charcoal",
+             "feet": "feet_boots", "feet_c": "fc_dark_brown"},
+  "serin": {"body": "body_1", "skin": "skin_3", "hair": "hair_side_part", "hair_c": "hc_black", "beard": "beard_short",
+            "torso": "torso_jerkin", "torso_c": "cl_slate", "legs": "legs_trousers", "legs_c": "cl_charcoal",
+            "feet": "feet_boots", "feet_c": "fc_dark_brown"},
+  "rowan": {"body": "body_1", "skin": "skin_8", "hair": "hair_buzz", "hair_c": "hc_dark_brown", "beard": "beard_full",
+            "torso": "torso_short_coat", "torso_c": "cl_forest", "legs": "legs_reinforced", "legs_c": "cl_umber",
+            "feet": "feet_boots", "feet_c": "fc_black"},
+  "bria": {"body": "body_2", "skin": "skin_2", "hair": "hair_braid", "hair_c": "hc_straw", "beard": "beard_none",
+           "torso": "torso_laced", "torso_c": "cl_navy", "legs": "legs_long_skirt", "legs_c": "cl_linen",
+           "feet": "feet_shoes", "feet_c": "fc_tan"}
+ },
+ "scenes": [
+  {
+   "name": "church",
+   "description": "교회(사제 방) 대표 화면과 사제 대화",
+   "player": {"name": "Eileen", "near_npc": "priest", "look": "eileen"},
+   "steps": [
+    {"wait": 1.0}, {"shot": "church"},
+    {"talk": "Priest"}, {"wait_for": "dialogue"}, {"wait": 1.0}, {"shot": "dialogue"}
+   ],
+   "outputs": [
+    {"shot": "church", "crop": "iso", "file": {"ko": "key-church.webp", "en": "key-church-en.webp"}},
+    {"shot": "church", "crop": "iso", "file": {"en": "og-church.jpg"}},
+    {"shot": "dialogue", "crop": "dialogue", "file": {"ko": "world-dialogue.webp", "en": "world-dialogue-en.webp"}}
+   ]
+  },
+  {
+   "name": "square",
+   "description": "요새 광장에 함께 선 플레이어 넷(봇 셋)",
+   "time_of_day": "night",
+   "player": {"name": "Eileen", "room": [0, 0], "cell": [3, 3], "look": "eileen"},
+   "others": [
+    {"name": "Serin", "room": [0, 0], "cell": [4, 3], "look": "serin"},
+    {"name": "Rowan", "room": [0, 0], "cell": [5, 3], "look": "rowan"},
+    {"name": "Bria", "room": [0, 0], "cell": [4, 2], "look": "bria"}
+   ],
+   "monsters": [
+    {"room": [0, 0], "name": "Veteran Guard", "cell": [2, 4], "roam": false},
+    {"room": [0, 0], "name": "Wilmer the Merchant", "cell": [6, 2], "roam": false}
+   ],
+   "steps": [{"wait": 1.5}, {"shot": "square"}],
+   "outputs": [
+    {"shot": "square", "crop": "iso", "file": {"ko": "mmo-square.webp", "en": "mmo-square-en.webp"}}
+   ]
+  },
+  {
+   "name": "combat",
+   "description": "곤봉·가죽 모자 장착 인벤토리와 작은 쥐 전투. 인벤토리를 연 채 싸워 전투 배경이 흐린 인벤토리다(운영 그림과 같게)",
+   "player": {"name": "Eileen", "room": [2, -3], "look": "eileen", "stats": {"strength": 2, "constitution": 1},
+              "items": [{"template": "club"}, {"template": "leather_cap"}, {"template": "leather_jerkin"},
+                        {"template": "health_potion"}],
+              "equip": ["Club", "Leather Cap"]},
+   "steps": [
+    {"wait": 0.5}, {"inventory": true}, {"wait": 1.0}, {"shot": "inventory"}, {"wait": 0.5},
+    {"seek": "Small Rat", "path": [], "timeout": 60}, {"click": "Small Rat"}, {"verb": "attack", "settle": 0.1},
+    {"wait_for": "combat", "timeout": 20, "settle": 0.3}, {"wait_for": "my_turn", "timeout": 40, "settle": 0.3},
+    {"wait": 1.0}, {"shot": "combat"}
+   ],
+   "outputs": [
+    {"shot": "inventory", "crop": "inventory", "file": {"ko": "growth-inventory.webp", "en": "growth-inventory-en.webp"}},
+    {"shot": "combat", "crop": "combat", "file": {"ko": "combat.webp", "en": "combat-en.webp"}}
+   ]
+  },
+  {
+   "name": "dungeon",
+   "description": "어두운 동굴에서 둘이 함께 동굴 잠복자와 싸우기(동료 봇이 먼저 전투를 연다)",
+   "player": {"name": "Eileen", "room": [8, -3], "look": "eileen", "stats": {"strength": 6, "constitution": 5},
+              "items": [{"template": "club"}], "equip": ["Club"]},
+   "others": [
+    {"name": "Serin", "room": [8, -4], "look": "serin", "stats": {"strength": 6, "constitution": 8},
+     "mode": "fight", "target": "Cave Lurker"}
+   ],
+   "steps": [
+    {"wait": 0.5}, {"move": "south", "settle": 0.1}, {"action": "attack", "target": "@TARGET@", "settle": 0.2},
+    {"wait_for": "combat", "timeout": 20, "settle": 0.3}, {"wait_for": "my_turn", "timeout": 60, "settle": 0.3},
+    {"wait": 1.5}, {"shot": "dungeon"}
+   ],
+   "outputs": [
+    {"shot": "dungeon", "crop": "combat", "file": {"ko": "dungeon-duo.webp", "en": "dungeon-duo-en.webp"}}
+   ]
+  }
+ ]
+}

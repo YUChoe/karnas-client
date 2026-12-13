@@ -12,6 +12,8 @@ extends Node
 const STEP_TIMEOUT := 30.0
 const MOVE_TIMEOUT := 20.0
 const TURN_GAP := 0.8
+## `wait_for: baked` 가 굽기 대기열이 비어 있기를 바라는 연속 시간(초)
+const BAKED_QUIET := 0.6
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
@@ -46,9 +48,14 @@ var _connected_for := 0.0
 ## 이 단계에서 보낸 마지막 요청. 응답을 빠뜨리는 요청이 있어 응답 대신 상태 변화로도 정착을 판단한다
 var _last_seq := 0
 var _changed := false
+var _baked_for := 0.0
+## 입력 흉내·실행 기록 도우미(capture_input.gd). 이 스크립트 옆에서 읽는다
+var _input: GDScript = null
 
 
 func _ready() -> void:
+	var own: Resource = get_script()
+	_input = load(own.resource_path.get_base_dir().path_join("capture_input.gd")) as GDScript
 	_out = OS.get_environment("KARNAS_CAPTURE_OUT")
 	_state = get_node_or_null("/root/GameState") as GameStateStore
 	_translator = get_node_or_null("/root/Translator") as TranslatorService
@@ -109,6 +116,7 @@ func _next() -> void:
 		get_tree().quit(0)
 		return
 	_step = Protocol.as_dict(_steps[_index])
+	_baked_for = 0.0
 	_index += 1
 	_kind = ""
 	for kind: String in KINDS:
@@ -125,7 +133,7 @@ func _next() -> void:
 	_last_seq = 0
 	_changed = false
 	_event_mark = _events.size()
-	print("CAP %.1f step %d %s" % [_clock, _index, JSON.stringify(_step)])
+	print("CAP %.1f step %d %s" % [_clock, _index, JSON.stringify(_input.call("masked", _step))])
 	_start()
 
 
@@ -191,13 +199,7 @@ func _start() -> void:
 		"shot":
 			_shot(str(value))
 		"key":
-			# 한 번 눌렀다 뗀다. 이름은 `OS.find_keycode_from_string` 이 읽는 것(1, Enter, Escape, Down, L)
-			for pressed: bool in [true, false]:
-				var event := InputEventKey.new()
-				event.keycode = OS.find_keycode_from_string(str(value))
-				event.physical_keycode = event.keycode
-				event.pressed = pressed
-				Input.parse_input_event(event)
+			_input.call("key", str(value))
 		"click":
 			_click(_entity_id(str(value)))
 		"list_click":
@@ -250,6 +252,8 @@ func _poll(delta: float) -> bool:
 		"wait":
 			return _elapsed >= Protocol.as_float(value)
 		"wait_for":
+			if str(value) == "baked":
+				return _poll_baked(delta)
 			return _condition(str(value))
 		"wait_event":
 			for i: int in range(_event_mark, _events.size()):
@@ -342,6 +346,14 @@ func _poll_fight(delta: float) -> bool:
 		_turn_wait = 0.0
 		_send("attack", _target_id)
 	return false
+
+
+## 화면의 모든 3D 외형 굽기(`Look3DSprites`)가 `BAKED_QUIET` 초 동안 잇달아 비어 있으면 참
+func _poll_baked(delta: float) -> bool:
+	var busy := _find(get_tree().root, func(n: Node) -> bool:
+		return n is Look3DSprites and not (n as Look3DSprites).is_ready())
+	_baked_for = 0.0 if busy != null else _baked_for + delta
+	return _baked_for >= BAKED_QUIET
 
 
 func _condition(name: String) -> bool:
@@ -465,16 +477,7 @@ func _click(id: String) -> void:
 	if not (foot is Vector2):
 		_fail("아이소에 %s 이 그려지지 않았다" % id)
 		return
-	var point: Vector2 = foot
-	var double := Protocol.as_bool(_step.get("double"))
-	for turn: int in range(2 if double else 1):
-		for pressed: bool in [true, false]:
-			var event := InputEventMouseButton.new()
-			event.button_index = MOUSE_BUTTON_RIGHT if Protocol.as_bool(_step.get("right")) else MOUSE_BUTTON_LEFT
-			event.pressed = pressed
-			event.double_click = pressed and turn == 1
-			event.position = point - Vector2(0, 14)
-			view._gui_input(event)
+	_input.call("click", view, foot, Protocol.as_bool(_step.get("double")), Protocol.as_bool(_step.get("right")))
 
 
 func _shot(name: String) -> void:
