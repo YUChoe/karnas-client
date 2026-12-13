@@ -49,9 +49,15 @@ python tools/landing-shots/shots.py --site C:/path/to/karnas-website --only comb
 
 | 경우 | 시간 |
 |---|---|
-| 전체, 빌드 캐시 없음 | 보고서 참조 |
-| 전체, 빌드 캐시 있음 | 보고서 참조 |
-| 장면 하나(`--only combat`), 캐시 있음 | 보고서 참조 |
+| 전체, 빌드 캐시 없음(클라이언트 풀기·임포트 24.5초, 서버 worktree 2.9초 포함) | 131초 |
+| 전체, 빌드 캐시 있음 | 103초 |
+| 장면 하나(`--only combat`), 캐시 있음 | 39초 |
+
+캐시가 있는 전체의 내역: 서버 기동 9초 x 2(낮·밤), 장면 church 17초, combat 28초, dungeon 19초, square 14초,
+자르기·변환 2초. 서버 venv 는 requirements 가 바뀌었을 때만 다시 만든다(약 45초).
+
+같은 입력으로 두 번 돌리면 church·dialogue·inventory 는 자른 영역의 화소가 같다. combat·dungeon 은 서버 주사위(전투 기록
+문장, 라운드 수)와 동작 프레임이, square 는 서 있는 동작 프레임이 다르다.
 
 ## 장면 추가
 
