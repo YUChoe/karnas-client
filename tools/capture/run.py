@@ -175,11 +175,14 @@ def cached_venv(tree: Path) -> Path:
     return venv_python(target)
 
 
-def start_server(tree: Path, python: str, tmp: Path, setup: dict, web: bool, keep: bool) -> tuple:
+def start_server(tree: Path, python: str, tmp: Path, setup: dict, web: bool, keep: bool,
+                 extra: tuple[str, ...] = ()) -> tuple:
+    """local_up --serve 를 띄운다. extra 는 local_up 에 더 넘길 인자(예: `--time-of-day day`)"""
     (tmp / "setup.json").write_text(json.dumps(setup, ensure_ascii=False), encoding="utf-8")
     ready = tmp / "ready.json"
+    ready.unlink(missing_ok=True)
     command = [python, "-m", "scripts.harness.local_up", "--serve", "--ready-file", str(ready),
-               "--pre-start", str(HERE / "server_prep.py")]
+               "--pre-start", str(HERE / "server_prep.py"), *extra]
     if web:
         command.append("--web")
     if keep:
@@ -230,17 +233,22 @@ def user_dir(name: str) -> Path:
     return Path.home() / ".local/share" / name
 
 
-def override_of(exe: Path | None) -> Path:
+def override_of(exe: Path | None, project: Path | None = None) -> Path:
     """설정 덮어쓰기 파일 자리. 내보낸 실행 파일이면 그 옆(Godot 가 실행 파일 폴더의 override.cfg 를 읽는다)"""
-    return exe.parent / "override.cfg" if exe is not None else OVERRIDE
+    if exe is not None:
+        return exe.parent / "override.cfg"
+    return project / "override.cfg" if project is not None else OVERRIDE
 
 
-def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = None) -> None:
-    override = override_of(exe)
+def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = None,
+                   project: Path | None = None) -> None:
+    """project 는 다른 Godot 프로젝트 폴더(다른 커밋을 풀어 둔 캐시 등). 그때도 드라이버는 이 저장소 파일이다"""
+    override = override_of(exe, project)
     if override.exists():
         raise CaptureError(f"{override} 가 이미 있다(다른 캡처가 도는 중이거나 남은 파일). 확인 뒤 지운다")
     # 내보낸 빌드는 tools/ 를 빼므로 드라이버를 저장소 파일 경로로 붙인다
-    driver = (GODOT_PROJECT / "tools/capture/capture_driver.gd").as_posix() if exe is not None else DRIVER
+    outside = exe is not None or (project is not None and project.resolve() != GODOT_PROJECT)
+    driver = (GODOT_PROJECT / "tools/capture/capture_driver.gd").as_posix() if outside else DRIVER
     override.write_text(
         "[application]\n\nconfig/use_custom_user_dir=true\n"
         f'config/custom_user_dir_name="{dir_name}"\n\n'
@@ -270,10 +278,11 @@ def ensure_import() -> None:
                    timeout=300, check=False)
 
 
-def run_client(tmp: Path, scenario: dict, out: Path, timeout: float, exe: Path | None = None) -> tuple[int, list[str]]:
+def run_client(tmp: Path, scenario: dict, out: Path, timeout: float, exe: Path | None = None,
+               project: Path | None = None) -> tuple[int, list[str]]:
     (tmp / "scenario.json").write_text(json.dumps(scenario, ensure_ascii=False), encoding="utf-8")
     env = dict(os.environ, KARNAS_CAPTURE_SCENARIO=str(tmp / "scenario.json"), KARNAS_CAPTURE_OUT=out.as_posix())
-    command = [str(exe)] if exe is not None else [GODOT, "--path", str(GODOT_PROJECT)]
+    command = [str(exe)] if exe is not None else [GODOT, "--path", str(project or GODOT_PROJECT)]
     if scenario.get("window"):
         command += ["--resolution", "%dx%d" % tuple(scenario["window"])]
     command += ["--", "--profile=custom"]

@@ -12,6 +12,8 @@ extends Node
 const STEP_TIMEOUT := 30.0
 const MOVE_TIMEOUT := 20.0
 const TURN_GAP := 0.8
+## `wait_for: baked` 가 굽기 대기열이 비어 있기를 바라는 연속 시간(초)
+const BAKED_QUIET := 0.6
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
@@ -46,6 +48,7 @@ var _connected_for := 0.0
 ## 이 단계에서 보낸 마지막 요청. 응답을 빠뜨리는 요청이 있어 응답 대신 상태 변화로도 정착을 판단한다
 var _last_seq := 0
 var _changed := false
+var _baked_for := 0.0
 
 
 func _ready() -> void:
@@ -109,6 +112,7 @@ func _next() -> void:
 		get_tree().quit(0)
 		return
 	_step = Protocol.as_dict(_steps[_index])
+	_baked_for = 0.0
 	_index += 1
 	_kind = ""
 	for kind: String in KINDS:
@@ -125,8 +129,19 @@ func _next() -> void:
 	_last_seq = 0
 	_changed = false
 	_event_mark = _events.size()
-	print("CAP %.1f step %d %s" % [_clock, _index, JSON.stringify(_step)])
+	print("CAP %.1f step %d %s" % [_clock, _index, JSON.stringify(_masked(_step))])
 	_start()
+
+
+## 실행 기록에 남길 단계. 로그인·가입의 비밀번호는 가린다
+func _masked(step: Dictionary) -> Dictionary:
+	var out := step.duplicate(true)
+	for kind: String in ["login", "register"]:
+		var form := Protocol.as_dict(out.get(kind))
+		if form.has("password"):
+			form["password"] = "***"
+			out[kind] = form
+	return out
 
 
 ## 한 번 보내고 끝나는 단계는 여기서 보낸다. 기다림이 있는 단계는 `_poll` 이 맡는다
@@ -250,6 +265,8 @@ func _poll(delta: float) -> bool:
 		"wait":
 			return _elapsed >= Protocol.as_float(value)
 		"wait_for":
+			if str(value) == "baked":
+				return _poll_baked(delta)
 			return _condition(str(value))
 		"wait_event":
 			for i: int in range(_event_mark, _events.size()):
@@ -342,6 +359,14 @@ func _poll_fight(delta: float) -> bool:
 		_turn_wait = 0.0
 		_send("attack", _target_id)
 	return false
+
+
+## 화면의 모든 3D 외형 굽기(`Look3DSprites`)가 `BAKED_QUIET` 초 동안 잇달아 비어 있으면 참
+func _poll_baked(delta: float) -> bool:
+	var busy := _find(get_tree().root, func(n: Node) -> bool:
+		return n is Look3DSprites and not (n as Look3DSprites).is_ready())
+	_baked_for = 0.0 if busy != null else _baked_for + delta
+	return _baked_for >= BAKED_QUIET
 
 
 func _condition(name: String) -> bool:

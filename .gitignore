@@ -33,3 +33,6 @@ godot/tools/dialogue/documents/
 
 # 캡처 도구(tools/capture/run.py)가 실행 동안만 만드는 설정 덮어쓰기
 godot/override.cfg
+
+# 파이썬 캐시
+__pycache__/

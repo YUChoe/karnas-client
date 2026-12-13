@@ -60,10 +60,15 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `username`, `password`, `locale` | 계정(AuthService 로 만든다) |
 | `display_name` | 표시 이름. 비우면 마르쿠스가 이름을 묻는다 |
 | `room` 또는 `near_npc` | 시작 방 `[x, y]`, 또는 그 NPC(`monsters.npc_key`)가 있는 방 |
+| `cell` | 방 안 로그인 칸 `[x, y]`(`players.last_cell_x/y`). 걸을 수 없거나 차 있으면 서버가 가까운 빈 칸에 둔다 |
+| `look` | 외형(`player_looks`, 정한 캐릭터가 되어 만들기 화면이 뜨지 않는다). 빠진 키는 카탈로그 기본값 |
 | `stats` | `{"strength": 3}` → `players.stat_strength` |
 | `items` | `[{"template": "club"}, {"template": "silver_coin", "quantity": 30}]` 소지품에 넣는다 |
 | `quests` | `[{"id": "...", "status": "completed", "stage": "done", "rewards_granted": 1}]` |
 | `flags` | `{"unlock.eol_stat_raise": "1"}` |
+
+`setup.monsters[]`: `{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}` 그 방에서 영어 이름이 같은
+몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
 
 `steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다)
 
@@ -80,7 +85,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"fill": "<노드 이름>", "text": "..."}`, `{"press": "<버튼 노드 이름>"}` | 보이는 입력칸·버튼 |
 | `{"inventory": true}`, `{"select_slot": "ring"}`, `{"status": true}` | 인벤토리 모달 열기·닫기, 장착 칸 고르기, 상태 화면 열기·닫기 |
 | `{"wait": 2.0}` | 초 |
-| `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn` |
+| `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠) |
+| `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
 | `{"wait_event": "combat.victory"}` | 이 단계 직전 단계 이후 받은 이벤트 키가 이것으로 시작할 때까지 |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격 |
@@ -91,7 +97,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
-실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계, 받은 이벤트와 번역 문장)과 로그
+실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계(비밀번호는 가림), 받은 이벤트와 번역 문장)과 로그
 폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
 `scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/nell-ring.json`(넬 상점 반지 사기),
 `scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 실버 내고 바꾸기),
@@ -104,4 +110,5 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 움직여야 한다. 실행 출력의 `(게임 <포트>)` 로 같은 로컬 서버에 서버 저장소 하니스 클라이언트(`scripts/harness/client.py`)를
 붙여 로그인하고, 작은 쥐를 공격한 뒤 자기 차례마다 공격하게 한다. 이 저장소에는 그 봇을 두지 않는다.
 
-서버 없이 방 레이아웃만 찍는 도구는 `godot/tools/room_capture` 다.
+서버 없이 방 레이아웃만 찍는 도구는 `godot/tools/room_capture` 다. 랜딩페이지 그림은 이 도구를 쓰는
+`tools/landing-shots/` 로 만든다(봇·낮밤 고정·언어 전환·자르기까지 한 명령).
