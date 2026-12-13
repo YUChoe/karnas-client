@@ -88,6 +88,7 @@ const CELLS := {
 	"object/tutorial_club": 62,
 	"object/tutorial_linen_shirt": 85,
 	"object/tutorial_linen_trousers": 87,
+	"object/warden_ring": 98,
 	"object/wild_berries": 188,
 	"object/wool_mittens": 93,
 }
