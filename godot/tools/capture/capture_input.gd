@@ -1,0 +1,37 @@
+extends RefCounted
+
+## 캡처 드라이버(`capture_driver.gd`)가 쓰는 입력 흉내와 실행 기록 도우미. 드라이버가 자기 경로 옆에서 읽는다
+## (다른 체크아웃의 프로젝트에 파일 경로로 붙여도 같이 읽히게 class_name 을 두지 않는다).
+
+
+## 키를 한 번 눌렀다 뗀다. 이름은 `OS.find_keycode_from_string` 이 읽는 것(1, Enter, Escape, Down, L)
+static func key(name: String) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = OS.find_keycode_from_string(name)
+		event.physical_keycode = event.keycode
+		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
+## 아이소 화면의 발 위치를 마우스로 누른다(`RoomView._gui_input` 그대로)
+static func click(view: RoomView, foot: Vector2, double: bool, right: bool) -> void:
+	for turn: int in range(2 if double else 1):
+		for pressed: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_RIGHT if right else MOUSE_BUTTON_LEFT
+			event.pressed = pressed
+			event.double_click = pressed and turn == 1
+			event.position = foot - Vector2(0, 14)
+			view._gui_input(event)
+
+
+## 실행 기록에 남길 단계. 로그인·가입의 비밀번호는 가린다
+static func masked(step: Dictionary) -> Dictionary:
+	var out := step.duplicate(true)
+	for kind: String in ["login", "register"]:
+		var form := Protocol.as_dict(out.get(kind))
+		if form.has("password"):
+			form["password"] = "***"
+			out[kind] = form
+	return out
