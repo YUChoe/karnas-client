@@ -78,8 +78,6 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 
 	_state.player_changed.connect(_refresh)
 	_state.room_changed.connect(_refresh)
-	# 장비를 바꾸면 초상의 가린 부위가 바뀐다
-	_state.inventory_changed.connect(_refresh_portrait)
 	_state.event_received.connect(_on_event)
 	_translator.locale_changed.connect(_on_locale_changed)
 
@@ -175,7 +173,7 @@ func _refresh() -> void:
 func _refresh_portrait() -> void:
 	if _state == null:
 		return
-	var figure := LookLayers.self_figure(_state.player, _state.equipped, Protocol.as_array(_state.inventory.get("items")))
+	var figure := LookLayers.self_figure(_state.player)
 	_portrait.visible = not figure.is_empty()
 	_portrait.set_figure(figure)
 

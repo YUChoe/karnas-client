@@ -186,8 +186,7 @@ func _refresh() -> void:
 
 func _refresh_figure() -> void:
 	if _state != null:
-		_equipment.set_figure(LookLayers.self_figure(_state.player, _state.equipped,
-			Protocol.as_array(_state.inventory.get("items"))))
+		_equipment.set_figure(LookLayers.self_figure(_state.player))
 
 
 func _refresh_header() -> void:

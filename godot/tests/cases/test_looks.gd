@@ -44,13 +44,13 @@ func test_넘기기는_끝에서_처음으로_돈다() -> void:
 func test_바뀐_키와_비용() -> void:
 	var edit := LookEdit.new(LOOK, LookEdit.Mode.NPC, 15)
 	assert_eq(edit.cost(), 0)
-	edit.set_value("torso", "torso_jerkin")
-	edit.step("legs", 9)
-	edit.set_value("torso_c", "cl_teal")
-	assert_eq(edit.changed(), ["torso", "legs", "torso_c"] as Array[String])
+	edit.set_value("beard", "beard_full")
+	edit.step("body", 1)
+	edit.set_value("skin", "skin_2")
+	assert_eq(edit.changed(), ["body", "beard", "skin"] as Array[String])
 	assert_eq(edit.cost(), 45)
 	assert_eq(edit.params()["expected_cost"], 45)
-	assert_eq(edit.params()["look"]["legs"], "legs_split_skirt")
+	assert_eq(edit.params()["look"]["body"], "body_2")
 	# 서버가 다른 비용을 알리면 그 값으로 확인받고, 다시 고치면 버린다
 	edit.server_cost = 30
 	assert_eq(edit.cost(), 30)
@@ -58,6 +58,23 @@ func test_바뀐_키와_비용() -> void:
 	assert_eq(edit.cost(), 60)
 	edit.revert()
 	assert_eq(edit.changed(), [] as Array[String])
+
+
+func test_옷_키는_고르지_않고_보내지_않는다() -> void:
+	var edit := LookEdit.new(LOOK, LookEdit.Mode.NPC, 15)
+	edit.set_value("torso", "torso_jerkin")
+	edit.set_value("torso_c", "cl_teal")
+	assert_eq(edit.draft["torso"], "torso_vest", "옷은 입은 장비가 정한다")
+	assert_eq(edit.cost(), 0)
+	# 옛 저장값처럼 옷 키가 달라도 비용에 세지 않는다
+	var worn := LOOK.duplicate()
+	worn["torso"] = "torso_shirt"
+	assert_eq(Looks.changed_keys(LOOK, worn), [] as Array[String])
+	edit.set_value("hair", "hair_bun")
+	var look: Dictionary = edit.params()["look"]
+	assert_eq(look.keys(), Looks.CHOICE_KEYS, "look_set 은 신체 5키만")
+	assert_eq(look["hair"], "hair_bun")
+	assert_eq(Protocol.as_dict(edit.params(true)["look"]).keys(), Looks.CHOICE_KEYS)
 
 
 func test_만들기와_무료는_비용이_없다() -> void:
@@ -73,14 +90,13 @@ func test_만들기와_무료는_비용이_없다() -> void:
 	rng.seed = 7
 	create.randomize_draft(rng)
 	assert_eq(Looks.normalize(create.draft), create.draft, "무작위도 카탈로그 값")
+	for key: String in Looks.KEYS:
+		if not Looks.CHOICE_KEYS.has(key):
+			assert_eq(create.draft[key], LOOK[key], "무작위는 신체 키만: " + key)
 
 
 func test_장비가_가린_부위는_장비_색이다() -> void:
-	var gear := LookLayers.gear_of({"chest": "a", "head": "b", "feet": "c", "ring": "d", "legs": ""}, [
-		{"id": "a", "template_id": "chain_shirt"}, {"id": "b", "template_id": "leather_cap"},
-		{"id": "c", "template_id": "cloth_foot_wraps"}, {"id": "d", "template_id": "brass_ring"},
-	])
-	assert_eq(gear, {"chest": LookLayers.METAL, "head": LookLayers.LEATHER, "feet": LookLayers.CLOTH})
+	var gear := {"chest": LookLayers.METAL, "head": LookLayers.LEATHER, "feet": LookLayers.CLOTH, "ring": "metal"}
 	var figure := LookLayers.figure(LOOK, gear)
 	var parts: Dictionary = figure["gear"]
 	assert_eq(parts.keys().size(), 3)
@@ -136,10 +152,11 @@ func test_플레이어는_외형으로_그리고_이름표_색으로_가른다()
 	assert_false(Protocol.as_dict(actor["figure"]).is_empty())
 	assert_eq(actor["colour"], RoomActors.PLAYER_LABEL)
 	assert_eq(RoomActors.ring_of(actor), RoomActors.PLAYER_RING)
-	var me := EntityGroups.self_entity({"id": "me", "display_name": "Me", "look": LOOK})
-	var mine := RoomActors.build(me, Vector2i(2, 2), EntityGroups.PLAYERS, 0, null, {"chest": LookLayers.METAL})
+	var me := EntityGroups.self_entity({"id": "me", "display_name": "Me", "look": LOOK,
+		"gear_look": {"chest": LookLayers.METAL}})
+	var mine := RoomActors.build(me, Vector2i(2, 2), EntityGroups.PLAYERS, 0, null)
 	assert_eq(mine["colour"], RoomActors.SELF_LABEL)
-	assert_true(Protocol.as_dict(Protocol.as_dict(mine["figure"]).get("gear")).has("torso"), "내 장비가 가린다")
+	assert_true(Protocol.as_dict(Protocol.as_dict(mine["figure"]).get("gear")).has("torso"), "내 장비(player_state)가 가린다")
 	assert_eq(RoomActors.ring_of(mine), null, "내 고리는 따로 그린다")
 	# 외형이 없는 옛 서버와 몬스터는 지금 도형
 	var old := RoomActors.build({"id": "p3", "kind": "player"}, Vector2i(3, 3), EntityGroups.PLAYERS, 0, null)

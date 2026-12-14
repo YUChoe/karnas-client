@@ -13,10 +13,9 @@ const SELF_LABEL := Color("f6dc8c")
 const PLAYER_LABEL := Color("a9d4fa")
 
 
-## 엔티티 하나. gear: 본인의 장착 칸 → 재질(`LookLayers.gear_of`). 다른 플레이어는 엔티티의 `gear_look` 을 쓴다
+## 엔티티 하나. 장비 가림은 엔티티의 `gear_look` 이다(나도 `player_state` 에서 옮긴 것)
 static func build(
-	entity: Dictionary, cell: Variant, zone: String, stack: int, translator: TranslatorService,
-	gear: Dictionary = {}
+	entity: Dictionary, cell: Variant, zone: String, stack: int, translator: TranslatorService
 ) -> Dictionary:
 	var name := ""
 	if translator != null:
@@ -26,11 +25,7 @@ static func build(
 	var texture := EntitySprites.texture_of(sprite)
 	var figure: Dictionary = {}
 	if zone == EntityGroups.PLAYERS and texture == null:
-		var source := entity
-		if is_me and not gear.is_empty():
-			source = entity.duplicate()
-			source["gear_look"] = gear
-		figure = LookLayers.of_entity(source)
+		figure = LookLayers.of_entity(entity)
 	var colour: Variant = Appearance.name_colour(entity)
 	if colour == null and not figure.is_empty():
 		colour = SELF_LABEL if is_me else PLAYER_LABEL

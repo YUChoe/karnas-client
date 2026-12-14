@@ -4,6 +4,8 @@ extends RefCounted
 ## 캐릭터 외형(look) 카탈로그와 값 규칙(spec.client.char-appearance requirements C3.2, 4.2).
 ##
 ## 외형은 키 13개다. 모양 부위 8(`body` 와 7부위)은 카탈로그 id, 색 자리 5는 팔레트 id 다.
+## 플레이어가 고르는 것은 신체 5키(`CHOICE_KEYS`)뿐이다. 옷 8키는 서버가 착용 아이템과 맨몸 모습으로
+## 정해 보이는 모습(`look` 13키)에 합쳐 보낸다(equip-look design-delta 2·3장).
 ## 표는 `resources/looks/catalog.json` 이고 서버 `configs/looks.json` 의 켜진 무료 값과 같다
 ## (계약 대조 `scripts/check-contract-coverage.py`). 모르는 id·빠진 키는 그 키의 기본값으로 본다.
 ## 판정에는 쓰지 않는다. 그리기와 만들기·바꾸기 화면만 쓴다.
@@ -13,6 +15,8 @@ const CATALOG_PATH := "res://resources/looks/catalog.json"
 const SHAPE_KEYS: Array[String] = ["body", "hair", "beard", "torso", "arms", "hands", "legs", "feet"]
 ## 색 자리. 화면의 견본 줄 순서다
 const COLOUR_KEYS: Array[String] = ["skin", "hair_c", "torso_c", "legs_c", "feet_c"]
+## 플레이어가 고르는 신체 키. 서버 `configs/looks.json` 의 `choice` 와 같다(계약 대조)
+const CHOICE_KEYS: Array[String] = ["body", "hair", "beard", "skin", "hair_c"]
 const KEYS: Array[String] = [
 	"body", "hair", "beard", "torso", "arms", "hands", "legs", "feet",
 	"skin", "hair_c", "torso_c", "legs_c", "feet_c",
@@ -77,12 +81,12 @@ static func normalize(look: Variant) -> Dictionary:
 	return out
 
 
-## 값이 다른 키. 키 순서(`KEYS`)다
+## 값이 다른 신체 키. 키 순서(`CHOICE_KEYS`)다. 옷 키는 고르지 않으므로 세지 않는다
 static func changed_keys(before: Variant, after: Variant) -> Array[String]:
 	var a := normalize(before)
 	var b := normalize(after)
 	var out: Array[String] = []
-	for key: String in KEYS:
+	for key: String in CHOICE_KEYS:
 		if a[key] != b[key]:
 			out.append(key)
 	return out
@@ -104,9 +108,10 @@ static func ordinal(key: String, id: String) -> int:
 	return values(key).find(id) + 1
 
 
-static func random_look(rng: RandomNumberGenerator) -> Dictionary:
-	var out: Dictionary = {}
-	for key: String in KEYS:
+## keys 만 무작위로 고른다. 나머지 키는 base 값(정규화)이다
+static func random_look(rng: RandomNumberGenerator, keys: Array[String] = KEYS, base: Variant = {}) -> Dictionary:
+	var out := normalize(base)
+	for key: String in keys:
 		var ids := values(key)
 		out[key] = ids[rng.randi_range(0, ids.size() - 1)] if not ids.is_empty() else ""
 	return out

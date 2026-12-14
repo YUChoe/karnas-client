@@ -83,6 +83,27 @@ func test_고른_값이_달라도_대신한_모양이_같으면_열쇠가_같다
 	assert_ne(a.get("key"), d.get("key"), "색이 다르면 다른 열쇠")
 
 
+## 서버가 합쳐 보내는 맨몸(누더기)과 리넨 상·하의(equip-look design-delta 3.2·3.3). 실제 자산 목록으로 본다
+const BARE := {"torso": "torso_torn", "arms": "arms_torn", "hands": "hands_bare", "legs": "legs_torn",
+	"feet": "feet_bare", "torso_c": "cl_bone", "legs_c": "cl_umber", "feet_c": "fc_brown"}
+const LINEN := {"torso": "torso_shirt", "arms": "arms_long", "torso_c": "cl_linen", "legs": "legs_trousers",
+	"legs_c": "cl_tan"}
+
+
+func test_맨몸_누더기는_대신_모양이고_옷을_입으면_열쇠가_바뀐다() -> void:
+	Look3DAssets.use_manifest(Protocol.as_dict(JSON.parse_string(FileAccess.get_file_as_string(Look3DAssets.MANIFEST))))
+	var bare := Look3DParts.resolve(LookLayers.figure(BARE))
+	var values := _values(bare)
+	assert_eq(values.get("torso"), "torso_patched", "해진 상의 3D 모양이 없어 기운 상의")
+	assert_eq(values.get("arms"), "arms_short", "해진 소매 → 짧은 소매")
+	assert_eq(values.get("legs"), "legs_patched", "해진 하의 → 기운 하의")
+	var dressed := BARE.duplicate()
+	dressed.merge(LINEN, true)
+	var linen := Look3DParts.resolve(LookLayers.figure(dressed))
+	assert_eq(_values(linen).get("torso"), "torso_shirt")
+	assert_ne(Look3DBaker.key_of(Look3DBaker.ROOM, bare), Look3DBaker.key_of(Look3DBaker.ROOM, linen), "옷을 갈아입으면 다시 굽는다")
+
+
 func test_장비가_덮는_부위는_장비_대신_모양을_장비_색으로() -> void:
 	var figure := LookLayers.figure({"torso": "torso_tunic"}, {"chest": LookLayers.METAL})
 	var spec := Look3DParts.resolve(figure)

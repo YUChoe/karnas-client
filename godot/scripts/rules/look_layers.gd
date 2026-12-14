@@ -4,8 +4,9 @@ extends RefCounted
 ## 외형 위에 장비와 스킨을 얹어 그릴 모습을 정한다(owner item 135, 서버 design 7장).
 ##
 ## 부위마다 스킨 → 장비 → 외형 순서로 보인다. 1단계 스킨은 색조뿐이고 옷 부위(상의·소매·하의)에
-## 반씩 섞는다(requirements C3.6). 장비는 칸별 겉모습 `gear_look`(칸 → 재질)이다. 다른 플레이어의
-## `gear_look` 은 서버 3단계에서 엔티티에 실린다. 그 전에는 본인만 소지품의 장착 칸으로 만든다.
+## 반씩 섞는다(requirements C3.6). 옷 아이템은 서버가 보이는 모습(`look` 13키)에 이미 합쳐 보낸다.
+## 겉모습 `look` 이 없는 장비(투구, 사슬 갑옷 등)는 칸별 재질 겉모습 `gear_look`(칸 → 재질)이다.
+## 본인도 다른 플레이어와 같이 서버가 보낸 `look`·`gear_look` 으로 그린다(equip-look C3.9).
 ##
 ## | 장비 칸 | 가리는 외형 부위 |
 ## |---|---|
@@ -29,9 +30,6 @@ const COVERS := {
 	"head": "head", "chest": "torso", "left_arm": "hands", "right_arm": "hands",
 	"legs": "legs", "feet": "feet",
 }
-## 템플릿 id 에 이 말이 들면 그 재질이다. 없으면 천
-const METAL_WORDS: Array[String] = ["chain", "iron", "steel", "plate", "mail", "bronze"]
-const LEATHER_WORDS: Array[String] = ["leather", "hide"]
 
 
 ## 그릴 모습. 외형 13키(정규화)에 색과 가려진 부위의 장비 색(`gear`: 부위 → Color)을 더한다.
@@ -65,31 +63,6 @@ static func figure(look: Variant, gear_look: Dictionary = {}, tint: Variant = nu
 	return out
 
 
-## 템플릿 id 로 고른 재질
-static func material_of(template_id: String) -> String:
-	for word: String in METAL_WORDS:
-		if template_id.contains(word):
-			return METAL
-	for word: String in LEATHER_WORDS:
-		if template_id.contains(word):
-			return LEATHER
-	return CLOTH
-
-
-## 본인의 장착 칸 → 재질. equipped: 칸 → 아이템 uuid, items: 소지품 목록(`template_id`)
-static func gear_of(equipped: Dictionary, items: Array) -> Dictionary:
-	var templates: Dictionary = {}
-	for value: Variant in items:
-		var item := Protocol.as_dict(value)
-		templates[Protocol.as_string(item.get("id"))] = Protocol.as_string(item.get("template_id"))
-	var out: Dictionary = {}
-	for slot: Variant in equipped:
-		var object_id := Protocol.as_string(equipped[slot])
-		if COVERS.has(Protocol.as_string(slot)) and not object_id.is_empty():
-			out[Protocol.as_string(slot)] = material_of(Protocol.as_string(templates.get(object_id)))
-	return out
-
-
 ## 엔티티의 그릴 모습. `look` 이 없으면 빈 Dictionary 이고 기본 도형으로 그린다.
 static func of_entity(entity: Dictionary) -> Dictionary:
 	if not (entity.get("look") is Dictionary):
@@ -97,8 +70,6 @@ static func of_entity(entity: Dictionary) -> Dictionary:
 	return figure(entity.get("look"), Protocol.as_dict(entity.get("gear_look")), Appearance.tint_colour(entity))
 
 
-## 내 그릴 모습(초상·전투 화면): 내 엔티티 + 소지품 장착 칸의 장비 가림. 외형이 없으면 빈 Dictionary
-static func self_figure(player: Dictionary, equipped: Dictionary, items: Array) -> Dictionary:
-	var me := EntityGroups.self_entity(player)
-	me["gear_look"] = gear_of(equipped, items)
-	return of_entity(me)
+## 내 그릴 모습(초상·전투 화면): `player_state.player` 의 `look`·`gear_look`. 외형이 없으면 빈 Dictionary
+static func self_figure(player: Dictionary) -> Dictionary:
+	return of_entity(EntityGroups.self_entity(player))

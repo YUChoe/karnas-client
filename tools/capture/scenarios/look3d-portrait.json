@@ -56,19 +56,10 @@
       "press": "LookNext_hair"
     },
     {
-      "press": "LookNext_torso"
-    },
-    {
-      "press": "LookNext_torso"
-    },
-    {
       "press": "LookSwatch_skin_4"
     },
     {
       "press": "LookSwatch_hc_copper"
-    },
-    {
-      "press": "LookSwatch_cl_navy"
     },
     {
       "press": "LookConfirm",

@@ -120,6 +120,21 @@ func test_참가자_look_이_방_엔티티_look_보다_먼저다() -> void:
 	assert_eq(room.get("look"), {"torso": "torso_robe"}, "방 엔티티 사본은 바꾸지 않는다")
 
 
+func test_참가자_gear_look_으로_투구를_그린다() -> void:
+	_state.entities["p2"] = {"id": "p2", "kind": "player", "look": ALLY_LOOK, "gear_look": {"chest": "leather"}}
+	var ally := _ally(ALLY_LOOK)
+	ally["gear_look"] = {"head": "metal"}
+	var entity: Dictionary = _combat._entity_of(ally, false, false)
+	assert_eq(entity.get("gear_look"), {"head": "metal"}, "참가자 값이 먼저다")
+	assert_true(Protocol.as_dict(LookLayers.of_entity(entity).get("gear")).has("head"))
+
+
+func test_내_참가자는_player_state_의_gear_look_이다() -> void:
+	_state.player = {"id": "me", "display_name": "Me", "look": ALLY_LOOK, "gear_look": {"head": "leather"}}
+	var entity: Dictionary = _combat._entity_of({"id": "me"}, false, true)
+	assert_eq(entity.get("gear_look"), {"head": "leather"})
+
+
 func test_참가자_look_이_없으면_방_엔티티_다음_기본_도형이다() -> void:
 	var room := {"id": "p2", "kind": "player", "look": ALLY_LOOK}
 	_state.entities["p2"] = room

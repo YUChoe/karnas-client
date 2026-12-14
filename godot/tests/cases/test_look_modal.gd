@@ -117,8 +117,8 @@ func test_재단사_비용과_다시_확인() -> void:
 	_tailor({"kind": "look", "max_length": 0, "cost_per_item": {"silver": 15}})
 	assert_true(_modal.visible)
 	assert_eq(_modal.mode(), LookEdit.Mode.NPC)
-	_modal.edit().set_value("torso", "torso_jerkin")
-	_modal.edit().set_value("legs", "legs_split_skirt")
+	_modal.edit().set_value("hair", "hair_bun")
+	_modal.edit().set_value("beard", "beard_full")
 	_modal.refresh()
 	_modal.submit(false)
 	var action := _last_action()
@@ -131,6 +131,30 @@ func test_재단사_비용과_다시_확인() -> void:
 	# 저장 뒤 재단사의 다음 대사(입력 없음)가 오면 닫는다
 	_tailor(null)
 	assert_false(_modal.visible)
+
+
+func test_화면은_신체_키만_보인다() -> void:
+	_player(false, true)
+	assert_true(_modal.find_child("LookNext_hair", true, false) != null)
+	assert_true(_modal.find_child("LookSwatch_hc_copper", true, false) != null)
+	for name: String in ["LookNext_torso", "LookNext_legs", "LookSwatch_cl_rust", "LookSwatch_fc_tan"]:
+		assert_true(_modal.find_child(name, true, false) == null, "만들기에 옷 줄이 없다: " + name)
+	_player(true, true)
+	var button: Button = _status.get_node("%LookButton")
+	button.pressed.emit()
+	assert_true(_modal.find_child("LookTab_clothes", true, false) == null, "옷 탭이 없다")
+	assert_true(_modal.find_child("LookToggle_gear", true, false) == null, "입은 장비 겹쳐 보기가 없다")
+	assert_true(_modal.find_child("LookToggle_skin", true, false) != null)
+
+
+func test_미리보기는_입은_옷과_gear_look_이다() -> void:
+	_receive({"type": "player_state", "player": {"id": "me", "display_name": "Rowan", "look": LooksCase.LOOK,
+		"gear_look": {"head": "metal"}, "look_confirmed": false, "look_free": true}})
+	_modal.randomize_look()
+	assert_eq(_modal.edit().draft["torso"], LooksCase.LOOK["torso"], "무작위도 입은 옷 그대로")
+	_modal.submit(false)
+	var look: Dictionary = _last_action()["params"]["look"]
+	assert_eq(look.keys(), Looks.CHOICE_KEYS)
 
 
 func test_취소는_돌아가기_선택지를_보낸다() -> void:
