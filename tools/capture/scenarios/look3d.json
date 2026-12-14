@@ -113,40 +113,10 @@
       "press": "LookNext_beard"
     },
     {
-      "press": "LookNext_torso"
-    },
-    {
-      "press": "LookNext_torso"
-    },
-    {
-      "press": "LookNext_arms"
-    },
-    {
-      "press": "LookNext_arms"
-    },
-    {
-      "press": "LookNext_arms"
-    },
-    {
-      "press": "LookNext_hands"
-    },
-    {
-      "press": "LookNext_feet"
-    },
-    {
       "press": "LookSwatch_skin_6"
     },
     {
       "press": "LookSwatch_hc_copper"
-    },
-    {
-      "press": "LookSwatch_cl_rust"
-    },
-    {
-      "press": "LookSwatch_cl_umber"
-    },
-    {
-      "press": "LookSwatch_fc_tan"
     },
     {
       "shot": "04-create-edited"
@@ -181,13 +151,10 @@
       "settle": 1.0
     },
     {
-      "press": "LookTab_clothes"
+      "press": "LookNext_hair"
     },
     {
-      "press": "LookNext_legs"
-    },
-    {
-      "press": "LookSwatch_cl_teal"
+      "press": "LookSwatch_hc_ash"
     },
     {
       "shot": "07-change-free"
