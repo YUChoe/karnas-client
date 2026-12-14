@@ -39,14 +39,16 @@ KEY_ALLOWLIST = Path(__file__).resolve().parent / "server-key-allowlist.txt"
 CLIENT_FIELDS = {
     "combat_state": ("combat_id", "round", "turn_number", "current_turn", "is_my_turn",
                      "turn_order", "allies", "enemies", "is_over", "stamina", "max_stamina",
-                     # 플레이어 참가자 외형(item 139, 서버 PR #120)
-                     "look"),
+                     # 플레이어 참가자 외형(item 139, 서버 PR #120), 장비 재질 겉모습(equip-look)
+                     "look", "gear_look"),
     "event": ("actor_id", "target_id"),
-    # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117)
-    "player_state": ("look", "look_confirmed", "look_free"),
+    # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117), 장비 재질 겉모습(equip-look)
+    "player_state": ("look", "look_confirmed", "look_free", "gear_look"),
     "dialogue": ("input", "cost_per_item"),
 }
 LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
+LOOKS_GD = CLIENT_ROOT / "godot" / "scripts" / "rules" / "looks.gd"
+CHOICE_KEYS = re.compile(r"const CHOICE_KEYS: Array\[String\] = \[(.*?)\]", re.S)
 
 TABLE_ROW = re.compile(r"\|\s*`([a-z_]+)`\s*\|")
 GD_CONST = re.compile(r'^const ([A-Z_]+) := "([a-z_]+)"$', re.M)
@@ -262,6 +264,34 @@ def free_values(values: list[dict]) -> list[str]:
     return [v["id"] for v in values if v.get("enabled", True) and not v.get("sku")]
 
 
+def check_outfit(server_repo: Path, server: dict, client: dict) -> tuple[list[str], int]:
+    """고르는 신체 키와 서버가 합쳐 보내는 옷 값(맨몸 `bare`, 아이템 템플릿 `look`)이 클라이언트와 맞는가.
+
+    서버가 보내는 옷 값이 클라이언트 표에 없으면 클라이언트가 기본값(견습 튜닉)으로 그린다(equip-look).
+    어긋남과 대조한 아이템 템플릿 수를 돌려준다.
+    """
+    problems: list[str] = []
+    block = CHOICE_KEYS.search(LOOKS_GD.read_text(encoding="utf-8"))
+    mine = QUOTED.findall(block.group(1)) if block else []
+    if server.get("choice") != mine:
+        problems.append("choice(고르는 신체 키): 서버 %s, 클라이언트 %s" % (server.get("choice"), mine))
+    known = {k: set(p["values"]) for k, p in client["parts"].items()}
+    for key, colour in client["colours"].items():
+        known[key] = {v["id"] for v in client["palettes"].get(colour["palette"], [])}
+    looks = [("bare", server.get("bare") or {})]
+    if not server.get("bare"):
+        problems.append("bare(맨몸 모습)가 서버에 없음")
+    for path in sorted((server_repo / "configs" / "items").glob("*.json")):
+        look = json.loads(path.read_text(encoding="utf-8")).get("look")
+        if isinstance(look, dict):
+            looks.append(("items/" + path.name, look))
+    for where, look in looks:
+        for key, value in look.items():
+            if key in known and value not in known[key]:
+                problems.append("%s 의 %s=%s 는 클라이언트 표에 없음" % (where, key, value))
+    return problems, len(looks) - 1
+
+
 def check_looks(server_repo: Path) -> int:
     """외형 카탈로그: 클라이언트 표가 서버 `configs/looks.json` 의 켜진 무료 값·색·기본값과 같은가"""
     path = server_repo / "configs" / "looks.json"
@@ -286,6 +316,8 @@ def check_looks(server_repo: Path) -> int:
             problems.append("palettes.%s id·색" % name)
     if client["colours"] != server["colours"]:
         problems.append("colours(색 자리 → 팔레트·기본값)")
+    outfit_problems, outfits = check_outfit(server_repo, server, client)
+    problems += outfit_problems
     known = client_keys()
     ids = [i for p in client["parts"].values() for i in p["values"]]
     ids += [v["id"] for vs in client["palettes"].values() for v in vs]
@@ -295,8 +327,9 @@ def check_looks(server_repo: Path) -> int:
     skus = sum(1 for p in server["parts"].values() for v in p["values"] if v.get("sku"))
     skus += sum(1 for vs in server["palettes"].values() for v in vs if v.get("sku"))
     status = "OK  " if not problems else "FAIL"
-    print("%s 외형 카탈로그: 서버 rev %s, 클라이언트 rev %s, 값 %d종, 스킨 값 %d종(1단계 화면 밖), 어긋남 %d건"
-          % (status, server.get("rev"), client.get("rev"), len(ids), skus, len(problems)))
+    print("%s 외형 카탈로그: 서버 rev %s, 클라이언트 rev %s, 값 %d종, 스킨 값 %d종(1단계 화면 밖), "
+          "겉모습 있는 옷 템플릿 %d종, 어긋남 %d건"
+          % (status, server.get("rev"), client.get("rev"), len(ids), skus, outfits, len(problems)))
     for problem in problems:
         print("       -", problem)
     return len(problems)
