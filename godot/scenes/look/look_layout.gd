@@ -8,13 +8,15 @@ const GOLD := Color(0.83, 0.66, 0.29)
 const DIM := Color(0.8, 0.76, 0.68)
 const NOTICE := Color("ef9a6a")
 const TITLE_SIZE := 26
-## 탭 → 그 탭의 줄
+## 탭 → 그 탭의 줄. 신체 5키만 고른다(옷은 입은 장비가 정한다, equip-look C2)
 const TABS := {
 	"head": ["hair", "beard", "hair_c"],
-	"clothes": ["torso", "arms", "hands", "legs", "feet", "torso_c", "legs_c", "feet_c"],
 	"body": ["body", "skin"],
 }
-const TAB_ORDER: Array[String] = ["head", "clothes", "body"]
+const TAB_ORDER: Array[String] = ["head", "body"]
+## 만들기 화면의 왼쪽(모양)·오른쪽(색) 줄
+const CREATE_SHAPES: Array[String] = ["body", "hair", "beard"]
+const CREATE_COLOURS: Array[String] = ["skin", "hair_c"]
 
 
 ## 막과 돌 판 창. 창 안 세로 상자를 돌려준다
@@ -114,7 +116,7 @@ static func build_create(modal: LookModal) -> Dictionary:
 	return refs
 
 
-## 바꾸기 화면. refs: title, speaker, close, line, preview, gear, skin, tabs({tab: Button}), rows, cost, notice,
+## 바꾸기 화면. refs: title, speaker, close, line, preview, skin, tabs({tab: Button}), rows, cost, notice,
 ## revert, cancel, apply
 static func build_change(modal: LookModal) -> Dictionary:
 	var box := frame(modal, Rect2(0.12, 0.05, 0.76, 0.9))
@@ -144,13 +146,12 @@ static func build_change(modal: LookModal) -> Dictionary:
 	preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(preview)
 	refs["preview"] = preview
-	for key: String in ["gear", "skin"]:
-		var toggle := CheckButton.new()
-		toggle.name = "LookToggle_" + key
-		toggle.button_pressed = true
-		toggle.toggled.connect(func(_on: bool) -> void: modal.refresh())
-		left.add_child(toggle)
-		refs[key] = toggle
+	var toggle := CheckButton.new()
+	toggle.name = "LookToggle_skin"
+	toggle.button_pressed = true
+	toggle.toggled.connect(func(_on: bool) -> void: modal.refresh())
+	left.add_child(toggle)
+	refs["skin"] = toggle
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

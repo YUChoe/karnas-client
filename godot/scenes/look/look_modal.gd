@@ -175,7 +175,8 @@ func on_player_changed() -> void:
 func refresh() -> void:
 	if _edit == null or _refs.is_empty():
 		return
-	var gear := LookLayers.gear_of(_state.equipped, Protocol.as_array(_state.inventory.get("items")))
+	# 옷은 받은 `look` 에 이미 있다. 투구·사슬 등 재질 겉모습만 따로 얹는다
+	var gear := Protocol.as_dict(_state.player.get("gear_look"))
 	var tint: Variant = null
 	var preview: LookPreview = _refs.get("preview")
 	if _edit.mode == LookEdit.Mode.CREATE:
@@ -185,10 +186,7 @@ func refresh() -> void:
 		colours.refresh(_edit)
 		preview.show_figures({}, LookLayers.figure(_edit.draft, gear))
 	else:
-		var gear_toggle: CheckButton = _refs.get("gear")
 		var skin_toggle: CheckButton = _refs.get("skin")
-		if not gear_toggle.button_pressed:
-			gear = {}
 		if skin_toggle.button_pressed:
 			tint = Appearance.tint_colour(_state.player)
 		var rows: LookRows = _refs.get("rows")
@@ -220,9 +218,6 @@ func _open(next: LookEdit) -> void:
 		_wire_rows(colours)
 	else:
 		_wire_rows(_refs.get("rows"))
-		var gear: CheckButton = _refs.get("gear")
-		# 1단계 서버는 다른 플레이어에게 장비 겉모습을 보내지 않는다. 내 화면에서만 겹쳐 본다
-		gear.disabled = LookLayers.gear_of(_state.equipped, Protocol.as_array(_state.inventory.get("items"))).is_empty()
 	_apply_texts()
 	_update_visible()
 
@@ -246,13 +241,13 @@ func _apply_texts() -> void:
 	if _edit.mode == LookEdit.Mode.CREATE:
 		texts = {
 			"title": "ui.look.create.title", "subtitle": "ui.look.create.subtitle", "shape_title": "ui.look.shape",
-			"colour_title": "ui.look.colour", "note": "ui.look.gear_note", "footnote": "ui.look.footnote",
+			"colour_title": "ui.look.colour", "note": "ui.look.outfit_note", "footnote": "ui.look.footnote",
 			"random": "ui.look.random", "keep": "ui.look.keep", "confirm": "ui.look.confirm",
 		}
 		var shapes: LookRows = _refs.get("shapes")
 		var colours: LookRows = _refs.get("colours")
-		shapes.setup(Looks.SHAPE_KEYS, t, false)
-		colours.setup(Looks.COLOUR_KEYS, t, false)
+		shapes.setup(LookLayout.CREATE_SHAPES, t, false)
+		colours.setup(LookLayout.CREATE_COLOURS, t, false)
 		var preview: LookPreview = _refs.get("preview")
 		preview.captions = {"room": t.t("ui.look.preview.room"), "combat": t.t("ui.look.preview.combat"),
 			"turn": t.t("ui.look.preview.turn")}
@@ -260,7 +255,7 @@ func _apply_texts() -> void:
 		var npc := _edit.mode == LookEdit.Mode.NPC
 		texts = {
 			"title": "ui.look.change.title" if npc else "ui.look.free.title", "close": "ui.look.close",
-			"gear": "ui.look.overlay.gear", "skin": "ui.look.overlay.skin", "revert": "ui.look.revert",
+			"skin": "ui.look.overlay.skin", "revert": "ui.look.revert",
 			"cancel": "ui.look.cancel",
 		}
 		var speaker: Label = _refs.get("speaker")

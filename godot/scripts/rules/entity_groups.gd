@@ -51,6 +51,9 @@ static func self_entity(player: Dictionary) -> Dictionary:
 	# 외형(spec.client.char-appearance). 외형 적재 전 서버면 없다
 	if player.get("look") is Dictionary:
 		me["look"] = player.get("look")
+	# 장비 재질 겉모습(equip-look). 비었으면 서버가 생략한다
+	if player.get("gear_look") is Dictionary:
+		me["gear_look"] = player.get("gear_look")
 	return me
 
 

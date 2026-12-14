@@ -282,8 +282,7 @@ func _on_resized() -> void:
 
 
 func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dictionary:
-	var gear := LookLayers.gear_of(_state.equipped, Protocol.as_array(_state.inventory.get("items"))) 		if Protocol.as_bool(entity.get("is_me")) else {}
-	return RoomActors.build(entity, cell, zone, stack, _translator, gear)
+	return RoomActors.build(entity, cell, zone, stack, _translator)
 
 
 func _view_transform() -> Transform2D:

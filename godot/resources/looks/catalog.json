@@ -1,6 +1,6 @@
 {
-  "_comment": "외형 카탈로그의 클라이언트 표(spec.client.char-appearance requirements 4.2). 서버 configs/looks.json 의 켜진 무료 값과 같아야 한다(scripts/check-contract-coverage.py 가 대조). 모르는 id 는 그 키의 기본값으로 그린다.",
-  "rev": 1,
+  "_comment": "외형 카탈로그의 클라이언트 표(spec.client.char-appearance requirements 4.2). 서버 configs/looks.json 의 켜진 무료 값과 같아야 한다(scripts/check-contract-coverage.py 가 대조). 모르는 id 는 그 키의 기본값으로 그린다. rev 2(equip-look): 고르는 키는 신체 5키(looks.gd CHOICE_KEYS)이고 옷 값은 서버가 맨몸·아이템 겉모습으로 정한다. 표는 rev 1 과 같다.",
+  "rev": 2,
   "parts": {
     "body": {"default": "body_1", "values": ["body_1", "body_2"]},
     "hair": {"default": "hair_short", "values": ["hair_none", "hair_buzz", "hair_crop", "hair_short", "hair_side_part", "hair_swept", "hair_messy", "hair_curls", "hair_bob", "hair_shoulder", "hair_long", "hair_long_straight", "hair_tail", "hair_low_tail", "hair_bun", "hair_top_knot", "hair_twin_buns", "hair_braid", "hair_twin_braids", "hair_crown_braid", "hair_side_shave", "hair_tonsure", "hair_mane", "hair_windswept"]},

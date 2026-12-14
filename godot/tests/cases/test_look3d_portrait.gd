@@ -1,6 +1,6 @@
 extends TestCase
 
-## 상태 화면·장비 판의 내 초상(owner item 137): 초상 굽기 묶음, 내 모습(장비 가림), 자산 없을 때 도형.
+## 상태 화면·장비 판의 내 초상(owner item 137): 초상 굽기 묶음, 내 모습(서버 `gear_look` 의 장비 가림), 자산 없을 때 도형.
 
 
 func before_each() -> void:
@@ -14,13 +14,12 @@ func test_초상은_정면과_남서_사이_한_장을_2배로() -> void:
 	assert_eq(Look3DBaker.angle_of(Look3DBaker.ROOM, 1), Look3DStudio.DIAGONALS[Look3DStudio.SOUTH_WEST], "다른 묶음은 대각선")
 
 
-func test_내_모습은_장비가_덮는_부위를_가린다() -> void:
-	var player := {"id": "me", "display_name": "하얀서리", "look": {"torso": "torso_tunic"}}
-	var items := [{"id": "u1", "template_id": "chain_shirt"}]
-	var figure := LookLayers.self_figure(player, {"chest": "u1"}, items)
+func test_내_모습은_서버가_보낸_gear_look_으로_가린다() -> void:
+	var player := {"id": "me", "display_name": "하얀서리", "look": {"torso": "torso_tunic"}, "gear_look": {"chest": "metal"}}
+	var figure := LookLayers.self_figure(player)
 	assert_eq(figure.get("torso"), "torso_tunic")
 	assert_eq(Protocol.as_dict(figure.get("gear")).get("torso"), LookLayers.GEAR_COLOURS[LookLayers.METAL])
-	assert_eq(LookLayers.self_figure({"id": "me"}, {}, []), {}, "외형이 없으면 빈 모습")
+	assert_eq(LookLayers.self_figure({"id": "me"}), {}, "외형이 없으면 빈 모습")
 
 
 func test_자산이_없으면_도형으로_그린다() -> void:

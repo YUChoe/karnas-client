@@ -373,14 +373,12 @@ func _stage_actors(combat: Dictionary) -> Array[Dictionary]:
 	return out
 
 
-## 그림을 고를 엔티티. 나, 방 엔티티, 참가자 종류 순으로 찾는다. 외형은 참가자 `look` 을 먼저 쓴다.
+## 그림을 고를 엔티티. 나, 방 엔티티, 참가자 종류 순으로 찾는다. 외형은 참가자 `look`·`gear_look` 을 먼저 쓴다.
 ## 먼저 전투에 들어가 방 목록에서 빠진 동료도 외형으로 그리기 위해서다. 옛 서버면 방 엔티티의 것이다
 func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 	var id := Protocol.as_string(combatant.get("id"))
 	if is_me:
-		var me := EntityGroups.self_entity(_state.player)
-		me["gear_look"] = LookLayers.gear_of(_state.equipped, Protocol.as_array(_state.inventory.get("items")))
-		return me
+		return EntityGroups.self_entity(_state.player)
 	var entity: Dictionary = Protocol.as_dict(_state.entities.get(id))
 	if entity.is_empty():
 		entity = {
@@ -390,6 +388,9 @@ func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 	if combatant.get("look") is Dictionary:
 		entity = entity.duplicate()
 		entity["look"] = combatant.get("look")
+	if combatant.get("gear_look") is Dictionary:
+		entity = entity.duplicate()
+		entity["gear_look"] = combatant.get("gear_look")
 	return entity
 
 
