@@ -77,8 +77,8 @@ bash scripts/godot-build.sh --pack-only                          # 템플릿 없
 (`--dev`, `--web`, `--debug`, `--pack-only`, 인자 없음)도 로컬 빌드로 그대로 동작합니다.
 
 개발 빌드(`windows-dev`)는 내보내기 프리셋의 `custom_features` 가 `devbuild` 라 클라이언트가
-자신을 개발 빌드로 압니다. 서비스 오픈 전에는 운영 서버가 개발 서버이고 이 빌드는 그곳에서
-e2e 시험을 하므로 기본 대상은 `wss://mud.noizze.net/ws` 입니다. 로컬 개발 서버에 붙으려면
+자신을 개발 빌드로 압니다. 로컬 시험용이고 itch.io 에 올리지 않습니다(owner e2e 는 웹 `/play/` 와
+`windows-stable`). 기본 대상은 `wss://mud.noizze.net/ws` 이고, 로컬 개발 서버에 붙으려면
 `--profile=dev` 를 줍니다. 상용과 같이 릴리스로 내보내므로 창 제목에 `(DEBUG)` 가 없습니다. 콘솔 창은 없고 로그는
 `%APPDATA%\Godot\app_userdata\The Karnas Chronicles\logs\godot.log` 에 남습니다.
 
