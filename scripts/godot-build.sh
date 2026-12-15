@@ -10,9 +10,10 @@
 #   windows  dev      Windows Desktop Dev    build/windows-dev/   wss://mud.noizze.net/ws
 #   web      (web)    Web                    build/web/           wss://mud.noizze.net/ws
 #
-# 개발 프리셋은 `custom_features` 가 `devbuild` 라 클라이언트가 자신을 개발
-# 빌드로 안다. 서비스 오픈 전에는 운영 서버에서 e2e 시험을 하므로 상용 대상을
-# 보고, `--profile=dev` 를 주면 localhost 를 본다. 상용과 같이 릴리스로 내보내므로
+# windows-dev 는 로컬 시험용이고 itch.io 에 올리지 않는다(owner 규칙 2026-12-15).
+# owner e2e 는 웹 /play/ 와 windows-stable 로 한다. 개발 프리셋은 `custom_features`
+# 가 `devbuild` 라 클라이언트가 자신을 개발 빌드로 안다. 접속 대상은 상용이고
+# (동작은 그대로), 로컬 시험은 `--profile=dev` 를 주어 localhost 를 본다. 상용과 같이 릴리스로 내보내므로
 # 창 제목에 (DEBUG) 가 붙지 않고 디버그 기능도 빠진다. 콘솔 래퍼(console.exe)는
 # 만들지 않는다. 로그는 user://logs/godot.log 에 남는다.
 #
@@ -26,15 +27,14 @@
 # 시스템 스캔이 끊기므로 캐시를 만들지 못한다. `--import` 를 쓴다.
 #
 # 사용법(배포용. 작업 트리가 깨끗해야 한다):
-#   bash scripts/godot-build.sh --platform windows --channel dev
-#   bash scripts/godot-build.sh --platform windows --channel dev --push
+#   bash scripts/godot-build.sh --platform windows --channel dev       # 로컬 시험용. 올리지 않는다
 #   bash scripts/godot-build.sh --platform windows --channel stable   # 검사 기본 실행
 #   bash scripts/godot-build.sh --platform web                         # 검사 기본 실행. 해시 이름(web-hash.py)
 #
 #   --check        빌드 전에 godot-check.sh, godot-test.sh, check-contract-coverage.py
 #                  (stable 과 web 은 기본으로 실행한다)
 #   --allow-dirty  커밋하지 않은 변경이 있어도 빌드한다. 버전에 -dirty 가 붙는다
-#   --push         빌드 뒤 scripts/itch-push.sh 로 itch.io 에 올린다(Windows 만)
+#   --push         빌드 뒤 scripts/itch-push.sh 로 itch.io 에 올린다(windows-stable 만 쓴다)
 #   --yes          itch-push.sh 의 stable 확인 질문을 건너뛴다
 #
 # 기존 인자(로컬 빌드. 깨끗한 트리 검사와 기본 검사를 하지 않는다):

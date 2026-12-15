@@ -275,32 +275,6 @@ func test_걷는_동안_내_캐릭터를_가운데에_둔다() -> void:
 	view.free()
 
 
-func test_끌면_멈췄다가_다음_걸음에_다시_따라간다() -> void:
-	_enter_room()
-	var view := _view()
-	_move(ME, [4, 1], [4, 2])
-	view.advance(0.3)
-	for pressed: bool in [true, false]:
-		var button := InputEventMouseButton.new()
-		button.button_index = MOUSE_BUTTON_LEFT
-		button.pressed = pressed
-		button.position = Vector2(400, 200)
-		if pressed:
-			view._gui_input(button)
-			var motion := InputEventMouseMotion.new()
-			motion.position = Vector2(250, 120)
-			view._gui_input(motion)
-		else:
-			button.position = Vector2(250, 120)
-			view._gui_input(button)
-	var b := IsoGrid.cell_to_local(Vector2i(4, 2))
-	assert_true(_centre_gap(view, b) > 50.0, "끌어 둔 자리")
-	_move(ME, [4, 2], [4, 3])
-	view.advance(0.3)
-	assert_true(_centre_gap(view, IsoGrid.cell_to_local(Vector2i(4, 3))) < 0.5, "다시 가운데")
-	view.free()
-
-
 func test_막혀_멈추면_목표를_지우고_알린다() -> void:
 	_enter_room()
 	var view := _view()

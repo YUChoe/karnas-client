@@ -4,9 +4,9 @@ extends Control
 ## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 2.12). `GameState` 만 읽는 표시 계층이다.
 ## 엔티티를 누르면 목록 버튼과 같은 선택 신호를(더블클릭은 기본 동작 `entity_activated`), 빈 칸은 `move_to`, 출구·통로 칸은
 ## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은
-## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 영역보다 크면
-## 끌어 옮긴다(`DRAG_THRESHOLD` 미만 움직임은 누르기). 방이 바뀌거나 내 칸이 영역
-## 밖으로 바뀌면 내 칸을 가운데로 맞춘다. `room_cells` 나 레이아웃이 없으면 숨는다.
+## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 내 캐릭터를 늘
+## 영역 가운데에 둔다(`RoomCamera`). 끌어 옮기지 않는다. `room_cells` 나 레이아웃이
+## 없으면 숨는다.
 
 signal entity_selected(entity_id: String)
 signal entity_activated(entity_id: String)
@@ -19,8 +19,6 @@ signal notice_requested(key: String, params: Dictionary)
 
 ## 그림보다 넓게 잡는 누름 영역(화면 px, design 9.3)
 const HIT_PAD := 12.0
-## 이만큼(px) 움직이기 전에 떼면 누르기로 본다. 터치의 손 떨림을 넘는 값
-const DRAG_THRESHOLD := 12.0
 ## 갈 수 없는 칸 표시가 남는 시간(초)
 const REFUSED_SECONDS := 0.8
 const NOTICE_UNREACHABLE := "ui.room.cell_unreachable"
@@ -38,12 +36,9 @@ var _hover_cell := Vector2i(-1, -1)
 var _hover_id := ""
 ## 로컬(IsoGrid) → 컨트롤 좌표
 var _xform := Transform2D.IDENTITY
-## 화면 위치(끌기)와 내 캐릭터 맞추기
+## 내 캐릭터를 가운데에 두는 화면 위치
 var _camera := RoomCamera.new()
 var _pressing := false
-var _dragging := false
-var _press_at := Vector2.ZERO
-var _press_offset := Vector2.ZERO
 var _double_press := false
 var _sender: ActionSender = null
 var _walker := RoomWalker.new()
@@ -91,16 +86,16 @@ func walker() -> RoomWalker:
 
 ## 걸음 보간을 진행한다. `_process` 가 부르고 테스트가 직접 부른다.
 func advance(delta: float) -> void:
+	# 이번 프레임에 걸음이 끝나도 끝 칸까지 바로 맞춘다
+	var was_walking := _self_walking()
 	_walks.advance(delta)
-	var me := _self_actor()
-	if not me.is_empty():
-		_camera.follow(_foot(me), size)
-		# 걸음이 끝나면 따라가기를 놓는다. 다음 내 걸음이 다시 켠다
-		_camera.following = _camera.following 			and _walks.is_walking(Protocol.as_string(me.get("id")))
+	_aim_camera(was_walking)
+	_camera.advance(delta)
 	_walker.tick()
 	_refused_left = maxf(0.0, _refused_left - delta)
 	queue_redraw()
-	set_process(_walks.is_active() or _walker.has_pending() or _refused_left > 0.0)
+	set_process(_walks.is_active() or _walker.has_pending() or _refused_left > 0.0
+		or _camera.is_moving())
 
 
 func is_walking(entity_id: String) -> bool:
@@ -166,8 +161,24 @@ func refresh_entities() -> void:
 		cells[Protocol.as_string(actor.get("id"))] = actor.get("cell")
 	_walks.keep_matching(cells)
 	_walker.arrive(self_cell)
-	_camera.settle(self_cell, size)
+	_aim_camera()
+	if _camera.is_moving():
+		set_process(true)
 	queue_redraw()
+
+
+## 내 몸 가운데(없으면 방 가운데)를 카메라 목표로. 걷는 중이면 보간한 자리에 바로 맞춘다.
+func _aim_camera(lock := false) -> void:
+	var me := _self_actor()
+	if me.is_empty():
+		_camera.aim(IsoCamera.content_rect().get_center(), size)
+	else:
+		_camera.aim(RoomCamera.body_of(_foot(me)), size, lock or _self_walking())
+
+
+func _self_walking() -> bool:
+	var me := _self_actor()
+	return not me.is_empty() and _walks.is_walking(Protocol.as_string(me.get("id")))
 
 
 ## 엔티티가 지금 그려지는 발 위치(로컬). 걷는 중이면 보간한 자리다.
@@ -189,9 +200,6 @@ func _on_entities_moved(moves: Array, tick_ms: int) -> void:
 		var seconds := tick_ms * Protocol.as_int(move.get("ticks"), 1) / 1000.0
 		var id := Protocol.as_string(move.get("entity_id"))
 		_walks.start(id, start, to, seconds)
-		# 내 걸음이면 끌어 둔 화면도 다시 나를 따라간다
-		if id == Protocol.as_string(_state.player.get("id")):
-			_camera.following = true
 	refresh_entities()
 	set_process(true)
 
@@ -277,7 +285,7 @@ func view_offset() -> Vector2:
 
 
 func _on_resized() -> void:
-	_camera.resized(_state.self_cell if _state != null else null, size)
+	_camera.resized(size)
 	queue_redraw()
 
 
@@ -385,17 +393,13 @@ func _label_items() -> Array[Dictionary]:
 	return items
 
 
-## 누르고 떼면 누르기, 누른 채 `DRAG_THRESHOLD` 넘게 움직이면 끌기다(터치도 같다).
+## 누르고 떼면 누르기다(터치도 같다). 뗀 자리를 본다.
 func _gui_input(event: InputEvent) -> void:
 	if _layout == null:
 		return
 	if event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event
-		if _pressing:
-			_drag_to(motion.position)
-			accept_event()
-		else:
-			_update_hover(motion.position)
+		_update_hover(motion.position)
 	elif event is InputEventMouseButton:
 		var button: InputEventMouseButton = event
 		# 우클릭은 엔티티를 고르기만 한다(메뉴). 빈 칸이면 빈 id 라 탐험 화면이 무시한다
@@ -406,26 +410,11 @@ func _gui_input(event: InputEvent) -> void:
 		if button.pressed:
 			_pressing = true
 			_double_press = button.double_click
-			_dragging = false
-			_press_at = button.position
-			_press_offset = _camera.offset
 		elif _pressing:
 			_pressing = false
-			if not _dragging:
-				_press(button.position)
-			_dragging = false
+			_press(button.position)
 			_update_hover(button.position)
 		accept_event()
-
-
-func _drag_to(point: Vector2) -> void:
-	if not _dragging and point.distance_to(_press_at) < DRAG_THRESHOLD:
-		return
-	if not _dragging:
-		_dragging = true
-		mouse_default_cursor_shape = Control.CURSOR_DRAG
-	_camera.drag(_press_offset + point - _press_at, size)
-	queue_redraw()
 
 
 func _notification(what: int) -> void:

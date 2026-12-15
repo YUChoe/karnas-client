@@ -8,12 +8,15 @@ Godot 클라이언트의 빌드, 제공, 확인, 롤백 절차입니다. 서버,
 
 | 채널 | 플랫폼 | 제공 | 프리셋 | 폴더 | 접속 대상 |
 |---|---|---|---|---|---|
-| `windows-dev` | Windows | itch.io `windows-dev`, 수시 | `Windows Desktop Dev` | `build/windows-dev/` | `wss://mud.noizze.net/ws` |
+| `windows-dev` | Windows | 로컬 시험용. itch.io 에 올리지 않음 | `Windows Desktop Dev` | `build/windows-dev/` | `wss://mud.noizze.net/ws` |
 | `windows-stable` | Windows | itch.io `windows-stable`, 점검(릴리스) 때 | `Windows Desktop` | `build/windows/` | `wss://mud.noizze.net/ws` |
 | `web` | 브라우저(iPad 는 Safari) | nginx `/play/` 정적 파일 | `Web` | `build/web/` | `wss://mud.noizze.net/ws` |
 
 클라이언트에는 관리 기능이 없습니다. 예전 Godot 어드민 패널과 관리자용 빌드(`windows-admin`)는 지웠고
 관리는 웹 관리 화면(karnas.noizze.net/admin/)에서 합니다(owner 결정 item 99, 2026-12-06).
+
+owner e2e 시험은 웹 `/play/` 와 `windows-stable` 로 합니다. `windows-dev` 는 로컬 시험용이며 itch.io 에
+올리지 않습니다(owner 규칙 2026-12-15, 6장).
 
 지원하지 않는 플랫폼: macOS, Linux, Android, iOS 네이티브. GitHub Releases 는 쓰지 않습니다.
 Windows 실행 파일은 코드 서명을 하지 않습니다. SmartScreen 안내문(`README.txt`)과 체크섬으로 대응합니다.
@@ -55,7 +58,7 @@ bash scripts/godot-build.sh --platform web                         # web. 검사
 | `--channel dev\|stable` | Windows 채널. 기본 `stable`. 웹은 받지 않음 |
 | `--check` | 빌드 전 `godot-check.sh`, `godot-test.sh`, `check-contract-coverage.py`. stable 과 web 은 기본 실행 |
 | `--allow-dirty` | 커밋하지 않은 변경이 있어도 빌드. 버전에 `-dirty` 가 붙고 `version.json` 의 `dirty` 가 `true` |
-| `--push` | 빌드 뒤 `scripts/itch-push.sh` 로 업로드(Windows 만) |
+| `--push` | 빌드 뒤 `scripts/itch-push.sh` 로 업로드(Windows 만). `windows-dev` 에는 쓰지 않음(6장) |
 | `--yes` | `windows-stable` 업로드의 확인 질문을 건너뜀 |
 
 기존 인자는 그대로 동작합니다. 로컬 확인용이라 깨끗한 트리 검사와 기본 검사를 하지 않고, `--push` 를 받지 않습니다.
@@ -153,11 +156,10 @@ exe·pck 를 지우고 새 이름의 파일을 올린다. 사용자 데이터 �
 
 ## 6. windows-dev 채널 운영
 
-- 용도: 개발 중인 클라이언트를 owner 가 Windows 에서 받아 쓰는 채널입니다. 처음에는 owner 혼자 씁니다.
-  테스터 배포는 공개 개발 서버를 두고 그 주소를 빌드에 넣은 뒤에 합니다(spec tasks 8.1).
-- 접속 대상: 운영 서버(`wss://mud.noizze.net/ws`). 서비스 오픈 전에는 운영 서버를 개발 서버로 보고, 이 채널의
-  빌드는 그곳에서 최종 e2e 시험을 하는 버전입니다(owner 지시 2026-12-02). 같은 PC 의 개발 서버
-  (`ws://localhost:3000/ws`)에 붙으려면 명령줄에 `--profile=dev` 를 줍니다. 그 밖의 대상은 `client.cfg` 의
+- 용도: 로컬 시험용 빌드입니다. itch.io 에 올리지 않습니다(owner 규칙 2026-12-15). owner 의 e2e 시험은
+  웹 `/play/` 와 `windows-stable` 로 합니다. 테스터 배포도 이 채널로 하지 않습니다.
+- 접속 대상: 기본은 운영 서버(`wss://mud.noizze.net/ws`)입니다(빌드 스크립트 동작은 그대로). 같은 PC 의 개발
+  서버(`ws://localhost:3000/ws`)에 붙으려면 명령줄에 `--profile=dev` 를 줍니다. 그 밖의 대상은 `client.cfg` 의
   `profile="custom"` 과 `host`, `port`, `secure` 로 바꿉니다(README.txt 4번).
 - 내보내기: 상용과 같은 릴리스 템플릿입니다(owner 결정 2026-12-02). 창 제목에 `(DEBUG)` 가 붙지 않고 디버그 기능도
   빠집니다. 개발 빌드임은 `devbuild` 기능 태그와 `version.json` 의 채널로 압니다. 디버그 빌드가 필요하면 로컬에서
@@ -165,10 +167,9 @@ exe·pck 를 지우고 새 이름의 파일을 올린다. 사용자 데이터 �
 - 편집기가 남긴 `client.cfg`(`flavour="dev"`, `profile="dev"`)는 개발 빌드가 따르지 않습니다. 빌드 종류가
   다르기 때문이며(`flavour="devbuild"`), 첫 실행에 운영 대상으로 덮어 씁니다. 명령줄 `--profile=` 은 그
   실행에만 쓰고 저장하지 않습니다.
-- 언제 올리나: 수시. 확인하고 싶은 변경이 `dev-phase3` 에 머지된 뒤 그 커밋에서 빌드합니다. 점검과 무관합니다.
-- 어떻게: 깨끗한 트리에서 `bash scripts/godot-build.sh --platform windows --channel dev --push`.
-  버전은 4장의 dev 규칙으로 자동으로 정해집니다. `--allow-dirty` 빌드는 올리지 않는 것을 원칙으로 합니다.
-- 접근: itch.io 페이지는 Restricted + 비밀번호입니다. 비밀번호는 암호 관리 도구에만 두고 저장소와 문서에 쓰지 않습니다.
+- 어떻게: `bash scripts/godot-build.sh --platform windows --channel dev` 로 만들어 로컬에서 실행합니다. `--push` 는
+  쓰지 않습니다. 버전은 4장의 dev 규칙으로 자동으로 정해집니다.
+- itch.io 의 기존 `windows-dev` 채널(2026-12-02 첫 푸시, 7장 기록)은 더 올리지 않습니다.
 - 서버 버전 게이트(13장)는 최저 버전만 봅니다. dev 빌드 버전은 선행 릴리스라 같은 `N` 보다 낮으므로, 서버의
   `min_version` 이 `3` 이면 `3-dev.*` 도 거부됩니다. dev 빌드를 운영에 붙이려면 `3-0` 처럼 둡니다.
 
@@ -187,8 +188,8 @@ WS_PORT=3000 TELNET_HOST=127.0.0.1 node dist/server/server/start.js
 `butler push <폴더> <계정>/<게임>:<채널> --userversion <버전>` 을 실행합니다.
 
 ```bash
-bash scripts/itch-push.sh build/windows-dev                                   # 확인만. 올리지 않음
-ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push   # 업로드
+bash scripts/itch-push.sh build/windows                                   # 확인만. 올리지 않음
+ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows --push   # 업로드(windows-stable)
 ```
 
 - `--push` 가 없으면 체크섬 확인, 실행할 명령, 가능하면 `butler push-preview` 만 보입니다.
@@ -198,7 +199,8 @@ ITCH_TARGET=noizzegame/karnas bash scripts/itch-push.sh build/windows-dev --push
 - `--hidden` 은 새 채널의 첫 푸시에만 씁니다.
 - `windows-stable` 은 점검 중(서버를 내린 뒤)에만 올립니다. 점검 전에 미리 올리지 않습니다.
 - 처리 상태: `butler status <계정>/<게임>:<채널>`.
-- 대상: `noizzegame/karnas`(https://noizzegame.itch.io/karnas, Restricted + 비밀번호).
+- 대상: `noizzegame/karnas`(https://noizzegame.itch.io/karnas, Restricted + 비밀번호). 비밀번호는 암호 관리 도구에만
+  두고 저장소와 문서에 쓰지 않습니다. 올리는 채널은 `windows-stable` 뿐입니다(`windows-dev` 는 6장).
 - itch.io 계정의 이메일 인증이 끝나야 빌드를 올릴 수 있습니다. 안 됐으면 `butler push` 가
   `itch.io API error (400): /wharf/builds: Please verify your account's email address` 로 실패합니다.
 - `wharf/latest` 는 Restricted 페이지에서 응답하지 않습니다(spec tasks 0.4 결론). 2026-12-02 에 빌드가 없을 때와

@@ -228,61 +228,90 @@ func test_묶음_분류() -> void:
 		{"en": "하얀서리", "ko": "하얀서리"})
 
 
-func test_많이_움직이면_끌기이고_누르기가_아니다() -> void:
+# 카메라: 내 캐릭터가 늘 가운데(끌기 없음)
+
+func _centre_gap(view: RoomView, cell: Vector2i) -> float:
+	return (view.cell_position(cell) - Vector2(0, RoomPainter.ACTOR_HEIGHT * 0.5)).distance_to(
+		view.size * 0.5)
+
+
+func test_누른_채_움직여도_화면은_그대로이고_뗀_자리를_누른다() -> void:
 	var view := _ready_view()
 	var picked: Array[String] = []
-	var exits: Array[String] = []
 	view.entity_selected.connect(func(id: String) -> void: picked.append(id))
-	view.exit_requested.connect(func(direction: String) -> void: exits.append(direction))
 	var before := view.view_offset()
-	_click(view, view.cell_position(Vector2i(2, 5)) + Vector2(0, -20), Vector2(0, 60))
-	assert_ne(view.view_offset(), before, "옮겨짐")
-	_click(view, view.cell_position(Vector2i(4, 8)), Vector2(0, -60))
-	assert_eq(picked, [], "선택 없음")
-	assert_eq(exits, [], "출구 없음")
+	var raider := view.cell_position(Vector2i(2, 5)) + Vector2(0, -20)
+	_click(view, raider + Vector2(0, 60), Vector2(0, -60))
+	assert_eq(view.view_offset(), before, "끌어도 옮겨지지 않음")
+	assert_eq(picked, [RAIDER], "뗀 자리의 엔티티")
 	view.free()
 
 
-func test_끌기는_방_밖으로_멀리_가지_않는다() -> void:
+func test_방에_들어오면_내_캐릭터가_바로_가운데다() -> void:
 	var view := _ready_view()
-	_click(view, Vector2(400, 200), Vector2(5000, 5000))
-	var content := IsoCamera.content_rect()
-	var screen := IsoCamera.transform(view.view_offset()) * content.position
-	# 방의 왼쪽 위 끝이 영역 가운데를 넘어 들어오지 않는다
-	var centre := view.size * 0.5
-	assert_true(screen.x <= centre.x + 0.01 and screen.y <= centre.y + 0.01,
-		"%s" % screen)
+	assert_true(_centre_gap(view, Vector2i(4, 1)) < 0.01, "%s" % view.cell_position(Vector2i(4, 1)))
 	view.free()
 
 
-func test_방에_들어오면_내_칸이_보인다() -> void:
-	var view := _ready_view()
-	var me := view.cell_position(Vector2i(4, 1))
-	assert_true(Rect2(Vector2.ZERO, view.size).has_point(me), "%s" % me)
-	view.free()
+func test_방_가장자리에서도_가운데이고_방_밖은_비운다() -> void:
+	_send(_welcome(["room_cells"]))
+	_send(_room_info())
+	for corner: Vector2i in [Vector2i(0, 0), Vector2i(8, 0), Vector2i(0, 8), Vector2i(8, 8)]:
+		_send(_player_state([corner.x, corner.y]))
+		var view := _view(Vector2(2000, 1200))
+		assert_true(_centre_gap(view, corner) < 0.01, "%s" % corner)
+		view.free()
 
 
-func test_내_칸이_화면_밖으로_바뀌면_다시_맞춘다() -> void:
+func test_걷지_않고_내_칸이_바뀌면_짧게_보간해_가운데로() -> void:
 	var view := _ready_view(Vector2(320, 200))
-	# 내 칸 (4,1) 반대쪽 끝(북서)으로 끌어 둔다
-	_click(view, Vector2(160, 100), Vector2(5000, 5000))
-	var away := view.cell_position(Vector2i(8, 0))
-	assert_false(Rect2(Vector2.ZERO, view.size).has_point(away), "밖 %s" % away)
+	var start := view.view_offset()
 	_send(_player_state([8, 0]))
 	view.refresh_entities()
-	var me := view.cell_position(Vector2i(8, 0))
-	assert_true(Rect2(Vector2.ZERO, view.size).grow(-RoomCamera.SELF_MARGIN).has_point(me),
-		"%s" % me)
+	assert_eq(view.view_offset(), start, "아직 옛 자리")
+	var far := _centre_gap(view, Vector2i(8, 0))
+	view.advance(RoomCamera.FOLLOW_SECONDS)
+	var gap := _centre_gap(view, Vector2i(8, 0))
+	assert_true(gap > 1.0 and gap < far, "보간 중 %s / %s" % [gap, far])
+	view.advance(1.0)
+	assert_true(_centre_gap(view, Vector2i(8, 0)) < 0.01, "가운데")
 	view.free()
 
 
-func test_작은_영역에서는_가운데_큰_영역보다_크게_그린다() -> void:
-	var view_size := Vector2(2000, 1200)
-	var offset := IsoCamera.clamp_offset(Vector2(-999, 999), view_size)
-	var content := IsoCamera.content_rect()
-	var centre := IsoCamera.transform(offset) * content.get_center()
-	assert_true(centre.distance_to(view_size * 0.5) < 0.01, "%s" % centre)
-	assert_eq(IsoCamera.SCALE, 1.0)
+func test_다시_들어오면_보간_없이_가운데다() -> void:
+	var view := _ready_view()
+	_send(_player_state([8, 8]))
+	view.refresh_entities()
+	# 재접속·방 이동은 room_info 뒤 show_room 이다
+	view.show_room()
+	assert_true(_centre_gap(view, Vector2i(8, 8)) < 0.01)
+	view.free()
+
+
+func test_영역_크기가_바뀌어도_바로_가운데다() -> void:
+	var view := _ready_view()
+	view.size = Vector2(1600, 900)
+	view._on_resized()
+	assert_true(_centre_gap(view, Vector2i(4, 1)) < 0.01)
+	view.free()
+
+
+func test_카메라가_옮긴_뒤에도_누른_칸과_엔티티가_맞다() -> void:
+	var view := _ready_view()
+	var picked: Array[String] = []
+	var cells: Array[Vector2i] = []
+	view.entity_selected.connect(func(id: String) -> void: picked.append(id))
+	view.cell_requested.connect(func(cell: Vector2i) -> void: cells.append(cell))
+	var before := view.view_offset()
+	_send(_player_state([1, 6]))
+	view.refresh_entities()
+	view.advance(1.0)
+	assert_ne(view.view_offset(), before, "카메라가 옮겨짐")
+	_click(view, view.cell_position(Vector2i(2, 5)) + Vector2(0, -20), Vector2.ZERO)
+	_click(view, view.cell_position(Vector2i(3, 3)), Vector2.ZERO)
+	assert_eq(picked, [RAIDER])
+	assert_eq(cells, [Vector2i(3, 3)] as Array[Vector2i])
+	view.free()
 
 
 func test_엔티티를_더블클릭하면_기본_동작_신호를_낸다() -> void:
