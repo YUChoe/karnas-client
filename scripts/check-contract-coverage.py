@@ -41,10 +41,16 @@ CLIENT_FIELDS = {
                      "turn_order", "allies", "enemies", "is_over", "stamina", "max_stamina",
                      # 플레이어 참가자 외형(item 139, 서버 PR #120), 장비 재질 겉모습(equip-look)
                      "look", "gear_look"),
-    "event": ("actor_id", "target_id"),
-    # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117), 장비 재질 겉모습(equip-look)
-    "player_state": ("look", "look_confirmed", "look_free", "gear_look"),
+    # 공격 굴림 내역·짐 단계·등급 공개 강화값(spec.server.nethack-items design 4.4, 서버 PR #132)
+    "event": ("actor_id", "target_id", "parts", "stage", "ench"),
+    # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117), 장비 재질 겉모습(equip-look),
+    # 짐 단계·무기 숙련(nethack-items, 서버 PR #132)
+    "player_state": ("look", "look_confirmed", "look_free", "gear_look", "carry_stage", "skills"),
     "dialogue": ("input", "cost_per_item"),
+}
+# 엔티티 계약(entities.md)의 절 → 클라이언트가 읽는 필드(넷핵 방식 1단계, 서버 PR #132)
+ENTITY_FIELDS = {
+    "object": ("display_name", "group_key", "ench", "pname"),
 }
 LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
 LOOKS_GD = CLIENT_ROOT / "godot" / "scripts" / "rules" / "looks.gd"
@@ -246,9 +252,15 @@ def section(text: str, name: str) -> str:
 
 
 def check_fields(docs: Path) -> int:
-    text = (docs / "server-to-client.md").read_text(encoding="utf-8")
     failures = 0
-    for name, fields in CLIENT_FIELDS.items():
+    for file_name, table in (("server-to-client.md", CLIENT_FIELDS), ("entities.md", ENTITY_FIELDS)):
+        failures += check_section_fields((docs / file_name).read_text(encoding="utf-8"), table)
+    return failures
+
+
+def check_section_fields(text: str, table: dict[str, tuple[str, ...]]) -> int:
+    failures = 0
+    for name, fields in table.items():
         body = section(text, name)
         missing = [f for f in fields if not re.search(r'["`]%s["`]' % re.escape(f), body)]
         status = "OK  " if not missing else "FAIL"

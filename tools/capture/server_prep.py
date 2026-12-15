@@ -10,10 +10,12 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
                    "look": {"body": "body_2", "hair": "hair_bob", ...},
                    "items": [{"template": "silver_coin", "quantity": 30}],
                    "quests": [{"id": "...", "status": "completed", "stage": "done", "rewards_granted": 1}],
-                   "flags": {"key": "value"}}],
+                   "flags": {"key": "value"}, "skills": {"weapon:club": [1, 25]}}],
      "monsters": [{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}]}
 
 - `cell`: 로그인 칸(`players.last_cell_x/y`). 걸을 수 없거나 차 있으면 서버가 가까운 빈 칸에 둔다
+- `items[].properties`: 개체 상태 덮어쓰기(`quality`, `ench`, `k_ench` 등)
+- `skills`: 무기 숙련 `[단계, 연습치]`(nethack-items 서버의 `player_skills`)
 - `look`: 외형을 정한 캐릭터로 만든다(`player_looks`). 빠진 키는 카탈로그 기본값, 없는 키·값은 실패
 - `monsters`: 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸을 고정한다. `roam: false` 면 배회하지 않는다
 """
@@ -86,6 +88,8 @@ def apply_account(con: sqlite3.Connection, loader: TemplateLoader, acc: dict[str
             raise SystemExit(f"아이템 템플릿 {spec['template']} 이 없다")
         if "quantity" in spec:
             item.properties["quantity"] = spec["quantity"]
+        # 개체 상태 덮어쓰기(등급 quality, 강화값 ench·수치 앎 k_ench 등). 서버가 그대로 읽는다
+        item.properties.update(spec.get("properties", {}))
         row = item.to_dict()
         con.execute(f"INSERT INTO game_objects ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})",
                     tuple(row.values()))
@@ -98,6 +102,10 @@ def apply_account(con: sqlite3.Connection, loader: TemplateLoader, acc: dict[str
         )
     for key, value in acc.get("flags", {}).items():
         con.execute("INSERT INTO player_flags (player_id, key, value) VALUES (?, ?, ?)", (pid, key, str(value)))
+    # 무기 숙련(nethack-items, 스키마 v12 player_skills). {"weapon:club": [단계, 연습치]}
+    for skill_id, (tier, practice) in acc.get("skills", {}).items():
+        con.execute("INSERT INTO player_skills (player_id, skill_id, tier, practice, source) VALUES (?, ?, ?, ?, ?)",
+                    (pid, skill_id, int(tier), int(practice), "capture"))
     return {"username": acc["username"], "room": room, "items": len(acc.get("items", []))}
 
 

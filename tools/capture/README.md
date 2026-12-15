@@ -63,9 +63,10 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `cell` | 방 안 로그인 칸 `[x, y]`(`players.last_cell_x/y`). 걸을 수 없거나 차 있으면 서버가 가까운 빈 칸에 둔다 |
 | `look` | 외형(`player_looks`, 정한 캐릭터가 되어 만들기 화면이 뜨지 않는다). 빠진 키는 카탈로그 기본값 |
 | `stats` | `{"strength": 3}` → `players.stat_strength` |
-| `items` | `[{"template": "club"}, {"template": "silver_coin", "quantity": 30}]` 소지품에 넣는다 |
+| `items` | `[{"template": "club"}, {"template": "silver_coin", "quantity": 30}]` 소지품에 넣는다. `properties` 로 개체 상태를 덮어쓴다(예 `{"quality": 4, "ench": 1, "k_ench": true}`) |
 | `quests` | `[{"id": "...", "status": "completed", "stage": "done", "rewards_granted": 1}]` |
 | `flags` | `{"unlock.eol_stat_raise": "1"}` |
+| `skills` | `{"weapon:club": [1, 25]}` 무기 숙련 [단계, 연습치](nethack-items 서버의 `player_skills`) |
 
 `setup.monsters[]`: `{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}` 그 방에서 영어 이름이 같은
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
@@ -83,7 +84,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"choose": 1}`, `{"buy": "Brass Ring"}`, `{"end_dialogue": true}` | 대화 선택지 번호, 상점 선택지(아이템 이름), 대화 끝내기 |
 | `{"input": "하얀서리"}` | 대화 입력칸(이름 묻기 등)에 쓰고 확인 |
 | `{"fill": "<노드 이름>", "text": "..."}`, `{"press": "<버튼 노드 이름>"}` | 보이는 입력칸·버튼 |
-| `{"inventory": true}`, `{"select_slot": "ring"}`, `{"status": true}` | 인벤토리 모달 열기·닫기, 장착 칸 고르기, 상태 화면 열기·닫기 |
+| `{"inventory": true}`, `{"select_slot": "ring"}`, `{"status": true}` | 인벤토리 모달 열기·닫기, 장착 칸 고르기(`{"select_slot": "", "item": "Club"}` 이면 소지품 격자의 그 아이템), 상태 화면 열기·닫기 |
 | `{"wait": 2.0}` | 초 |
 | `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠) |
 | `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
@@ -107,6 +108,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 계정 capl3b~f 다섯은 도구 밖 봇이 로그인해 무작위 외형을 정하고 방에 머물게 한다).
 `scenarios/equip-look.json`(외형은 신체만, 옷은 입은 장비: 만들기 → 맨몸 누더기 방·초상·전투 → 리넨 상·하의를 입은 뒤
 방·초상·전투. 서버는 equip-look 브랜치(`--server`)가 필요하다).
+`scenarios/nethack-items.json`(클라이언트 8: 강화값만 다른 곤봉 묶음·강화 모름 정보 줄·짐 단계 → 전투 굴림 내역 줄 →
+상태 화면 무기 숙련. 서버는 nethack-items 브랜치(`--server`)가 필요하다).
 
 이 도구는 클라이언트 하나만 띄운다. 2인 전투 장면 `scenarios/combat-duo.json` 은 두 번째 계정(capduob)을 도구 밖에서
 움직여야 한다. 실행 출력의 `(게임 <포트>)` 로 같은 로컬 서버에 서버 저장소 하니스 클라이언트(`scripts/harness/client.py`)를
