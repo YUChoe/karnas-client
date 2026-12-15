@@ -51,7 +51,8 @@ CLIENT_FIELDS = {
 }
 # 엔티티 계약(entities.md)의 절 → 클라이언트가 읽는 필드(넷핵 방식 1단계, 서버 PR #132)
 ENTITY_FIELDS = {
-    "object": ("display_name", "group_key", "ench", "pname"),
+    # 아이템 정의의 아이콘 번호(spec.server.content-editor R4.1, 서버 PR #137 fa7ae26)
+    "object": ("display_name", "group_key", "ench", "pname", "icon"),
 }
 LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
 LOOKS_GD = CLIENT_ROOT / "godot" / "scripts" / "rules" / "looks.gd"

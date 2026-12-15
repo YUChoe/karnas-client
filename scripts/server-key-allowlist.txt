@@ -41,3 +41,12 @@ wallet.skin_revoke
 
 # 운영 설정(ops_settings) 키 이름이다. 콘텐츠 루트 kind 확인에 쓰고 클라이언트로 보내지 않는다(서버 PR #134)
 content.expected_kind
+
+# 웹 관리 아이템 에디터의 감사 작업 이름이다. 감사 기록에 남기고 게임 클라이언트로 보내지 않는다(서버 PR #137)
+item.create
+item.update
+item.hide
+item.unhide
+item.revert
+item.delete
+item.grant

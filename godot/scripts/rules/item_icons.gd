@@ -3,7 +3,8 @@ extends RefCounted
 
 ## 아이템 그림 열쇠(`object/<template_id>`) → 아이콘 번호(`IconSheet`) 대응표.
 ##
-## 서버가 보내는 `sprite` 가 키다(`docs/protocol/entities.md` "그림 열쇠"). 서버 변경은 없다.
+## 서버가 보내는 `sprite` 가 키다(`docs/protocol/entities.md` "그림 열쇠"). 아이템 정의에 `icon` 이
+## 있으면 서버가 엔티티에 실어 보내고 이 표보다 먼저 쓴다(`number_of_item`).
 ## 어울리는 아이콘이 없는 템플릿은 종류별 기본 아이콘으로 떨어진다(`DEFAULT_KINDS`).
 ## 방 안에 놓이는 고정 사물(우물·게시판 등)은 소지품에 들어가지 않고 방 사물 그림이 맞으므로
 ## 아이콘이 없다(`KIND_NONE`). 어느 표에도 없는 키는 아이콘이 없고 호출하는 쪽이 지금 그리기로
@@ -140,7 +141,12 @@ static func key_of(item: Dictionary) -> String:
 	return PREFIX + template if not template.is_empty() else ""
 
 
+## 아이템(엔티티)의 아이콘 번호. 서버가 정의의 `icon`(1~284, 클라이언트 9)을 보내면 그 값을
+## 쓰고, 없거나 범위 밖이면 그림 열쇠로 고정 표를 찾는다(`docs/protocol/entities.md` `icon`).
 static func number_of_item(item: Dictionary) -> int:
+	var icon := Protocol.as_int(item.get("icon"))
+	if icon >= 1 and icon <= IconSheet.count():
+		return icon
 	return number_of(key_of(item))
 
 
