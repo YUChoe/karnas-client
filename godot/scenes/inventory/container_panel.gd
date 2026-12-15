@@ -94,7 +94,7 @@ func _rebuild() -> void:
 
 		var label := Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		label.text = _translator.pick(item.get("name"))
+		label.text = ItemQuality.display_name(item, _translator)
 		row.add_child(label)
 
 		var button := Button.new()

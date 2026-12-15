@@ -42,6 +42,8 @@ const STATS: Array[String] = [
 @onready var _effects: Label = %EffectsLabel
 @onready var _reputation_title: Label = %ReputationTitle
 @onready var _reputation: GridContainer = %ReputationRows
+@onready var _skills_title: Label = %SkillsTitle
+@onready var _skills: GridContainer = %SkillRows
 @onready var _rename_label: Label = %RenameLabel
 @onready var _rename_edit: LineEdit = %RenameEdit
 @onready var _rename_button: Button = %RenameButton
@@ -94,6 +96,7 @@ func apply_texts() -> void:
 	_bonuses_title.text = _translator.t("ui.status.bonuses")
 	_effects_title.text = _translator.t("ui.status.effects")
 	_reputation_title.text = _translator.t("ui.status.reputation")
+	_skills_title.text = _translator.t("ui.status.skills")
 	_rename_label.text = _translator.t("ui.status.rename")
 	_rename_button.text = _translator.t("ui.status.rename")
 	_rename_edit.placeholder_text = _translator.t("ui.status.rename_placeholder")
@@ -161,12 +164,56 @@ func _refresh() -> void:
 	_overweight.text = _translator.t("ui.status.overweight", {
 		"multiplier": CarryLoad.multiplier(player)})
 	_overweight.tooltip_text = _translator.t("ui.status.overweight_hint")
+	# 서버 8 은 짐 단계를 보낸다. 배율 앞에 단계 이름을, 안내에 단계별 효과를 보인다
+	var stage_key := CarryLoad.stage_key(player)
+	if not stage_key.is_empty():
+		_overweight.text = _translator.t("ui.status.overweight_stage", {
+			"stage": _translator.t(stage_key), "multiplier": CarryLoad.multiplier(player)})
+		_overweight.tooltip_text = _translator.t(stage_key + ".hint")
 
 	_refresh_eol(player)
 	_refresh_stats(player)
 	_bonuses.text = _pairs_text(Protocol.as_dict(player.get("equipment_bonuses")))
 	_effects.text = _pairs_text(Protocol.as_dict(player.get("temporary_effects")))
 	_refresh_reputation(player)
+	_refresh_skills(player)
+
+
+## 무기 숙련 행: 숙련 이름, 단계 이름, 연습치/다음 문턱(서버 8 `skills`). 필드가 없는 옛
+## 서버에서는 통째로 숨기고, 빈 목록이면 안내 한 줄을 보인다.
+func _refresh_skills(player: Dictionary) -> void:
+	for child: Node in _skills.get_children():
+		_skills.remove_child(child)
+		child.queue_free()
+
+	var shown := WeaponSkills.has_skills(player)
+	_skills_title.visible = shown
+	_skills.visible = shown
+	if not shown:
+		return
+	var entries := WeaponSkills.entries(player)
+	if entries.is_empty():
+		var none := Label.new()
+		none.text = _translator.t("ui.status.skills_none")
+		_skills.add_child(none)
+		return
+	var items := Protocol.as_array(_state.inventory.get("items"))
+	for entry: Dictionary in entries:
+		var name := Label.new()
+		name.custom_minimum_size = Vector2(110, 0)
+		name.text = _translator.text_of(WeaponSkills.name_value(Protocol.as_string(entry.get("id")), items))
+		_skills.add_child(name)
+
+		var tier := Label.new()
+		tier.text = _translator.t(WeaponSkills.tier_key(Protocol.as_int(entry.get("tier"))))
+		_skills.add_child(tier)
+
+		var progress := Label.new()
+		var next: Variant = entry.get("next")
+		progress.text = (_translator.t("ui.status.skill_progress_max", {"practice": Protocol.as_int(entry.get("practice"))})
+			if next == null else _translator.t("ui.status.skill_progress", {
+				"practice": Protocol.as_int(entry.get("practice")), "next": Protocol.as_int(next)}))
+		_skills.add_child(progress)
 
 
 ## 세력별 평판 행: 세력 이름과 단계 이름(owner item 81: 값·막대는 보이지 않는다).
@@ -263,7 +310,8 @@ func _on_event(entry: Dictionary) -> void:
 	if not visible or _translator == null:
 		return
 	var message: Dictionary = Protocol.as_dict(entry.get("message"))
-	if Protocol.as_string(message.get("key")).begins_with("eol."):
+	var key := Protocol.as_string(message.get("key"))
+	if key.begins_with("eol.") or key.begins_with(WeaponSkills.EVENT_PREFIX):
 		_notice.text = _translator.render(message)
 
 

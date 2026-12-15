@@ -1,11 +1,11 @@
 {
     "combat.start": {
         "en": "⚔️ Combat started with {monster}!",
-        "ko": "⚔️ {monster}와(과) 전투를 시작합니다!"
+        "ko": "⚔️ {monster|과} 전투를 시작합니다!"
     },
     "combat.victory": {
         "en": "🎉 Victory! You defeated {monster}!",
-        "ko": "🎉 승리! {monster}을(를) 처치했습니다!"
+        "ko": "🎉 승리! {monster|을} 처치했습니다!"
     },
     "combat.defeat": {
         "en": "💀 You were defeated...",
@@ -57,11 +57,11 @@
     },
     "combat.fled_from_combat": {
         "en": "{actor} fled from combat!",
-        "ko": "{actor}이(가) 전투에서 도망쳤습니다!"
+        "ko": "{actor|이} 전투에서 도망쳤습니다!"
     },
     "combat.wait_action": {
         "en": "{actor} waits.",
-        "ko": "{actor}이(가) 대기합니다."
+        "ko": "{actor|이} 대기합니다."
     },
     "combat.help_title": {
         "en": "⚔️ Combat Commands Available:",
@@ -101,7 +101,7 @@
     },
     "combat.attack_swing": {
         "en": "{actor} attacks {target} with {weapon}!",
-        "ko": "{actor}이(가) {weapon}(으)로 {target}을(를) 공격합니다!"
+        "ko": "{actor|이} {weapon|으로} {target|을} 공격합니다!"
     },
     "combat.roll_info": {
         "en": "🎲 Attack roll {roll} (d20 {natural}, bonus {bonus}) vs AC {ac}",
@@ -133,7 +133,7 @@
     },
     "combat.death": {
         "en": "💀 {name} has been slain!",
-        "ko": "💀 {name}이(가) 죽었습니다!"
+        "ko": "💀 {name|이} 죽었습니다!"
     },
     "combat.no_target_specified": {
         "en": "You must specify an attack target.",
@@ -178,5 +178,13 @@
     "combat.rejoined": {
         "en": "⚔️ You rejoined the battle in progress.",
         "ko": "⚔️ 진행 중인 전투에 복귀했습니다."
+    },
+    "combat.flee_overloaded": {
+        "en": "You are carrying far too much to flee.",
+        "ko": "짐이 너무 무거워 도주할 수 없습니다."
+    },
+    "skill.tier_up": {
+        "en": "Your {skill} skill is now {tier}.",
+        "ko": "{skill} 숙련이 {tier|으로} 올랐습니다."
     }
 }

@@ -365,6 +365,10 @@ func apply_chat(payload: Dictionary) -> void:
 
 func apply_event(payload: Dictionary) -> void:
 	var entry := payload.duplicate(true)
+	# 숙련 알림의 숙련 id 를 소지품 무기 이름으로 바꿔 둔다(서버는 이름을 싣지 않는다)
+	if entry.get("message") is Dictionary:
+		entry["message"] = WeaponSkills.named_message(
+			Protocol.as_dict(entry.get("message")), Protocol.as_array(inventory.get("items")))
 	_append_capped(event_log, entry)
 	event_received.emit(entry)
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))

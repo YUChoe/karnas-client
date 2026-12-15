@@ -89,7 +89,7 @@
     },
     "death.other": {
         "en": "💀 {name} has fallen.",
-        "ko": "💀 {name}이(가) 쓰러졌습니다."
+        "ko": "💀 {name|이} 쓰러졌습니다."
     },
     "rest.started": {
         "en": "You sit down to catch your breath.",
@@ -150,5 +150,9 @@
     "error.client_version_mismatch.web": {
         "en": "A new version is available. Please reload the page.",
         "ko": "새 버전이 나왔습니다. 페이지를 새로고침해 주세요."
+    },
+    "player.overweight.stage": {
+        "en": "You are carrying too much ({stage}, {carry_weight:.1f} / {max_weight:.1f}). Moving costs ×{multiplier:.1f} stamina and you recover more slowly.",
+        "ko": "짐이 너무 무겁습니다({stage}, {carry_weight:.1f} / {max_weight:.1f}). 기력 소모가 ×{multiplier:.1f} 로 늘고 회복이 느려집니다."
     }
 }

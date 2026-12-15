@@ -81,7 +81,10 @@ func refresh() -> void:
 	if _translator == null:
 		return
 
-	var label := _translator.pick(_entity.get("name"))
+	# 서버 8 개체는 조립 이름(`display_name`)을 쓰고 수량도 그 안에 있다
+	var assembled := ItemQuality.has_assembled(_entity)
+	var label := (ItemQuality.display_name(_entity, _translator) if assembled
+		else _translator.pick(_entity.get("name")))
 	if label.is_empty():
 		label = entity_id
 	# 다른 플레이어의 칭호·이름 색 스킨(서버 wallet R8.2). 숨기기를 켜면 기본 모습이다
@@ -93,7 +96,7 @@ func refresh() -> void:
 		remove_theme_color_override("font_color")
 
 	var stack := Protocol.as_int(_entity.get("stack_count"), 1)
-	if stack > 1:
+	if stack > 1 and not assembled:
 		label = "%s ×%d" % [label, stack]
 
 	# 방의 플레이어 목록에서 자신을 가려낸다. 화면이 `is_me` 를 붙인다

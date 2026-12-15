@@ -21,11 +21,11 @@
     },
     "npc.talk.hostile": {
         "en": "{name} is hostile and cannot be spoken to.",
-        "ko": "{name}은(는) 적대적이어서 대화할 수 없습니다."
+        "ko": "{name|은} 적대적이어서 대화할 수 없습니다."
     },
     "npc.talk.silent_stare": {
         "en": "{name} silently watches you.",
-        "ko": "{name}은(는) 당신을 조용히 바라봅니다."
+        "ko": "{name|은} 당신을 조용히 바라봅니다."
     },
     "npc.talk.dialogue": {
         "en": "{name}: \"{dialogue}\"",
@@ -33,7 +33,7 @@
     },
     "npc.talk.broadcast": {
         "en": "{player} is talking to {monster}.",
-        "ko": "{player}이(가) {monster}와(과) 대화하고 있습니다."
+        "ko": "{player|이} {monster|과} 대화하고 있습니다."
     },
     "npc.talk.error": {
         "en": "An error occurred during the conversation.",

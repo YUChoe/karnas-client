@@ -66,7 +66,7 @@ func _item_rows(groups: Array[Dictionary], translator: TranslatorService) -> Arr
 	var rows: Array[Dictionary] = []
 	for group: Dictionary in groups:
 		var item: Dictionary = Protocol.as_dict(group.get("item"))
-		rows.append({"text": translator.pick(item.get("name")),
+		rows.append({"text": ItemQuality.display_name(item, translator),
 			"count": translator.t("ui.combat.count", {"count": Protocol.as_int(group.get("count"), 1)})})
 	return rows
 

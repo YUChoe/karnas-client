@@ -57,7 +57,7 @@ func _finish() -> void:
 
 func test_전투가_열리면_시작_띠를_띄운다() -> void:
 	_apply(6)
-	assert_eq(_banner().text(), "작은 쥐와(과) 전투")
+	assert_eq(_banner().text(), "작은 쥐와 전투")
 	_banner()._process(2.0)
 	assert_eq(_banner().text(), "행동을 고르세요", "띠가 지나면 안내로 돌아간다")
 
@@ -82,7 +82,7 @@ func test_시작_띠는_시간을_채우고_행동_띠는_바로_바뀐다() -> 
 	_apply(6)
 	_event("combat.attack_swing", {"actor": {"ko": "하얀서리"}, "weapon": {"ko": "곤봉"}})
 	_event("combat.attack_swing", {"actor": {"ko": "작은 쥐"}, "weapon": {"ko": "날카로운 이빨"}})
-	assert_eq(_banner().text(), "작은 쥐와(과) 전투", "시작 띠는 제 시간을 채운다")
+	assert_eq(_banner().text(), "작은 쥐와 전투", "시작 띠는 제 시간을 채운다")
 	_banner()._process(0.9)
 	assert_eq(_banner().text(), "작은 쥐 · 날카로운 이빨")
 	_event("combat.attack_swing", {"actor": {"ko": "하얀서리"}, "weapon": {"ko": "곤봉"}})

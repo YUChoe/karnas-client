@@ -197,6 +197,14 @@ func _refresh_header() -> void:
 		"current": _state.inventory.get("total_weight", 0.0),
 		"max": _state.inventory.get("max_weight", 0.0),
 	})
+	# 짐 단계(서버 8 `player_state.carry_stage`). 옛 서버는 단계가 없어 무게만 보인다
+	var stage_key := CarryLoad.stage_key(_state.player)
+	_weight.tooltip_text = ""
+	if not stage_key.is_empty():
+		_weight.text = _translator.t("ui.inventory.weight_stage", {
+			"weight": _weight.text, "stage": _translator.t(stage_key)})
+		_weight.tooltip_text = _translator.t(stage_key + ".hint")
+		_weight.mouse_filter = Control.MOUSE_FILTER_PASS
 	# 실버는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다
 	var silver: Variant = _state.inventory.get(
 		"silver", _state.player.get("silver", 0))

@@ -223,7 +223,8 @@ func test_번역_자리표시자는_문법을_따르고_locale_끼리_같다() -
 				var slot := match.get_string()
 				assert_true(valid.search(slot) != null,
 					"지원하지 않는 자리표시자 %s: %s/%s" % [slot, key, locale])
-				found.append(slot)
+				# 조사 표기(`{name|을}`)는 한국어에만 있다. 이름만 견준다
+				found.append(slot.get_slice("|", 0).trim_suffix("}") + "}")
 			found.sort()
 			if expected == null:
 				expected = found

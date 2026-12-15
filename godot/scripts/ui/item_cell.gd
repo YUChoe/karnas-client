@@ -80,8 +80,10 @@ static func add_count(button: Button, count: int) -> void:
 static func tooltip(item: Dictionary, count: int, weight: float,
 		translator: TranslatorService) -> String:
 	var name := ItemQuality.display_name(item, translator)
+	# 서버 조립 이름은 개체 하나의 수량(화폐)을 이미 담는다. 묶음이 그 개체 하나뿐이면 다시 세지 않는다
+	var single := count <= 1 or (ItemQuality.has_assembled(item) and count == Items.stack_count(item))
 	var text := (translator.t("ui.inventory.row", {"name": name, "weight": weight})
-		if count <= 1 else translator.t("ui.inventory.row_stacked", {
+		if single else translator.t("ui.inventory.row_stacked", {
 			"name": name, "count": count, "weight": weight}))
 	var stats := ItemQuality.detail_text(item, translator)
 	return text if stats.is_empty() else text + "\n" + stats
