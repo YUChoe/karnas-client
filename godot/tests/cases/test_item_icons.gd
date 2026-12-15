@@ -120,6 +120,32 @@ func test_아이템은_sprite_로_고르고_없으면_template_id_로_고른다(
 	assert_eq(ItemIcons.number_of_item({}), 0)
 
 
+func test_서버가_보낸_icon_을_고정_표보다_먼저_쓴다() -> void:
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/health_potion", "icon": 7}), 7)
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/health_potion", "icon": 7.0}), 7,
+		"JSON 숫자는 float 으로 온다")
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/not_in_table", "icon": 284}), 284,
+		"표에 없는 아이템도 정의 아이콘")
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/common_well", "icon": 1}), 1,
+		"고정 사물도 정의에 있으면 그린다")
+	assert_eq(ItemIcons.number_of_item({"template_id": "bread", "icon": 103}), 103)
+
+
+func test_icon_이_없거나_범위_밖이면_고정_표다() -> void:
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/health_potion", "icon": null}), 103)
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/health_potion", "icon": 0}), 103)
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/health_potion", "icon": 285}), 103)
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/health_potion", "icon": "7"}), 103,
+		"정수가 아니면 무시")
+	assert_eq(ItemIcons.number_of_item({"sprite": "object/not_in_table", "icon": -1}), 0)
+
+
+func test_목록_아이콘은_정의_icon_을_따른다() -> void:
+	var rect := ItemIcons.list_icon({"sprite": "object/health_potion", "icon": 7})
+	assert_eq(rect.texture, IconSheet.texture_of(7))
+	rect.free()
+
+
 func test_목록_아이콘은_없어도_같은_크기의_칸이다() -> void:
 	var potion := ItemIcons.list_icon({"sprite": "object/health_potion"})
 	var unknown := ItemIcons.list_icon({"sprite": "object/not_in_table"})
