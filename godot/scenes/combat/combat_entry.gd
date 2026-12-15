@@ -12,6 +12,8 @@ const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 ## 흐리게 할 때 반으로 줄이는 횟수(16 분의 1)
 const BLUR_HALVINGS := 4
 const BASE_SIZE := Vector2(1280, 720)
+## 전투 복귀 알림(서버 `GameEngine.try_rejoin_combat`)
+const REJOINED_KEY := "combat.rejoined"
 
 
 static func build(
@@ -27,7 +29,18 @@ static func build(
 	sender.request_rejected.connect(func(_seq: int, _payload: Dictionary) -> void: combat.release_lock())
 	sender.request_timed_out.connect(func(_seq: int, _label: String) -> void: combat.release_lock())
 	state.combat_changed.connect(func() -> void: _on_combat_changed(combat, main, state))
+	# 옛 서버(2026-12 전)는 전투 복귀 때 `combat_state` 없이 알림만 보낸다. 상태가 없으면
+	# 요청해 전투 화면을 연다. 새 서버는 상태를 알림보다 먼저 보내므로 요청하지 않는다
+	state.event_received.connect(func(entry: Dictionary) -> void:
+		if wants_state(entry, state.combat):
+			sender.send_action("request_combat_state"))
 	return combat
+
+
+## 전투 복귀 알림을 받았는데 진행 중인 전투 상태가 없는가
+static func wants_state(entry: Dictionary, combat: Dictionary) -> bool:
+	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))
+	return key == REJOINED_KEY and (combat.is_empty() or Protocol.as_bool(combat.get("is_over")))
 
 
 static func _on_combat_changed(combat: CombatScreen, main: Control, state: GameStateStore) -> void:
