@@ -1,66 +1,62 @@
 class_name RoomCamera
 extends RefCounted
 
-## 아이소 방 화면 위치(끌기 오프셋)와 내 캐릭터 맞추기.
+## 아이소 방 화면 위치. 내 캐릭터(몸 가운데)를 늘 영역 가운데에 둔다.
 ##
-## 방에 들어오면 내 칸을 가운데에 둔다. 걷는 동안(`following`)은 보간한 내 위치를
-## 늘 가운데에 고정한다. 끌면 따라가기를 멈추고, 내 다음 걸음이 오면 다시 따라간다.
-## 걷지 않을 때 내 칸이 바뀌어 영역 밖이면 그 칸을 가운데로 맞춘다.
+## 방에 들어오거나(재접속 포함) 영역 크기가 바뀌면 바로 맞춘다. 걷는 동안은 보간한 발
+## 위치에 고정하므로 걸음과 함께 부드럽게 움직인다. 걷지 않는데 내 자리가 바뀌면(서버
+## 보정) `FOLLOW_SECONDS` 의 짧은 보간으로 따라간다. 방 가장자리에서도 자르지 않으므로
+## 방 밖은 빈 배경이다. 내 캐릭터가 없으면 방 가운데를 둔다.
 
-## 내 칸이 영역 가장자리에서 이만큼 안쪽에 없으면 다시 맞춘다
-const SELF_MARGIN := 32.0
+## 보간 시간 상수(초). 이 시간에 남은 거리의 약 63% 를 간다
+const FOLLOW_SECONDS := 0.08
+## 남은 거리가 이보다 작으면(px) 바로 맞춘다
+const SNAP_PX := 0.5
 
 ## 로컬 원점의 화면 좌표
 var offset := Vector2.ZERO
-## 내 걸음을 따라 가운데에 고정하는 중
-var following := false
+## 가야 할 오프셋
+var target := Vector2.ZERO
 
-## 이 방에서 아직 내 칸에 맞추지 않았다
-var _needs_centre := false
-## 마지막으로 맞춘 내 칸. 바뀌었을 때만 화면 밖인지 본다
-var _last_self: Variant = null
+## 다음 `aim` 이 보간 없이 바로 맞춘다
+var _snap := true
+## 가운데에 둘 로컬 점. 영역 크기가 바뀌면 다시 계산한다
+var _point: Variant = null
 
 
-## 새 방. 다음 `settle` 이 내 칸을 가운데에 둔다.
+## 새 방. 다음 `aim` 이 바로 맞춘다.
 func reset() -> void:
-	_needs_centre = true
-	_last_self = null
-	following = false
+	_snap = true
+	_point = null
 
 
-## 방에 들어왔거나 내 칸이 바뀌어 영역 밖이면 내 칸을 가운데로. 칸이 없으면 방 가운데.
-func settle(self_cell: Variant, view: Vector2) -> void:
+## 로컬 점을 가운데에 둘 목표로 정한다. 새 방이거나 `lock` 이면 바로 옮긴다.
+func aim(point: Vector2, view: Vector2, lock := false) -> void:
+	_point = point
 	if view.x <= 0 or view.y <= 0:
 		return
-	var moved: bool = self_cell != _last_self
-	_last_self = self_cell
-	if self_cell is Vector2i:
-		var cell: Vector2i = self_cell
-		var body := RoomCamera.body_of(IsoGrid.cell_to_local(cell))
-		if _needs_centre or (moved and not following
-				and not IsoCamera.shows(body, offset, view, SELF_MARGIN)):
-			offset = IsoCamera.centre_on(body, view)
-	elif _needs_centre:
-		offset = IsoCamera.centre_on(IsoCamera.content_rect().get_center(), view)
-	_needs_centre = false
+	target = IsoCamera.centre_on(point, view)
+	if _snap or lock:
+		offset = target
+		_snap = false
 
 
-## 걷는 동안 내 발 위치(보간)를 가운데에 둔다.
-func follow(foot: Vector2, view: Vector2) -> void:
-	if following and view.x > 0 and view.y > 0:
-		offset = IsoCamera.centre_on(RoomCamera.body_of(foot), view)
+## 영역 크기가 바뀌었다. 보간 없이 다시 맞춘다.
+func resized(view: Vector2) -> void:
+	if _point is Vector2:
+		aim(_point, view, true)
 
 
-func resized(self_cell: Variant, view: Vector2) -> void:
-	if _needs_centre:
-		settle(self_cell, view)
-	offset = IsoCamera.clamp_offset(offset, view)
+## 목표 쪽으로 보간한다.
+func advance(delta: float) -> void:
+	if offset.distance_to(target) <= SNAP_PX:
+		offset = target
+	else:
+		offset = offset.lerp(target, 1.0 - exp(-delta / FOLLOW_SECONDS))
 
 
-## 끌었다. 따라가기를 멈춘다.
-func drag(to: Vector2, view: Vector2) -> void:
-	following = false
-	offset = IsoCamera.clamp_offset(to, view)
+func is_moving() -> bool:
+	return offset != target
 
 
 ## 가운데에 둘 점. 발이 아니라 몸 가운데다.
