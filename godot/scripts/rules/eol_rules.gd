@@ -77,3 +77,15 @@ static func block_reason(player: Dictionary, room: Dictionary, stat: String) -> 
 	if held(player) < price:
 		return NOT_ENOUGH
 	return OK
+
+
+## 무기 숙련 흡수 버튼을 끄는 이유(서버 8 `skills[].eol_cost`). `cost` 가 음수면 전문이다.
+static func skill_block_reason(player: Dictionary, room: Dictionary, cost: int) -> String:
+	var screen := screen_block(player, room)
+	if screen != OK:
+		return screen
+	if cost < 0:
+		return MAXED
+	if held(player) < cost:
+		return NOT_ENOUGH
+	return OK

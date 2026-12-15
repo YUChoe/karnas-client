@@ -244,8 +244,14 @@ func _line_of(entry: Dictionary) -> String:
 			"from": _from_text(entry),
 			"message": Protocol.as_string(entry.get("message")),
 		})
-	var message := CarryLoad.event_message(Protocol.as_dict(entry.get("message")))
+	var message := ItemQuality.revealed_message(
+		CarryLoad.event_message(Protocol.as_dict(entry.get("message"))))
 	var text := _translator.render(message)
+	# 공격 굴림은 보너스 항목별 내역을 둘째 줄로 단다(서버 8 `parts`)
+	var parts := RollParts.text(message, _translator)
+	if not parts.is_empty():
+		text += "
+" + parts
 	# NPC 외침(category dialogue)은 말한 이를 `params.speaker` 로 싣는다
 	var speaker: Variant = Protocol.as_dict(message.get("params")).get("speaker")
 	if speaker == null or text.is_empty():

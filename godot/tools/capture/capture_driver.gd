@@ -182,8 +182,8 @@ func _start() -> void:
 				modal.close()
 		"select_slot":
 			var screen := _find(get_tree().root, func(n: Node) -> bool: return n is InventoryScreen) as InventoryScreen
-			var panel := screen.get_node("%EquipmentPanel") as EquipmentPanel
-			panel.cell(str(value)).pressed.emit()
+			if _step.has("item"): screen._select_item(_item_id(str(_step.get("item")), false))
+			else: (screen.get_node("%EquipmentPanel") as EquipmentPanel).cell(str(value)).pressed.emit()
 		"status":
 			_press("StatusButton" if Protocol.as_bool(value) else "StatusClose")
 		"seek":

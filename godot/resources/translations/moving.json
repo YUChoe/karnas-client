@@ -21,11 +21,11 @@
     },
     "monster.appears": {
         "en": "🐾 {monster_name} appears.",
-        "ko": "🐾 {monster_name}이(가) 나타났습니다."
+        "ko": "🐾 {monster_name|이} 나타났습니다."
     },
     "monster.leaves": {
         "en": "🐾 {monster_name} leaves.",
-        "ko": "🐾 {monster_name}이(가) 떠났습니다."
+        "ko": "🐾 {monster_name|이} 떠났습니다."
     },
     "players.in_room": {
         "en": "📍 Players in current room ({count}):",

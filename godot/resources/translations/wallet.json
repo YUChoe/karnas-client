@@ -101,7 +101,7 @@
     },
     "ui.shop.confirm_buy": {
         "en": "Buy {name} for {price} {currency} ({money})?",
-        "ko": "{name} 을(를) {price} {currency} ({money}) 에 살까요?"
+        "ko": "{name|을} {price} {currency} ({money}) 에 살까요?"
     },
     "ui.shop.confirm_swap": {
         "en": "Swapping to {name} costs {cost} {currency} ({money}). Free swaps again for 5 minutes. Continue?",

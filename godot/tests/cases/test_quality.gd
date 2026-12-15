@@ -148,7 +148,7 @@ func test_번역_자리표시자가_두_언어에서_같다() -> void:
 					"%s: %s (%s)" % [path, Protocol.as_string(key), locale])
 
 
-## `{name}` 자리표시자 이름을 정렬해 돌려준다.
+## `{name}` 자리표시자 이름을 정렬해 돌려준다. 한국어 조사 표기(`{name|을}`)는 뗀다.
 func _placeholders(text: String) -> Array[String]:
 	var out: Array[String] = []
 	var parts := text.split("{")
@@ -156,7 +156,7 @@ func _placeholders(text: String) -> Array[String]:
 		var part: String = parts[index]
 		var close := part.find("}")
 		if close >= 0:
-			out.append(part.substr(0, close))
+			out.append(part.substr(0, close).get_slice("|", 0))
 	out.sort()
 	return out
 

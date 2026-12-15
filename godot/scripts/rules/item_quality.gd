@@ -13,10 +13,18 @@ const MAX := 5
 const STANDARD := 3
 const NAME_KEY := "item.quality.%d"
 const NAMED_KEY := "item.quality_named.%d"
+const REVEALED_KEY := "shop.quality_revealed"
+const REVEALED_ENCH_KEY := "shop.quality_revealed.ench"
 ## 장착 보너스로 보일 1차 능력치와 순서(상태 화면 `StatusScreen.STATS` 와 같다)
 const BONUS_STATS: Array[String] = [
 	"strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma",
 ]
+
+
+## 서버가 조립한 표시 이름(언어별 dict)이 있는가. 있으면 수량도 이름에 들어 있다.
+static func has_assembled(item: Dictionary) -> bool:
+	var assembled: Variant = item.get("display_name")
+	return assembled is Dictionary and Protocol.as_dict(assembled).has(TranslatorService.FALLBACK_LOCALE)
 
 
 ## 1~5 로 자른 퀄리티. 값이 없으면 보통이다.
@@ -29,8 +37,15 @@ static func grade_key(quality: int) -> String:
 	return NAME_KEY % (quality if quality >= MIN and quality <= MAX else STANDARD)
 
 
-## 이름 앞에 등급을 붙인 표시 이름. 보통은 이름 그대로다.
+## 표시 이름. 서버 8 은 개체마다 `display_name`(수량·독·강화값·등급·이름·개인 이름·상태
+## 괄호를 조립한 {en, ko})을 보내며 그대로 쓴다(nethack-items design 4.1). 등급 접두를
+## 서버가 붙였으므로 여기서 다시 붙이지 않는다.
+##
+## `display_name` 이 언어별 dict 가 아니면(옛 서버, 몬스터, 플레이어의 표시 이름 문자열)
+## `name` 앞에 클라이언트가 등급을 붙인다(`item.quality_named.<n>`). 보통은 이름 그대로다.
 static func display_name(item: Dictionary, translator: TranslatorService) -> String:
+	if has_assembled(item):
+		return translator.pick(item.get("display_name"))
 	var name := translator.pick(item.get("name"))
 	var quality := of(item)
 	if quality == STANDARD:
@@ -38,14 +53,37 @@ static func display_name(item: Dictionary, translator: TranslatorService) -> Str
 	return translator.t(NAMED_KEY % quality, {"name": name})
 
 
-## 아이템 정보 줄. 무기는 등급과 피해 주사위, 방어구는 등급과 방어이고, 장착하면
-## 오르는 1차 능력치가 있으면 뒤에 붙인다(`bonus_text`). 모두 없고 보통이면 빈 문자열이다.
+## 아이템 정보 줄. 무기는 등급과 피해 주사위, 방어구는 등급과 방어이고, 그 뒤에
+## 강화값(`ench_text`)과 장착하면 오르는 1차 능력치(`bonus_text`)를 붙인다. 모두 없고
+## 보통이면 빈 문자열이다.
 static func detail_text(item: Dictionary, translator: TranslatorService) -> String:
-	var grade_part := _grade_text(item, translator)
-	var bonus := bonus_text(item, translator)
-	if grade_part.is_empty() or bonus.is_empty():
-		return grade_part + bonus
-	return grade_part + " · " + bonus
+	var parts: PackedStringArray = []
+	for part: String in [_grade_text(item, translator), ench_text(item, translator),
+			bonus_text(item, translator)]:
+		if not part.is_empty():
+			parts.append(part)
+	return " · ".join(parts)
+
+
+## 무기·방어구의 강화값("강화 +1"). 서버 `ench` 가 null 이면 수치를 모르는 것이고
+## "강화 모름" 이다. `ench` 필드가 없는 옛 서버와 무기·방어구가 아닌 개체는 빈 문자열이다.
+## 등급 주사위·방어(`dice`·`defense`)에는 강화값이 들어 있지 않다.
+static func ench_text(item: Dictionary, translator: TranslatorService) -> String:
+	if not item.has("ench") or not _is_gear(item):
+		return ""
+	var ench: Variant = item.get("ench")
+	if ench == null:
+		return translator.t("ui.inventory.detail_ench_unknown")
+	return translator.t("ui.inventory.detail_ench", {"ench": signed(Protocol.as_int(ench))})
+
+
+## 부호 붙은 정수("+1", "-2", "+0")
+static func signed(value: int) -> String:
+	return ("+%d" if value >= 0 else "%d") % value
+
+
+static func _is_gear(item: Dictionary) -> bool:
+	return not Protocol.as_string(item.get("dice")).is_empty() or item.get("defense") != null
 
 
 ## 1차 능력치 보너스("체력 +1"). 서버 `stat_bonuses`(키는 `player_state.stats` 이름)를
@@ -75,3 +113,16 @@ static func _grade_text(item: Dictionary, translator: TranslatorService) -> Stri
 	if quality != STANDARD:
 		return translator.t("ui.inventory.detail_grade", {"grade": grade})
 	return ""
+
+
+## 상점 구매 뒤 등급 공개(`shop.quality_revealed`). 서버 8 은 강화값 `ench` 를 함께 싣는다.
+## 0 이 아니면 강화값을 말하는 문장(`shop.quality_revealed.ench`)으로 바꾸고 값에 부호를 붙인다.
+static func revealed_message(message: Dictionary) -> Dictionary:
+	if Protocol.as_string(message.get("key")) != REVEALED_KEY:
+		return message
+	var params: Dictionary = Protocol.as_dict(message.get("params")).duplicate()
+	var ench: Variant = params.get("ench")
+	if ench == null or Protocol.as_int(ench) == 0:
+		return message
+	params["ench"] = signed(Protocol.as_int(ench))
+	return {"key": REVEALED_ENCH_KEY, "params": params}

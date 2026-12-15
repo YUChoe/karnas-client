@@ -60,7 +60,7 @@ func test_단계_알림은_단계_이름과_방향을_보인다() -> void:
 		"from": "neutral", "to": "friendly"}
 	_translator.set_locale("ko")
 	assert_eq(_translator.render({"key": "reputation.standing.up", "params": params}),
-		"잿빛 기사단 쪽이 당신을 중립에서 우호(으)로 보기 시작한다. 평판이 올랐다.")
+		"잿빛 기사단 쪽이 당신을 중립에서 우호로 보기 시작한다. 평판이 올랐다.")
 	_translator.set_locale("en")
 	assert_contains(_translator.render({"key": "reputation.standing.down", "params": params}),
 		"as Friendly rather than Neutral. Your standing has fallen.")
@@ -70,7 +70,7 @@ func test_다른_키의_from_to_는_단계_이름으로_바꾸지_않는다() ->
 	_translator.set_locale("ko")
 	var text := _translator.t("eol.absorb.success",
 		{"stat": "strength", "from": 1, "to": 2, "spent": 2, "held": 4})
-	assert_contains(text, "1에서 2(으)로")
+	assert_contains(text, "1에서 2로")
 
 
 func test_세력_이름은_번역하고_모르는_세력은_서버_이름이나_id_로_떨어진다() -> void:

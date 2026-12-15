@@ -10,7 +10,7 @@ extends Node
 ## 문장 구조이고 서버가 보내는 `params` 값이 언어별 dict 인 경우가 있어 커스텀
 ## 계층이 어차피 필요하다. 그렇다면 리소스를 그대로 재사용하는 편이 싸다.
 ##
-## 자리표시자는 `{name}` 과 `{name:.Nf}` 두 가지다. `String.format` 을 쓰지 않고
+## 자리표시자는 `{name}` 과 `{name:.Nf}` 두 가지이고 어느 쪽이든 뒤에 `|조사` 를 붙일 수 있다. `String.format` 을 쓰지 않고
 ## `_render_placeholders` 가 직접 바꾼다. JSON 파서가 숫자를 모두 float 으로 읽어
 ## `String.format` 은 정수 3 을 "3.0" 으로 내기 때문이다.
 ##
@@ -18,6 +18,9 @@ extends Node
 ##   (2.5 → 3, -2.5 → -3). 문자열은 그대로 둔다.
 ## - `{name:.Nf}`: 숫자를 소수 N 자리(0~9)로 고정해 보인다(3 → "3.0"). 반올림은
 ##   `{name}` 과 같이 0 의 반대쪽이다. 숫자가 아닌 값에는 형식을 무시한다.
+##
+## - `{name|을}`: 바꾼 값 끝소리에 맞는 조사를 붙인다(`Josa`, 을/를·이/가·은/는·과/와·
+##   으로/로. 어느 쪽 낱말을 적어도 같다). "곤봉을", "검을", "활을" 처럼 "을(를)" 을 대신한다.
 ##
 ## 그 밖의 Python 포맷 스펙(`{v:>10}`)과 `{{` 이스케이프는 지원하지 않는다. params 에
 ## 없는 자리는 원문 그대로 남는다.
@@ -32,8 +35,8 @@ const TRANSLATION_DIR := "res://resources/translations"
 const FALLBACK_LOCALE := "en"
 ## 클라이언트 UI 가 지원하는 locale. 서버의 `supported_locales` 와는 별개다.
 const SUPPORTED_LOCALES: Array[String] = ["en", "ko"]
-## 자리표시자 문법. 1 번 그룹이 이름, 2 번 그룹이 소수 자리 수다.
-const PLACEHOLDER_PATTERN := r"\{(\w+)(?::\.(\d)f)?\}"
+## 자리표시자 문법. 1 번 그룹이 이름, 2 번 그룹이 소수 자리 수, 3 번 그룹이 조사다.
+const PLACEHOLDER_PATTERN := r"\{(\w+)(?::\.(\d)f)?(?:\|([가-힣]+))?\}"
 ## 스탯 식별자로 오는 param 이름과 그 이름 키 접두어
 const PARAM_STAT := "stat"
 const STAT_KEY_PREFIX := "ui.stat."
@@ -44,6 +47,9 @@ const PARAM_QUALITY := "quality"
 const STANDING_KEY_PREFIX := "reputation.standing."
 const STANDING_PARAMS: Array[String] = ["from", "to"]
 const STAGE_KEY_PREFIX := "reputation.stage."
+## 무기 숙련 알림(`skill.tier_up`, `skill.absorb.success`). 단계 숫자로 오는 param
+const SKILL_KEY_PREFIX := "skill."
+const SKILL_TIER_PARAMS: Array[String] = ["tier", "from", "to"]
 
 ## 묶음이 없을 때 그 묶음 키 대신 보일 문장 키(R7.3)
 const BUNDLE_FALLBACK_KEYS := {"dialogue": "ui.content.dialogue_unavailable"}
@@ -161,6 +167,8 @@ func t(key: String, params: Dictionary = {}) -> String:
 		return text
 	if key.begins_with(STANDING_KEY_PREFIX):
 		params = _with_stage_names(params)
+	elif key.begins_with(SKILL_KEY_PREFIX):
+		params = _with_skill_names(params)
 	return _render_placeholders(text, resolve_params(params))
 
 
@@ -176,6 +184,21 @@ func _with_stage_names(params: Dictionary) -> Dictionary:
 		var value: Variant = params.get(name)
 		if value is String and _messages.has(STAGE_KEY_PREFIX + str(value)):
 			out[name] = {"key": STAGE_KEY_PREFIX + str(value)}
+	return out
+
+
+## 숙련 알림 params: 단계 숫자를 단계 이름 메시지로, 숙련 id 문자열을 이름 값으로 바꾼다.
+## 상태 저장소가 먼저 소지품 이름으로 바꿔 두므로(`WeaponSkills.named_message`) 여기서는
+## 맨손과 template_id 로만 떨어진다.
+func _with_skill_names(params: Dictionary) -> Dictionary:
+	var out := params.duplicate()
+	for name: String in SKILL_TIER_PARAMS:
+		var value: Variant = params.get(name)
+		if value is int or value is float:
+			out[name] = {"key": WeaponSkills.tier_key(Protocol.as_int(value))}
+	var skill: Variant = params.get(WeaponSkills.PARAM_SKILL)
+	if skill is String and str(skill).begins_with(WeaponSkills.PREFIX):
+		out[WeaponSkills.PARAM_SKILL] = WeaponSkills.name_value(str(skill), [])
 	return out
 
 
@@ -294,8 +317,11 @@ func _render_placeholders(text: String, params: Dictionary) -> String:
 		if not params.has(name):
 			continue
 		var digits := match.get_string(2)
-		out += text.substr(cursor, match.get_start() - cursor)
-		out += format_value(params[name], int(digits) if not digits.is_empty() else -1)
+		var value := format_value(params[name], int(digits) if not digits.is_empty() else -1)
+		var particle := match.get_string(3)
+		if not particle.is_empty():
+			value += Josa.pick(value, particle)
+		out += text.substr(cursor, match.get_start() - cursor) + value
 		cursor = match.get_end()
 	return out + text.substr(cursor)
 

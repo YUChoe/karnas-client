@@ -50,9 +50,12 @@ static func supports_quantity(item: Dictionary) -> bool:
 	return stack_count(item) > 1
 
 
-## 같은 `template_id` 와 퀄리티끼리 묶는다. 묶음의 대표는 첫 항목이고 액션은 그
-## uuid 로 보낸다. `template_id` 가 없으면 묶지 않는다. 퀄리티가 다르면 주사위·
-## 방어도 다르므로 따로 보인다.
+## 서버의 묶음 열쇠(`group_key`, nethack-items design 4.2)가 같은 것끼리 묶는다. 묶음의
+## 대표는 첫 항목이고 액션은 그 uuid 로 보낸다. 열쇠는 종류·등급·강화값(모르면 `?`)·
+## 독·개인 이름·수치 앎이 모두 같을 때만 같으므로 강화값만 다른 개체는 따로 보인다.
+## 열쇠가 null 이면(템플릿 없는 개체) 묶지 않는다.
+##
+## `group_key` 필드가 없는 옛 서버(7 이하)는 같은 `template_id` 와 퀄리티끼리 묶는다.
 ##
 ## 돌려주는 각 항목은 `{"item": Dictionary, "count": int, "weight": float}` 다.
 static func group(items: Array) -> Array[Dictionary]:
@@ -61,9 +64,7 @@ static func group(items: Array) -> Array[Dictionary]:
 
 	for value: Variant in items:
 		var item: Dictionary = Protocol.as_dict(value)
-		var group_key := Protocol.as_string(item.get("template_id"))
-		if not group_key.is_empty():
-			group_key += "#%d" % ItemQuality.of(item)
+		var group_key := group_key_of(item)
 		var count := stack_count(item)
 		var weight := total_weight(item)
 
@@ -80,3 +81,11 @@ static func group(items: Array) -> Array[Dictionary]:
 		groups[at] = group_entry
 
 	return groups
+
+
+## 묶음 열쇠. 빈 문자열이면 묶지 않는다.
+static func group_key_of(item: Dictionary) -> String:
+	if item.has("group_key"):
+		return Protocol.as_string(item.get("group_key"))
+	var template_id := Protocol.as_string(item.get("template_id"))
+	return "" if template_id.is_empty() else "%s#%d" % [template_id, ItemQuality.of(item)]

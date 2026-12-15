@@ -1,0 +1,26 @@
+{
+  "description": "클라이언트 8: 성소(교회)에서 상태 화면 무기 숙련 줄·흡수 버튼 → 곤봉 숙련 흡수 성공 → EoL 부족 거절(한·영)",
+  "locale": "ko",
+  "timeout": 240,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capnhab01", "password": "capnhabpass01", "display_name": "하얀서리", "look": {},
+                          "skills": {"weapon:club": [1, 25]},
+                          "flags": {"unlock.eol_stat_raise": "1"},
+                          "items": [{"template": "club"}, {"template": "essence_of_life", "quantity": 6}]}]},
+  "steps": [
+    {"login": {"username": "capnhab01", "password": "capnhabpass01"}},
+    {"equip": "Club"},
+    {"move": "east"},
+    {"move": "east"},
+    {"move": "south"},
+    {"status": true},
+    {"shot": "nh-6-skills-absorb"},
+    {"action": "absorb", "params": {"skill": "weapon:club"}},
+    {"shot": "nh-7-skill-absorbed"},
+    {"action": "absorb", "params": {"skill": "weapon:club"}},
+    {"shot": "nh-8-skill-not-enough"},
+    {"locale": "en"},
+    {"shot": "nh-9-skills-absorb-en"},
+    {"status": false}
+  ]
+}

@@ -201,7 +201,7 @@
     },
     "ui.notice.channel_mismatch": {
         "en": "Wrong channel: expected {expected} but the server reported {actual}. Check the connection settings.",
-        "ko": "채널이 다릅니다. {expected} 을(를) 기대했으나 서버는 {actual} 이라고 알렸습니다. 접속 설정을 확인하십시오."
+        "ko": "채널이 다릅니다. {expected|을} 기대했으나 서버는 {actual} 이라고 알렸습니다. 접속 설정을 확인하십시오."
     },
     "ui.notice.gateway_error": {
         "en": "The gateway refused the connection: {reason}",
@@ -433,7 +433,7 @@
     },
     "ui.attack_confirm.body": {
         "en": "{name} does not count you as an enemy. Strike anyway? Your standing may fall.",
-        "ko": "{name}은(는) 당신을 적으로 여기지 않는다. 정말 공격할까? 평판이 떨어질 수 있다."
+        "ko": "{name|은} 당신을 적으로 여기지 않는다. 정말 공격할까? 평판이 떨어질 수 있다."
     },
     "ui.attack_confirm.ok": {
         "en": "Attack",
@@ -529,7 +529,7 @@
     },
     "ui.action.not_applicable": {
         "en": "{verb} does not apply to {name}.",
-        "ko": "{name}에게 {verb}을(를) 적용할 수 없습니다."
+        "ko": "{name}에게 {verb|을} 적용할 수 없습니다."
     },
     "ui.inventory.title": {
         "en": "Inventory",
@@ -817,7 +817,7 @@
     },
     "ui.combat.band.start": {
         "en": "Battle with {name}",
-        "ko": "{name}와(과) 전투"
+        "ko": "{name|과} 전투"
     },
     "ui.combat.band.action": {
         "en": "{actor} · {weapon}",
@@ -1017,11 +1017,11 @@
     },
     "ui.room.player_entered": {
         "en": "{name} has arrived.",
-        "ko": "{name} 이(가) 들어왔습니다."
+        "ko": "{name|이} 들어왔습니다."
     },
     "ui.room.player_left": {
         "en": "{name} has left.",
-        "ko": "{name} 이(가) 나갔습니다."
+        "ko": "{name|이} 나갔습니다."
     },
     "ui.emote.group.action": {
         "en": "Gestures",
@@ -1347,6 +1347,10 @@
         "en": "Overloaded ×{multiplier:.1f}",
         "ko": "무게 초과 ×{multiplier:.1f}"
     },
+    "ui.status.overweight_stage": {
+        "en": "{stage} ×{multiplier:.1f}",
+        "ko": "{stage} ×{multiplier:.1f}"
+    },
     "ui.status.overweight_hint": {
         "en": "Carrying more than you can bear: moving, fleeing and using items cost more stamina, and stamina recovers at half speed.",
         "ko": "소지 한도를 넘었습니다. 이동·도주·아이템 사용의 기력 소모가 늘고 기력 회복이 절반이 됩니다."
@@ -1382,5 +1386,125 @@
     "ui.version_gate.required": {
         "en": "Required: {min_version} or later",
         "ko": "필요한 버전: {min_version} 이상"
+    },
+    "ui.inventory.weight_stage": {
+        "en": "{weight} · {stage}",
+        "ko": "{weight} · {stage}"
+    },
+    "ui.inventory.detail_ench": {
+        "en": "enchantment {ench}",
+        "ko": "강화 {ench}"
+    },
+    "ui.inventory.detail_ench_unknown": {
+        "en": "enchantment unknown",
+        "ko": "강화 모름"
+    },
+    "ui.carry_stage.light": {
+        "en": "Unburdened",
+        "ko": "가벼움"
+    },
+    "ui.carry_stage.loaded": {
+        "en": "Burdened",
+        "ko": "짐 있음"
+    },
+    "ui.carry_stage.labored": {
+        "en": "Stressed",
+        "ko": "버거움"
+    },
+    "ui.carry_stage.heavy": {
+        "en": "Strained",
+        "ko": "무거움"
+    },
+    "ui.carry_stage.limit": {
+        "en": "Overloaded",
+        "ko": "한계"
+    },
+    "ui.carry_stage.light.hint": {
+        "en": "Within your carrying limit.",
+        "ko": "소지 한도 안입니다."
+    },
+    "ui.carry_stage.loaded.hint": {
+        "en": "Up to 10% over your limit: moving, fleeing and using items cost ×1.5 stamina, and stamina recovers at half speed.",
+        "ko": "한도를 10% 까지 넘었습니다. 이동·도주·아이템 사용의 기력 소모가 ×1.5 이고 기력 회복이 절반입니다."
+    },
+    "ui.carry_stage.labored.hint": {
+        "en": "Up to 25% over your limit: stamina costs ×2, stamina recovers at half speed, and attacks get -1 to hit.",
+        "ko": "한도를 25% 까지 넘었습니다. 기력 소모 ×2, 기력 회복 절반, 공격 명중 -1 입니다."
+    },
+    "ui.carry_stage.heavy.hint": {
+        "en": "Up to 50% over your limit: stamina costs ×3, stamina recovers at half speed, and attacks get -2 to hit.",
+        "ko": "한도를 50% 까지 넘었습니다. 기력 소모 ×3, 기력 회복 절반, 공격 명중 -2 입니다."
+    },
+    "ui.carry_stage.limit.hint": {
+        "en": "More than 50% over your limit: stamina costs ×3 and does not recover, attacks get -3 to hit, and you cannot flee. You cannot pick up anything more.",
+        "ko": "한도를 50% 넘게 넘었습니다. 기력 소모 ×3, 기력 회복 없음, 공격 명중 -3 이고 도주할 수 없습니다. 더 집을 수 없습니다."
+    },
+    "ui.combat.roll_parts": {
+        "en": "   bonus: {parts}",
+        "ko": "   보너스 내역: {parts}"
+    },
+    "ui.combat.roll_part.base": {
+        "en": "base {value}",
+        "ko": "기본 {value}"
+    },
+    "ui.combat.roll_part.ability": {
+        "en": "strength {value}",
+        "ko": "힘 {value}"
+    },
+    "ui.combat.roll_part.skill": {
+        "en": "skill {value}",
+        "ko": "숙련 {value}"
+    },
+    "ui.combat.roll_part.weapon": {
+        "en": "weapon {value}",
+        "ko": "무기 {value}"
+    },
+    "ui.combat.roll_part.ench": {
+        "en": "enchantment {value}",
+        "ko": "강화 {value}"
+    },
+    "ui.combat.roll_part.situation": {
+        "en": "situation {value}",
+        "ko": "상황 {value}"
+    },
+    "ui.status.skills": {
+        "en": "Weapon skills",
+        "ko": "무기 숙련"
+    },
+    "ui.status.skills_none": {
+        "en": "No weapon practised yet.",
+        "ko": "아직 익힌 무기가 없습니다."
+    },
+    "ui.status.skill_progress": {
+        "en": "{practice} / {next}",
+        "ko": "{practice} / {next}"
+    },
+    "ui.status.skill_progress_max": {
+        "en": "{practice} (mastered)",
+        "ko": "{practice} (최고 단계)"
+    },
+    "ui.skill.bare": {
+        "en": "Bare hands",
+        "ko": "맨손"
+    },
+    "ui.skill.tier.0": {
+        "en": "Unskilled",
+        "ko": "미숙"
+    },
+    "ui.skill.tier.1": {
+        "en": "Basic",
+        "ko": "기초"
+    },
+    "ui.skill.tier.2": {
+        "en": "Skilled",
+        "ko": "숙련"
+    },
+    "ui.skill.tier.3": {
+        "en": "Expert",
+        "ko": "전문"
+    },
+    "ui.status.skill_wielded": {
+        "en": "{name} (wielded)",
+        "ko": "{name} (손에 듦)"
     }
 }

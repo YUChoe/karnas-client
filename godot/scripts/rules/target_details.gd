@@ -69,6 +69,9 @@ static func traits_text(entity: Dictionary, translator: TranslatorService) -> St
 
 ## 팝오버 머리줄의 이름. 스택이면 목록 버튼처럼 "×n" 을 붙인다.
 static func name_text(entity: Dictionary, translator: TranslatorService) -> String:
+	# 서버 8 개체는 조립 이름(`display_name`)에 등급·강화값·수량이 들어 있다
+	if ItemQuality.has_assembled(entity):
+		return ItemQuality.display_name(entity, translator)
 	var label := translator.pick(entity.get("name"))
 	var stack := Protocol.as_int(entity.get("stack_count"), 1)
 	return "%s ×%d" % [label, stack] if stack > 1 else label
