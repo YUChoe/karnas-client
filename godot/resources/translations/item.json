@@ -318,5 +318,9 @@
     "shop.quality_revealed.ench": {
         "en": "On closer inspection, the {item} is of {quality} quality, enchanted {ench}.",
         "ko": "자세히 보니 {quality} 등급, 강화 {ench}의 {item}입니다."
+    },
+    "skill.absorb.not_enough": {
+        "en": "Not enough essence. Raising your {skill} skill needs {required} (you have {held}).",
+        "ko": "정수가 모자란다. {skill} 숙련을 올리려면 {required}개가 필요하다(가진 정수 {held})."
     }
 }

@@ -115,7 +115,9 @@ func on_opened() -> void:
 func show_rejection(payload: Dictionary) -> void:
 	if _translator == null:
 		return
-	var message: Dictionary = Protocol.as_dict(payload.get("message"))
+	# 숙련 흡수 거절(`skill.absorb.not_enough`)은 숙련 id 를 싣는다. 이름으로 바꿔 보인다
+	var message: Dictionary = WeaponSkills.named_message(Protocol.as_dict(payload.get("message")),
+		Protocol.as_array(_state.inventory.get("items")), Protocol.as_array(_state.player.get("skills")))
 	var rule_key := Protocol.as_string(message.get("key"))
 	if AccountRules.field_of(rule_key) == "display_name":
 		_rename_server_key = rule_key
@@ -179,8 +181,9 @@ func _refresh() -> void:
 	_refresh_skills(player)
 
 
-## 무기 숙련 행: 숙련 이름, 단계 이름, 연습치/다음 문턱(서버 8 `skills`). 필드가 없는 옛
-## 서버에서는 통째로 숨기고, 빈 목록이면 안내 한 줄을 보인다.
+## 무기 숙련 행: 숙련 이름(쥔 무기 표시), 단계 이름, 연습치/다음 문턱, 흡수 버튼(서버 8 `skills`).
+## 흡수 버튼은 EoL 비용을 보이며 전문이면 없다. 해금·성소·보유량 판정은 스탯 버튼과 같다.
+## 필드가 없는 옛 서버에서는 통째로 숨기고, 빈 목록이면 안내 한 줄을 보인다.
 func _refresh_skills(player: Dictionary) -> void:
 	for child: Node in _skills.get_children():
 		_skills.remove_child(child)
@@ -198,10 +201,13 @@ func _refresh_skills(player: Dictionary) -> void:
 		_skills.add_child(none)
 		return
 	var items := Protocol.as_array(_state.inventory.get("items"))
+	var skills := Protocol.as_array(player.get("skills"))
 	for entry: Dictionary in entries:
 		var name := Label.new()
 		name.custom_minimum_size = Vector2(110, 0)
-		name.text = _translator.text_of(WeaponSkills.name_value(Protocol.as_string(entry.get("id")), items))
+		name.text = _translator.text_of(WeaponSkills.name_value(Protocol.as_string(entry.get("id")), items, skills))
+		if Protocol.as_bool(entry.get("wielded")):
+			name.text = _translator.t("ui.status.skill_wielded", {"name": name.text})
 		_skills.add_child(name)
 
 		var tier := Label.new()
@@ -214,6 +220,21 @@ func _refresh_skills(player: Dictionary) -> void:
 			if next == null else _translator.t("ui.status.skill_progress", {
 				"practice": Protocol.as_int(entry.get("practice")), "next": Protocol.as_int(next)}))
 		_skills.add_child(progress)
+		_skills.add_child(_skill_absorb_button(player, entry))
+
+
+## 숙련 흡수 버튼. 전문이거나 EoL 요약이 없으면 빈 칸(격자 자리만 지킨다)
+func _skill_absorb_button(player: Dictionary, entry: Dictionary) -> Control:
+	var price := WeaponSkills.eol_cost(entry)
+	if price < 0 or not EolRules.has_eol(player):
+		return Control.new()
+	var button := Button.new()
+	button.text = _translator.t("ui.status.absorb", {"cost": price})
+	button.disabled = EolRules.skill_block_reason(player, _state.room, price) != EolRules.OK
+	button.pressed.connect(func() -> void:
+		_notice.text = ""
+		action_requested.emit("absorb", "", {"skill": Protocol.as_string(entry.get("id"))}))
+	return button
 
 
 ## 세력별 평판 행: 세력 이름과 단계 이름(owner item 81: 값·막대는 보이지 않는다).

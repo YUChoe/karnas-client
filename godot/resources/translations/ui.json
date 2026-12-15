@@ -1502,5 +1502,9 @@
     "ui.skill.tier.3": {
         "en": "Expert",
         "ko": "전문"
+    },
+    "ui.status.skill_wielded": {
+        "en": "{name} (wielded)",
+        "ko": "{name} (손에 듦)"
     }
 }

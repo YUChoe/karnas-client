@@ -177,6 +177,27 @@ func test_숙련_목록() -> void:
 	assert_eq(WeaponSkills.tier_key(9), "ui.skill.tier.3")
 
 
+func test_숙련_이름은_서버가_보낸_name_을_먼저_쓴다() -> void:
+	var skills := [{"id": "weapon:guard_spear", "name": {"en": "Guard's Spear", "ko": "경비병의 창"}}]
+	assert_eq(_translator.text_of(WeaponSkills.name_value("weapon:guard_spear", [], skills)), "경비병의 창")
+	var message := WeaponSkills.named_message({"key": "skill.absorb.not_enough",
+		"params": {"skill": "weapon:guard_spear", "required": 4, "held": 1}}, [], skills)
+	assert_eq(_translator.render(message), "정수가 모자란다. 경비병의 창 숙련을 올리려면 4개가 필요하다(가진 정수 1).")
+	_translator.set_locale("en")
+	assert_eq(_translator.render(message), "Not enough essence. Raising your Guard's Spear skill needs 4 (you have 1).")
+
+
+func test_숙련_흡수_버튼_판정() -> void:
+	var player := {"eol": {"held": 3, "unlocked": true}, "base_stats": {}}
+	var sanctuary := {"tags": ["sanctuary"]}
+	assert_eq(WeaponSkills.eol_cost({"eol_cost": 2}), 2)
+	assert_eq(WeaponSkills.eol_cost({"eol_cost": null}), -1)
+	assert_eq(EolRules.skill_block_reason(player, sanctuary, 2), EolRules.OK)
+	assert_eq(EolRules.skill_block_reason(player, sanctuary, 4), EolRules.NOT_ENOUGH)
+	assert_eq(EolRules.skill_block_reason(player, sanctuary, -1), EolRules.MAXED)
+	assert_eq(EolRules.skill_block_reason(player, {}, 2), EolRules.NEED_SANCTUARY)
+
+
 func test_도주_불가_거절_문장() -> void:
 	assert_eq(_translator.t("combat.flee_overloaded"), "짐이 너무 무거워 도주할 수 없습니다.")
 	_translator.set_locale("en")

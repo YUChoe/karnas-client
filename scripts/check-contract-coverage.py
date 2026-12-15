@@ -44,8 +44,9 @@ CLIENT_FIELDS = {
     # 공격 굴림 내역·짐 단계·등급 공개 강화값(spec.server.nethack-items design 4.4, 서버 PR #132)
     "event": ("actor_id", "target_id", "parts", "stage", "ench"),
     # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117), 장비 재질 겉모습(equip-look),
-    # 짐 단계·무기 숙련(nethack-items, 서버 PR #132)
-    "player_state": ("look", "look_confirmed", "look_free", "gear_look", "carry_stage", "skills"),
+    # 짐 단계·무기 숙련과 숙련 이름·흡수 비용·쥔 무기(nethack-items, 서버 PR #132 60d4d76)
+    "player_state": ("look", "look_confirmed", "look_free", "gear_look", "carry_stage", "skills",
+                     "eol_cost", "wielded"),
     "dialogue": ("input", "cost_per_item"),
 }
 # 엔티티 계약(entities.md)의 절 → 클라이언트가 읽는 필드(넷핵 방식 1단계, 서버 PR #132)
