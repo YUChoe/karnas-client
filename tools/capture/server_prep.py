@@ -133,7 +133,8 @@ def main() -> int:
         return 0
     if accounts:
         asyncio.run(create_accounts(db_path, accounts))
-    loader = TemplateLoader("configs")
+    # 기본 경로: 콘텐츠 분리(서버 PR #134) 뒤에는 콘텐츠 루트, 그 전 서버는 configs
+    loader = TemplateLoader()
     asyncio.run(loader.load_all_templates())
     con = sqlite3.connect(str(db_path))
     try:

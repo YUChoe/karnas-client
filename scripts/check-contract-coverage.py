@@ -294,7 +294,7 @@ def check_outfit(server_repo: Path, server: dict, client: dict) -> tuple[list[st
     looks = [("bare", server.get("bare") or {})]
     if not server.get("bare"):
         problems.append("bare(맨몸 모습)가 서버에 없음")
-    for path in sorted((server_repo / "configs" / "items").glob("*.json")):
+    for path in sorted(server_content(server_repo, "items", "items").glob("*.json")):
         look = json.loads(path.read_text(encoding="utf-8")).get("look")
         if isinstance(look, dict):
             looks.append(("items/" + path.name, look))
@@ -305,11 +305,18 @@ def check_outfit(server_repo: Path, server: dict, client: dict) -> tuple[list[st
     return problems, len(looks) - 1
 
 
+def server_content(server_repo: Path, legacy: str, split: str) -> Path:
+    """서버 콘텐츠 정의 경로. 콘텐츠 분리(서버 PR #134) 뒤에는 시험 콘텐츠 루트
+    `tests/fixtures/content` 에 있고, 그 전 서버는 `configs` 에 있다"""
+    path = server_repo / "tests" / "fixtures" / "content" / split
+    return path if path.exists() else server_repo / "configs" / legacy
+
+
 def check_looks(server_repo: Path) -> int:
-    """외형 카탈로그: 클라이언트 표가 서버 `configs/looks.json` 의 켜진 무료 값·색·기본값과 같은가"""
-    path = server_repo / "configs" / "looks.json"
+    """외형 카탈로그: 클라이언트 표가 서버 `looks.json` 의 켜진 무료 값·색·기본값과 같은가"""
+    path = server_content(server_repo, "looks.json", "tables/looks.json")
     if not path.is_file():
-        print("FAIL 외형 카탈로그: 서버에 configs/looks.json 이 없습니다")
+        print("FAIL 외형 카탈로그: 서버에 %s 이 없습니다" % path.relative_to(server_repo).as_posix())
         return 1
     server = json.loads(path.read_text(encoding="utf-8"))
     client = json.loads(LOOK_CATALOG.read_text(encoding="utf-8"))
