@@ -38,3 +38,6 @@ wallet.grant
 wallet.revoke
 wallet.skin_grant
 wallet.skin_revoke
+
+# 운영 설정(ops_settings) 키 이름이다. 콘텐츠 루트 kind 확인에 쓰고 클라이언트로 보내지 않는다(서버 PR #134)
+content.expected_kind
