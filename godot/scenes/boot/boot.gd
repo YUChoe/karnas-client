@@ -137,7 +137,6 @@ func _build_screens() -> void:
 	_inventory.open_changed.connect(func(open: bool) -> void: if open: _journal.close())
 	_journal.open_changed.connect(func(open: bool) -> void: if open: _inventory.close())
 
-	# 전투 화면의 방 배경 뜨기는 아래 `_on_combat_changed`(화면 전환)보다 먼저 연결된다
 	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
 	_status = STATUS_SCENE.instantiate()
@@ -268,7 +267,7 @@ func _on_combat_changed() -> void:
 			_combat.play_end(_show_main)
 		return
 	if not _combat.visible:
-		_show_combat()
+		CombatEntry.open(_combat, _main, _store, _show_combat)
 
 
 ## 화면이 요청한 액션을 보낸다. 화면이 네트워크 계층을 알지 않게 한다.

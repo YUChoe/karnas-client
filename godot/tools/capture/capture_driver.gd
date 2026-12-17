@@ -17,7 +17,7 @@ const BAKED_QUIET := 0.6
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
-	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key",
+	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect",
 ]
 
 var _state: GameStateStore = null
@@ -198,6 +198,7 @@ func _start() -> void:
 				_send("attack", _target_id)
 		"shot":
 			_shot(str(value))
+		"reconnect": _input.call("drop", get_tree().root)
 		"key":
 			_input.call("key", str(value))
 		"click":
@@ -371,6 +372,7 @@ func _condition(name: String) -> bool:
 			return not in_combat
 		"my_turn":
 			return in_combat and Protocol.as_bool(_state.combat.get("is_my_turn"))
+		"login": return _connected_for >= 1.0 and _screen("Login").is_visible_in_tree()
 	_fail("모르는 조건 %s" % name)
 	return false
 

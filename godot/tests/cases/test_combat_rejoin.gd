@@ -24,3 +24,24 @@ func test_다른_알림은_무시한다() -> void:
 	var entry := {"type": "event", "category": "combat", "message": {"key": "combat.flee_success"}}
 	assert_false(CombatEntry.wants_state(entry, {}))
 	assert_false(CombatEntry.wants_state({"type": "event", "message": "text"}, {}))
+
+
+## item 169: 재접속 복귀는 로그인 화면에서 탐험 화면으로 넘어간 바로 그 프레임에 전투 상태가 온다.
+## 마지막으로 그린 프레임은 아직 로그인 화면이라 그대로 뜨면 배경이 흐린 로그인 화면이 된다.
+func test_방_화면이_막_보이게_되었으면_한_프레임_그린_뒤_뜬다() -> void:
+	assert_true(CombatEntry.must_draw_first(false, true))
+
+
+func test_방_화면을_이미_그렸으면_바로_뜬다() -> void:
+	assert_false(CombatEntry.must_draw_first(true, true))
+
+
+func test_방_화면이_보이지_않으면_기다리지_않는다() -> void:
+	assert_false(CombatEntry.must_draw_first(false, false))
+	assert_false(CombatEntry.must_draw_first(true, false))
+
+
+func test_진행_중인_전투만_연다() -> void:
+	assert_true(CombatEntry.in_combat({"combat_id": "c1", "is_over": false}))
+	assert_false(CombatEntry.in_combat({"combat_id": "c1", "is_over": true}))
+	assert_false(CombatEntry.in_combat({}))

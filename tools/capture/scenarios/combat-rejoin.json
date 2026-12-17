@@ -1,0 +1,25 @@
+{
+  "description": "전투 복귀 배경(item 169): 평소 전투 시작과 재접속 복귀 직후의 전투 화면을 같은 조건(내 차례)에서 찍는다. 첫 일격에 끝나지 않게 맨손으로 싸운다",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "caprejoin01", "password": "caprejoinpass01", "display_name": "하얀서리"}]},
+  "steps": [
+    {"login": {"username": "caprejoin01", "password": "caprejoinpass01"}},
+    {"move": "east"},
+    {"move": "east"},
+    {"seek": "Small Rat", "path": ["south", "south", "south"], "timeout": 90},
+    {"attack": "Small Rat"},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.1},
+    {"wait_for": "my_turn", "timeout": 20},
+    {"wait": 1.5},
+    {"shot": "rejoin-01-start"},
+    {"reconnect": true},
+    {"wait_for": "login", "timeout": 30},
+    {"login": {"username": "caprejoin01", "password": "caprejoinpass01"}},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.1},
+    {"wait_for": "my_turn", "timeout": 20},
+    {"wait": 1.5},
+    {"shot": "rejoin-02-after-rejoin"}
+  ]
+}

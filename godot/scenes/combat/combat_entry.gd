@@ -3,10 +3,12 @@ extends RefCounted
 
 ## 전투 화면 조립(spec.client.combat-ui.design 3장, 4.1).
 ##
-## boot 가 부른다. 화면을 만들어 상태 저장소·송신에 잇고, 전투 화면으로 바뀌기 직전의 방
-## 화면(`%RoomView`)을 떠서 흐린 배경으로 넘긴다. 뜨는 연결은 boot 의 화면 전환
-## (`combat_changed` → `_show_combat`)보다 먼저 걸어야 한다. 그래야 마지막으로 그린 화면이
-## 아직 탐험 화면이다.
+## boot 가 부른다. 화면을 만들어 상태 저장소·송신에 잇는다. 전투가 시작되면 boot 가 `open` 으로
+## 전투 화면을 연다. 열기 직전에 방 화면(`%RoomView`)을 떠서 흐린 배경으로 넘긴다.
+##
+## 뜨는 그림은 마지막으로 그린 프레임이다. 재접속 복귀처럼 방 화면이 막 보이게 된 프레임에
+## 전투 상태가 오면 그 그림은 아직 로그인 화면이다(item 169). 그때는 방 화면을 한 프레임 그린
+## 뒤에 떠서 연다.
 
 const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 ## 흐리게 할 때 반으로 줄이는 횟수(16 분의 1)
@@ -14,6 +16,9 @@ const BLUR_HALVINGS := 4
 const BASE_SIZE := Vector2(1280, 720)
 ## 전투 복귀 알림(서버 `GameEngine.try_rejoin_combat`)
 const REJOINED_KEY := "combat.rejoined"
+
+## 마지막으로 그린 프레임에 방 화면이 있었는가. 그린 프레임마다 `build` 가 건 연결이 적는다
+static var _room_drawn := false
 
 
 static func build(
@@ -28,7 +33,10 @@ static func build(
 	# 보낸 행동이 거절되거나 시간이 넘으면 잠금을 푼다. 성공하면 새 combat_state 가 푼다
 	sender.request_rejected.connect(func(_seq: int, _payload: Dictionary) -> void: combat.release_lock())
 	sender.request_timed_out.connect(func(_seq: int, _label: String) -> void: combat.release_lock())
-	state.combat_changed.connect(func() -> void: _on_combat_changed(combat, main, state))
+	# 렌더링 서버는 장면보다 오래 산다. 탐험 화면이 나가면 끊어 해제된 노드를 읽지 않게 한다
+	var track := func() -> void: CombatEntry._room_drawn = room_visible(main)
+	RenderingServer.frame_post_draw.connect(track)
+	main.tree_exiting.connect(func() -> void: RenderingServer.frame_post_draw.disconnect(track))
 	# 옛 서버(2026-12 전)는 전투 복귀 때 `combat_state` 없이 알림만 보낸다. 상태가 없으면
 	# 요청해 전투 화면을 연다. 새 서버는 상태를 알림보다 먼저 보내므로 요청하지 않는다
 	state.event_received.connect(func(entry: Dictionary) -> void:
@@ -43,19 +51,40 @@ static func wants_state(entry: Dictionary, combat: Dictionary) -> bool:
 	return key == REJOINED_KEY and (combat.is_empty() or Protocol.as_bool(combat.get("is_over")))
 
 
-static func _on_combat_changed(combat: CombatScreen, main: Control, state: GameStateStore) -> void:
-	if state.combat.is_empty() or Protocol.as_bool(state.combat.get("is_over")) or combat.visible:
-		return
+## 진행 중인 전투의 화면을 연다. 방 배경을 뜬 뒤 `show` 로 화면을 바꾼다. 방 화면이 아직 그려지지
+## 않았으면 한 프레임 기다리고, 그 사이 전투가 끝났거나 화면이 열렸으면 그만둔다.
+static func open(combat: CombatScreen, main: Control, state: GameStateStore, show: Callable) -> void:
+	if must_draw_first(_room_drawn, room_visible(main)):
+		await RenderingServer.frame_post_draw
+		if not in_combat(state.combat) or combat.visible:
+			return
 	combat.set_backdrop(room_backdrop(main))
+	show.call()
+
+
+## 배경을 뜨기 전에 방 화면을 한 프레임 그려야 하는가. 방 화면이 지금 보이는데 마지막으로 그린
+## 프레임에는 없었으면(재접속 복귀로 로그인 화면에서 막 넘어온 프레임) 참이다.
+static func must_draw_first(room_drawn: bool, room_shown: bool) -> bool:
+	return room_shown and not room_drawn
+
+
+static func in_combat(combat: Dictionary) -> bool:
+	return not combat.is_empty() and not Protocol.as_bool(combat.get("is_over"))
+
+
+## 탐험 화면의 아이소 영역이 보이는가
+static func room_visible(main: Control) -> bool:
+	if not main.is_visible_in_tree():
+		return false
+	var view: Control = main.get_node_or_null("%RoomView")
+	return view != null and view.is_visible_in_tree()
 
 
 ## 탐험 화면의 아이소 영역을 떠서 흐리게 한 그림. 뜰 수 없으면 null.
 static func room_backdrop(main: Control) -> Texture2D:
-	if DisplayServer.get_name() == "headless" or not main.is_visible_in_tree():
+	if DisplayServer.get_name() == "headless" or not room_visible(main):
 		return null
-	var view: Control = main.get_node_or_null("%RoomView")
-	if view == null or not view.is_visible_in_tree():
-		return null
+	var view: Control = main.get_node("%RoomView")
 	var image := main.get_viewport().get_texture().get_image()
 	if image == null or image.is_empty():
 		return null
