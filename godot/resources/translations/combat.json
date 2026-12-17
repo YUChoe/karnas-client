@@ -179,6 +179,10 @@
         "en": "⚔️ You rejoined the battle in progress.",
         "ko": "⚔️ 진행 중인 전투에 복귀했습니다."
     },
+    "combat.turn_timed_out": {
+        "en": "⏳ {actor}'s turn timed out.",
+        "ko": "⏳ {actor}의 차례가 시간이 지나 넘어갔습니다."
+    },
     "combat.flee_overloaded": {
         "en": "You are carrying far too much to flee.",
         "ko": "짐이 너무 무거워 도주할 수 없습니다."

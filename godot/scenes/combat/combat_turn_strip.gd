@@ -10,14 +10,25 @@ const STRIP_NOW := Color("fff3cf")
 const STRIP_BORDER := Color("5c4a33")
 const STRIP_BORDER_NOW := Color("f2c14e")
 const FALLEN := Color(1, 1, 1, 0.45)
+const TIME_URGENT := Color("ff7a66")
+
+## 플레이어 차례 남은 시간(item 170). 칩은 라운드 칩 바로 뒤에 두고 없으면 null 이다
+var _clock := CombatTurnClock.new()
+var _time_chip: Label = null
+## 칩에 마지막으로 그린 초. -2 면 다시 그린다
+var _shown := -2
+var _translator: TranslatorService = null
 
 
 ## 라운드 칩과 `turn_order` 순서의 이름 칩을 다시 만든다. 지금 차례는 금색 테두리와 ▶ 다.
 func show_turns(combat: Dictionary, turn: String, round_number: int, names: Dictionary,
 		translator: TranslatorService) -> void:
+	_translator = translator
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+	_time_chip = null
+	_shown = -2
 	if combat.is_empty():
 		return
 	add_child(_chip(translator.t("ui.combat.round", {"round": round_number}), STRIP_NOW, false, true))
@@ -30,6 +41,52 @@ func show_turns(combat: Dictionary, turn: String, round_number: int, names: Dict
 		if not _is_alive(combat, id):
 			chip.modulate = FALLEN
 		add_child(chip)
+	_show_clock()
+
+
+## 새 `combat_state`(끝 상태면 차례를 비운 모습)로 남은 시간을 맞춘다. 칩은 `show_turns` 가 그린다.
+func sync_clock(combat: Dictionary) -> void:
+	_clock.sync(combat, Time.get_ticks_msec())
+	_shown = -2
+
+
+## 남은 시간 칩의 글자. 없으면 빈 문자열이다. 시험이 쓴다.
+func time_text() -> String:
+	return _time_chip.text if _time_chip != null else ""
+
+
+func _process(_delta: float) -> void:
+	_show_clock()
+
+
+## 초가 바뀔 때만 칩을 고친다. 0 이 되거나 숨기면 매 프레임 보지 않는다.
+func _show_clock() -> void:
+	var seconds := _clock.seconds_left(Time.get_ticks_msec())
+	set_process(seconds > 0)
+	if seconds != _shown and _translator != null:
+		_shown = seconds
+		_show_time(seconds)
+
+
+## 지금 차례의 남은 초를 라운드 칩 뒤에 보인다. 음수면 칩을 거둔다. 적으면(`CombatTurnClock.is_urgent`)
+## 붉은 글자와 붉은 테두리다.
+func _show_time(seconds: int) -> void:
+	if seconds < 0 or get_child_count() == 0:
+		if _time_chip != null:
+			remove_child(_time_chip)
+			_time_chip.queue_free()
+			_time_chip = null
+		return
+	if _time_chip == null:
+		_time_chip = _chip("", STRIP_NOW, false, false)
+		add_child(_time_chip)
+		move_child(_time_chip, 1)
+	var urgent := CombatTurnClock.is_urgent(seconds)
+	_time_chip.text = _translator.t("ui.combat.turn_time", {"seconds": seconds})
+	_time_chip.add_theme_color_override("font_color", TIME_URGENT if urgent else STRIP_NOW)
+	var style := _time_chip.get_theme_stylebox("normal") as StyleBoxFlat
+	style.border_color = TIME_URGENT if urgent else STRIP_BORDER
+	style.set_border_width_all(2 if urgent else 1)
 
 
 func _chip(text: String, colour: Color, now: bool, plain: bool) -> Label:

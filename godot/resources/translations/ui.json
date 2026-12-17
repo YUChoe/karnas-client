@@ -787,6 +787,10 @@
         "en": "{name}'s turn",
         "ko": "{name}의 차례"
     },
+    "ui.combat.turn_time": {
+        "en": "⏳ {seconds}s",
+        "ko": "⏳ {seconds}초"
+    },
     "ui.combat.guide.command": {
         "en": "Choose an action",
         "ko": "행동을 고르세요"

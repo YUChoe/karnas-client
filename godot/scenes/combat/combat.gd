@@ -248,6 +248,7 @@ func _on_combat_changed() -> void:
 	var combat_id := Protocol.as_string(snapshot.get("combat_id"))
 	var started := not over and not combat_id.is_empty() and combat_id != Protocol.as_string(_previous.get("combat_id"))
 	_view = _ended_view(snapshot) if over else snapshot
+	_strip.sync_clock(_view)
 	_names = CombatRounds.display_names(_view, _translator)
 	if started:
 		_on_combat_started(snapshot)

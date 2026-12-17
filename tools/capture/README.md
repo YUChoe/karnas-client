@@ -114,6 +114,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 `scenarios/nethack-skill-absorb.json`(교회 성소에서 무기 숙련 줄·흡수 버튼 → 곤봉 숙련 흡수 → EoL 부족 거절, 한·영.
 서버는 nethack-items 60d4d76 이상).
 `scenarios/combat-rejoin.json`(전투 중 재접속 복귀: 평소 전투 시작과 복귀 직후 전투 화면을 같은 조건(내 차례)에서 찍어 흐린 방 배경을 비교, item 169).
+`scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
+다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).
 
 이 도구는 클라이언트 하나만 띄운다. 2인 전투 장면 `scenarios/combat-duo.json` 은 두 번째 계정(capduob)을 도구 밖에서
 움직여야 한다. 실행 출력의 `(게임 <포트>)` 로 같은 로컬 서버에 서버 저장소 하니스 클라이언트(`scripts/harness/client.py`)를
