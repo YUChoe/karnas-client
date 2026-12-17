@@ -1,0 +1,25 @@
+{
+  "description": "전투 차례 제한 시간(item 170): 내 차례의 남은 시간 칩, 10초 이하의 붉은 칩, 30초 뒤 넘김 안내 줄과 다음 내 차례의 새 30초. 서버는 item 170(5b53b97) 이상",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "captimeout01", "password": "captimeoutpass01", "display_name": "하얀서리"}]},
+  "steps": [
+    {"login": {"username": "captimeout01", "password": "captimeoutpass01"}},
+    {"move": "east"},
+    {"move": "east"},
+    {"seek": "Small Rat", "path": ["south", "south", "south"], "timeout": 90},
+    {"attack": "Small Rat"},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.1},
+    {"wait_for": "my_turn", "timeout": 20},
+    {"wait": 1.0},
+    {"shot": "timeout-01-my-turn"},
+    {"wait": 19.0},
+    {"shot": "timeout-02-urgent"},
+    {"wait_event": "combat.turn_timed_out", "timeout": 20, "settle": 0.3},
+    {"shot": "timeout-03-timed-out"},
+    {"wait_for": "my_turn", "timeout": 20},
+    {"wait": 1.0},
+    {"shot": "timeout-04-next-turn"}
+  ]
+}
