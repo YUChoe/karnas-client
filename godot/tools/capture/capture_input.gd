@@ -26,6 +26,11 @@ static func click(view: RoomView, foot: Vector2, double: bool, right: bool) -> v
 			view._gui_input(event)
 
 
+## 네트워크가 끊긴 것처럼 소켓만 닫는다. 연결이 스스로 다시 붙고 로그인 화면이 뜬다(`reconnect` 단계)
+static func drop(root: Node) -> void:
+	(root.find_child("Connection", true, false) as Connection)._socket.close()
+
+
 ## 실행 기록에 남길 단계. 로그인·가입의 비밀번호는 가린다
 static func masked(step: Dictionary) -> Dictionary:
 	var out := step.duplicate(true)

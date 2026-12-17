@@ -86,7 +86,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"fill": "<노드 이름>", "text": "..."}`, `{"press": "<버튼 노드 이름>"}` | 보이는 입력칸·버튼 |
 | `{"inventory": true}`, `{"select_slot": "ring"}`, `{"status": true}` | 인벤토리 모달 열기·닫기, 장착 칸 고르기(`{"select_slot": "", "item": "Club"}` 이면 소지품 격자의 그 아이템), 상태 화면 열기·닫기 |
 | `{"wait": 2.0}` | 초 |
-| `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠) |
+| `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠), `login`(로그인 화면이 보이고 연결된 지 1초) |
+| `{"reconnect": true}` | 네트워크가 끊긴 것처럼 소켓만 닫는다. 연결이 스스로 다시 붙고 로그인 화면이 뜬다. 뒤에 `{"wait_for": "login"}`, `login` 을 둔다 |
 | `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
 | `{"wait_event": "combat.victory"}` | 이 단계 직전 단계 이후 받은 이벤트 키가 이것으로 시작할 때까지 |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
@@ -112,6 +113,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 상태 화면 무기 숙련. 서버는 nethack-items 브랜치(`--server`)가 필요하다).
 `scenarios/nethack-skill-absorb.json`(교회 성소에서 무기 숙련 줄·흡수 버튼 → 곤봉 숙련 흡수 → EoL 부족 거절, 한·영.
 서버는 nethack-items 60d4d76 이상).
+`scenarios/combat-rejoin.json`(전투 중 재접속 복귀: 평소 전투 시작과 복귀 직후 전투 화면을 같은 조건(내 차례)에서 찍어 흐린 방 배경을 비교, item 169).
 
 이 도구는 클라이언트 하나만 띄운다. 2인 전투 장면 `scenarios/combat-duo.json` 은 두 번째 계정(capduob)을 도구 밖에서
 움직여야 한다. 실행 출력의 `(게임 <포트>)` 로 같은 로컬 서버에 서버 저장소 하니스 클라이언트(`scripts/harness/client.py`)를
