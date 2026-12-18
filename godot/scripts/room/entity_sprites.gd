@@ -28,12 +28,17 @@ const SHAPE_PERSON := "person"
 const SHAPE_SMALL_PERSON := "small_person"
 ## 작은 사람형에 고유 색(`RoomPainter.SHAPE_COLOURS`)을 쓴다
 const SHAPE_GOBLIN := "goblin"
+## 코볼드(개만 한 비늘 사람형)와 머리 하나 큰 우두머리. 고유 색을 쓴다(R9.10)
+const SHAPE_KOBOLD := "kobold"
+const SHAPE_KOBOLD_CHIEF := "kobold_chief"
 const SHAPE_BEAST := "beast"
 const SHAPE_SMALL_BEAST := "small_beast"
 ## 이 소속의 몬스터는 표에 없어도 짐승으로 그린다
 const BEAST_FACTION := "animals"
 ## 이 도형의 몬스터가 적대면 무기 표식을 더한다(owner 결정 2026-12-04)
-const HUMANOID_SHAPES: Array[String] = [SHAPE_PERSON, SHAPE_SMALL_PERSON, SHAPE_GOBLIN]
+const HUMANOID_SHAPES: Array[String] = [
+	SHAPE_PERSON, SHAPE_SMALL_PERSON, SHAPE_GOBLIN, SHAPE_KOBOLD, SHAPE_KOBOLD_CHIEF,
+]
 const ARMED_DISPOSITION := "hostile"
 ## 그림 열쇠 → 기본 도형. 서버가 체형·크기를 보내지 않아 템플릿 열쇠로 정한다.
 ## 표에 없는 몬스터는 소속이 `BEAST_FACTION` 이면 짐승, 아니면 사람형이다.
@@ -41,6 +46,11 @@ const SHAPES: Dictionary = {
 	"monster/template_small_rat": SHAPE_SMALL_BEAST,
 	"monster/template_cave_lurker": SHAPE_BEAST,
 	"monster/template_forest_goblin": SHAPE_GOBLIN,
+	# 코볼드 굴(design-kobold-den 4장)
+	"monster/template_kobold_scavenger": SHAPE_KOBOLD,
+	"monster/template_kobold_slinger": SHAPE_KOBOLD,
+	"monster/template_kobold_trapper": SHAPE_KOBOLD,
+	"monster/template_kobold_chieftain": SHAPE_KOBOLD_CHIEF,
 }
 
 static var _key_regex: RegEx = null
