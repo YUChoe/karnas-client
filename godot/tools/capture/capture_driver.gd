@@ -17,7 +17,7 @@ const BAKED_QUIET := 0.6
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
-	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect",
+	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
 ]
 
 var _state: GameStateStore = null
@@ -72,10 +72,8 @@ func _ready() -> void:
 	var reset := func() -> void:
 		_quiet = 0.0
 		_changed = true
-	_state.inventory_changed.connect(reset)
-	_state.dialogue_changed.connect(reset)
-	_state.combat_changed.connect(reset)
-	_state.room_changed.connect(reset)
+	for changed: Signal in [_state.inventory_changed, _state.dialogue_changed, _state.combat_changed, _state.room_changed]:
+		changed.connect(reset)
 	_state.event_received.connect(_on_event)
 	print("CAP start %d steps" % _steps.size())
 
@@ -174,12 +172,14 @@ func _start() -> void:
 				return
 			edit.text = Protocol.as_string(_step.get("text", ""))
 			edit.text_changed.emit(edit.text)
+		"spin":
+			var spin := _visible(str(value)) as SpinBox
+			if spin == null: _fail("수량 상자 %s 이 보이지 않는다" % value)
+			else: spin.value = Protocol.as_float(_step.get("value"))
 		"inventory":
 			var modal := _find(get_tree().root, func(n: Node) -> bool: return n is InventoryScreen) as InventoryScreen
-			if Protocol.as_bool(value):
-				modal.open()
-			else:
-				modal.close()
+			if Protocol.as_bool(value): modal.open()
+			else: modal.close()
 		"select_slot":
 			var screen := _find(get_tree().root, func(n: Node) -> bool: return n is InventoryScreen) as InventoryScreen
 			if _step.has("item"): screen._select_item(_item_id(str(_step.get("item")), false))
