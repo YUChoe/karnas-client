@@ -121,7 +121,10 @@ static func arrival_line(verb: String, direction: String, room: Dictionary) -> D
 
 
 ## 위치 표기. 미니맵 위치 줄과 같다. 지형을 모르면 좌표만, 좌표가 없으면 그렇다고 쓴다.
+## 던전 인스턴스 방은 좌표가 제단 방으로 가려 오므로 던전 이름과 방 순서를 쓴다.
 static func position_of(room: Dictionary) -> Variant:
+	if DungeonView.is_instance_room(room):
+		return DungeonView.position_value(room)
 	if room.get("x") == null or room.get("y") == null:
 		return {"key": "ui.map.no_position", "params": {}}
 	var coords := "(%d, %d)" % [

@@ -84,6 +84,17 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | wall_carving | dungeon/stoneColumnWood | |
 | barrel | dungeon/barrel | |
 
+## 코볼드 굴 임시 대용품(item 173 C1)
+
+동굴 그림이 들어올 때(C5)까지 쓰는 대응이다. 바닥 `cave` 는 이미 `dungeon/stone` 이다.
+
+| 키 | 그림 | 비고 |
+|---|---|---|
+| bone_pile | dungeon/woodenPile | |
+| mushroom_pillar | dungeon/stoneColumn | |
+| 벽 `cave` | 무너진 돌 벽 조각(`stone_ruin` 과 비슷, 온전한 벽 없이) | `wall_sets.gd` |
+| dawn_shaft | 없음 | 나가는 빛. 맞는 그림이 없어 코드 그리기 |
+
 ## 야외 자연물(owner 결정 2026-12-05)
 
 키 이름은 서버 자동 꾸미기와 맞춘 것이다. 그림이 한 방향뿐이라(`mirror`) `_e` 는 원본, `_w` 는 좌우 반전,

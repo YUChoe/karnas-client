@@ -46,8 +46,13 @@ CLIENT_FIELDS = {
     # 캐릭터 외형(spec.client.char-appearance, 서버 PR #117), 장비 재질 겉모습(equip-look),
     # 짐 단계·무기 숙련과 숙련 이름·흡수 비용·쥔 무기(nethack-items, 서버 PR #132 60d4d76)
     "player_state": ("look", "look_confirmed", "look_free", "gear_look", "carry_stage", "skills",
-                     "eol_cost", "wielded"),
+                     "eol_cost", "wielded",
+                     # 진행 중인 던전 인스턴스 요약(instance-dungeon design 9장, 서버 S3 계약)
+                     "dungeon"),
     "dialogue": ("input", "cost_per_item"),
+    # 던전 인스턴스 방 `room.instance`(spec.server.instance-dungeon design 9장, 서버 S3 계약).
+    # `event` 아래 하위 절이다
+    "인스턴스 던전": ("instance", "dungeon_id", "name", "index", "total"),
 }
 # 엔티티 계약(entities.md)의 절 → 클라이언트가 읽는 필드(넷핵 방식 1단계, 서버 PR #132)
 ENTITY_FIELDS = {
@@ -244,13 +249,18 @@ def check_server_keys(server_repo: Path) -> int:
 
 
 def section(text: str, name: str) -> str:
-    """`## name` 절 본문. 하위 절(`###`)은 포함하고 다음 `## ` 에서 끊는다. 없으면 빈 문자열."""
-    head = "\n## %s\n" % name
-    start = text.find(head)
-    if start < 0:
-        return ""
-    end = text.find("\n## ", start + len(head))
-    return text[start:end if end >= 0 else len(text)]
+    """`## name` 절 본문. 하위 절(`###`)은 포함하고 다음 `## ` 에서 끊는다.
+
+    `## name` 이 없으면 `### name` 하위 절을 찾아 다음 `## `·`### ` 에서 끊는다. 없으면 빈 문자열.
+    """
+    for level, stops in (("## ", ("\n## ",)), ("### ", ("\n## ", "\n### "))):
+        head = "\n%s%s\n" % (level, name)
+        start = text.find(head)
+        if start < 0:
+            continue
+        ends = [i for i in (text.find(stop, start + len(head)) for stop in stops) if i >= 0]
+        return text[start:min(ends) if ends else len(text)]
+    return ""
 
 
 def check_fields(docs: Path) -> int:

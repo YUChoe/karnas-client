@@ -24,6 +24,8 @@ const ICON_SIZE := 32.0
 const SHAPE_SCALES := {
 	EntitySprites.SHAPE_SMALL_PERSON: 0.72,
 	EntitySprites.SHAPE_GOBLIN: 0.72,
+	EntitySprites.SHAPE_KOBOLD: 0.62,
+	EntitySprites.SHAPE_KOBOLD_CHIEF: 0.86,
 	EntitySprites.SHAPE_SMALL_BEAST: 1.3,
 	EntitySprites.SHAPE_BEAST: 1.7,
 }
@@ -31,12 +33,16 @@ const SHAPE_SCALES := {
 ## 도형 고유 색. 묶음 색보다 먼저 쓴다. 적대는 무기 표식으로 보인다
 const SHAPE_COLOURS := {
 	EntitySprites.SHAPE_GOBLIN: Color("6a9f3a"),
+	EntitySprites.SHAPE_KOBOLD: Color("b5653a"),
+	EntitySprites.SHAPE_KOBOLD_CHIEF: Color("9c4a2c"),
 }
 const WEAPON_BLADE := Color("dfe3e8")
 const WEAPON_HILT := Color("6d4c41")
 const SHAPE_SIZES := {
 	EntitySprites.SHAPE_SMALL_PERSON: Vector2(18, 40),
 	EntitySprites.SHAPE_GOBLIN: Vector2(18, 40),
+	EntitySprites.SHAPE_KOBOLD: Vector2(15, 35),
+	EntitySprites.SHAPE_KOBOLD_CHIEF: Vector2(21, 48),
 	EntitySprites.SHAPE_SMALL_BEAST: Vector2(39, 26),
 	EntitySprites.SHAPE_BEAST: Vector2(50, 34),
 }

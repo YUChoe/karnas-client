@@ -1,0 +1,98 @@
+{
+    "dungeon.name.kobold_den": {
+        "en": "Kobold Den",
+        "ko": "코볼드 굴"
+    },
+    "dungeon.position": {
+        "en": "{name} · Room {index}/{total}",
+        "ko": "{name} · 방 {index}/{total}"
+    },
+    "dungeon.entered": {
+        "en": "You enter the {dungeon}.",
+        "ko": "{dungeon}에 들어섰습니다."
+    },
+    "dungeon.kobold_den.enter": {
+        "en": "The offering melts away into the light of dawn. The light slips down the crack and finds a burrow below. Whether it is the same burrow as before, no one could say.",
+        "ko": "올린 물건이 새벽빛 속에 녹아 사라집니다. 빛이 틈을 타고 내려가 굴 하나를 비춥니다. 지난번과 같은 굴인지는 알 수 없습니다."
+    },
+    "dungeon.tier.0": {
+        "en": "The light barely reaches the crack.",
+        "ko": "빛이 겨우 틈에 닿습니다."
+    },
+    "dungeon.tier.1": {
+        "en": "The light reaches the first bend below.",
+        "ko": "빛이 틈 아래 첫 굽이까지 내려갑니다."
+    },
+    "dungeon.tier.2": {
+        "en": "The light lies evenly along the burrow floor.",
+        "ko": "빛이 굴 바닥을 고르게 덮습니다."
+    },
+    "dungeon.tier.3": {
+        "en": "Dawn light fills the burrow.",
+        "ko": "새벽빛이 굴 안을 가득 채웁니다."
+    },
+    "dungeon.resumed": {
+        "en": "The light still shows the burrow. You carry on where you left off.",
+        "ko": "빛이 아직 굴을 비추고 있습니다. 하던 길을 이어 갑니다."
+    },
+    "dungeon.cleared": {
+        "en": "You have cleared the burrow. In {eject_in} seconds you return to the offering table.",
+        "ko": "굴을 끝까지 지났습니다. {eject_in}초 뒤 돌상 앞으로 돌아갑니다."
+    },
+    "dungeon.kobold_den.cleared": {
+        "en": "As the chieftain falls, light seeps from the far wall and shows the way up.",
+        "ko": "우두머리가 쓰러지자 굴 안쪽 벽에서 빛이 새어 나와 위로 가는 길을 비춥니다."
+    },
+    "dungeon.failed": {
+        "en": "You have withdrawn from the burrow.",
+        "ko": "굴에서 물러났습니다."
+    },
+    "dungeon.kobold_den.fade": {
+        "en": "The light is withdrawn. The burrow sinks back into the dark.",
+        "ko": "빛이 거두어집니다. 굴은 다시 어둠 속에 가라앉습니다."
+    },
+    "dungeon.left": {
+        "en": "You follow the light back to the offering table.",
+        "ko": "빛을 따라 돌상 앞으로 돌아왔습니다."
+    },
+    "dungeon.unavailable": {
+        "en": "Nothing you lay on the table wakes the light right now.",
+        "ko": "지금은 돌상에 무엇을 올려도 빛이 응답하지 않습니다."
+    },
+    "dungeon.in_combat": {
+        "en": "You cannot do that while fighting.",
+        "ko": "싸우는 중에는 할 수 없습니다."
+    },
+    "dungeon.busy": {
+        "en": "You cannot do that right now.",
+        "ko": "지금은 할 수 없습니다."
+    },
+    "dungeon.already_active": {
+        "en": "The light is already showing you a burrow.",
+        "ko": "이미 빛이 비추는 굴이 있습니다."
+    },
+    "dungeon.capacity": {
+        "en": "The light can find no burrow just now. Try again in a little while.",
+        "ko": "지금은 빛이 닿을 굴이 없습니다. 잠시 뒤 다시 올려 보세요."
+    },
+    "dungeon.offer_not_allowed": {
+        "en": "That cannot be offered.",
+        "ko": "그 물건은 바칠 수 없습니다."
+    },
+    "dungeon.offer_not_found": {
+        "en": "You are not carrying that.",
+        "ko": "그 물건을 지니고 있지 않습니다."
+    },
+    "dungeon.offer_insufficient": {
+        "en": "You do not have that many to offer.",
+        "ko": "바칠 수 있는 수량이 모자랍니다."
+    },
+    "dungeon.leave_confirm": {
+        "en": "If you leave now, this burrow ends in failure and your offering is lost.",
+        "ko": "지금 나가면 이번 굴은 실패로 끝나고 바친 물건은 돌아오지 않습니다."
+    },
+    "dungeon.not_inside": {
+        "en": "You are not in a burrow.",
+        "ko": "굴 안에 있지 않습니다."
+    }
+}

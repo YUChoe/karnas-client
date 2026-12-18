@@ -30,6 +30,8 @@ var _translator: TranslatorService = null
 var _expanded := true
 var _nearby := NearbyMap.new()
 var _memory := MapMemory.new()
+## 거짓이면 받은 방을 기억에 합치지 않는다. 던전 인스턴스 방이다(R9.9)
+var _remember := true
 ## 비어 있으면 저장하지 않는다. 계정을 알기 전이다
 var _memory_path := ""
 var _scope := ""
@@ -101,16 +103,21 @@ func show_room(
 	room: Dictionary, nearby_rooms: Array, nearby_radius: Variant, time_of_day: String
 ) -> void:
 	_nearby = NearbyMap.parse(nearby_rooms, room, nearby_radius)
+	# 던전 인스턴스 방은 좌표가 제단 방으로 가려 온다. 기억에 쓰면 제단 방 칸을 덮는다
+	_remember = not DungeonView.is_instance_room(room)
 	_time.text = _translator.t("ui.room.time.%s" % (
 		time_of_day if not time_of_day.is_empty() else "day"))
-	_position.text = position_text(_nearby, _translator)
-	if _memory.merge(_nearby):
-		_save_memory()
+	if _remember:
+		_position.text = position_text(_nearby, _translator)
+	else:
+		_position.text = _translator.render(DungeonView.position_value(room))
+	_merge_memory()
 	_render()
 
 
 func clear_room() -> void:
 	_nearby = NearbyMap.new()
+	_remember = true
 	_time.text = ""
 	_position.text = ""
 	_render()
@@ -180,9 +187,13 @@ func _reload_memory() -> void:
 		_memory_path = MapMemoryStore.path_for(_scope, _account)
 		_memory = MapMemoryStore.load_memory(_memory_path)
 		# 계정을 알기 전에 받은 방이 있으면 합친다
-		if _memory.merge(_nearby):
-			_save_memory()
+		_merge_memory()
 	_render()
+
+
+func _merge_memory() -> void:
+	if _remember and _memory.merge(_nearby):
+		_save_memory()
 
 
 func _save_memory() -> void:

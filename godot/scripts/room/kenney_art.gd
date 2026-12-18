@@ -143,6 +143,10 @@ const PROPS := {
 	"prop/signpost": {"ref": "library/bookStand"},
 	"prop/puddle": {"ref": "dungeon/stoneInset", "layer": "floor"},
 	"prop/wall_carving": {"ref": "dungeon/stoneColumnWood"},
+	# 코볼드 굴 사물의 임시 대용품(C1). 동굴 그림은 C5 에서 바꾼다. `prop/dawn_shaft`(나가는 빛)는
+	# 맞는 그림이 없어 코드 그리기로 둔다
+	"prop/bone_pile": {"ref": "dungeon/woodenPile"},
+	"prop/mushroom_pillar": {"ref": "dungeon/stoneColumn"},
 	# 야외 자연물(owner 결정 2026-12-05). 한 방향 그림이라 반전으로 변주한다
 	"prop/rock": {"ref": "grassland/rock", "mirror": true},
 	"prop/shrub": {"ref": "stylized/shrub", "mirror": true},
