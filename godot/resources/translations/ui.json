@@ -419,6 +419,10 @@
         "en": "Examine",
         "ko": "살펴보기"
     },
+    "ui.verb.offer": {
+        "en": "Make an offering",
+        "ko": "재물 바치기"
+    },
     "ui.verb.attack": {
         "en": "Attack",
         "ko": "공격"
@@ -1510,5 +1514,65 @@
     "ui.status.skill_wielded": {
         "en": "{name} (wielded)",
         "ko": "{name} (손에 듦)"
+    },
+    "ui.offer.title": {
+        "en": "Offering · {dungeon}",
+        "ko": "재물 바치기 · {dungeon}"
+    },
+    "ui.offer.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.offer.intro": {
+        "en": "Choose what to lay on the offering table, and how many. What you find in the burrow is random.",
+        "ko": "돌상에 올릴 물건과 수량을 고르세요. 굴에서 얻는 것은 무작위입니다."
+    },
+    "ui.offer.held": {
+        "en": "Held {count}",
+        "ko": "지닌 수 {count}"
+    },
+    "ui.offer.kinds": {
+        "en": "Kinds {count}/{max}",
+        "ko": "고른 종류 {count}/{max}"
+    },
+    "ui.offer.next": {
+        "en": "Offer",
+        "ko": "바치기"
+    },
+    "ui.offer.empty": {
+        "en": "You carry nothing that can be offered. Unequip something, or buy something from a merchant.",
+        "ko": "바칠 수 있는 물건이 없습니다. 장착을 풀거나 상인에게서 구할 수 있습니다."
+    },
+    "ui.offer.confirm_lead": {
+        "en": "You will lay these on the offering table:",
+        "ko": "다음을 돌상에 올립니다."
+    },
+    "ui.offer.confirm_row": {
+        "en": "{name} ×{quantity}",
+        "ko": "{name} ×{quantity}"
+    },
+    "ui.offer.warning": {
+        "en": "Offered items are not returned.",
+        "ko": "바친 물건은 돌아오지 않습니다."
+    },
+    "ui.offer.back": {
+        "en": "Back",
+        "ko": "돌아가기"
+    },
+    "ui.offer.confirm": {
+        "en": "Offer them",
+        "ko": "올린다"
+    },
+    "ui.offer.waiting": {
+        "en": "Waiting for the light to answer…",
+        "ko": "빛이 답하기를 기다립니다…"
+    },
+    "ui.offer.refused": {
+        "en": "The offering table did not take the offering.",
+        "ko": "돌상이 재물을 받지 않았습니다."
+    },
+    "ui.offer.no_answer": {
+        "en": "The light did not answer. Try again.",
+        "ko": "빛이 답하지 않았습니다. 다시 올려 보세요."
     }
 }

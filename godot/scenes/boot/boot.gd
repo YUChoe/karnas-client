@@ -32,6 +32,7 @@ var _login_flow: LoginFlow = null
 var _main: MainScreen = null
 var _inventory: InventoryScreen = null
 var _journal: JournalScreen = null
+var _offer: OfferScreen = null
 var _combat: CombatScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
@@ -136,6 +137,8 @@ func _build_screens() -> void:
 	# 두 모달은 겹쳐 열지 않는다
 	_inventory.open_changed.connect(func(open: bool) -> void: if open: _journal.close())
 	_journal.open_changed.connect(func(open: bool) -> void: if open: _inventory.close())
+	# 재물 바치기(item 173 C2). 제단 팝오버가 열고 두 모달과 겹치지 않는다
+	_offer = OfferEntry.build(_main, _store, _translator, _action_sender, [_inventory, _journal])
 
 	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
@@ -181,7 +184,7 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _look.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() 			or _main.handle_escape())
+		func() -> bool: return _look.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _main.handle_escape())
 	for screen: Control in [_status, _reading]:
 		_router.add(screen, _show_main)
 	_router.add(_combat, Callable(), _combat.handle_escape)
@@ -392,7 +395,8 @@ func _on_action_rejected(payload: Dictionary) -> void:
 			if effect == RejectionPolicy.Effect.REMOVE_BUTTON:
 				_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 			var notice := RejectionPolicy.notice_message(payload)
-			if not notice.is_empty() and not RejectionPolicy.handled_by_screen(verb, _router.current() is ShopScreen):
+			if (not notice.is_empty() and not RejectionPolicy.handled_by_screen(verb, _router.current() is ShopScreen)
+					and not RejectionPolicy.handled_by_offer(verb, _offer.is_open())):
 				_report(Protocol.as_string(notice.get("key")), Protocol.as_dict(notice.get("params")))
 
 
