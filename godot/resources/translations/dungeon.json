@@ -3,6 +3,10 @@
         "en": "Kobold Den",
         "ko": "코볼드 굴"
     },
+    "dungeon.name.goblin_den": {
+        "en": "Goblin Den",
+        "ko": "고블린 굴"
+    },
     "dungeon.position": {
         "en": "{name} · Room {index}/{total}",
         "ko": "{name} · 방 {index}/{total}"
@@ -14,6 +18,10 @@
     "dungeon.kobold_den.enter": {
         "en": "The offering melts away into the light of dawn. The light slips down the crack and finds a burrow below. Whether it is the same burrow as before, no one could say.",
         "ko": "올린 물건이 새벽빛 속에 녹아 사라집니다. 빛이 틈을 타고 내려가 굴 하나를 비춥니다. 지난번과 같은 굴인지는 알 수 없습니다."
+    },
+    "dungeon.goblin_den.enter": {
+        "en": "The offering melts away into the light of dawn. The light seeps between the logs and finds a burrow below the fallen nest. Whether it is the same burrow as before, no one could say.",
+        "ko": "올린 물건이 새벽빛 속에 녹아 사라집니다. 빛이 통나무 틈으로 스며들어 무너진 둥지보다 더 아래의 굴 하나를 비춥니다. 지난번과 같은 굴인지는 알 수 없습니다."
     },
     "dungeon.tier.0": {
         "en": "The light barely reaches the crack.",
@@ -43,11 +51,19 @@
         "en": "As the chieftain falls, light seeps from the far wall and shows the way up.",
         "ko": "우두머리가 쓰러지자 굴 안쪽 벽에서 빛이 새어 나와 위로 가는 길을 비춥니다."
     },
+    "dungeon.goblin_den.cleared": {
+        "en": "As the boss falls, light comes down through a crack in the roof and shows the way up.",
+        "ko": "두목이 쓰러지자 굴 천장 틈에서 빛이 내려와 위로 가는 길을 비춥니다."
+    },
     "dungeon.failed": {
         "en": "You have withdrawn from the burrow.",
         "ko": "굴에서 물러났습니다."
     },
     "dungeon.kobold_den.fade": {
+        "en": "The light is withdrawn. The burrow sinks back into the dark.",
+        "ko": "빛이 거두어집니다. 굴은 다시 어둠 속에 가라앉습니다."
+    },
+    "dungeon.goblin_den.fade": {
         "en": "The light is withdrawn. The burrow sinks back into the dark.",
         "ko": "빛이 거두어집니다. 굴은 다시 어둠 속에 가라앉습니다."
     },
@@ -58,6 +74,10 @@
     "dungeon.unavailable": {
         "en": "Nothing you lay on the table wakes the light right now.",
         "ko": "지금은 돌상에 무엇을 올려도 빛이 응답하지 않습니다."
+    },
+    "dungeon.locked": {
+        "en": "The table does not answer you yet. The way opens only for those who have already walked in the dawn light.",
+        "ko": "아직 이 돌상에는 빛이 응답하지 않습니다. 새벽빛 속을 한 번 걸어 본 사람에게만 길이 열립니다."
     },
     "dungeon.in_combat": {
         "en": "You cannot do that while fighting.",

@@ -24,6 +24,10 @@ const ICON_SIZE := 32.0
 const SHAPE_SCALES := {
 	EntitySprites.SHAPE_SMALL_PERSON: 0.72,
 	EntitySprites.SHAPE_GOBLIN: 0.72,
+	EntitySprites.SHAPE_GOBLIN_WARREN: 0.72,
+	EntitySprites.SHAPE_GOBLIN_SPEARMAN: 0.74,
+	EntitySprites.SHAPE_GOBLIN_SLINGER: 0.68,
+	EntitySprites.SHAPE_GOBLIN_BOSS: 0.95,
 	EntitySprites.SHAPE_KOBOLD: 0.62,
 	EntitySprites.SHAPE_KOBOLD_SCAVENGER: 0.62,
 	EntitySprites.SHAPE_KOBOLD_SLINGER: 0.62,
@@ -36,6 +40,10 @@ const SHAPE_SCALES := {
 ## 도형 고유 색. 묶음 색보다 먼저 쓴다. 적대는 무기 표식으로 보인다
 const SHAPE_COLOURS := {
 	EntitySprites.SHAPE_GOBLIN: Color("6a9f3a"),
+	EntitySprites.SHAPE_GOBLIN_WARREN: Color("7c9a4a"),
+	EntitySprites.SHAPE_GOBLIN_SPEARMAN: Color("6d8f3c"),
+	EntitySprites.SHAPE_GOBLIN_SLINGER: Color("84a04f"),
+	EntitySprites.SHAPE_GOBLIN_BOSS: Color("557a30"),
 	EntitySprites.SHAPE_KOBOLD: Color("b5653a"),
 	EntitySprites.SHAPE_KOBOLD_SCAVENGER: Color("b5653a"),
 	EntitySprites.SHAPE_KOBOLD_SLINGER: Color("b5653a"),
@@ -47,6 +55,10 @@ const WEAPON_HILT := Color("6d4c41")
 const SHAPE_SIZES := {
 	EntitySprites.SHAPE_SMALL_PERSON: Vector2(18, 40),
 	EntitySprites.SHAPE_GOBLIN: Vector2(18, 40),
+	EntitySprites.SHAPE_GOBLIN_WARREN: Vector2(18, 40),
+	EntitySprites.SHAPE_GOBLIN_SPEARMAN: Vector2(18, 40),
+	EntitySprites.SHAPE_GOBLIN_SLINGER: Vector2(18, 40),
+	EntitySprites.SHAPE_GOBLIN_BOSS: Vector2(24, 52),
 	EntitySprites.SHAPE_KOBOLD: Vector2(15, 35),
 	EntitySprites.SHAPE_KOBOLD_SCAVENGER: Vector2(15, 35),
 	EntitySprites.SHAPE_KOBOLD_SLINGER: Vector2(15, 35),
@@ -236,6 +248,9 @@ static func draw_actor(
 		KoboldPainter.draw(canvas, foot, colour, resting, scale, shape, armed)
 	elif beast:
 		_draw_beast(canvas, foot, colour, resting, scale)
+	elif GoblinPainter.has_shape(shape):
+		_draw_person(canvas, foot, colour, resting, scale, false)
+		GoblinPainter.draw_gear(canvas, foot, resting, scale, shape, armed)
 	else:
 		_draw_person(canvas, foot, colour, resting, scale, armed)
 

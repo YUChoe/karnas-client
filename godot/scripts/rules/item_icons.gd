@@ -55,6 +55,11 @@ const CELLS := {
 	"object/forest_mushroom": 195,
 	"object/forgotten_scripture": 173,
 	"object/goblin_claw": 238,
+	# 고블린 굴 보상(item 193): 갈고리칼, 매듭 끈 부적, 숯 굴 그림, 굴 누더기
+	"object/goblin_hook_knife": 55,
+	"object/knotted_cord_charm": 101,
+	"object/charcoal_burrow_sketch": 179,
+	"object/warren_rags": 95,
 	"object/guard_halberd": 59,
 	"object/guard_heavy_sword": 50,
 	"object/guard_sword": 53,
@@ -136,6 +141,13 @@ const DEFAULT_KINDS := {
 	"object/kobold_cache": KIND_NONE,
 	"object/kobold_claw_marks": KIND_NONE,
 	"object/kobold_snare": KIND_NONE,
+	# 고블린 굴 고정 사물(item 193)
+	"object/goblin_snare": KIND_NONE,
+	"object/goblin_bundle": KIND_NONE,
+	"object/goblin_knotted_post": KIND_NONE,
+	"object/goblin_bone_midden": KIND_NONE,
+	"object/goblin_red_cloth": KIND_NONE,
+	"object/goblin_boss_seat": KIND_NONE,
 }
 
 ## HUD 상태 아이콘 번호: 하트, 폐, 모닥불, 배낭. 휴식은 잠(8)이 32px 에서 빗금처럼 보여 모닥불이다
