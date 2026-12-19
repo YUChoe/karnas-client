@@ -117,7 +117,7 @@ const PROPS := {
 	"prop/cart": ["waist", 1.7],
 	"prop/wooden_pile": ["low", 1.5],
 	"prop/junk_pile": ["low", 1.5],
-	"prop/bone_pile": ["low", 1.5],
+	"prop/bone_pile": ["low", 1.0],
 	"prop/table_short": ["waist", 1.75],
 	"prop/table_short_chairs": ["waist", 1.75],
 	"prop/table_round": ["waist", 1.75],
@@ -128,7 +128,7 @@ const PROPS := {
 	"prop/stone_pillar": ["pillar", 1.5],
 	"prop/fountain": ["pillar", 1.5],
 	"prop/wall_carving": ["pillar", 1.5],
-	"prop/mushroom_pillar": ["pillar", 1.5],
+	"prop/mushroom_pillar": ["pillar", 1.0],
 	"prop/wooden_posts": [KIND_EDGE, 1.0],
 	"prop/wooden_frame": [KIND_EDGE, 1.0],
 	"prop/banner": [KIND_EDGE, 1.0],
@@ -142,6 +142,12 @@ const PROPS := {
 	"prop/crystal": ["chest", 1.2],
 	"prop/grass_tuft": ["low", 0.5],
 	"prop/tree": [KIND_TREE, 1.6],
+	# 코볼드 굴(item 173 C5, `tools/den-art.py`). 뼈 무더기·버섯 기둥과 함께 기준 크기로 그려 배율 1 이다
+	"prop/dawn_shaft": ["pillar", 1.0],
+	"prop/kobold_snare": ["ground", 1.0],
+	"prop/kobold_snare_sprung": ["low", 1.0],
+	"prop/alva_table": ["waist", 1.0],
+	"prop/claw_marks": ["ground", 1.0],
 }
 
 

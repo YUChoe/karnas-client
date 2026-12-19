@@ -64,13 +64,13 @@ const SETS := {
 		"gate": "dungeon/stoneWallGate",
 		"front": ["dungeon/stoneWallTop", "dungeon/stoneWallHalf", "dungeon/stoneWallBrokenLeft"],
 	},
-	# 동굴 벽(코볼드 굴). 동굴 벽 세트가 없어 무너진 돌 벽 조각을 임시로 쓴다(C1). C5 에서 바꾼다
+	# 동굴 벽(코볼드 굴, item 173 C5). Dungeon 돌 벽 조각을 바위로 바꾼 것(`tools/den-art.py`).
+	# 출구는 바위 아치, 앞벽은 낮은 바위다
 	"cave": {
-		"back": ["dungeon/stoneWallAged", "dungeon/stoneWallBroken", "dungeon/stoneWallAgedRight",
-			"dungeon/stoneWallBrokenRight"],
-		"corner": "dungeon/stoneWallCorner",
-		"door": "dungeon/stoneWallArchway",
-		"front": ["dungeon/stoneWallBrokenLeft", "dungeon/stoneWallTop"],
+		"back": ["den/caveWall", "den/caveWallAged", "den/caveWall", "den/caveWallBroken"],
+		"corner": "den/caveWallCorner",
+		"door": "den/caveWallArchway",
+		"front": ["den/caveWallLow", "den/caveWallLowB"],
 	},
 	"sandstone_books": {
 		"back": ["library/wallBooks"],

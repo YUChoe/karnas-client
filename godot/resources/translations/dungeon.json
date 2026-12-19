@@ -94,5 +94,17 @@
     "dungeon.not_inside": {
         "en": "You are not in a burrow.",
         "ko": "굴 안에 있지 않습니다."
+    },
+    "trap.triggered": {
+        "en": "You step into the {name}. It bites for {damage} damage.",
+        "ko": "{name}에 발이 걸렸습니다. {damage}의 피해를 입었습니다."
+    },
+    "trap.death.self": {
+        "en": "The trap brings you down.",
+        "ko": "함정에 걸려 쓰러졌습니다."
+    },
+    "trap.death.other": {
+        "en": "{name} falls to a trap.",
+        "ko": "{name|이} 함정에 걸려 쓰러졌습니다."
     }
 }

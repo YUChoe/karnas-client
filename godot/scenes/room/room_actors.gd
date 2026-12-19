@@ -14,8 +14,10 @@ const PLAYER_LABEL := Color("a9d4fa")
 
 
 ## 엔티티 하나. 장비 가림은 엔티티의 `gear_look` 이다(나도 `player_state` 에서 옮긴 것)
+## layout: 지금 방 배치. 고정 사물 그림(`ObjectArt`)이 같은 칸 장식과 겹치는지 본다
 static func build(
-	entity: Dictionary, cell: Variant, zone: String, stack: int, translator: TranslatorService
+	entity: Dictionary, cell: Variant, zone: String, stack: int, translator: TranslatorService,
+	layout: RoomLayout = null
 ) -> Dictionary:
 	var name := ""
 	if translator != null:
@@ -29,7 +31,7 @@ static func build(
 	var colour: Variant = Appearance.name_colour(entity)
 	if colour == null and not figure.is_empty():
 		colour = SELF_LABEL if is_me else PLAYER_LABEL
-	return {
+	var actor := {
 		"id": Protocol.as_string(entity.get("id")), "cell": cell, "zone": zone, "name": name,
 		"resting": Protocol.as_bool(entity.get("resting")), "is_me": is_me,
 		"stack": stack, "colour": colour, "tint": Appearance.tint(entity),
@@ -38,6 +40,19 @@ static func build(
 		"texture": texture, "figure": figure,
 		"icon": IconSheet.room_texture_of(ItemIcons.number_of_item(entity)) if zone == EntityGroups.OBJECTS else null,
 	}
+	if zone == EntityGroups.OBJECTS:
+		_apply_object_art(actor, ObjectArt.art_of(entity, cell, layout))
+	return actor
+
+
+## 고정 사물 그림. 방 사물 그림이 있으면 `prop` 으로 그리고(`RoomView` 가 장식처럼 그린다),
+## 같은 칸 장식이 보여 주면 빈 그림으로 둔다(이름표·누름 영역은 그대로)
+static func _apply_object_art(actor: Dictionary, art: Dictionary) -> void:
+	if art.has("sprite"):
+		actor["prop"] = art
+	elif Protocol.as_bool(art.get("covered")):
+		actor["texture"] = IconSheet.blank()
+		actor["icon"] = null
 
 
 ## 발밑 고리 색. 없으면 null(나는 `RoomView` 가 따로 그린다)

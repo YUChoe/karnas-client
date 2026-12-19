@@ -1,0 +1,50 @@
+class_name ObjectArt
+extends RefCounted
+
+## 방 고정 사물(아이템 엔티티, 그림 열쇠 `object/<template_id>`) → 방 사물 그림(`KenneyArt` 의 `prop/` 키).
+##
+## 고정 사물은 소지품 아이콘이 없어(`ItemIcons.KIND_NONE`) 회색 상자로 그려졌다. 이 표의 사물은 방
+## 사물 그림으로 깊이 정렬 안에서 그린다(item 173 C5). 서버 레이아웃이 같은 칸에 장식을 함께 놓으면
+## (코볼드 굴 조각의 뼈 무더기·꾸러미·새벽빛 기둥 등) 장식이 이미 그 사물을 보여 주므로 따로 그리지
+## 않는다(`covered`). 올무는 `trap.armed`(docs/protocol/entities.md `trap`)로 무장·풀림 그림을 가른다.
+
+const PROPS := {
+	"object/dawn_shaft": "prop/dawn_shaft",
+	"object/kobold_snare": "prop/kobold_snare",
+	"object/alva_offering_table": "prop/alva_table",
+	"object/kobold_bone_pile": "prop/bone_pile",
+	"object/cave_mushroom_pillar": "prop/mushroom_pillar",
+	"object/kobold_cache": "prop/sack",
+	"object/kobold_claw_marks": "prop/claw_marks",
+}
+const SNARE := "object/kobold_snare"
+## 발동한 올무(`trap.armed` 가 거짓)
+const SNARE_SPRUNG := "prop/kobold_snare_sprung"
+
+
+## 엔티티의 방 사물 그림 키. 표에 없으면 빈 문자열.
+static func sprite_of(entity: Dictionary) -> String:
+	var key := ItemIcons.key_of(entity)
+	if key == SNARE and not is_armed(entity):
+		return SNARE_SPRUNG
+	return Protocol.as_string(PROPS.get(key))
+
+
+## 올무가 무장 상태인가. `trap` 이 없으면(옛 서버) 무장으로 본다.
+static func is_armed(entity: Dictionary) -> bool:
+	var trap := Protocol.as_dict(entity.get("trap"))
+	return Protocol.as_bool(trap.get("armed"), true)
+
+
+## 그릴 방 그림. {sprite, cell, blocks}(`RoomPainter.draw_prop` 의 사물), 같은 칸에 레이아웃 장식이
+## 있으면 {covered: true}, 표에 없으면 빈 사전.
+static func art_of(entity: Dictionary, cell: Variant, layout: RoomLayout) -> Dictionary:
+	var sprite := sprite_of(entity)
+	if sprite.is_empty() or not cell is Vector2i:
+		return {}
+	if layout != null:
+		for prop: Dictionary in layout.props:
+			var layer := Protocol.as_string(KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite"))).get("layer"))
+			if prop.get("cell") == cell and layer != KenneyArt.LAYER_FLOOR and layer != KenneyArt.LAYER_WALL:
+				return {"covered": true}
+	return {"sprite": sprite, "cell": cell, "blocks": false}

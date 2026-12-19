@@ -2,7 +2,8 @@ class_name KenneyArt
 extends RefCounted
 
 ## 아이소 방 그림 등록표. Kenney 아이소 미니어처 팩(서재·농장·Dungeon, CC0)과 야외 팩
-## (Kenney Isometric Landscape, OpenGameArt rubberduck 의 CC0 자연물)이다.
+## (Kenney Isometric Landscape, OpenGameArt rubberduck 의 CC0 자연물), 코볼드 굴 그림(`den`,
+## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것)이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -26,6 +27,7 @@ const PACK_DIRS := {
 	"grassland": "res://assets/oga/grassland/",
 	"stylized": "res://assets/oga/stylized_grassland/",
 	"cave": "res://assets/oga/cave_extras/",
+	"den": "res://assets/den/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5
@@ -143,10 +145,15 @@ const PROPS := {
 	"prop/signpost": {"ref": "library/bookStand"},
 	"prop/puddle": {"ref": "dungeon/stoneInset", "layer": "floor"},
 	"prop/wall_carving": {"ref": "dungeon/stoneColumnWood"},
-	# 코볼드 굴 사물의 임시 대용품(C1). 동굴 그림은 C5 에서 바꾼다. `prop/dawn_shaft`(나가는 빛)는
-	# 맞는 그림이 없어 코드 그리기로 둔다
-	"prop/bone_pile": {"ref": "dungeon/woodenPile"},
-	"prop/mushroom_pillar": {"ref": "dungeon/stoneColumn"},
+	# 코볼드 굴(item 173 C5, `tools/den-art.py`). 한 방향 그림이라 칸마다 반전으로 변주한다.
+	# 올무는 무장(`kobold_snare`)과 풀림(`kobold_snare_sprung`) 두 그림이다(`ObjectArt`)
+	"prop/bone_pile": {"ref": "den/bonePile", "mirror": true},
+	"prop/mushroom_pillar": {"ref": "den/mushroomPillar", "mirror": true},
+	"prop/dawn_shaft": {"ref": "den/dawnShaft", "mirror": true},
+	"prop/kobold_snare": {"ref": "den/koboldSnare", "mirror": true},
+	"prop/kobold_snare_sprung": {"ref": "den/koboldSnareSprung", "mirror": true},
+	"prop/alva_table": {"ref": "den/alvaTable"},
+	"prop/claw_marks": {"ref": "den/clawMarks", "mirror": true},
 	# 야외 자연물(owner 결정 2026-12-05). 한 방향 그림이라 반전으로 변주한다
 	"prop/rock": {"ref": "grassland/rock", "mirror": true},
 	"prop/shrub": {"ref": "stylized/shrub", "mirror": true},
@@ -170,7 +177,8 @@ const FLOORS := {
 	"gate": {"ref": "dungeon/stone"},
 	"archive": {"ref": "dungeon/stone"},
 	"crypt": {"ref": "dungeon/stone"},
-	"cave": {"ref": "dungeon/stone"},
+	# 동굴 바닥(코볼드 굴, 첫 장 동굴). Dungeon 고르지 않은 돌 바닥을 어두운 바위로 바꾼 것
+	"cave": {"ref": "den/caveFloor"},
 	"ruins": {"ref": "dungeon/stoneUneven"},
 	# 야외(Kenney Isometric Landscape 블록 윗면). tint 는 지형 고유색(`Terrain`)에 가깝게 맞춘다
 	"grassland": {"ref": "landscape/grass"},

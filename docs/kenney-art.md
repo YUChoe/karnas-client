@@ -33,7 +33,8 @@ python tools/outdoor-resize.py --src <받은 팩을 압축 푼 폴더들의 부�
 
 ## 바닥(`KenneyArt.FLOORS`)
 
-building, stone, castle, gate, archive, crypt, cave → dungeon/stone. ruins → dungeon/stoneUneven.
+building, stone, castle, gate, archive, crypt → dungeon/stone. ruins → dungeon/stoneUneven.
+cave → den/caveFloor(아래 "코볼드 굴 그림", 첫 장 동굴 (8,-2)·(8,-3) 도 같은 바닥이다).
 
 야외 값은 Kenney Isometric Landscape 블록의 윗면(192x96)이다. 블록이 단색이라 `tint` 를 곱해
 지형 고유색(`Terrain`, 미니맵 색)에 가깝게 맞춘다.
@@ -84,16 +85,42 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | wall_carving | dungeon/stoneColumnWood | |
 | barrel | dungeon/barrel | |
 
-## 코볼드 굴 임시 대용품(item 173 C1)
+## 코볼드 굴 그림(item 173 C5)
 
-동굴 그림이 들어올 때(C5)까지 쓰는 대응이다. 바닥 `cave` 는 이미 `dungeon/stone` 이다.
+`godot/assets/den/` 의 그림은 `tools/den-art.py` 가 만든다(외부에서 새로 받은 그림 없음, 출처 `den/CREDITS.md`).
+같은 입력이면 같은 결과다. 고치면 스크립트를 다시 돌리고 `--preview <png>` 로 한 장에 모아 본다.
 
-| 키 | 그림 | 비고 |
-|---|---|---|
-| bone_pile | dungeon/woodenPile | |
-| mushroom_pillar | dungeon/stoneColumn | |
-| 벽 `cave` | 무너진 돌 벽 조각(`stone_ruin` 과 비슷, 온전한 벽 없이) | `wall_sets.gd` |
-| dawn_shaft | 없음 | 나가는 빛. 맞는 그림이 없어 코드 그리기 |
+```bash
+python tools/den-art.py --preview <png>
+```
+
+| 키 | 그림 | 만든 방법 | 종류(키 대비) |
+|---|---|---|---|
+| 벽 `cave` | den/caveWall, caveWallAged, caveWallBroken / 모서리 caveWallCorner / 출구 caveWallArchway / 앞벽 caveWallLow, caveWallLowB | Dungeon 돌 벽 조각(stoneWall, Aged, Broken, Corner, Archway, Half, Top)의 줄눈을 지우고 바위 색·얼룩·깎은 윗선·금. 네 방향 | 벽 |
+| 바닥 `cave` | den/caveFloor | Dungeon stoneUneven 을 어두운 바위로 | 바닥 |
+| bone_pile | den/bonePile | 코드 그리기: 뼈 일곱과 주둥이 긴 해골 | low 0.31 |
+| mushroom_pillar | den/mushroomPillar | 코드 그리기: 굵은 대, 보랏빛 갓, 밑동 작은 버섯 | pillar 1.55 |
+| dawn_shaft | den/dawnShaft | 코드 그리기: 반투명 빛줄기, 바닥 빛 웅덩이, 먼지 | pillar 1.78 |
+| kobold_snare | den/koboldSnare | 코드 그리기: 땅에 벌린 밧줄 고리, 활처럼 휜 가지, 방아쇠 말뚝 | ground 0.22 |
+| kobold_snare_sprung | den/koboldSnareSprung | 코드 그리기: 곧게 선 가지에 조여진 고리, 쓰러진 말뚝 | low 0.42 |
+| alva_table | den/alvaTable | 코드 그리기: 받침돌 둘 위 판석, 새긴 해, 공양 그릇, 이끼 | waist 0.42 |
+| claw_marks | den/clawMarks | 코드 그리기: 바닥 긁힌 자국 두 벌 | ground 0.11 |
+
+사물 그림은 기준 크기(캐릭터 키 = 그림 120px)로 그려 배율 1 이다. alva_table 을 뺀 사물은 한 방향 그림(`mirror`)이다.
+반짝이 더미·꾸러미 자리·물 칸·바위는 있는 키(`prop/crystal`, `prop/sack`, `prop/puddle`, `prop/rock`)를 그대로 쓴다.
+
+고정 사물(아이템 엔티티)은 `ObjectArt` 가 방 사물 그림으로 그린다. 같은 칸에 레이아웃 장식(floor·wall 층 제외)이
+있으면 장식이 보여 주므로 따로 그리지 않는다. 올무는 엔티티 `trap.armed` 가 거짓이면 풀린 그림이다.
+
+| 사물 | 그림 키 |
+|---|---|
+| object/dawn_shaft | prop/dawn_shaft |
+| object/kobold_snare | prop/kobold_snare, 발동 뒤 prop/kobold_snare_sprung |
+| object/alva_offering_table | prop/alva_table |
+| object/kobold_bone_pile | prop/bone_pile |
+| object/cave_mushroom_pillar | prop/mushroom_pillar |
+| object/kobold_cache | prop/sack |
+| object/kobold_claw_marks | prop/claw_marks |
 
 ## 야외 자연물(owner 결정 2026-12-05)
 
@@ -169,7 +196,7 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 | barrel, barrels, barrels_stacked | 1.5 | 0.32 → 0.48, 0.37 → 0.55 |
 | wooden_crate, anvil / wooden_crates / cart | 1.5 / 1.5 / 1.7 | 0.27 → 0.40 / 0.36 → 0.54 / 0.36 → 0.62 |
 | chest, safe / chest_open | 1.5 | 0.20 → 0.31 / 0.35 → 0.53 |
-| wooden_pile, junk_pile, bone_pile | 1.5 | 0.22 → 0.33 |
+| wooden_pile, junk_pile(bone_pile 은 C5 그림, 배율 1) | 1.5 | 0.22 → 0.33 |
 | hay / hay_bales, straw_pallet | 1.5 | 0.33 → 0.49 / 0.26 → 0.39 |
 | sack, bundles / crates | 1.5 / 1.6 | 0.25 → 0.37 / 0.14 → 0.23 |
 | crop_row / corn_young, flowerbed | 1.4 / 1.5 | 0.50 → 0.71 / 0.08 → 0.13 |
@@ -178,7 +205,7 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 | bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.2 | 0.86 → 1.03 / 0.35 → 0.42 |
 | candles, candle_stand / torch | 1.4 / 1.5 | 0.51 → 0.71, 0.57 → 0.80 / 0.57 → 0.86 |
 | lectern / signpost | 1.6 / 1.8 | 0.39 → 0.62 / 0.39 → 0.70 |
-| stone_pillar, fountain, wall_carving, mushroom_pillar | 1.5 | 0.97 → 1.46 |
+| stone_pillar, fountain, wall_carving(mushroom_pillar 는 C5 그림, 배율 1) | 1.5 | 0.97 → 1.46 |
 | tree | 1.6 | 1.77 → 2.84 |
 | crystal | 1.2 | 0.75 → 0.90 |
 | grass_tuft | 0.5 | 0.89 → 0.45 |

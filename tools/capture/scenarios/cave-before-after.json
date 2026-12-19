@@ -1,0 +1,28 @@
+{
+  "description": "코볼드 굴 C5 그림 전·후 비교: 첫 장 동굴 (8,-3)(바닥 cave), 알바 돌상 방 (-12,2), 바치고 들어간 코볼드 굴 입구 방. 같은 장면을 C5 전(mvp)과 뒤 클라이언트에서 찍는다. 서버는 dungeon-art.json 과 같은 작업 트리",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "setup": {"accounts": [
+    {"username": "capcave01", "password": "capcavepass01", "display_name": "동굴손님", "look": {}, "room": [8, -3], "cell": [4, 4]},
+    {"username": "capcave02", "password": "capcavepass02", "display_name": "돌상손님", "look": {}, "room": [-12, 2], "cell": [4, 4],
+     "items": [{"template": "smooth_stone", "quantity": 6}]}]},
+  "steps": [
+    {"login": {"username": "capcave01", "password": "capcavepass01"}},
+    {"wait": 1.0},
+    {"shot": "cave-1-world-8-3"},
+    {"reconnect": true},
+    {"wait_for": "login"},
+    {"login": {"username": "capcave02", "password": "capcavepass02"}},
+    {"wait": 1.0},
+    {"shot": "cave-2-altar-room"},
+    {"click": "Alva's Offering Table"},
+    {"verb": "offer"},
+    {"spin": "OfferQty_smooth_stone", "value": 3},
+    {"press": "OfferButton"},
+    {"press": "ConfirmOffer"},
+    {"wait": 6.0},
+    {"shot": "cave-3-den-entry"}
+  ]
+}

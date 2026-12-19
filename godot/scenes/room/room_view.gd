@@ -290,7 +290,7 @@ func _on_resized() -> void:
 
 
 func _actor(entity: Dictionary, cell: Variant, zone: String, stack: int) -> Dictionary:
-	return RoomActors.build(entity, cell, zone, stack, _translator)
+	return RoomActors.build(entity, cell, zone, stack, _translator, _layout)
 
 
 func _view_transform() -> Transform2D:

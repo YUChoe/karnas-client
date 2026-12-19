@@ -80,7 +80,7 @@ func test_장신구_아이콘() -> void:
 
 
 func test_대응표_값은_모두_시트_번호다() -> void:
-	assert_eq(ItemIcons.CELLS.size(), 65, "후보가 있는 템플릿 64 + 시체")
+	assert_eq(ItemIcons.CELLS.size(), 69, "후보가 있는 템플릿 68(코볼드 굴 보상 넷 포함) + 시체")
 	for key: String in ItemIcons.CELLS:
 		var number := Protocol.as_int(ItemIcons.CELLS[key])
 		assert_true(number >= 1 and number <= IconSheet.count(), key)
@@ -91,7 +91,7 @@ func test_대응표_값은_모두_시트_번호다() -> void:
 
 
 func test_후보가_없는_템플릿은_종류별_기본_아이콘이다() -> void:
-	assert_eq(ItemIcons.DEFAULT_KINDS.size(), 19, "후보가 없는 템플릿")
+	assert_eq(ItemIcons.DEFAULT_KINDS.size(), 26, "후보가 없는 템플릿(코볼드 굴 고정 사물 일곱 포함)")
 	for key: String in ItemIcons.DEFAULT_KINDS:
 		assert_false(ItemIcons.CELLS.has(key), "두 표에 모두 있음: " + key)
 	assert_eq(ItemIcons.number_of("object/guard_spear"), ItemIcons.KIND_ICONS[ItemIcons.KIND_WEAPON])

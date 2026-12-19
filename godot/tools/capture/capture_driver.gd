@@ -18,7 +18,7 @@ const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
-	"descend",
+	"descend", "advance", "step_on",
 ]
 
 var _state: GameStateStore = null
@@ -184,8 +184,7 @@ func _start() -> void:
 			var screen := _find(get_tree().root, func(n: Node) -> bool: return n is InventoryScreen) as InventoryScreen
 			if _step.has("item"): screen._select_item(_item_id(str(_step.get("item")), false))
 			else: (screen.get_node("%EquipmentPanel") as EquipmentPanel).cell(str(value)).pressed.emit()
-		"status":
-			_press("StatusButton" if Protocol.as_bool(value) else "StatusClose")
+		"status": _press("StatusButton" if Protocol.as_bool(value) else "StatusClose")
 		"seek":
 			_path = Protocol.as_array(_step.get("path")).duplicate()
 			_room_key = ""
@@ -200,7 +199,9 @@ func _start() -> void:
 		"reconnect": _input.call("drop", get_tree().root)
 		"key": _input.call("key", str(value))
 		"click": _click(_entity_id(str(value)))
-		"descend": _walk.call("reset")
+		"descend": _walk.call("reset", Protocol.as_bool(_step.get("continue")))
+		"advance": _walk.call("start_advance", Protocol.as_int(value), Protocol.as_float(_step.get("calm"), 1.5))
+		"step_on": _walk.call("start_step_on", _entity_id(str(value)))
 		"list_click":
 			var id := _entity_id(str(value))
 			var row := _find(get_tree().root, func(n: Node) -> bool:
@@ -265,6 +266,8 @@ func _poll(delta: float) -> bool:
 		"descend":
 			return _walk.call("poll", _entity_id(str(value), false), _events.slice(_event_mark).has("dungeon.cleared"), delta,
 				_sender().is_pending(_last_seq), _quiet) == true
+		"advance", "step_on":
+			return _walk.call("poll_" + _kind, delta, _sender().is_pending(_last_seq), _quiet) == true
 	return true
 
 
@@ -414,10 +417,11 @@ func _names(value: Variant) -> Array[String]:
 
 
 func _entity_id(name: String, required: bool = true) -> String:
-	for value: Variant in _state.entities.values():
-		var entity := Protocol.as_dict(value)
-		if name in _names(entity.get("name")) or str(entity.get("id")) == name:
-			return str(entity.get("id"))
+	for alt: String in name.split("|"):  # "A|B": 방에 있는 첫 이름
+		for value: Variant in _state.entities.values():
+			var entity := Protocol.as_dict(value)
+			if alt in _names(entity.get("name")) or str(entity.get("id")) == alt:
+				return str(entity.get("id"))
 	if required:
 		_fail("방에 %s 이 없다" % name)
 	return ""
@@ -466,20 +470,16 @@ func _find(node: Node, check: Callable) -> Node:
 
 func _press(name: String) -> void:
 	var button := _visible(name) as Button
-	if button == null:
-		_fail("버튼 %s 이 보이지 않는다" % name)
-		return
-	button.pressed.emit()
+	if button == null: _fail("버튼 %s 이 보이지 않는다" % name)
+	else: button.pressed.emit()
 
 
 ## 아이소 화면의 엔티티를 마우스로 누른다(`RoomView._gui_input` 그대로). `double`·`right` 를 받는다
 func _click(id: String) -> void:
 	var view := _find(get_tree().root, func(n: Node) -> bool: return n is RoomView) as RoomView
 	var foot: Variant = view.actor_position(id)
-	if not (foot is Vector2):
-		_fail("아이소에 %s 이 그려지지 않았다" % id)
-		return
-	_input.call("click", view, foot, Protocol.as_bool(_step.get("double")), Protocol.as_bool(_step.get("right")))
+	if not (foot is Vector2): _fail("아이소에 %s 이 그려지지 않았다" % id)
+	else: _input.call("click", view, foot, Protocol.as_bool(_step.get("double")), Protocol.as_bool(_step.get("right")))
 
 
 func _shot(name: String) -> void:

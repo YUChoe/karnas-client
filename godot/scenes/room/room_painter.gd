@@ -25,6 +25,9 @@ const SHAPE_SCALES := {
 	EntitySprites.SHAPE_SMALL_PERSON: 0.72,
 	EntitySprites.SHAPE_GOBLIN: 0.72,
 	EntitySprites.SHAPE_KOBOLD: 0.62,
+	EntitySprites.SHAPE_KOBOLD_SCAVENGER: 0.62,
+	EntitySprites.SHAPE_KOBOLD_SLINGER: 0.62,
+	EntitySprites.SHAPE_KOBOLD_TRAPPER: 0.62,
 	EntitySprites.SHAPE_KOBOLD_CHIEF: 0.86,
 	EntitySprites.SHAPE_SMALL_BEAST: 1.3,
 	EntitySprites.SHAPE_BEAST: 1.7,
@@ -34,6 +37,9 @@ const SHAPE_SCALES := {
 const SHAPE_COLOURS := {
 	EntitySprites.SHAPE_GOBLIN: Color("6a9f3a"),
 	EntitySprites.SHAPE_KOBOLD: Color("b5653a"),
+	EntitySprites.SHAPE_KOBOLD_SCAVENGER: Color("b5653a"),
+	EntitySprites.SHAPE_KOBOLD_SLINGER: Color("b5653a"),
+	EntitySprites.SHAPE_KOBOLD_TRAPPER: Color("b5653a"),
 	EntitySprites.SHAPE_KOBOLD_CHIEF: Color("9c4a2c"),
 }
 const WEAPON_BLADE := Color("dfe3e8")
@@ -42,6 +48,9 @@ const SHAPE_SIZES := {
 	EntitySprites.SHAPE_SMALL_PERSON: Vector2(18, 40),
 	EntitySprites.SHAPE_GOBLIN: Vector2(18, 40),
 	EntitySprites.SHAPE_KOBOLD: Vector2(15, 35),
+	EntitySprites.SHAPE_KOBOLD_SCAVENGER: Vector2(15, 35),
+	EntitySprites.SHAPE_KOBOLD_SLINGER: Vector2(15, 35),
+	EntitySprites.SHAPE_KOBOLD_TRAPPER: Vector2(15, 35),
 	EntitySprites.SHAPE_KOBOLD_CHIEF: Vector2(21, 48),
 	EntitySprites.SHAPE_SMALL_BEAST: Vector2(39, 26),
 	EntitySprites.SHAPE_BEAST: Vector2(50, 34),
@@ -207,7 +216,9 @@ static func draw_actor(
 		return
 	var base: Color = SHAPE_COLOURS.get(shape, colour)
 	colour = base * tint
-	if beast:
+	if KoboldPainter.has_shape(shape):
+		KoboldPainter.draw(canvas, foot, colour, resting, scale, shape, armed)
+	elif beast:
 		_draw_beast(canvas, foot, colour, resting, scale)
 	else:
 		_draw_person(canvas, foot, colour, resting, scale, armed)
