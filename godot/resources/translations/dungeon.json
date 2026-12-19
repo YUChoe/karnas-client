@@ -36,8 +36,8 @@
         "ko": "빛이 아직 굴을 비추고 있습니다. 하던 길을 이어 갑니다."
     },
     "dungeon.cleared": {
-        "en": "You have cleared the burrow. In {eject_in} seconds you return to the offering table.",
-        "ko": "굴을 끝까지 지났습니다. {eject_in}초 뒤 돌상 앞으로 돌아갑니다."
+        "en": "You have cleared the burrow. Rewards are decided at random each time.",
+        "ko": "굴을 끝까지 밝혔습니다. 보상은 그때마다 무작위로 정해집니다."
     },
     "dungeon.kobold_den.cleared": {
         "en": "As the chieftain falls, light seeps from the far wall and shows the way up.",

@@ -1443,6 +1443,66 @@
         "en": "Stay",
         "ko": "머문다"
     },
+    "ui.dungeon.eject_in": {
+        "en": "Back to the offering table in {time}",
+        "ko": "돌상 앞으로 {time}"
+    },
+    "ui.dungeon.reward.title": {
+        "en": "{dungeon} cleared",
+        "ko": "{dungeon} 클리어"
+    },
+    "ui.dungeon.reward.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.dungeon.reward.first_clear": {
+        "en": "First clear: the first time you have cleared this burrow.",
+        "ko": "첫 클리어: 이 굴을 처음으로 끝까지 밝혔습니다."
+    },
+    "ui.dungeon.reward.heading": {
+        "en": "Received",
+        "ko": "받은 것"
+    },
+    "ui.dungeon.reward.row": {
+        "en": "{name} ×{quantity}",
+        "ko": "{name} ×{quantity}"
+    },
+    "ui.dungeon.reward.empty": {
+        "en": "You received nothing this time.",
+        "ko": "이번에는 받은 것이 없습니다."
+    },
+    "ui.dungeon.reward_name.silver_coin": {
+        "en": "Silver",
+        "ko": "실버"
+    },
+    "ui.dungeon.reward_name.essence_of_life": {
+        "en": "Essence of Life",
+        "ko": "생명의 정수"
+    },
+    "ui.dungeon.failed.abandon": {
+        "en": "You gave up the burrow and withdrew to the offering table. The offering is not returned.",
+        "ko": "굴을 그만두고 돌상 앞으로 물러났습니다. 바친 물건은 돌아오지 않습니다."
+    },
+    "ui.dungeon.failed.timeout": {
+        "en": "The light ran out before you reached the end of the burrow. You withdrew to the offering table.",
+        "ko": "빛이 다할 때까지 굴을 끝내지 못해 돌상 앞으로 물러났습니다."
+    },
+    "ui.dungeon.failed.death": {
+        "en": "You fell in the burrow and woke at the offering table. This burrow has failed.",
+        "ko": "굴에서 쓰러져 돌상 앞에서 깨어났습니다. 이번 굴은 실패로 끝났습니다."
+    },
+    "ui.dungeon.failed.disconnect_timeout": {
+        "en": "The light was withdrawn while you were away. This burrow has failed.",
+        "ko": "자리를 비운 사이 빛이 거두어졌습니다. 이번 굴은 실패로 끝났습니다."
+    },
+    "ui.dungeon.failed.server_restart": {
+        "en": "The server restarted and the light was withdrawn. This burrow has failed.",
+        "ko": "서버가 다시 시작되며 빛이 거두어졌습니다. 이번 굴은 실패로 끝났습니다."
+    },
+    "ui.dungeon.failed.lost": {
+        "en": "The burrow closed while you were disconnected. You start again at the offering table.",
+        "ko": "접속이 끊긴 사이 굴이 닫혔습니다. 돌상 앞에서 다시 시작합니다."
+    },
     "ui.carry_stage.light": {
         "en": "Unburdened",
         "ko": "가벼움"

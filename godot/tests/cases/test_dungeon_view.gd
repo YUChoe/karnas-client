@@ -108,7 +108,8 @@ func test_입장_알림은_서버가_실은_이름으로_보인다() -> void:
 	assert_eq(_translator.render(Protocol.as_dict(entered.get("message"))),
 		"코볼드 굴에 들어섰습니다.")
 	var failed := Protocol.as_dict(state.event_log[1])
-	assert_eq(_translator.render(Protocol.as_dict(failed.get("message"))), "굴에서 물러났습니다.")
+	assert_eq(_translator.render(Protocol.as_dict(failed.get("message"))),
+		"굴을 그만두고 돌상 앞으로 물러났습니다. 바친 물건은 돌아오지 않습니다.", "사유별 문구(C4)")
 	_translator.set_locale("en")
 	assert_eq(_translator.render(Protocol.as_dict(entered.get("message"))),
 		"You enter the Kobold Den.")
