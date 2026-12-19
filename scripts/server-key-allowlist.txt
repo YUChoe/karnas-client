@@ -21,6 +21,9 @@ quest.requires_status
 # 평판 Lua API 호출 이름이다. 오류 로그에 쓰고 클라이언트로 보내지 않는다
 reputation.adjust
 
+# 스킬 연습 Lua API 호출 이름이다(서버 체형 스킬 #158~#160). 오류 로그에 쓰고 클라이언트로 보내지 않는다
+skill.practice
+
 # 웹 관리 화면의 감사 작업 이름이다. 감사 기록에 남기고 게임 클라이언트로 보내지 않는다
 account.create
 account.delete
