@@ -1611,6 +1611,14 @@
         "en": "{name} (wielded)",
         "ko": "{name} (손에 듦)"
     },
+    "ui.status.general_skills": {
+        "en": "Skills",
+        "ko": "스킬"
+    },
+    "ui.status.trait_bonus": {
+        "en": "+{bonus} ({body})",
+        "ko": "+{bonus}({body})"
+    },
     "ui.offer.title": {
         "en": "Offering · {dungeon}",
         "ko": "재물 바치기 · {dungeon}"
