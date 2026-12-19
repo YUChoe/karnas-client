@@ -14,6 +14,10 @@ extends RefCounted
 ## - door: 출구 칸 조각. gate: 마구간처럼 `GATE_FLOORS` 바닥에서 door 대신 쓴다. 둘 다
 ##   없으면 출구 칸을 비운다
 ## - front: 남·동 앞벽 칸에 순환으로 놓는 조각. 없으면 앞벽은 코드로 그린다
+## - low: 참이면 뒤쪽 조각을 `WALL_SCALE` 로 높이지 않는다(울타리)
+##
+## 뒤쪽 벽(북·서 변, 모서리 기둥, 문)은 캐릭터 키의 약 1.5배가 되게 `WALL_SCALE` 로 높인다(item 175,
+## owner 결정). 앞벽(남·동 변)은 엔티티를 가리지 않게 지금 높이 그대로 둔다.
 
 ## 벽 줄에서 조각이 향하는 방향(앞면이 보는 쪽). 북 줄은 S, 서 줄은 E 가 칸 안쪽을 본다
 const DIR_NORTH_LINE := "s"
@@ -25,8 +29,13 @@ const DIR_EAST_LINE := "w"
 const DIR_CORNER := "s"
 ## 북 벽 줄과 서 벽 줄이 만나는 칸
 const CORNER := Vector2i(0, 8)
+## 뒤쪽 벽 조각의 높이 배율. Kenney 벽 조각은 캐릭터 키(60px)의 약 1.03배라 1.5배가 되게 한다
+const WALL_SCALE := 1.45
 ## 문 대신 대문을 쓰는 바닥 값
 const GATE_FLOORS: Array[String] = ["stable", "dirt", "gate"]
+## 울타리 방(`RoomShape.FILL_FENCE`)의 경계 조각과 덤불 방의 덩어리 칸 그림(item 175)
+const FENCE := "farm/fenceLow"
+const BUSHES: Array[String] = ["trees/bush", "stylized/shrub", "trees/bush"]
 
 const SETS := {
 	"wood": {
@@ -46,6 +55,7 @@ const SETS := {
 	"fence": {
 		"back": ["farm/fenceLow"],
 		"front": ["farm/fenceLow"],
+		"low": true,
 	},
 	# 돌 벽(Dungeon 팩 사암). walls.style "stone" 은 서버 데이터 그대로 이 세트를 쓴다
 	"stone": {
@@ -89,7 +99,7 @@ static func has_set(style: String) -> bool:
 ## 모서리 칸 (0, 8) 의 양쪽 벽을 코드 벽으로 그리는 세트인가. 출구가 있는 칸은 제외한다.
 static func code_corner(layout: RoomLayout) -> bool:
 	var def := Protocol.as_dict(SETS.get(layout.wall_style))
-	return Protocol.as_bool(def.get("corner_code")) and layout.exit_at(CORNER).is_empty()
+	return Protocol.as_bool(def.get("corner_code")) and layout.exit_at(CORNER).is_empty() 		and layout.is_room_cell(CORNER)
 
 
 ## 세트의 조각 참조 전부. 그림 만들기 도구와 테스트가 쓴다.
@@ -106,28 +116,28 @@ static func refs_of(style: String) -> Array[String]:
 
 
 ## 북·서 벽 조각. 세트가 없으면 null. 깊이 순으로 정렬하지 않는다.
+## 막힌 칸 덩어리(`RoomShape`)와의 경계 조각은 `inner` 가 참이고 깊이 정렬 안에서 그린다.
 static func back_pieces(layout: RoomLayout) -> Variant:
 	if not SETS.has(layout.wall_style):
 		return null
 	var def := Protocol.as_dict(SETS.get(layout.wall_style))
 	var back := Protocol.as_array(def.get("back"))
 	var pieces: Array[Dictionary] = []
-	var top := IsoGrid.SIZE - 1
 	var overrides := _line_overrides(layout)
-	for i: int in range(IsoGrid.SIZE):
-		var west := Vector2i(0, i)
-		var north := Vector2i(i, top)
-		var skip := code_corner(layout)
-		if not (skip and west == CORNER):
-			pieces.append(_line_piece(layout, def, back, west, "w", DIR_WEST_LINE, i, overrides))
-		if not (skip and north == CORNER):
-			pieces.append(_line_piece(layout, def, back, north, "n", DIR_NORTH_LINE, i + 3,
-				overrides))
+	var skip := code_corner(layout)
+	var raise := 1.0 if Protocol.as_bool(def.get("low")) else WALL_SCALE
+	for edge: Dictionary in RoomShape.edges(layout, RoomShape.BACK_EDGES):
+		if skip and edge.get("cell") == CORNER and not edge.get("inner"):
+			continue
+		var piece := _line_piece(layout, def, back, edge, overrides)
+		if not piece.is_empty():
+			piece["raise"] = raise
+			pieces.append(piece)
 	# 모서리 조각은 기둥이다. 두 벽 조각 위에 겹쳐 그린다
-	var corner := Vector2i(0, top)
-	if _has_corner(def, layout, corner):
-		pieces.append(_piece(corner, "n", Protocol.as_string(def.get("corner")), DIR_CORNER))
-	return pieces.filter(func(p: Dictionary) -> bool: return not p.is_empty())
+	if _has_corner(def, layout, CORNER):
+		pieces.append(_piece(CORNER, "n", Protocol.as_string(def.get("corner")), DIR_CORNER)
+			.merged({"raise": raise, "corner": true}))
+	return pieces
 
 
 ## 남·동 앞벽 조각. 세트가 없거나 앞벽 조각이 없으면 null(코드로 그린다).
@@ -137,15 +147,60 @@ static func front_pieces(layout: RoomLayout) -> Variant:
 	if front.is_empty() or not layout.has_front_walls():
 		return null
 	var pieces: Array[Dictionary] = []
-	for i: int in range(IsoGrid.SIZE):
-		var south := Vector2i(i, 0)
-		var east := Vector2i(IsoGrid.SIZE - 1, i)
-		if layout.exit_at(south).is_empty():
-			pieces.append(_piece(south, "s", Protocol.as_string(front[i % front.size()]),
-				DIR_SOUTH_LINE))
-		if layout.exit_at(east).is_empty():
-			pieces.append(_piece(east, "e", Protocol.as_string(front[(i + 1) % front.size()]),
-				DIR_EAST_LINE))
+	for edge: Dictionary in RoomShape.edges(layout, RoomShape.FRONT_EDGES):
+		if edge.get("door"):
+			continue
+		var name: String = edge.get("edge")
+		var ref := Protocol.as_string(front[Protocol.as_int(edge.get("index")) % front.size()])
+		pieces.append(_piece(edge.get("cell"), name, ref, _dir_of(name), edge.get("inner")))
+	return pieces
+
+
+## 세트가 없는 벽의 코드 벽 변. ref 가 빈 조각이다. 출구·문 변은 비운다. front 면 남·동 변.
+static func code_pieces(layout: RoomLayout, front: bool) -> Array[Dictionary]:
+	var pieces: Array[Dictionary] = []
+	var kinds := RoomShape.FRONT_EDGES if front else RoomShape.BACK_EDGES
+	for edge: Dictionary in RoomShape.edges(layout, kinds):
+		if not edge.get("door"):
+			var name: String = edge.get("edge")
+			pieces.append(_piece(edge.get("cell"), name, "", _dir_of(name), edge.get("inner")))
+	return pieces
+
+
+## 깊이 정렬 안에서 그릴 조각(item 175). 벽 방은 덩어리 경계의 벽(세트가 없으면 코드 벽),
+## 울타리 방은 경계의 낮은 울타리, 덤불 방은 덩어리 칸마다 덤불이다.
+## order: 같은 칸에서 뒤쪽 벽은 엔티티보다 먼저(-1), 앞쪽 벽은 나중(1)에 그린다.
+static func sorted_pieces(layout: RoomLayout) -> Array[Dictionary]:
+	var pieces: Array[Dictionary] = []
+	match layout.fill:
+		RoomShape.FILL_WALL:
+			var back: Variant = back_pieces(layout)
+			var front: Variant = front_pieces(layout)
+			if back == null:
+				back = code_pieces(layout, false)
+			if front == null:
+				front = code_pieces(layout, true) if layout.has_front_walls() else []
+			for piece: Dictionary in back:
+				if piece.get("inner"):
+					pieces.append(piece.merged({"order": -1}))
+			for piece: Dictionary in front:
+				if piece.get("inner"):
+					pieces.append(piece.merged({"order": 1}))
+		RoomShape.FILL_FENCE:
+			# 야외 방은 격자 둘레에 울타리를 세우지 않는다
+			for is_front: bool in [false, true]:
+				var kinds := RoomShape.FRONT_EDGES if is_front else RoomShape.BACK_EDGES
+				for edge: Dictionary in RoomShape.edges(layout, kinds):
+					if not edge.get("inner"):
+						continue
+					var name: String = edge.get("edge")
+					pieces.append(_piece(edge.get("cell"), name, FENCE, _dir_of(name), true)
+						.merged({"order": 1 if is_front else -1}))
+		RoomShape.FILL_BUSH:
+			for cell: Vector2i in layout.solid:
+				var ref: String = BUSHES[posmod(cell.x * 3 + cell.y * 5, BUSHES.size())]
+				pieces.append(_piece(cell, "", ref, KenneyArt.DEFAULT_DIR, true).merged(
+					{"order": 0, "flip": posmod(cell.x * 5 + cell.y * 3, 7) % 2 == 1}))
 	return pieces
 
 
@@ -178,27 +233,38 @@ static func wall_props(layout: RoomLayout) -> Array[Dictionary]:
 
 
 static func _has_corner(def: Dictionary, layout: RoomLayout, cell: Vector2i) -> bool:
-	return def.has("corner") and layout.exit_at(cell).is_empty()
+	return def.has("corner") and layout.exit_at(cell).is_empty() and layout.is_room_cell(cell)
 
 
-static func _piece(cell: Vector2i, edge: String, ref: String, dir: String) -> Dictionary:
-	return {"cell": cell, "edge": edge, "ref": ref, "dir": dir}
-
-
-## 한 줄의 조각. 출구 칸은 문(없으면 비움), 벽 층 사물이 있으면 그것으로 바꾼다.
-static func _line_piece(
-	layout: RoomLayout, def: Dictionary, back: Array, cell: Vector2i, edge: String,
-	dir: String, index: int, overrides: Dictionary
+static func _piece(
+	cell: Vector2i, edge: String, ref: String, dir: String, inner: bool = false
 ) -> Dictionary:
-	if not layout.exit_at(cell).is_empty():
+	return {"cell": cell, "edge": edge, "ref": ref, "dir": dir, "inner": inner}
+
+
+## 변 → 조각 방향
+static func _dir_of(edge: String) -> String:
+	return {"w": DIR_WEST_LINE, "n": DIR_NORTH_LINE, "s": DIR_SOUTH_LINE, "e": DIR_EAST_LINE}[edge]
+
+
+## 뒤쪽 벽 변 하나의 조각. 출구·문 변은 문(없으면 비움), 벽 층 사물이 있으면 그것으로 바꾼다.
+static func _line_piece(
+	layout: RoomLayout, def: Dictionary, back: Array, edge_info: Dictionary, overrides: Dictionary
+) -> Dictionary:
+	var cell: Vector2i = edge_info.get("cell")
+	var edge: String = edge_info.get("edge")
+	var dir := _dir_of(edge)
+	var inner: bool = edge_info.get("inner")
+	if edge_info.get("door"):
 		var door := _door_ref(def, layout)
-		return _piece(cell, edge, door, dir) if not door.is_empty() else {}
+		return _piece(cell, edge, door, dir, inner) if not door.is_empty() else {}
 	var key := "%s:%d:%d" % [edge, cell.x, cell.y]
 	if overrides.has(key):
-		return _piece(cell, edge, Protocol.as_string(overrides[key]), dir)
+		return _piece(cell, edge, Protocol.as_string(overrides[key]), dir, inner)
 	if back.is_empty():
 		return {}
-	return _piece(cell, edge, Protocol.as_string(back[index % back.size()]), dir)
+	var index := Protocol.as_int(edge_info.get("index"))
+	return _piece(cell, edge, Protocol.as_string(back[index % back.size()]), dir, inner)
 
 
 static func _door_ref(def: Dictionary, layout: RoomLayout) -> String:

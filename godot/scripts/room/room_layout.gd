@@ -26,6 +26,12 @@ var passage: Variant = null
 var entry := Vector2i(4, 4)
 ## 장식물. {id, sprite, cell: Vector2i, blocks}
 var props: Array[Dictionary] = []
+## 막힌 칸을 그리는 방식(`RoomShape.FILL_*`). 빈 값이면 어두운 바닥이다
+var fill := RoomShape.FILL_NONE
+## 벽·덤불·울타리로 그릴 막힌 칸 덩어리 → true(`RoomShape`)
+var solid: Dictionary = {}
+## 문 칸 → 출구 방향. 양옆이 덩어리인 출구 칸이다(`RoomShape`)
+var doors: Dictionary = {}
 
 
 static func parse(value: Variant) -> RoomLayout:
@@ -70,6 +76,7 @@ static func parse(value: Variant) -> RoomLayout:
 			"cell": cell,
 			"blocks": Protocol.as_bool(prop.get("blocks")),
 		})
+	RoomShape.classify(layout)
 	return layout
 
 
@@ -101,3 +108,16 @@ func has_walls() -> bool:
 
 func has_front_walls() -> bool:
 	return has_walls() and not front.is_empty() and front != WALLS_NONE
+
+
+## 방 안 칸인가. 격자 밖, 덩어리 칸, 문 칸이 아니다. 벽·울타리는 방 칸의 경계에 선다.
+func is_room_cell(cell: Vector2i) -> bool:
+	return IsoGrid.in_bounds(cell) and not solid.has(cell) and not doors.has(cell)
+
+
+## 바닥을 그리지 않는 칸. 벽 방의 덩어리 칸과 북·서 문 칸이다(`RoomShape`).
+func is_hidden(cell: Vector2i) -> bool:
+	if fill != RoomShape.FILL_WALL:
+		return false
+	var door: String = doors.get(cell, "")
+	return solid.has(cell) or door == "north" or door == "west"

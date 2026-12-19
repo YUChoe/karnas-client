@@ -50,7 +50,25 @@ cave → den/caveFloor(아래 "코볼드 굴 그림", 첫 장 동굴 (8,-2)·(8,
 | water | landscape/water(066) | 없음 |
 
 cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서도 막힌 칸(`blocked`, 다리 밑 물 등)은
-코드 바닥처럼 어둡게 덮는다.
+코드 바닥처럼 어둡게 덮는다. 단, 막힌 칸 덩어리는 아래 "막힌 칸 덩어리" 대로 그린다.
+
+## 막힌 칸 덩어리(item 175, `RoomShape`)
+
+방 크기는 서버 데이터 `blocked` 그대로 줄인다(새 필드·프로토콜 변경 없음). 옛 클라이언트는 지금처럼 어두운 바닥으로 그린다.
+
+- 덩어리: 4방향으로 이어진 막힌 칸이 2칸 이상인 묶음. 외따로 막힌 한 칸(서버가 닫은 출구, 잠긴 문 등)은 지금처럼 어두운 바닥이다.
+- 벽 방(`walls.style` 이 none 이 아님, 세트가 없어도): 덩어리에 바닥을 그리지 않고 방 칸과의 경계 변에 벽 조각을 세운다.
+  북·서 변은 뒤쪽 벽 조각(세트가 없으면 코드 벽), 남·동 변은 앞벽 조각이다. 경계 벽은 깊이 정렬 안에서 그린다
+  (같은 칸이면 뒤쪽 벽 → 사물·엔티티 → 앞벽). 격자 둘레의 벽은 지금처럼 정렬 밖이다.
+- 문 칸: 벽 방에서 양옆이 덩어리(또는 격자 밖)인 출구 칸. 북·서 문 칸은 바닥을 그리지 않고 안쪽 칸 변에 문·아치를
+  세운다. 남·동 문 칸은 낮은 앞벽의 틈 너머에 바닥(출구 표시)만 그린다. 서버의 출구 칸은 서 있을 수 없는 칸이라
+  엔티티가 그 칸에 그려지지 않는다.
+- 야외 방(벽 없음)은 바닥 값으로 정한다. forest, wilderness, hedge, grassland, trail 은 덩어리 칸마다 덤불
+  (`trees/bush`, `stylized/shrub`), pasture, field, farmland 는 경계 변에 낮은 울타리(`farm/fenceLow`)다.
+  덩어리 칸의 땅은 옅게(0.2) 어둡게 한다. 그 밖의 바닥(다리 `road`, `town`, `coast` 등)은 지금처럼 어두운 바닥이다.
+- 뒤쪽 벽(북·서 변, 모서리 기둥, 문·아치·벽 층 창)은 `WallSets.WALL_SCALE`(1.45)로 높여 캐릭터 키의 약 1.5배다.
+  칸 변의 밑선을 그대로 두고 높이만 늘린다. 코드 벽은 90px. 앞벽(남·동)은 엔티티를 가리지 않게 지금 높이 그대로다.
+  울타리 세트(`fence`)는 높이지 않는다.
 
 ## 그림이 없던 서버 키의 대용품
 
@@ -171,7 +189,7 @@ display_case_open, display_case_books, bookcase_glass, bookcase_destroyed.
 | pillar | 1.3 ~ 1.8 | 돌기둥·분수 자리·조각 기둥·버섯 기둥 |
 | tree | 2.0 ~ 4.0 | 나무 |
 | edge | (배율 1 고정) | 칸 가장자리 조각: 울타리·버팀목·깃대·사다리·굴뚝·화덕·문기둥 |
-| 벽(참고) | 1.5 안팎이 목표 | 지금 벽 조각은 약 1.03(1.8m). item 175 와 함께 정하므로 바꾸지 않았다 |
+| 벽(참고) | 약 1.5 | 뒤쪽 벽 조각 1.03 을 `WallSets.WALL_SCALE` 1.45 로 높인다(item 175). 앞벽은 그대로 |
 
 높이 재기: Kenney 미니어처는 칸에 놓인 상자로 보고 (불투명 높이 - 폭/2) 다(바닥 면이 화면에서 폭의 절반 높이를
 차지한다). 한 방향 자연물(`mirror`)은 발에서 맨 위까지다. 알파 0.5 이하(옆 그림자)는 뺀다.
@@ -202,7 +220,7 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 | crop_row / corn_young, flowerbed | 1.4 / 1.5 | 0.50 → 0.71 / 0.08 → 0.13 |
 | display_case 무리(진열장·무기·방패 걸이·석관·기록 더미) | 1.25 | 0.46 → 0.58 |
 | shelf | 1.35 | 0.48 → 0.65 |
-| bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.2 | 0.86 → 1.03 / 0.35 → 0.42 |
+| bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.35 / 1.2 | 0.86 → 1.16 / 0.35 → 0.42 |
 | candles, candle_stand / torch | 1.4 / 1.5 | 0.51 → 0.71, 0.57 → 0.80 / 0.57 → 0.86 |
 | lectern / signpost | 1.6 / 1.8 | 0.39 → 0.62 / 0.39 → 0.70 |
 | stone_pillar, fountain, wall_carving(mushroom_pillar 는 C5 그림, 배율 1) | 1.5 | 0.97 → 1.46 |
@@ -211,4 +229,4 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 | grass_tuft | 0.5 | 0.89 → 0.45 |
 | rock, shrub, bush, plank_stage, edge 조각 | 1 | 범위 안이라 그대로 |
 
-책장은 벽(1.03)보다 높아 보이지 않게 범위 아래쪽(1.03)에 두었다. 벽을 1.5 로 올리면 책장 배율을 1.35(1.16)로 올린다.
+책장은 벽보다 낮게 둔다. 벽을 1.5 로 올리면서(item 175) 책장 배율을 1.2(1.03)에서 1.35(1.16)로 올렸다.

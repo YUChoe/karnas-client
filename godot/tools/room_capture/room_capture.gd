@@ -53,6 +53,10 @@ func _run(cases: Array, out_dir: String) -> void:
 			"time_of_day": "night" if Protocol.as_bool(item.get("night")) else "day",
 			"entities": item.get("entities", []),
 		}))
+		# 내 캐릭터를 그려 카메라가 그 자리를 가운데에 두게 한다
+		dispatcher.handle_frame(JSON.stringify({"type": "player_state", "player": {
+			"id": "%sffffffffffff" % PREFIX, "display_name": "나",
+			"cell": item.get("self_cell", [4, 4])}}))
 		view.show_room()
 		for _i: int in range(3):
 			await process_frame

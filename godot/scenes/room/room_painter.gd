@@ -8,8 +8,8 @@ extends RefCounted
 ## 모든 좌표는 `IsoGrid` 의 로컬 좌표다. 화면 배율은 호출하는 쪽이
 ## `draw_set_transform_matrix` 로 정한다.
 
-## 뒤쪽 벽(북·서) 높이
-const WALL_HEIGHT := 56.0
+## 뒤쪽 벽(북·서) 높이. 캐릭터 키(60px)의 1.5배(item 175, owner 결정)
+const WALL_HEIGHT := 90.0
 ## 앞쪽 낮은 벽(남·동) 높이
 const FRONT_HEIGHT := 12.0
 ## 사람 모양의 몸통 크기와 머리 반지름. 발이 칸 중심에 온다
@@ -63,6 +63,8 @@ const EXIT_MARK := Color("e8d27a")
 const EXIT_TINT := 0.14
 ## 그림 타일 위 막힌 칸을 덮는 검은색의 불투명도. 코드 바닥의 `darkened(0.45)` 와 같다
 const BLOCKED_SHADE := 0.45
+## 야외 덩어리 칸(덤불·울타리 너머, `RoomShape`)의 그늘. 땅이 이어져 보이게 옅다
+const OUTDOOR_SHADE := 0.2
 const PASSAGE := Color("2a2420")
 const WALL_TOP := Color("9a9387")
 const WALL_FACE := Color("6e695f")
@@ -106,32 +108,39 @@ static func draw_floor(
 	for cy: int in range(IsoGrid.SIZE):
 		for cx: int in range(IsoGrid.SIZE):
 			var cell := Vector2i(cx, cy)
+			# 벽 방의 막힌 칸 덩어리와 북·서 문 칸은 바닥이 없다(item 175)
+			if layout.is_hidden(cell):
+				continue
 			var shape := IsoGrid.diamond(cell)
 			var colour := base.lightened(0.05) if (cx + cy) % 2 == 0 else base
 			# 출구 칸은 화살표 없이 아주 옅게만 밝힌다. 야외 방은 벽 틈이 없어 이것이 유일한 표시다
 			var is_exit := not layout.exit_at(cell).is_empty()
+			var shade := 0.0
+			if layout.blocked.has(cell):
+				shade = OUTDOOR_SHADE if layout.solid.has(cell) else BLOCKED_SHADE
 			if is_exit:
 				colour = base.lightened(EXIT_TINT)
-			elif layout.blocked.has(cell):
-				colour = base.darkened(0.45)
+			elif shade > 0.0:
+				colour = base.darkened(shade)
 			if not tiles:
 				canvas.draw_colored_polygon(shape, colour)
 				canvas.draw_polyline(_closed(shape), line, 1.0)
 			elif is_exit:
 				canvas.draw_colored_polygon(shape, Color(1, 1, 1, EXIT_TINT))
-			elif layout.blocked.has(cell):
+			elif shade > 0.0:
 				# 그림 타일 위에서도 막힌 칸(다리 밑 물 등)을 코드 바닥처럼 어둡게 한다
-				canvas.draw_colored_polygon(shape, Color(0, 0, 0, BLOCKED_SHADE))
+				canvas.draw_colored_polygon(shape, Color(0, 0, 0, shade))
 			if not is_exit and layout.is_passage(cell):
 				_draw_passage(canvas, cell)
 
 	RoomArt.draw_floor_props(canvas, layout, night)
 
-	if IsoGrid.in_bounds(hover):
+	if IsoGrid.in_bounds(hover) and not layout.is_hidden(hover):
 		canvas.draw_polyline(_closed(IsoGrid.diamond(hover)), HOVER, 2.0)
 
 
 ## 뒤쪽 벽. 북쪽 변(cy=8)과 서쪽 변(cx=0) 바깥 모서리에 세운다. 출구 칸은 비운다.
+## 막힌 칸 덩어리와의 경계 벽은 깊이 정렬 안에서 그린다(`RoomArt.sorted_walls`).
 static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 	if not layout.has_walls():
 		return
@@ -145,33 +154,36 @@ static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 	RoomArt.draw_wall_props(canvas, layout, drawn)
 	if drawn:
 		return
-	for i: int in range(IsoGrid.SIZE):
-		# 서쪽 변: 왼쪽 → 위 꼭짓점
-		var west := Vector2i(0, i)
-		if layout.exit_at(west).is_empty():
-			var shape := IsoGrid.diamond(west)
-			_draw_wall(canvas, shape[3], shape[0], up, WALL_SIDE)
-		# 북쪽 변: 위 → 오른쪽 꼭짓점
-		var north := Vector2i(i, IsoGrid.SIZE - 1)
-		if layout.exit_at(north).is_empty():
-			var shape := IsoGrid.diamond(north)
-			_draw_wall(canvas, shape[0], shape[1], up, WALL_FACE)
+	_draw_outer_code_walls(canvas, layout, false)
 
 
 ## 앞쪽 낮은 벽. 남쪽 변(cy=0)과 동쪽 변(cx=8) 바깥 모서리. 엔티티 앞에 그린다.
 static func draw_front_walls(canvas: CanvasItem, layout: RoomLayout) -> void:
 	if not layout.has_front_walls() or RoomArt.draw_front_walls(canvas, layout):
 		return
-	var up := Vector2(0, -FRONT_HEIGHT)
-	for i: int in range(IsoGrid.SIZE):
-		var south := Vector2i(i, 0)
-		if layout.exit_at(south).is_empty():
-			var shape := IsoGrid.diamond(south)
-			_draw_wall(canvas, shape[3], shape[2], up, WALL_FACE)
-		var east := Vector2i(IsoGrid.SIZE - 1, i)
-		if layout.exit_at(east).is_empty():
-			var shape := IsoGrid.diamond(east)
-			_draw_wall(canvas, shape[2], shape[1], up, WALL_SIDE)
+	_draw_outer_code_walls(canvas, layout, true)
+
+
+## 칸 한 변의 코드 벽. w·n 은 높은 뒤쪽 벽, s·e 는 낮은 앞벽이다.
+static func draw_code_wall(canvas: CanvasItem, cell: Vector2i, edge: String) -> void:
+	var shape := IsoGrid.diamond(cell)
+	var back := Vector2(0, -WALL_HEIGHT)
+	var front := Vector2(0, -FRONT_HEIGHT)
+	match edge:
+		"w":  # 왼쪽 → 위 꼭짓점
+			_draw_wall(canvas, shape[3], shape[0], back, WALL_SIDE)
+		"n":  # 위 → 오른쪽 꼭짓점
+			_draw_wall(canvas, shape[0], shape[1], back, WALL_FACE)
+		"s":
+			_draw_wall(canvas, shape[3], shape[2], front, WALL_FACE)
+		"e":
+			_draw_wall(canvas, shape[2], shape[1], front, WALL_SIDE)
+
+
+static func _draw_outer_code_walls(canvas: CanvasItem, layout: RoomLayout, front: bool) -> void:
+	for piece: Dictionary in WallSets.code_pieces(layout, front):
+		if not piece.get("inner"):
+			draw_code_wall(canvas, piece.get("cell"), Protocol.as_string(piece.get("edge")))
 
 
 ## 장식물. 등록표(`KenneyArt`)에 그림이 있으면 그것을, 아니면 횃불만 모양이 있고
@@ -292,7 +304,7 @@ static func draw_refused(canvas: CanvasItem, cell: Vector2i, alpha: float) -> vo
 	canvas.draw_line(centre + Vector2(-12, 6), centre + Vector2(12, -6), colour, 3.0)
 
 
-## 뒤(화면 위)에서 앞으로. 같은 칸이면 물건을 먼저, 쌓인 물건은 아래부터.
+## 뒤(화면 위)에서 앞으로. 같은 칸이면 뒤쪽 벽, 물건, 쌓인 물건은 아래부터, 앞벽 순이다.
 static func draws_before(a: Dictionary, b: Dictionary) -> bool:
 	var a_cell: Vector2i = a.get("cell")
 	var b_cell: Vector2i = b.get("cell")
@@ -300,6 +312,11 @@ static func draws_before(a: Dictionary, b: Dictionary) -> bool:
 	var b_depth := IsoGrid.depth(b_cell)
 	if a_depth != b_depth:
 		return a_depth < b_depth
+	# 덩어리 경계 벽: 뒤쪽 벽(-1)은 그 칸의 엔티티보다 먼저, 앞벽(1)은 나중이다
+	var a_order := Protocol.as_int(a.get("order"))
+	var b_order := Protocol.as_int(b.get("order"))
+	if a_order != b_order:
+		return a_order < b_order
 	var a_object := Protocol.as_string(a.get("zone")) == EntityGroups.OBJECTS
 	var b_object := Protocol.as_string(b.get("zone")) == EntityGroups.OBJECTS
 	if a_object != b_object:
