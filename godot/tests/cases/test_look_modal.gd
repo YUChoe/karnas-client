@@ -179,3 +179,42 @@ func test_튜토리얼_전에는_상태_화면_단추로_무료로_바꾼다() -
 	assert_eq(_last_action()["params"]["expected_cost"], 0)
 	_player(true, false)
 	assert_false(button.visible, "튜토리얼 뒤에는 숨는다")
+
+
+func _traits(confirmed: bool, free: bool, fixed: String) -> void:
+	_receive({"type": "player_state", "player": {"id": "me", "display_name": "Rowan", "look": LooksCase.LOOK,
+		"look_confirmed": confirmed, "look_free": free, "trait_body": null if fixed.is_empty() else fixed,
+		"trait_pending": fixed.is_empty(), "trait_bonuses": {}}})
+
+
+func _label_text(name: String) -> String:
+	var node := _modal.find_child(name, true, false) as Label
+	return node.text if node != null else ""
+
+
+func test_만들기_화면의_체형_안내() -> void:
+	_traits(false, true, "")
+	assert_eq(_label_text("LookBodyCaption_body_1"), "성벽 — 지구력 · 힘 +1")
+	assert_eq(_label_text("LookBodyCaption_body_2"), "등불 — 대화 · 직감")
+	var button := _modal.find_child("LookBody_body_2", true, false) as Button
+	assert_eq(button.text, "등불")
+	assert_eq(button.tooltip_text, "사람의 마음과 말 너머를 읽는다. 대화에서 [대화]·[직감] 선택지가 열린다.")
+	assert_true(_modal.find_children("*", "Label", true, false).any(func(node: Node) -> bool:
+		return (node as Label).text == _translator.t("ui.look.trait.pending")), "화면 아래 확정 전 안내")
+
+
+func test_옛_서버는_체형_안내가_없다() -> void:
+	_player(false, true)
+	assert_true(_modal.find_child("LookBodyCaption_body_1", true, false) == null)
+	assert_eq((_modal.find_child("LookBody_body_1", true, false) as Button).tooltip_text, "")
+	assert_true(_modal.find_children("*", "Label", true, false).any(func(node: Node) -> bool:
+		return (node as Label).text == _translator.t("ui.look.footnote")), "예전 각주 그대로")
+
+
+func test_재단사_화면은_타고난_몸() -> void:
+	_traits(true, false, "body_2")
+	_tailor({"kind": "look", "max_length": 0, "cost_per_item": {"silver": 15}})
+	_modal.show_tab("body")
+	assert_eq(_label_text("LookBodyCaption_body_1"), "성벽 — 지구력 · 힘 +1")
+	assert_true(_modal.find_children("*", "Label", true, false).any(func(node: Node) -> bool:
+		return (node as Label).text == "타고난 몸: 등불(대화 · 직감). 체형을 바꿔도 바뀌지 않습니다."))

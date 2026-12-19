@@ -139,6 +139,7 @@ func show_tab(tab: String) -> void:
 		node.set_pressed_no_signal(name == tab)
 	var keys: Array[String] = []
 	keys.assign(LookLayout.TABS[tab])
+	rows.trait_hints = BodyTraits.has_traits(_state.player)
 	rows.setup(keys, _translator, true)
 	refresh()
 
@@ -193,6 +194,7 @@ func refresh() -> void:
 		rows.refresh(_edit)
 		preview.show_figures(LookLayers.figure(_edit.original, gear, tint), LookLayers.figure(_edit.draft, gear, tint))
 		_refresh_cost()
+	_refresh_trait()
 	var busy := _busy()
 	for key: String in ["random", "keep", "confirm", "revert", "apply"]:
 		var node: Button = _refs.get(key)
@@ -246,6 +248,7 @@ func _apply_texts() -> void:
 		}
 		var shapes: LookRows = _refs.get("shapes")
 		var colours: LookRows = _refs.get("colours")
+		shapes.trait_hints = BodyTraits.has_traits(_state.player)
 		shapes.setup(LookLayout.CREATE_SHAPES, t, false)
 		colours.setup(LookLayout.CREATE_COLOURS, t, false)
 		var preview: LookPreview = _refs.get("preview")
@@ -304,6 +307,20 @@ func _refresh_cost() -> void:
 	else:
 		cost.text = _translator.t("ui.look.cost_free", {"count": count})
 		apply.text = _translator.t("ui.look.apply_free")
+
+
+## 화면 아래 기준 체형 안내(item 178). 서버가 보내지 않으면 만들기는 예전 각주, 바꾸기는 빈 줄이다
+func _refresh_trait() -> void:
+	var player := _state.player
+	var shown := BodyTraits.has_traits(player)
+	var footnote: Label = _refs.get("footnote")
+	if footnote != null:
+		footnote.text = (_translator.render(BodyTraits.footnote(player)) if shown
+			else _translator.t("ui.look.footnote"))
+	var trait_line: Label = _refs.get("trait")
+	if trait_line != null:
+		trait_line.visible = shown
+		trait_line.text = _translator.render(BodyTraits.footnote(player)) if shown else ""
 
 
 func _busy() -> bool:

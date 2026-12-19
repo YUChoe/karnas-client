@@ -11,8 +11,12 @@ extends RefCounted
 ##
 ## 이벤트·거절의 `params.skill` 은 id 로 온다. 이름은 목록의 `name` 을 쓰고, 목록에 없으면 소지품의
 ## 그 종류 무기 이름, 그것도 없으면 맨손 번역(`ui.skill.bare`)이나 id 의 template_id 다.
+##
+## 서버 PR #158(item 178)부터 같은 목록에 일반 스킬(`kind: "general"`, id `conversation`·`intuition`·
+## `endurance`, 접두 없음)이 함께 온다. 무기 숙련은 `weapon:` 접두로, 일반 스킬은 `kind` 로 가른다.
 
 const PREFIX := "weapon:"
+const KIND_GENERAL := "general"
 const BARE := "weapon:bare"
 const BARE_KEY := "ui.skill.bare"
 const TIER_KEY := "ui.skill.tier.%d"
@@ -35,6 +39,16 @@ static func entries(player: Dictionary) -> Array[Dictionary]:
 		if not Protocol.as_string(entry.get("id")).begins_with(PREFIX):
 			continue
 		out.append(entry)
+	return out
+
+
+## 일반 스킬 항목(`kind == "general"`). 옛 서버는 보내지 않는다.
+static func general_entries(player: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for value: Variant in Protocol.as_array(player.get("skills")):
+		var entry := Protocol.as_dict(value)
+		if Protocol.as_string(entry.get("kind")) == KIND_GENERAL and not Protocol.as_string(entry.get("id")).is_empty():
+			out.append(entry)
 	return out
 
 
@@ -63,6 +77,9 @@ static func name_value(skill_id: String, items: Array, skills: Array = []) -> Va
 			return name
 	if skill_id == BARE:
 		return {"key": BARE_KEY}
+	# 일반 스킬은 목록의 이름만 쓴다
+	if not skill_id.begins_with(PREFIX):
+		return skill_id
 	var template_id := skill_id.trim_prefix(PREFIX)
 	for value: Variant in items:
 		var item := Protocol.as_dict(value)
@@ -82,7 +99,7 @@ static func named_message(message: Dictionary, items: Array, skills: Array = [])
 		return message
 	var params := Protocol.as_dict(message.get("params"))
 	var skill_id := Protocol.as_string(params.get(PARAM_SKILL))
-	if not skill_id.begins_with(PREFIX):
+	if skill_id.is_empty():
 		return message
 	var shown := params.duplicate()
 	shown[PARAM_SKILL] = name_value(skill_id, items, skills)

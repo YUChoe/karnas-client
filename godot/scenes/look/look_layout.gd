@@ -116,8 +116,8 @@ static func build_create(modal: LookModal) -> Dictionary:
 	return refs
 
 
-## 바꾸기 화면. refs: title, speaker, close, line, preview, skin, tabs({tab: Button}), rows, cost, notice,
-## revert, cancel, apply
+## 바꾸기 화면. refs: title, speaker, close, line, preview, skin, tabs({tab: Button}), rows, trait, cost,
+## notice, revert, cancel, apply
 static func build_change(modal: LookModal) -> Dictionary:
 	var box := frame(modal, Rect2(0.12, 0.05, 0.76, 0.9))
 	var refs: Dictionary = {}
@@ -175,6 +175,8 @@ static func build_change(modal: LookModal) -> Dictionary:
 	scroll.add_child(rows)
 	refs["rows"] = rows
 
+	refs["trait"] = label(DIM, 0, true)
+	box.add_child(refs["trait"])
 	refs["notice"] = label(NOTICE)
 	box.add_child(refs["notice"])
 	var footer := HBoxContainer.new()

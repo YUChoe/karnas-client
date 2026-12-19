@@ -8,7 +8,7 @@ extends VBoxContainer
 ## 레벨은 없다. 서버에 level 개념이 없고 `Player` 와 `Monster` 모두 필드가 없다.
 ## 상대적 강함은 능력치와 HP 로 나타낸다.
 ##
-## 스탯 행은 `이름  기본값  (+보너스)  [흡수 (비용)]` 이다. 판정은 `EolRules` 가
+## 스탯 행은 `이름  기본값  +체형 보정(체형)  (+장비 보너스)  [흡수 (비용)]` 이다. 판정은 `EolRules` 가
 ## 하고 이 화면은 그리기만 한다. 방을 옮기면 성소 여부가 바뀌므로 다시 그린다.
 
 signal closed()
@@ -42,6 +42,8 @@ const STATS: Array[String] = [
 @onready var _effects: Label = %EffectsLabel
 @onready var _reputation_title: Label = %ReputationTitle
 @onready var _reputation: GridContainer = %ReputationRows
+@onready var _general_title: Label = %GeneralSkillsTitle
+@onready var _general: GridContainer = %GeneralSkillRows
 @onready var _skills_title: Label = %SkillsTitle
 @onready var _skills: GridContainer = %SkillRows
 @onready var _rename_label: Label = %RenameLabel
@@ -97,6 +99,7 @@ func apply_texts() -> void:
 	_effects_title.text = _translator.t("ui.status.effects")
 	_reputation_title.text = _translator.t("ui.status.reputation")
 	_skills_title.text = _translator.t("ui.status.skills")
+	_general_title.text = _translator.t("ui.status.general_skills")
 	_rename_label.text = _translator.t("ui.status.rename")
 	_rename_button.text = _translator.t("ui.status.rename")
 	_rename_edit.placeholder_text = _translator.t("ui.status.rename_placeholder")
@@ -181,25 +184,32 @@ func _refresh() -> void:
 	_refresh_skills(player)
 
 
-## 무기 숙련 행: 숙련 이름(쥔 무기 표시), 단계 이름, 연습치/다음 문턱, 흡수 버튼(서버 8 `skills`).
+## 숙련 행: 숙련 이름(쥔 무기 표시), 단계 이름, 연습치/다음 문턱, 흡수 버튼(서버 8 `skills`).
 ## 흡수 버튼은 EoL 비용을 보이며 전문이면 없다. 해금·성소·보유량 판정은 스탯 버튼과 같다.
-## 필드가 없는 옛 서버에서는 통째로 숨기고, 빈 목록이면 안내 한 줄을 보인다.
+## 무기 숙련은 필드가 없는 옛 서버에서 통째로 숨기고, 빈 목록이면 안내 한 줄을 보인다.
+## 일반 스킬(지구력·대화·직감, item 178)은 항목이 있을 때만 보인다. 흡수 버튼은 서버가
+## `eol_cost` 를 준 것(지금은 확정된 지구력)에만 붙는다.
 func _refresh_skills(player: Dictionary) -> void:
-	for child: Node in _skills.get_children():
-		_skills.remove_child(child)
-		child.queue_free()
+	var general := WeaponSkills.general_entries(player)
+	_general_title.visible = not general.is_empty()
+	_general.visible = not general.is_empty()
+	_fill_skill_rows(_general, general, player)
 
 	var shown := WeaponSkills.has_skills(player)
 	_skills_title.visible = shown
 	_skills.visible = shown
-	if not shown:
-		return
 	var entries := WeaponSkills.entries(player)
-	if entries.is_empty():
+	_fill_skill_rows(_skills, entries, player)
+	if shown and entries.is_empty():
 		var none := Label.new()
 		none.text = _translator.t("ui.status.skills_none")
 		_skills.add_child(none)
-		return
+
+
+func _fill_skill_rows(grid: GridContainer, entries: Array[Dictionary], player: Dictionary) -> void:
+	for child: Node in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
 	var items := Protocol.as_array(_state.inventory.get("items"))
 	var skills := Protocol.as_array(player.get("skills"))
 	for entry: Dictionary in entries:
@@ -208,19 +218,19 @@ func _refresh_skills(player: Dictionary) -> void:
 		name.text = _translator.text_of(WeaponSkills.name_value(Protocol.as_string(entry.get("id")), items, skills))
 		if Protocol.as_bool(entry.get("wielded")):
 			name.text = _translator.t("ui.status.skill_wielded", {"name": name.text})
-		_skills.add_child(name)
+		grid.add_child(name)
 
 		var tier := Label.new()
 		tier.text = _translator.t(WeaponSkills.tier_key(Protocol.as_int(entry.get("tier"))))
-		_skills.add_child(tier)
+		grid.add_child(tier)
 
 		var progress := Label.new()
 		var next: Variant = entry.get("next")
 		progress.text = (_translator.t("ui.status.skill_progress_max", {"practice": Protocol.as_int(entry.get("practice"))})
 			if next == null else _translator.t("ui.status.skill_progress", {
 				"practice": Protocol.as_int(entry.get("practice")), "next": Protocol.as_int(next)}))
-		_skills.add_child(progress)
-		_skills.add_child(_skill_absorb_button(player, entry))
+		grid.add_child(progress)
+		grid.add_child(_skill_absorb_button(player, entry))
 
 
 ## 숙련 흡수 버튼. 전문이거나 EoL 요약이 없으면 빈 칸(격자 자리만 지킨다)
@@ -299,9 +309,16 @@ func _refresh_stats(player: Dictionary) -> void:
 		value.mouse_filter = Control.MOUSE_FILTER_PASS
 		_stats.add_child(value)
 
+		# 체형 보정("+1(성벽)")과 장비 보너스("(+2)")를 한 칸에 둔다
 		var bonus := Label.new()
+		var parts: Array[String] = []
+		var from_body := BodyTraits.bonus_message(player, stat)
+		if not from_body.is_empty():
+			parts.append(_translator.render(from_body))
 		var extra := EolRules.bonus(player, stat)
-		bonus.text = "" if extra == 0 else _translator.t("ui.status.bonus", {"bonus": extra})
+		if extra != 0:
+			parts.append(_translator.t("ui.status.bonus", {"bonus": extra}))
+		bonus.text = "  ".join(parts)
 		_stats.add_child(bonus)
 
 		if absorbable:

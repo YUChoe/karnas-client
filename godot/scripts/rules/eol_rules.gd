@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 생명의 정수(EoL) 흡수 버튼 규칙.
 ##
-## 서버 `player_state.player` 의 `base_stats`(기본 스탯), `stats`(장비 포함 효과
+## 서버 `player_state.player` 의 `base_stats`(기본 스탯), `stats`(장비·체형 보정 포함 효과
 ## 스탯), `eol{held, unlocked, cap, costs}` 와 마지막 `room_info.room.tags` 로
 ## 상태 화면의 스탯 행을 만든다. 서버가 같은 검사를 다시 하므로 여기 판정은
 ## 버튼을 미리 끄는 데만 쓴다. 옛 서버처럼 `base_stats` 나 `eol` 이 없으면
@@ -37,12 +37,13 @@ static func base_value(player: Dictionary, stat: String) -> int:
 	return Protocol.as_int(base)
 
 
-## 장비 보너스. 효과 스탯 - 기본값이며 `base_stats` 가 없으면 0 이다.
+## 장비 보너스. 효과 스탯 - 기본값 - 체형 보정(`trait_bonuses`, item 178)이며 `base_stats` 가 없으면
+## 0 이다. 체형 보정은 `BodyTraits.bonus` 로 따로 보인다.
 static func bonus(player: Dictionary, stat: String) -> int:
 	if not (player.get("base_stats") is Dictionary):
 		return 0
 	var effective := Protocol.as_int(Protocol.as_dict(player.get("stats")).get(stat))
-	return effective - base_value(player, stat)
+	return effective - base_value(player, stat) - BodyTraits.bonus(player, stat)
 
 
 ## 다음 1 단계 비용. 상한이면 -1 이다(서버 `null`).
