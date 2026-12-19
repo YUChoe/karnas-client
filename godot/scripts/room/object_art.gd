@@ -19,12 +19,20 @@ const PROPS := {
 	"object/cave_mushroom_pillar": "prop/mushroom_pillar",
 	"object/kobold_cache": "prop/sack",
 	"object/kobold_claw_marks": "prop/claw_marks",
+	# 고블린 굴(item 193). 올무는 코볼드 올무와 같은 그림이다
+	"object/goblin_snare": "prop/kobold_snare",
+	"object/goblin_bundle": "prop/sack",
+	"object/goblin_knotted_post": "prop/wooden_posts",
+	"object/goblin_bone_midden": "prop/bone_pile",
+	"object/goblin_red_cloth": "prop/straw_pallet",
+	"object/goblin_boss_seat": "prop/straw_pallet",
 }
 ## 들 수 있는 바닥 물건 → 방 사물 그림. 표에 없는 물건은 소지품 아이콘을 바닥에 그린다
 const LOOSE := {
 	"object/dead_rat": "prop/dead_rat",
 }
-const SNARE := "object/kobold_snare"
+## 올무 사물 키(무장·풀림 그림을 가른다)
+const SNARES: Array[String] = ["object/kobold_snare", "object/goblin_snare"]
 ## 발동한 올무(`trap.armed` 가 거짓)
 const SNARE_SPRUNG := "prop/kobold_snare_sprung"
 
@@ -32,7 +40,7 @@ const SNARE_SPRUNG := "prop/kobold_snare_sprung"
 ## 엔티티의 방 사물 그림 키. 표에 없으면 빈 문자열.
 static func sprite_of(entity: Dictionary) -> String:
 	var key := ItemIcons.key_of(entity)
-	if key == SNARE and not is_armed(entity):
+	if SNARES.has(key) and not is_armed(entity):
 		return SNARE_SPRUNG
 	if LOOSE.has(key):
 		return Protocol.as_string(LOOSE[key])

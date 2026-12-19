@@ -28,6 +28,11 @@ const SHAPE_PERSON := "person"
 const SHAPE_SMALL_PERSON := "small_person"
 ## 작은 사람형에 고유 색(`RoomPainter.SHAPE_COLOURS`)을 쓴다
 const SHAPE_GOBLIN := "goblin"
+## 고블린 굴(item 193)의 고블린 넷. 수풀 고블린 몸에 역할 차림을 얹어 그린다(`GoblinPainter`)
+const SHAPE_GOBLIN_WARREN := "goblin_warren"
+const SHAPE_GOBLIN_SPEARMAN := "goblin_spearman"
+const SHAPE_GOBLIN_SLINGER := "goblin_slinger"
+const SHAPE_GOBLIN_BOSS := "goblin_boss"
 ## 코볼드(개만 한 비늘 사람형)와 머리 하나 큰 우두머리. 고유 색을 쓴다(R9.10).
 ## 넷은 차림과 손에 든 것으로 가른다(`KoboldPainter`). SHAPE_KOBOLD 는 역할 없는 코볼드다
 const SHAPE_KOBOLD := "kobold"
@@ -42,7 +47,8 @@ const BEAST_FACTION := "animals"
 ## 이 도형의 몬스터가 적대면 무기 표식을 더한다(owner 결정 2026-12-04)
 const HUMANOID_SHAPES: Array[String] = [
 	SHAPE_PERSON, SHAPE_SMALL_PERSON, SHAPE_GOBLIN, SHAPE_KOBOLD, SHAPE_KOBOLD_SCAVENGER,
-	SHAPE_KOBOLD_SLINGER, SHAPE_KOBOLD_TRAPPER, SHAPE_KOBOLD_CHIEF,
+	SHAPE_KOBOLD_SLINGER, SHAPE_KOBOLD_TRAPPER, SHAPE_KOBOLD_CHIEF, SHAPE_GOBLIN_WARREN,
+	SHAPE_GOBLIN_SPEARMAN, SHAPE_GOBLIN_SLINGER, SHAPE_GOBLIN_BOSS,
 ]
 const ARMED_DISPOSITION := "hostile"
 ## 그림 열쇠 → 기본 도형. 서버가 체형·크기를 보내지 않아 템플릿 열쇠로 정한다.
@@ -56,6 +62,11 @@ const SHAPES: Dictionary = {
 	"monster/template_kobold_slinger": SHAPE_KOBOLD_SLINGER,
 	"monster/template_kobold_trapper": SHAPE_KOBOLD_TRAPPER,
 	"monster/template_kobold_chieftain": SHAPE_KOBOLD_CHIEF,
+	# 고블린 굴(item 193)
+	"monster/template_warren_goblin": SHAPE_GOBLIN_WARREN,
+	"monster/template_goblin_spearman": SHAPE_GOBLIN_SPEARMAN,
+	"monster/template_goblin_slinger": SHAPE_GOBLIN_SLINGER,
+	"monster/template_goblin_rust_helm": SHAPE_GOBLIN_BOSS,
 }
 
 static var _key_regex: RegEx = null
