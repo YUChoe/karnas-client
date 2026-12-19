@@ -191,6 +191,10 @@ static func _draw_outer_code_walls(canvas: CanvasItem, layout: RoomLayout, front
 static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 	var cell: Vector2i = prop.get("cell")
 	var foot := IsoGrid.cell_to_local(cell)
+	# 들 수 있는 바닥 물건은 같은 칸에 쌓인 차례만큼 어긋난다(`RoomActors._apply_object_art`)
+	var offset: Variant = prop.get("offset")
+	if offset is Vector2:
+		foot += offset
 	var texture := RoomArt.object_texture(prop)
 	if texture != null:
 		KenneyArt.draw(canvas, texture, foot, Color.WHITE, RoomArt.is_flipped(prop),

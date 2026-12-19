@@ -7,6 +7,9 @@ extends RefCounted
 ## 사물 그림으로 깊이 정렬 안에서 그린다(item 173 C5). 서버 레이아웃이 같은 칸에 장식을 함께 놓으면
 ## (코볼드 굴 조각의 뼈 무더기·꾸러미·새벽빛 기둥 등) 장식이 이미 그 사물을 보여 주므로 따로 그리지
 ## 않는다(`covered`). 올무는 `trap.armed`(docs/protocol/entities.md `trap`)로 무장·풀림 그림을 가른다.
+##
+## 들 수 있는 바닥 물건(`LOOSE`, item 184 죽은 쥐)도 같은 방 사물 그림으로 그린다. 고정 사물과 달리
+## 장식에 가려지지 않고(`loose`), 한 칸에 여럿이면 바닥 아이콘처럼 쌓아 어긋나게 그린다(`RoomActors`).
 
 const PROPS := {
 	"object/dawn_shaft": "prop/dawn_shaft",
@@ -16,6 +19,10 @@ const PROPS := {
 	"object/cave_mushroom_pillar": "prop/mushroom_pillar",
 	"object/kobold_cache": "prop/sack",
 	"object/kobold_claw_marks": "prop/claw_marks",
+}
+## 들 수 있는 바닥 물건 → 방 사물 그림. 표에 없는 물건은 소지품 아이콘을 바닥에 그린다
+const LOOSE := {
+	"object/dead_rat": "prop/dead_rat",
 }
 const SNARE := "object/kobold_snare"
 ## 발동한 올무(`trap.armed` 가 거짓)
@@ -27,6 +34,8 @@ static func sprite_of(entity: Dictionary) -> String:
 	var key := ItemIcons.key_of(entity)
 	if key == SNARE and not is_armed(entity):
 		return SNARE_SPRUNG
+	if LOOSE.has(key):
+		return Protocol.as_string(LOOSE[key])
 	return Protocol.as_string(PROPS.get(key))
 
 
@@ -37,11 +46,14 @@ static func is_armed(entity: Dictionary) -> bool:
 
 
 ## 그릴 방 그림. {sprite, cell, blocks}(`RoomPainter.draw_prop` 의 사물), 같은 칸에 레이아웃 장식이
-## 있으면 {covered: true}, 표에 없으면 빈 사전.
+## 있으면 {covered: true}, 표에 없으면 빈 사전. 들 수 있는 물건은 {sprite, cell, blocks, loose: true}
+## 이고 장식에 가려지지 않는다.
 static func art_of(entity: Dictionary, cell: Variant, layout: RoomLayout) -> Dictionary:
 	var sprite := sprite_of(entity)
 	if sprite.is_empty() or not cell is Vector2i:
 		return {}
+	if LOOSE.has(ItemIcons.key_of(entity)):
+		return {"sprite": sprite, "cell": cell, "blocks": false, "loose": true}
 	if layout != null:
 		for prop: Dictionary in layout.props:
 			var layer := Protocol.as_string(KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite"))).get("layer"))

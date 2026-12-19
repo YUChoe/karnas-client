@@ -3,7 +3,8 @@ extends RefCounted
 
 ## 아이소 방 그림 등록표. Kenney 아이소 미니어처 팩(서재·농장·Dungeon, CC0)과 야외 팩
 ## (Kenney Isometric Landscape, OpenGameArt rubberduck 의 CC0 자연물), 코볼드 굴 그림(`den`,
-## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것)이다.
+## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
+## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것)이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -28,6 +29,7 @@ const PACK_DIRS := {
 	"stylized": "res://assets/oga/stylized_grassland/",
 	"cave": "res://assets/oga/cave_extras/",
 	"den": "res://assets/den/",
+	"items": "res://assets/items/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5
@@ -154,6 +156,8 @@ const PROPS := {
 	"prop/kobold_snare_sprung": {"ref": "den/koboldSnareSprung", "mirror": true},
 	"prop/alva_table": {"ref": "den/alvaTable"},
 	"prop/claw_marks": {"ref": "den/clawMarks", "mirror": true},
+	# 들 수 있는 바닥 물건(item 184, `tools/item-art.py`). `ObjectArt.LOOSE` 가 그림 열쇠와 잇는다
+	"prop/dead_rat": {"ref": "items/deadRat", "mirror": true},
 	# 야외 자연물(owner 결정 2026-12-05). 한 방향 그림이라 반전으로 변주한다
 	"prop/rock": {"ref": "grassland/rock", "mirror": true},
 	"prop/shrub": {"ref": "stylized/shrub", "mirror": true},

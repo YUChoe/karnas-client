@@ -6,6 +6,9 @@ extends RefCounted
 ## 32x32 칸 16열이다. 칸마다 파일로 자르지 않고 한 장을 `AtlasTexture` 로 자른다.
 ## 아이콘 번호는 시트 문서의 1~284 이며 분류마다 새 줄에서 시작하므로 줄마다 칸 수가 다르다
 ## (`ROW_LENGTHS`). 번호에서 (줄, 열)을 계산한다. 픽셀 아트라 화면에는 nearest 로 그린다.
+##
+## 시트에 없는 그림(죽은 쥐 등)은 이 프로젝트가 같은 규격(32x32)으로 그린 낱장 파일이다(`EXTRAS`,
+## `tools/item-art.py`). 번호는 `EXTRA_BASE` 부터라 시트 번호(서버 정의 `icon` 의 범위)와 겹치지 않는다.
 
 const SHEET := "res://assets/icons/shikashi/icons.png"
 const CELL := 32
@@ -16,6 +19,12 @@ const ROW_LENGTHS: Array[int] = [
 ]
 ## 아이소 방 그림은 선형 필터로 줄여 그린다. 2배로 키워 두면 픽셀이 번지지 않는다
 const ROOM_SCALE := 2
+## 시트 밖 아이콘의 첫 번호와 파일(번호 순서)
+const EXTRA_BASE := 1001
+const EXTRAS: Array[String] = [
+	"res://assets/items/deadRatIcon.png",
+]
+const DEAD_RAT := EXTRA_BASE
 
 static var _sheet: Texture2D = null
 static var _atlas: Dictionary[int, AtlasTexture] = {}
@@ -49,8 +58,16 @@ static func sheet() -> Texture2D:
 	return _sheet
 
 
-## 번호의 아이콘. 범위 밖이거나 시트를 못 읽으면 null.
+## 시트 밖 아이콘 번호인가
+static func is_extra(number: int) -> bool:
+	return number >= EXTRA_BASE and number < EXTRA_BASE + EXTRAS.size()
+
+
+## 번호의 아이콘. 범위 밖이거나 시트(낱장)를 못 읽으면 null.
 static func texture_of(number: int) -> Texture2D:
+	if is_extra(number):
+		var path := EXTRAS[number - EXTRA_BASE]
+		return load(path) as Texture2D if ResourceLoader.exists(path) else null
 	if _atlas.has(number):
 		return _atlas[number]
 	var region := region_of(number)
@@ -68,18 +85,26 @@ static func texture_of(number: int) -> Texture2D:
 static func room_texture_of(number: int) -> Texture2D:
 	if _room.has(number):
 		return _room[number]
+	var cell := _cell_image(number)
+	if cell == null:
+		return null
+	cell.resize(CELL * ROOM_SCALE, CELL * ROOM_SCALE, Image.INTERPOLATE_NEAREST)
+	var texture := ImageTexture.create_from_image(cell)
+	_room[number] = texture
+	return texture
+
+
+## 번호의 칸 그림(32x32 Image). 없으면 null
+static func _cell_image(number: int) -> Image:
+	if is_extra(number):
+		var texture := texture_of(number)
+		return texture.get_image() if texture != null else null
 	var region := region_of(number)
 	var base := sheet()
 	if region.size == Vector2i.ZERO or base == null:
 		return null
 	var image := base.get_image()
-	if image == null:
-		return null
-	var cell := image.get_region(region)
-	cell.resize(CELL * ROOM_SCALE, CELL * ROOM_SCALE, Image.INTERPOLATE_NEAREST)
-	var texture := ImageTexture.create_from_image(cell)
-	_room[number] = texture
-	return texture
+	return image.get_region(region) if image != null else null
 
 
 ## 칸 크기의 투명 그림. 아이콘 없는 줄이 같은 자리를 비워 둘 때 쓴다.
