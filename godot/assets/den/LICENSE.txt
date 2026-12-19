@@ -1,0 +1,10 @@
+Cave wall and floor pieces (caveWall*, caveFloor) are derived from
+Kenney Isometric Miniature Dungeon 2.3 (www.kenney.nl), CC0 1.0 Universal.
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The stone wall pieces were recoloured and reshaped into rock by tools/den-art.py
+(the source images are godot/assets/kenney/dungeon/, resized copies of the originals).
+
+The props (alvaTable, bonePile, clawMarks, dawnShaft, koboldSnare, koboldSnareSprung,
+mushroomPillar) are drawn by code in tools/den-art.py for this project and contain
+no third-party image data.

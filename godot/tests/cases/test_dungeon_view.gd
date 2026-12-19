@@ -4,10 +4,10 @@ extends TestCase
 ## 새 필드가 없는 옛 서버에서도 그대로 동작해야 한다.
 
 const MINIMAP_SCENE := preload("res://scenes/main/minimap.tscn")
-## 코볼드 굴 조각이 쓰는 사물 중 그림을 붙인 것. `prop/dawn_shaft` 는 코드 그리기다
+## 코볼드 굴 조각이 쓰는 사물. 모두 그림이 있다(C5 에서 새벽빛 기둥까지)
 const KOBOLD_PROPS: Array[String] = [
 	"prop/bone_pile", "prop/crystal", "prop/mushroom_pillar", "prop/puddle", "prop/rock",
-	"prop/sack",
+	"prop/sack", "prop/dawn_shaft",
 ]
 ## 계약(server-to-client.md "인스턴스 던전", entities.md 거절 키)의 키와 코볼드 굴 문장 키
 const CONTRACT_KEYS: Array[String] = [
@@ -18,6 +18,7 @@ const CONTRACT_KEYS: Array[String] = [
 	"dungeon.offer_insufficient", "dungeon.leave_confirm", "dungeon.not_inside",
 	"dungeon.kobold_den.enter", "dungeon.kobold_den.cleared", "dungeon.kobold_den.fade",
 	"dungeon.name.kobold_den", "dungeon.position",
+	"trap.triggered", "trap.death.self", "trap.death.other",
 ]
 
 var _translator: TranslatorService = null
@@ -153,14 +154,21 @@ func test_던전_인스턴스_방은_지도_기억에_쓰지_않는다() -> void
 # 코볼드 굴 기본 표시
 
 func test_코볼드_넷은_고유_색의_작은_사람형이고_우두머리가_더_크다() -> void:
+	var shapes := {
+		"template_kobold_scavenger": EntitySprites.SHAPE_KOBOLD_SCAVENGER,
+		"template_kobold_slinger": EntitySprites.SHAPE_KOBOLD_SLINGER,
+		"template_kobold_trapper": EntitySprites.SHAPE_KOBOLD_TRAPPER,
+	}
 	var small := RoomPainter.actor_size(EntitySprites.SHAPE_KOBOLD)
 	var chief := RoomPainter.actor_size(EntitySprites.SHAPE_KOBOLD_CHIEF)
-	for template: String in ["template_kobold_scavenger", "template_kobold_slinger",
-			"template_kobold_trapper"]:
+	for template: String in shapes:
 		var kobold := {"kind": "monster", "disposition": "hostile", "faction_id": "kobolds",
 			"sprite": "monster/" + template}
-		assert_eq(EntitySprites.shape_of(kobold), EntitySprites.SHAPE_KOBOLD, template)
+		var shape := EntitySprites.shape_of(kobold)
+		assert_eq(shape, shapes[template], template)
 		assert_true(EntitySprites.is_armed(kobold), template + " 적대면 무기 표식")
+		assert_true(RoomPainter.SHAPE_COLOURS.has(shape), template)
+		assert_eq(RoomPainter.actor_size(shape), small, template)
 	var boss := {"kind": "monster", "disposition": "hostile",
 		"sprite": "monster/template_kobold_chieftain"}
 	assert_eq(EntitySprites.shape_of(boss), EntitySprites.SHAPE_KOBOLD_CHIEF)
@@ -171,14 +179,13 @@ func test_코볼드_넷은_고유_색의_작은_사람형이고_우두머리가_
 	assert_true(chief.y < RoomPainter.ACTOR_HEIGHT)
 
 
-func test_동굴_벽과_바닥과_사물은_기존_그림으로_그린다() -> void:
+func test_동굴_벽과_바닥과_사물은_그림으로_그린다() -> void:
 	assert_true(WallSets.has_set("cave"))
-	assert_eq(KenneyArt.floor_ref("cave"), "dungeon/stone")
+	assert_eq(KenneyArt.floor_ref("cave"), "den/caveFloor")
 	for key: String in KOBOLD_PROPS:
 		var entry := KenneyArt.prop_entry(key)
 		assert_false(entry.is_empty(), key)
 		assert_true(KenneyArt.texture_of(entry.get("ref"), "s") != null, key)
-	assert_eq(KenneyArt.prop_entry("prop/dawn_shaft"), {}, "나가는 빛은 코드 그리기")
 	var layout := RoomLayout.parse({
 		"version": 1, "size": [9, 9], "floor": "cave",
 		"walls": {"style": "cave", "front": "low"},

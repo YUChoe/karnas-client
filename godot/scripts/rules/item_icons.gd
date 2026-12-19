@@ -35,6 +35,7 @@ const CELLS := {
 	"object/blue_glass_ring": 98,
 	"object/brass_ring": 97,
 	"object/bread": 196,
+	"object/burrow_map_scrap": 179,
 	"object/chain_shirt": 82,
 	"object/cheap_ale": 213,
 	"object/cloth_foot_wraps": 95,
@@ -55,6 +56,10 @@ const CELLS := {
 	"object/heavy_coat": 91,
 	"object/iron_cap": 78,
 	"object/iron_greaves": 96,
+	# 코볼드 굴 보상(item 173 C5): 반짝이는 조각, 부싯돌 부적, 곡괭이
+	"object/kobold_flint_charm": 135,
+	"object/kobold_pick": 121,
+	"object/kobold_trinket": 165,
 	"object/leather_belt": 92,
 	"object/leather_boots": 95,
 	"object/leather_breeches": 87,
@@ -115,6 +120,14 @@ const DEFAULT_KINDS := {
 	"object/straw_bedding": KIND_NONE,
 	"object/training_dummy": KIND_NONE,
 	"object/worn_epitaph": KIND_NONE,
+	# 코볼드 굴 고정 사물(item 173). 방 사물 그림으로 그린다(`ObjectArt`)
+	"object/alva_offering_table": KIND_NONE,
+	"object/cave_mushroom_pillar": KIND_NONE,
+	"object/dawn_shaft": KIND_NONE,
+	"object/kobold_bone_pile": KIND_NONE,
+	"object/kobold_cache": KIND_NONE,
+	"object/kobold_claw_marks": KIND_NONE,
+	"object/kobold_snare": KIND_NONE,
 }
 
 ## HUD 상태 아이콘 번호: 하트, 폐, 모닥불, 배낭. 휴식은 잠(8)이 32px 에서 빗금처럼 보여 모닥불이다

@@ -101,8 +101,10 @@ func test_stone_ruin_은_부서진_조각을_섞는다() -> void:
 # 돌 바닥
 
 func test_돌_바닥_값은_Dungeon_타일이다() -> void:
-	for key: String in ["building", "stone", "castle", "gate", "archive", "crypt", "cave"]:
+	for key: String in ["building", "stone", "castle", "gate", "archive", "crypt"]:
 		assert_eq(KenneyArt.floor_ref(key), "dungeon/stone", key)
+	# 동굴 바닥은 코볼드 굴 그림(item 173 C5)
+	assert_eq(KenneyArt.floor_ref("cave"), "den/caveFloor")
 	assert_eq(KenneyArt.floor_ref("ruins"), "dungeon/stoneUneven")
 	assert_true(KenneyArt.texture_of(KenneyArt.floor_ref("building")) != null)
 
