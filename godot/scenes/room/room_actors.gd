@@ -41,14 +41,18 @@ static func build(
 		"icon": IconSheet.room_texture_of(ItemIcons.number_of_item(entity)) if zone == EntityGroups.OBJECTS else null,
 	}
 	if zone == EntityGroups.OBJECTS:
-		_apply_object_art(actor, ObjectArt.art_of(entity, cell, layout))
+		_apply_object_art(actor, ObjectArt.art_of(entity, cell, layout), stack)
 	return actor
 
 
 ## 고정 사물 그림. 방 사물 그림이 있으면 `prop` 으로 그리고(`RoomView` 가 장식처럼 그린다),
-## 같은 칸 장식이 보여 주면 빈 그림으로 둔다(이름표·누름 영역은 그대로)
-static func _apply_object_art(actor: Dictionary, art: Dictionary) -> void:
+## 같은 칸 장식이 보여 주면 빈 그림으로 둔다(이름표·누름 영역은 그대로).
+## 들 수 있는 물건(`loose`)은 같은 칸의 몇 번째인지(stack)만큼 바닥 물건 자리(`RoomPainter.object_foot`)로 민다
+static func _apply_object_art(actor: Dictionary, art: Dictionary, stack: int = 0) -> void:
 	if art.has("sprite"):
+		if Protocol.as_bool(art.get("loose")) and art.get("cell") is Vector2i:
+			var cell: Vector2i = art.get("cell")
+			art["offset"] = RoomPainter.object_foot(cell, stack) - IsoGrid.cell_to_local(cell)
 		actor["prop"] = art
 	elif Protocol.as_bool(art.get("covered")):
 		actor["texture"] = IconSheet.blank()

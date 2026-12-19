@@ -144,6 +144,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 첫 방을 다시 접속하며 낮으로 찍는다. 코볼드 굴 때문에 dungeon `enabled` 를 로컬에서만 on 으로 바꾼 서버 작업 트리를 `--server` 로 준다).
 `scenarios/body-skills.json`(체형 스킬 K1, item 179: 튜토리얼 전 만들기 화면 체형 안내(확정 전, 한·영) → 상태 화면 잠정 힘 보정·일반 스킬 →
 무료 바꾸기 체형 탭 → 튜토리얼을 마친 계정(로그인 소급 확정)의 상태 화면 → 재단사 체형 탭 타고난 몸(한·영). 서버는 karnas-server PR #158 이상).
+`scenarios/dead-rat.json`(죽은 쥐, item 184: 소지품 죽은 쥐 아이콘 → 폐허 넝마주이 교환 대화 → 근처 방을 돌며 작은 쥐를 잡아
+바닥에 남은 죽은 쥐 → 골라 이름표 → 줍기 → 소지품. 서버는 1242d9c 이상).
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
 다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).
 

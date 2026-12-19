@@ -148,6 +148,8 @@ const PROPS := {
 	"prop/kobold_snare_sprung": ["low", 1.0],
 	"prop/alva_table": ["waist", 1.0],
 	"prop/claw_marks": ["ground", 1.0],
+	# 들 수 있는 바닥 물건(item 184, `tools/item-art.py`). 기준 크기로 그려 배율 1 이다
+	"prop/dead_rat": ["ground", 1.0],
 }
 
 

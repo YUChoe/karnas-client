@@ -140,6 +140,22 @@ python tools/den-art.py --preview <png>
 | object/kobold_cache | prop/sack |
 | object/kobold_claw_marks | prop/claw_marks |
 
+## 들 수 있는 바닥 물건(item 184)
+
+`godot/assets/items/` 의 그림은 `tools/item-art.py` 가 코드로 그린다(외부 그림 없음). 바닥 그림 규격은 코볼드 굴 사물과
+같고 그리기 도구도 `tools/den-art.py` 의 것을 빌린다. `--preview <png>` 로 바닥 그림 둘(어두운·밝은 바닥)과 아이콘 8배를 본다.
+
+| 키 | 그림 | 만든 방법 | 종류(키 대비) |
+|---|---|---|---|
+| dead_rat | items/deadRat | 코드 그리기: 배를 위로 하고 누워 다리 넷을 뻗은 쥐, X 눈, 늘어진 꼬리. 한 방향(`mirror`) | ground 0.21 |
+
+`ObjectArt.LOOSE` 의 물건(`object/dead_rat` → `prop/dead_rat`)은 고정 사물과 달리 같은 칸 장식에 가려지지 않고, 한 칸에
+여럿이면 바닥 아이콘처럼 차례만큼 어긋나게 그린다(`RoomPainter.object_foot`). 이름표 높이와 누름 영역은 바닥 아이콘 크기 그대로다.
+
+소지품 아이콘은 Shikashi 시트에 쥐가 없어 같은 규격(32x32, 1px 어두운 테두리, 평면 색)으로 그린 낱장 `items/deadRatIcon` 이다.
+시트 밖 아이콘은 `IconSheet.EXTRAS`(번호 1001 부터)이고 `ItemIcons.OWN` 이 서버 정의의 `icon`(죽은 쥐는 237 가죽을 대신 싣는다)보다
+먼저 고른다. 서버에 죽은 쥐 템플릿이 없으면 이 표들은 쓰이지 않는다.
+
 ## 야외 자연물(owner 결정 2026-12-05)
 
 키 이름은 서버 자동 꾸미기와 맞춘 것이다. 그림이 한 방향뿐이라(`mirror`) `_e` 는 원본, `_w` 는 좌우 반전,

@@ -9,6 +9,8 @@ extends RefCounted
 ## 방 안에 놓이는 고정 사물(우물·게시판 등)은 소지품에 들어가지 않고 방 사물 그림이 맞으므로
 ## 아이콘이 없다(`KIND_NONE`). 어느 표에도 없는 키는 아이콘이 없고 호출하는 쪽이 지금 그리기로
 ## 둔다. 번호는 `icons-index.md`(item 113)의 1~284 이며 후보가 여럿이면 첫 후보다.
+## 시트에 없어 이 프로젝트가 그린 아이콘(`OWN`, `IconSheet.EXTRAS`)은 서버 정의의 `icon`(대신 고른
+## 시트 칸)보다 먼저 쓴다.
 
 const PREFIX := "object/"
 
@@ -23,6 +25,12 @@ const KIND_NONE := "none"
 ## 종류별 기본 아이콘: 장검, 철 갑옷, 빵, 통나무, 가죽 주머니
 const KIND_ICONS := {
 	KIND_WEAPON: 50, KIND_ARMOR: 81, KIND_FOOD: 196, KIND_MATERIAL: 229, KIND_MISC: 102,
+}
+
+## 이 프로젝트가 그린 시트 밖 아이콘. 서버 `icon` 보다 앞선다
+const OWN := {
+	# 죽은 쥐(item 184). 서버 정의는 시트에 쥐가 없어 237(가죽)을 대신 싣는다
+	"object/dead_rat": IconSheet.DEAD_RAT,
 }
 
 const CELLS := {
@@ -139,6 +147,8 @@ const STATUS_OVERWEIGHT := 119
 
 ## 그림 열쇠의 아이콘 번호. 아이콘이 없으면 0.
 static func number_of(key: String) -> int:
+	if OWN.has(key):
+		return Protocol.as_int(OWN[key])
 	if CELLS.has(key):
 		return Protocol.as_int(CELLS[key])
 	var kind := Protocol.as_string(DEFAULT_KINDS.get(key))
@@ -154,13 +164,17 @@ static func key_of(item: Dictionary) -> String:
 	return PREFIX + template if not template.is_empty() else ""
 
 
-## 아이템(엔티티)의 아이콘 번호. 서버가 정의의 `icon`(1~284, 클라이언트 9)을 보내면 그 값을
-## 쓰고, 없거나 범위 밖이면 그림 열쇠로 고정 표를 찾는다(`docs/protocol/entities.md` `icon`).
+## 아이템(엔티티)의 아이콘 번호. 이 프로젝트가 그린 아이콘(`OWN`)이 먼저다. 그다음 서버가 정의의
+## `icon`(1~284, 클라이언트 9)을 보내면 그 값을 쓰고, 없거나 범위 밖이면 그림 열쇠로 고정 표를 찾는다
+## (`docs/protocol/entities.md` `icon`).
 static func number_of_item(item: Dictionary) -> int:
+	var key := key_of(item)
+	if OWN.has(key):
+		return number_of(key)
 	var icon := Protocol.as_int(item.get("icon"))
 	if icon >= 1 and icon <= IconSheet.count():
 		return icon
-	return number_of(key_of(item))
+	return number_of(key)
 
 
 ## 상점·매입 대화 줄(`npc.shop.item_*`, `sell_item`)의 아이콘 번호. 서버가 `text.params.sprite`
