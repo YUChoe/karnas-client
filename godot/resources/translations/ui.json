@@ -423,6 +423,10 @@
         "en": "Make an offering",
         "ko": "재물 바치기"
     },
+    "ui.verb.dungeon_leave": {
+        "en": "Leave the burrow",
+        "ko": "굴에서 나가기"
+    },
     "ui.verb.attack": {
         "en": "Attack",
         "ko": "공격"
@@ -1406,6 +1410,38 @@
     "ui.inventory.detail_ench_unknown": {
         "en": "enchantment unknown",
         "ko": "강화 모름"
+    },
+    "ui.inventory.run_loot": {
+        "en": "found in the burrow",
+        "ko": "굴에서 얻은 것"
+    },
+    "ui.dungeon.time_left": {
+        "en": "Time left {time}",
+        "ko": "남은 시간 {time}"
+    },
+    "ui.dungeon.leave": {
+        "en": "Leave",
+        "ko": "나가기"
+    },
+    "ui.dungeon.leave_hint": {
+        "en": "Return to the offering table",
+        "ko": "돌상 앞으로 돌아갑니다"
+    },
+    "ui.dungeon.leave_title": {
+        "en": "Leave the burrow",
+        "ko": "굴에서 나가기"
+    },
+    "ui.dungeon.leave_loot": {
+        "en": "The {count} things you found in the burrow will be lost too.",
+        "ko": "굴에서 얻은 물건 {count}개도 사라집니다."
+    },
+    "ui.dungeon.leave_ok": {
+        "en": "Leave",
+        "ko": "나간다"
+    },
+    "ui.dungeon.leave_cancel": {
+        "en": "Stay",
+        "ko": "머문다"
     },
     "ui.carry_stage.light": {
         "en": "Unburdened",

@@ -155,6 +155,10 @@
         "en": "The lifeless remains of {name}.",
         "ko": "{name}의 시체입니다."
     },
+    "corpse.not_yours": {
+        "en": "That is someone else's body.",
+        "ko": "다른 사람의 시신입니다."
+    },
     "combat.action_endturn": {
         "en": "End Turn",
         "ko": "턴넘기기"

@@ -54,12 +54,12 @@ static func display_name(item: Dictionary, translator: TranslatorService) -> Str
 
 
 ## 아이템 정보 줄. 무기는 등급과 피해 주사위, 방어구는 등급과 방어이고, 그 뒤에
-## 강화값(`ench_text`)과 장착하면 오르는 1차 능력치(`bonus_text`)를 붙인다. 모두 없고
-## 보통이면 빈 문자열이다.
+## 강화값(`ench_text`)과 장착하면 오르는 1차 능력치(`bonus_text`)를 붙인다. 던전 회차
+## 획득물이면 "굴에서 얻은 것" 을 끝에 붙인다. 모두 없고 보통이면 빈 문자열이다.
 static func detail_text(item: Dictionary, translator: TranslatorService) -> String:
 	var parts: PackedStringArray = []
 	for part: String in [_grade_text(item, translator), ench_text(item, translator),
-			bonus_text(item, translator)]:
+			bonus_text(item, translator), DungeonView.run_loot_text(item, translator)]:
 		if not part.is_empty():
 			parts.append(part)
 	return " · ".join(parts)

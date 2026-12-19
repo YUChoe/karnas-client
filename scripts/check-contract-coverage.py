@@ -52,12 +52,16 @@ CLIENT_FIELDS = {
     "dialogue": ("input", "cost_per_item"),
     # 던전 인스턴스 방 `room.instance`(spec.server.instance-dungeon design 9장, 서버 S3 계약).
     # `event` 아래 하위 절이다
-    "인스턴스 던전": ("instance", "dungeon_id", "name", "index", "total"),
+    "인스턴스 던전": ("instance", "dungeon_id", "name", "index", "total",
+                # 던전 표시줄의 남은 시간(item 173 C3)
+                "instance_id", "expires_in"),
 }
 # 엔티티 계약(entities.md)의 절 → 클라이언트가 읽는 필드(넷핵 방식 1단계, 서버 PR #132)
 ENTITY_FIELDS = {
     # 아이템 정의의 아이콘 번호(spec.server.content-editor R4.1, 서버 PR #137 fa7ae26)
-    "object": ("display_name", "group_key", "ench", "pname", "icon"),
+    "object": ("display_name", "group_key", "ench", "pname", "icon",
+               # 나가는 빛·회차 획득물·본인 전용 시체(instance-dungeon, 서버 S4 e76f24a)
+               "dungeon_leave", "run_loot", "corpse_owner_id"),
 }
 LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
 LOOKS_GD = CLIENT_ROOT / "godot" / "scripts" / "rules" / "looks.gd"

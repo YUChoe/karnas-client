@@ -36,6 +36,8 @@ const USE_ITEM := "use_item"
 const END_TURN := "end_turn"
 ## 제단에 재물 바치기. 바치기 화면을 연다(`OfferRules`)
 const OFFER := OfferRules.VERB
+## 던전 인스턴스에서 나가기. 대상 없이 보내고 확인은 던전 표시줄이 묻는다(`DungeonBar`)
+const DUNGEON_LEAVE := DungeonView.LEAVE_VERB
 
 ## 시체의 그림 열쇠(서버 `CORPSE_SPRITE`)
 const CORPSE_SPRITE := "object/corpse"
@@ -55,12 +57,13 @@ const WILDLIFE_FACTIONS: Array[String] = ["animals"]
 ##
 ## `context` 는 엔티티 밖의 조건을 담는다.
 ##   `has_inventory_items` — 내 인벤토리에 아이템이 있는가(플레이어 대상 `give`)
+##   `self_id` — 내 플레이어 id(본인 전용 시체 `open`)
 static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Array[String]:
 	match Protocol.as_string(entity.get("kind")):
 		KIND_MONSTER:
 			return for_monster(entity)
 		KIND_OBJECT:
-			return for_room_object(entity)
+			return for_room_object(entity, context)
 		KIND_PLAYER:
 			return for_room_player(entity, context)
 	push_warning("알 수 없는 kind: %s" % Protocol.as_string(entity.get("kind")))
@@ -129,14 +132,18 @@ static func needs_confirm(entity: Dictionary, verb: String) -> bool:
 ## 줍기를 넣지 않는다.
 ##
 ## 순서는 읽기·열기·줍기 가운데 첫째, 살펴보기, 나머지다. 첫째가 더블클릭 동작이다.
-## 제단(`altar`)은 재물 바치기가 맨 앞이다(instance-dungeon R9.2).
-static func for_room_object(entity: Dictionary) -> Array[String]:
+## 제단(`altar`)은 재물 바치기, 나가는 빛(`dungeon_leave`)은 나가기가 맨 앞이다(instance-dungeon
+## R9.2, design 6.1). 남의 본인 전용 시체(`corpse_owner_id`)는 열기를 넣지 않는다(`context.self_id`).
+static func for_room_object(entity: Dictionary, context: Dictionary = {}) -> Array[String]:
 	var verbs: Array[String] = []
 	if OfferRules.is_altar(entity):
 		verbs.append(OFFER)
+	if DungeonView.is_leave_point(entity):
+		verbs.append(DUNGEON_LEAVE)
 	if Protocol.as_bool(entity.get("is_readable")):
 		verbs.append(READ)
-	if Protocol.as_bool(entity.get("is_container")):
+	if (Protocol.as_bool(entity.get("is_container"))
+			and not DungeonView.is_others_corpse(entity, Protocol.as_string(context.get("self_id")))):
 		verbs.append(OPEN)
 	if not Protocol.as_bool(entity.get("is_fixed")) and not is_corpse(entity):
 		verbs.append(GET)
