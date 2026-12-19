@@ -1,0 +1,17 @@
+{
+  "_comment": "NPC 외형 데이터(item 174). 역할 묶음(roles)과 그림 열쇠별 NPC(sprites)다. 굽기 도구(tools/npc_bake)가 이 파일을 읽어 방·전투 그림을 만들고 assets/npc_sheets/<열쇠>.png 와 scripts/room/npc_sheet_paths.gd 를 쓴다. 새 NPC 는 sprites 에 한 줄을 더하고 도구를 다시 돌린다(docs/npc-art.md). 열쇠는 서버가 보내는 sprite 와 같다(npc/<npc_key>, 템플릿은 monster/<template_id>). 값은 resources/looks/catalog.json 의 id 다. 역할의 look 은 13키, NPC 의 look 은 덮어쓸 키만 적는다. gear 는 착용 장비 외형(칸 head, chest, left_arm, right_arm, legs, feet → metal, leather, cloth)이고 NPC 에 gear 를 적으면 역할의 gear 를 통째로 바꾼다. 역할 이름 soldier, heavy_guard, merchant, monk, officer, drifter, labourer 는 무명 템플릿 11종(docs/npc-art.md 2단계 표)에 쓸 이름이다.",
+  "format": 1,
+  "roles": {
+    "soldier": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_none", "torso": "torso_padded", "arms": "arms_long", "hands": "hands_leather", "legs": "legs_reinforced", "feet": "feet_boots", "skin": "skin_4", "hair_c": "hc_brown", "torso_c": "cl_slate", "legs_c": "cl_umber", "feet_c": "fc_dark_brown"}, "gear": {}},
+    "merchant": {"look": {"body": "body_1", "hair": "hair_side_part", "beard": "beard_none", "torso": "torso_vest", "arms": "arms_rolled", "hands": "hands_bare", "legs": "legs_trousers", "feet": "feet_shoes", "skin": "skin_3", "hair_c": "hc_brown", "torso_c": "cl_ochre", "legs_c": "cl_umber", "feet_c": "fc_brown"}, "gear": {}},
+    "monk": {"look": {"body": "body_1", "hair": "hair_tonsure", "beard": "beard_none", "torso": "torso_robe", "arms": "arms_long", "hands": "hands_bare", "legs": "legs_robe", "feet": "feet_wraps", "skin": "skin_2", "hair_c": "hc_pale", "torso_c": "cl_bone", "legs_c": "cl_bone", "feet_c": "fc_tan"}, "gear": {}},
+    "officer": {"look": {"body": "body_1", "hair": "hair_swept", "beard": "beard_none", "torso": "torso_short_coat", "arms": "arms_cuffed", "hands": "hands_leather", "legs": "legs_trousers", "feet": "feet_boots", "skin": "skin_3", "hair_c": "hc_dark_brown", "torso_c": "cl_navy", "legs_c": "cl_charcoal", "feet_c": "fc_black"}, "gear": {"chest": "metal"}}
+  },
+  "sprites": {
+    "npc/sergeant_bran": {"role": "soldier", "look": {"hair": "hair_crop", "beard": "beard_short", "skin": "skin_5", "hair_c": "hc_dark_grey"}},
+    "npc/sentry_rolf": {"role": "soldier", "look": {"hair": "hair_buzz", "beard": "beard_stubble", "skin": "skin_3", "torso": "torso_jerkin", "arms": "arms_short", "torso_c": "cl_moss", "legs_c": "cl_tan", "feet_c": "fc_black"}, "gear": {"head": "metal"}},
+    "npc/brother_marcus": {"role": "monk", "look": {"beard": "beard_stubble", "skin": "skin_3", "hair_c": "hc_ash"}},
+    "npc/general_store_nell": {"role": "merchant", "look": {"body": "body_2", "hair": "hair_bun", "skin": "skin_4", "hair_c": "hc_chestnut", "torso_c": "cl_wine", "legs": "legs_long_skirt", "legs_c": "cl_ochre"}},
+    "npc/knight_lieutenant": {"role": "officer", "look": {"beard": "beard_chinstrap", "skin": "skin_4", "hair_c": "hc_ash"}}
+  }
+}
