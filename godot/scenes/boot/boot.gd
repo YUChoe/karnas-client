@@ -33,6 +33,7 @@ var _main: MainScreen = null
 var _inventory: InventoryScreen = null
 var _journal: JournalScreen = null
 var _offer: OfferScreen = null
+var _dungeon_bar: DungeonBar = null
 var _combat: CombatScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
@@ -139,6 +140,8 @@ func _build_screens() -> void:
 	_journal.open_changed.connect(func(open: bool) -> void: if open: _inventory.close())
 	# 재물 바치기(item 173 C2). 제단 팝오버가 열고 두 모달과 겹치지 않는다
 	_offer = OfferEntry.build(_main, _store, _translator, _action_sender, [_inventory, _journal])
+	# 던전 표시줄(item 173 C3). HUD 가운데에 붙고 나가기 확인을 묻는다
+	_dungeon_bar = DungeonBar.attach(_main, _store, _translator, _action_sender)
 
 	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
@@ -369,6 +372,9 @@ func _on_action_rejected(payload: Dictionary) -> void:
 	var code := Protocol.as_string(payload.get("reason_code"), "UNKNOWN")
 	var verb := Protocol.as_string(payload.get("verb"))
 	var effect := RejectionPolicy.effect_for(code)
+	# 나가기 확인(`dungeon.leave_confirm`)은 표시줄이 확인 창으로 묻는다
+	if _dungeon_bar.handle_rejected(payload):
+		return
 
 	# 낙관적으로 감춘 소모품을 되돌린다. 서버가 쓰지 않았다고 답했다
 	if verb == "use":

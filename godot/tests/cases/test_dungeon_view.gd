@@ -138,8 +138,9 @@ func test_던전_인스턴스_방은_지도_기억에_쓰지_않는다() -> void
 	# 계약: 던전 인스턴스 방이면 nearby_rooms 는 빈 배열, nearby_radius 는 null 이다
 	minimap.show_room(_instance_room(), [], null, "day")
 	assert_eq(minimap.memory().size(), 0, "제단 방 좌표로 가려 온 던전 방")
-	assert_eq(minimap._position.text, "코볼드 굴 · 방 2/5")
+	assert_false(minimap.visible, "던전 방에서는 미니맵·좌표·지도 버튼을 숨긴다(R9.4)")
 	minimap.show_room(_world_room(), [_world_room()], 2, "day")
+	assert_true(minimap.visible, "세계로 나오면 다시 보인다")
 	assert_eq(minimap.memory().size(), 1, "세계로 나오면 다시 기억한다")
 	assert_eq(minimap.memory().get_cell(Vector2i(-12, 2)).get("terrain"), "ruins",
 		"제단 방 칸은 세계 지형이다")

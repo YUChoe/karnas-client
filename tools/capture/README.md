@@ -116,7 +116,9 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 서버는 nethack-items 60d4d76 이상).
 `scenarios/combat-rejoin.json`(전투 중 재접속 복귀: 평소 전투 시작과 복귀 직후 전투 화면을 같은 조건(내 차례)에서 찍어 흐린 방 배경을 비교, item 169).
 `scenarios/dungeon-offer.json`(코볼드 굴 C2: 알바의 돌상 팝오버 → 재물 바치기 모달 → 수량 → 확인 → 바치고 입장)과
-`scenarios/dungeon-offer-empty.json`(바칠 것이 없을 때 안내 → 장착을 풀면 목록에 선다). 둘 다 서버 작업 트리의
+`scenarios/dungeon-offer-empty.json`(바칠 것이 없을 때 안내 → 장착을 풀면 목록에 선다),
+`scenarios/dungeon-bar.json`(코볼드 굴 C3: 입장 뒤 던전 표시줄과 미니맵 숨김 → 새벽빛 기둥 팝오버 → 나가기 확인 창 →
+돌상 앞, 서버 S4 e76f24a 이상). 셋 다 서버 작업 트리의
 `configs/dungeon.json` `enabled` 를 로컬에서만 `on` 으로 바꿔 `--server <그 폴더>` 로 준다(커밋하지 않는다).
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
 다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).

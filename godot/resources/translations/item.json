@@ -59,6 +59,10 @@
         "en": "{name} is fixed in place and cannot be taken.",
         "ko": "{name|은} 단단히 고정되어 있어 가져갈 수 없습니다."
     },
+    "obj.run_loot": {
+        "en": "Things found in the burrow cannot be handed over or stored until the burrow is cleared.",
+        "ko": "굴에서 얻은 물건은 굴을 마치기 전에는 넘기거나 넣어 둘 수 없습니다."
+    },
     "obj.get.success": {
         "en": "📦 Picked up {name}.",
         "ko": "📦 {name|을} 획득했습니다."

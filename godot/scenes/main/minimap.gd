@@ -103,14 +103,15 @@ func show_room(
 	room: Dictionary, nearby_rooms: Array, nearby_radius: Variant, time_of_day: String
 ) -> void:
 	_nearby = NearbyMap.parse(nearby_rooms, room, nearby_radius)
-	# 던전 인스턴스 방은 좌표가 제단 방으로 가려 온다. 기억에 쓰면 제단 방 칸을 덮는다
+	# 던전 인스턴스 방은 좌표가 제단 방으로 가려 온다. 기억에 쓰면 제단 방 칸을 덮는다.
+	# 그 방에서는 미니맵·좌표·큰 지도를 숨긴다. 위치는 던전 표시줄이 보인다(R9.4)
 	_remember = not DungeonView.is_instance_room(room)
+	visible = _remember
+	if not _remember:
+		_world.hide()
 	_time.text = _translator.t("ui.room.time.%s" % (
 		time_of_day if not time_of_day.is_empty() else "day"))
-	if _remember:
-		_position.text = position_text(_nearby, _translator)
-	else:
-		_position.text = _translator.render(DungeonView.position_value(room))
+	_position.text = position_text(_nearby, _translator)
 	_merge_memory()
 	_render()
 
@@ -118,6 +119,7 @@ func show_room(
 func clear_room() -> void:
 	_nearby = NearbyMap.new()
 	_remember = true
+	visible = true
 	_time.text = ""
 	_position.text = ""
 	_render()

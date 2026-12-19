@@ -93,6 +93,22 @@ HUD / 가운데 영역 / 로그 / 말하기 줄 넷으로 나눈다(UI/UX spec 3
   판정은 `Condition`(`scripts/rules/condition.gd`).
 - 전투 화면에는 HUD 가 없다. 전투 뒤 탐험 화면으로 돌아와 다음 `player_state` 에서 갱신된다.
 
+### 던전 표시줄 (DungeonBar)
+
+```
+│ HP ██ 15/15  기력 ██ 5/5   코볼드 굴 · 방 1/5  남은 시간 59:57 [나가기]   [상점][기록]… │
+│                            DungeonPlace        DungeonClock    DungeonLeaveButton   │
+```
+
+- instance-dungeon R9.4, design 6.1·10장(item 173 C3). 던전 인스턴스 방(`room.instance`)에서만 HUD 빈칸
+  (HudSpacer) 자리에 선다. 빈칸은 그동안 숨는다. 옛 서버와 세계 방에서는 없다.
+- 그 방에서는 모서리의 미니맵(좌표·시간대·[지도]·`M`)이 통째로 숨고 출구·휴식 버튼만 남는다.
+- 남은 시간은 받은 `expires_in` 을 로컬로 세고, 방을 옮기거나 `player.dungeon` 이 오면 다시 맞춘다.
+- [나가기]와 새벽빛 기둥(`dungeon_leave`) 팝오버의 [굴에서 나가기]가 같은 길이다. 대상 없이 보내고, 클리어 전이면
+  서버가 `dungeon.leave_confirm` 으로 거절한다. 그 문구로 확인 창(DungeonLeaveConfirm, [나간다][머문다])을 띄우고,
+  회차 획득물(`run_loot`)이 있으면 "굴에서 얻은 물건 N개도 사라집니다." 를 잇는다. [나간다]가 `confirm: true` 로
+  다시 보낸다. 이 거절은 로그에 남기지 않는다.
+
 겹침 순서(아래가 뒤): RoomView → MapCorner → ListPanel·ListHandle → PopoverLayer →
 DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Journal(기록 모달, `JournalEntry`) → Offer(재물 바치기 모달,
 `OfferEntry`). 셋은 겹쳐 열지 않는다. 옛 서버에서는 RoomView·ListPanel·ListHandle·MapCorner 가 숨고 목록형

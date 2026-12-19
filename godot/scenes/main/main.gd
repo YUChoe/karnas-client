@@ -20,6 +20,8 @@ signal shop_requested()
 signal notice_requested(key: String, params: Dictionary)
 ## 제단의 "재물 바치기" 를 눌렀다. 바치기 모달(`OfferEntry`)이 연다
 signal offer_requested(altar_id: String)
+## 나가는 빛의 "굴에서 나가기" 를 눌렀다. 던전 표시줄(`DungeonBar`)이 보내고 확인을 묻는다
+signal leave_requested()
 
 const VERB_MOVE := ExitsPad.VERB_MOVE
 const VERB_ENTER := ExitsPad.VERB_ENTER
@@ -366,7 +368,8 @@ func _on_entity_activated(entity_id: String) -> void:
 
 func _verbs_for(entity: Dictionary) -> Array[String]:
 	var items := Protocol.as_array(_state.inventory.get("items"))
-	return ActionRules.for_room_entity(entity, {"has_inventory_items": not items.is_empty()})
+	return ActionRules.for_room_entity(entity, {"has_inventory_items": not items.is_empty(),
+		"self_id": Protocol.as_string(_state.player.get("id"))})
 
 
 func _apply_selection() -> void:
@@ -382,7 +385,9 @@ func _clear_selection() -> void:
 
 
 func _on_popover_action(verb: String, target_id: String) -> void:
-	if _sender != null:
+	if verb == ActionRules.DUNGEON_LEAVE:
+		leave_requested.emit()
+	elif _sender != null:
 		_sender.send_action(verb, target_id)
 
 
