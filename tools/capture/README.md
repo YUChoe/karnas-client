@@ -84,6 +84,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"choose": 1}`, `{"buy": "Brass Ring"}`, `{"end_dialogue": true}` | 대화 선택지 번호, 상점 선택지(아이템 이름), 대화 끝내기 |
 | `{"input": "하얀서리"}` | 대화 입력칸(이름 묻기 등)에 쓰고 확인 |
 | `{"fill": "<노드 이름>", "text": "..."}`, `{"press": "<버튼 노드 이름>"}` | 보이는 입력칸·버튼 |
+| `{"spin": "<SpinBox 노드 이름>", "value": 3}` | 보이는 수량 상자의 값을 바꾼다(바치기 모달의 `OfferQty_<종류>`) |
 | `{"inventory": true}`, `{"select_slot": "ring"}`, `{"status": true}` | 인벤토리 모달 열기·닫기, 장착 칸 고르기(`{"select_slot": "", "item": "Club"}` 이면 소지품 격자의 그 아이템), 상태 화면 열기·닫기 |
 | `{"wait": 2.0}` | 초 |
 | `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠), `login`(로그인 화면이 보이고 연결된 지 1초) |
@@ -114,6 +115,9 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 `scenarios/nethack-skill-absorb.json`(교회 성소에서 무기 숙련 줄·흡수 버튼 → 곤봉 숙련 흡수 → EoL 부족 거절, 한·영.
 서버는 nethack-items 60d4d76 이상).
 `scenarios/combat-rejoin.json`(전투 중 재접속 복귀: 평소 전투 시작과 복귀 직후 전투 화면을 같은 조건(내 차례)에서 찍어 흐린 방 배경을 비교, item 169).
+`scenarios/dungeon-offer.json`(코볼드 굴 C2: 알바의 돌상 팝오버 → 재물 바치기 모달 → 수량 → 확인 → 바치고 입장)과
+`scenarios/dungeon-offer-empty.json`(바칠 것이 없을 때 안내 → 장착을 풀면 목록에 선다). 둘 다 서버 작업 트리의
+`configs/dungeon.json` `enabled` 를 로컬에서만 `on` 으로 바꿔 `--server <그 폴더>` 로 준다(커밋하지 않는다).
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
 다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).
 

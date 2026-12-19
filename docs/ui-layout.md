@@ -94,7 +94,8 @@ HUD / 가운데 영역 / 로그 / 말하기 줄 넷으로 나눈다(UI/UX spec 3
 - 전투 화면에는 HUD 가 없다. 전투 뒤 탐험 화면으로 돌아와 다음 `player_state` 에서 갱신된다.
 
 겹침 순서(아래가 뒤): RoomView → MapCorner → ListPanel·ListHandle → PopoverLayer →
-DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Journal(기록 모달, `JournalEntry`). 둘은 겹쳐 열지 않는다. 옛 서버에서는 RoomView·ListPanel·ListHandle·MapCorner 가 숨고 목록형
+DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Journal(기록 모달, `JournalEntry`) → Offer(재물 바치기 모달,
+`OfferEntry`). 셋은 겹쳐 열지 않는다. 옛 서버에서는 RoomView·ListPanel·ListHandle·MapCorner 가 숨고 목록형
 화면(ListModeView)이 영역을 채운다.
 
 ### 목록 패널 (ListPanel)
@@ -193,6 +194,33 @@ DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Journal(기�
 - 문장은 서버 quest 묶음의 키로만 그린다. 틀 문구(`ui.journal.*`)와 알림(`system.quest.*`)만 실행 파일에 있다.
 - 시작·완료 알림 `event(system.quest.*)` 는 로그 "전체" 에 남고, 기록이 열려 있으면 목록을 다시 요청한다.
 - 대화가 오거나 전투가 시작되면 닫는다.
+
+### 재물 바치기 모달 (Offer)
+
+```
+┌ 돌 판 (Frame) ──────── 재물 바치기 · 코볼드 굴 ──────── [닫기] ┐
+│ 돌상에 올릴 물건과 수량을 고르세요. 굴에서 얻는 것은 무작위입니다. │
+│ ─────────────────────────────────────────────────────────────── │
+│ 고르기 (PickPage)                                               │
+│ [칸] 매끄러운 돌                        지닌 수 5  [ 3 ⇕]        │
+│ [칸] 말굽                               지닌 수 2  [ 1 ⇕]        │
+│ 고른 종류 2/12                                        [바치기]  │
+├ 확인 (ConfirmPage) ─────────────────────────────────────────────┤
+│ 다음을 돌상에 올립니다.  매끄러운 돌 ×3  말굽 ×1                 │
+│ 바친 물건은 돌아오지 않습니다.                 [돌아가기][올린다] │
+│ 안내 줄 (OfferNotice) 거절·무응답·기다림                         │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+- instance-dungeon R9.2·R9.3(item 173 C2). 제단(엔티티 `altar`)의 팝오버 첫 동사 [재물 바치기]가 연다(더블클릭도
+  같다). 소지품 모달과 같은 막·여닫기 규칙이고 폭 60%다. 열 때 `request_inventory` 를 보낸다.
+- 목록은 `offerable` 이 참인 소지품만, 종류(템플릿)별 한 줄이다. 서버가 행 id 를 종류로만 쓰기 때문이다(`OfferRules`).
+  수량은 0 ~ 보유·99, 12종을 고르면 나머지 줄의 수량 상자를 잠근다. 바칠 것이 없으면 장착을 풀거나 상인에게서
+  구할 수 있다는 안내를 보인다.
+- 보정값·결과는 미리 보이지 않는다(N4). 보상은 "무작위" 라고만 쓴다.
+- [올린다]가 `offer` 를 보낸다. 성공 응답은 따로 없고 입구 방 `room_info` 로 제단이 엔티티에서 빠지면 닫는다
+  (`dungeon.entered` 도 닫는다). 거절은 로그 대신 안내 줄에만 남기고 고르기로 돌아가 소지품을 다시 받는다.
+- `Esc` 는 확인 쪽이면 고르기로, 고르기 쪽이면 닫는다. 대화가 오거나 전투가 시작되면 닫는다.
 
 ### 키
 

@@ -27,8 +27,8 @@ signal item_required(verb: String)
 signal closed()
 
 ## 대상만으로는 보낼 수 없는 동사. `give` 는 건넬 아이템이 있어야 한다.
-## 아이템 선택은 인벤토리 화면의 일이며 Task 7 에서 이어 붙인다.
-const VERBS_NEEDING_ITEM: Array[String] = ["give"]
+## 아이템 선택은 인벤토리 화면의 일이며 Task 7 에서 이어 붙인다. `offer` 는 바치기 화면이 고른다.
+const VERBS_NEEDING_ITEM: Array[String] = ["give", ActionRules.OFFER]
 ## 펼친 상세의 최대 높이(px). 넘으면 스크롤한다. 방을 지나치게 덮지 않게 한다
 const DETAILS_MAX_HEIGHT := 168.0
 

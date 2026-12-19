@@ -80,6 +80,8 @@ const DIALOGUE_MODAL_VERBS: Array[String] = ["dialogue_choice"]
 const SHOP_SCREEN_VERBS: Array[String] = ["skin_buy", "skin_equip"]
 ## 외형 화면이 스스로 안내하는 verb(spec.client.char-appearance design 3.2)
 const LOOK_SCREEN_VERBS: Array[String] = ["look_set"]
+## 거절 안내를 재물 바치기 모달이 직접 하는 verb(instance-dungeon C2). 모달 아래 안내 줄에 남는다
+const OFFER_MODAL_VERBS: Array[String] = ["offer"]
 
 ## 게임 행동의 거절·안내를 남길 곳(이슈 #45, item 79).
 enum Sink {
@@ -141,6 +143,11 @@ static func handled_by_shop(verb: String, shop_visible: bool) -> bool:
 ## 그 거절을 떠 있는 화면(대화 모달, 상점)이 직접 안내하는가. 그러면 공통 경로는 남기지 않는다.
 static func handled_by_screen(verb: String, shop_visible: bool) -> bool:
 	return handled_by_dialogue(verb) or handled_by_shop(verb, shop_visible) or LOOK_SCREEN_VERBS.has(verb)
+
+
+## 바치기 모달이 그 거절을 안내하는가. 모달이 열려 있을 때만 맡긴다.
+static func handled_by_offer(verb: String, offer_open: bool) -> bool:
+	return offer_open and OFFER_MODAL_VERBS.has(verb)
 
 
 ## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가

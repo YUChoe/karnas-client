@@ -34,6 +34,8 @@ const FOLLOW := "follow"
 const FLEE := "flee"
 const USE_ITEM := "use_item"
 const END_TURN := "end_turn"
+## 제단에 재물 바치기. 바치기 화면을 연다(`OfferRules`)
+const OFFER := OfferRules.VERB
 
 ## 시체의 그림 열쇠(서버 `CORPSE_SPRITE`)
 const CORPSE_SPRITE := "object/corpse"
@@ -127,8 +129,11 @@ static func needs_confirm(entity: Dictionary, verb: String) -> bool:
 ## 줍기를 넣지 않는다.
 ##
 ## 순서는 읽기·열기·줍기 가운데 첫째, 살펴보기, 나머지다. 첫째가 더블클릭 동작이다.
+## 제단(`altar`)은 재물 바치기가 맨 앞이다(instance-dungeon R9.2).
 static func for_room_object(entity: Dictionary) -> Array[String]:
 	var verbs: Array[String] = []
+	if OfferRules.is_altar(entity):
+		verbs.append(OFFER)
 	if Protocol.as_bool(entity.get("is_readable")):
 		verbs.append(READ)
 	if Protocol.as_bool(entity.get("is_container")):

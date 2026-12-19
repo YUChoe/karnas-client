@@ -18,6 +18,8 @@ signal status_requested()
 signal shop_requested()
 ## 조립 지점의 알림 영역에 문구를 띄운다
 signal notice_requested(key: String, params: Dictionary)
+## 제단의 "재물 바치기" 를 눌렀다. 바치기 모달(`OfferEntry`)이 연다
+signal offer_requested(altar_id: String)
 
 const VERB_MOVE := ExitsPad.VERB_MOVE
 const VERB_ENTER := ExitsPad.VERB_ENTER
@@ -384,7 +386,10 @@ func _on_popover_action(verb: String, target_id: String) -> void:
 		_sender.send_action(verb, target_id)
 
 
-func _on_popover_item_required(_verb: String) -> void:
+func _on_popover_item_required(verb: String) -> void:
+	if verb == ActionRules.OFFER:
+		offer_requested.emit(_popover.target_id())
+		return
 	notice_requested.emit("ui.action.needs_item", {})
 
 

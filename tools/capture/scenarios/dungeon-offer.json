@@ -1,0 +1,27 @@
+{
+  "description": "코볼드 굴 C2: 알바의 돌상 팝오버 → 재물 바치기 모달(장착한 곤봉·실버는 목록에 없다) → 수량 고르기 → 확인(돌아오지 않는다) → 바치고 입장. 서버는 던전 S3(a081728) 이상이고 configs/dungeon.json enabled 를 로컬에서만 on 으로 바꾼 작업 트리(--server)가 필요하다",
+  "locale": "ko",
+  "timeout": 240,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capoffer01", "password": "capofferpass01", "display_name": "새벽손님", "look": {},
+                          "room": [-12, 2], "cell": [4, 5],
+                          "items": [{"template": "club"}, {"template": "silver_coin", "quantity": 30},
+                                    {"template": "smooth_stone", "quantity": 5}, {"template": "horseshoe", "quantity": 2},
+                                    {"template": "bread", "quantity": 3}, {"template": "torch"}]}]},
+  "steps": [
+    {"login": {"username": "capoffer01", "password": "capofferpass01"}},
+    {"equip": "Club"},
+    {"click": "Alva's Offering Table"},
+    {"shot": "offer-1-altar-popover"},
+    {"verb": "offer"},
+    {"shot": "offer-2-modal"},
+    {"spin": "OfferQty_smooth_stone", "value": 3},
+    {"spin": "OfferQty_horseshoe", "value": 1},
+    {"shot": "offer-3-chosen"},
+    {"press": "OfferButton"},
+    {"shot": "offer-4-confirm"},
+    {"press": "ConfirmOffer"},
+    {"wait": 2.0},
+    {"shot": "offer-5-entered"}
+  ]
+}
