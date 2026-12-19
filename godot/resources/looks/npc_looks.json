@@ -5,13 +5,15 @@
     "soldier": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_none", "torso": "torso_padded", "arms": "arms_long", "hands": "hands_leather", "legs": "legs_reinforced", "feet": "feet_boots", "skin": "skin_4", "hair_c": "hc_brown", "torso_c": "cl_slate", "legs_c": "cl_umber", "feet_c": "fc_dark_brown"}, "gear": {}},
     "merchant": {"look": {"body": "body_1", "hair": "hair_side_part", "beard": "beard_none", "torso": "torso_vest", "arms": "arms_rolled", "hands": "hands_bare", "legs": "legs_trousers", "feet": "feet_shoes", "skin": "skin_3", "hair_c": "hc_brown", "torso_c": "cl_ochre", "legs_c": "cl_umber", "feet_c": "fc_brown"}, "gear": {}},
     "monk": {"look": {"body": "body_1", "hair": "hair_tonsure", "beard": "beard_none", "torso": "torso_robe", "arms": "arms_long", "hands": "hands_bare", "legs": "legs_robe", "feet": "feet_wraps", "skin": "skin_2", "hair_c": "hc_pale", "torso_c": "cl_bone", "legs_c": "cl_bone", "feet_c": "fc_tan"}, "gear": {}},
-    "officer": {"look": {"body": "body_1", "hair": "hair_swept", "beard": "beard_none", "torso": "torso_short_coat", "arms": "arms_cuffed", "hands": "hands_leather", "legs": "legs_trousers", "feet": "feet_boots", "skin": "skin_3", "hair_c": "hc_dark_brown", "torso_c": "cl_navy", "legs_c": "cl_charcoal", "feet_c": "fc_black"}, "gear": {"chest": "metal"}}
+    "officer": {"look": {"body": "body_1", "hair": "hair_swept", "beard": "beard_none", "torso": "torso_short_coat", "arms": "arms_cuffed", "hands": "hands_leather", "legs": "legs_trousers", "feet": "feet_boots", "skin": "skin_3", "hair_c": "hc_dark_brown", "torso_c": "cl_navy", "legs_c": "cl_charcoal", "feet_c": "fc_black"}, "gear": {"chest": "metal"}},
+    "hunter": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_none", "torso": "torso_jerkin", "arms": "arms_short", "hands": "hands_leather", "legs": "legs_patched", "feet": "feet_boots", "skin": "skin_3", "hair_c": "hc_brown", "torso_c": "cl_olive", "legs_c": "cl_umber", "feet_c": "fc_dark_brown"}, "gear": {"chest": "leather", "left_arm": "leather", "right_arm": "leather", "legs": "leather", "feet": "leather"}}
   },
   "sprites": {
     "npc/sergeant_bran": {"role": "soldier", "look": {"hair": "hair_crop", "beard": "beard_short", "skin": "skin_5", "hair_c": "hc_dark_grey"}},
     "npc/sentry_rolf": {"role": "soldier", "look": {"hair": "hair_buzz", "beard": "beard_stubble", "skin": "skin_3", "torso": "torso_jerkin", "arms": "arms_short", "torso_c": "cl_moss", "legs_c": "cl_tan", "feet_c": "fc_black"}, "gear": {"head": "metal"}},
     "npc/brother_marcus": {"role": "monk", "look": {"beard": "beard_stubble", "skin": "skin_3", "hair_c": "hc_ash"}},
     "npc/general_store_nell": {"role": "merchant", "look": {"body": "body_2", "hair": "hair_bun", "skin": "skin_4", "hair_c": "hc_chestnut", "torso_c": "cl_wine", "legs": "legs_long_skirt", "legs_c": "cl_ochre"}},
-    "npc/knight_lieutenant": {"role": "officer", "look": {"beard": "beard_chinstrap", "skin": "skin_4", "hair_c": "hc_ash"}}
+    "npc/knight_lieutenant": {"role": "officer", "look": {"beard": "beard_chinstrap", "skin": "skin_4", "hair_c": "hc_ash"}},
+    "npc/gamekeeper_owin": {"role": "hunter", "look": {"hair": "hair_messy", "beard": "beard_full", "skin": "skin_4", "hair_c": "hc_silver", "torso_c": "cl_moss"}}
   }
 }

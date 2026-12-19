@@ -1,0 +1,14 @@
+{
+  "description": "사냥터지기 오윈 그림(item 192): 무너진 사냥 별장 방 화면",
+  "locale": "ko",
+  "timeout": 200,
+  "window": [1280, 720],
+  "setup": {"accounts": [
+    {"username": "capowin01", "password": "capowinpass01", "display_name": "하얀서기", "near_npc": "gamekeeper_owin", "look": {"body": "body_1"}}
+  ]},
+  "steps": [
+    {"login": {"username": "capowin01", "password": "capowinpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "owin-art"}
+  ]
+}

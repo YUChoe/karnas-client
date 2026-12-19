@@ -6,6 +6,7 @@ extends RefCounted
 
 const PATHS: Dictionary = {
 	"npc/brother_marcus": "res://assets/npc_sheets/npc/brother_marcus.png",
+	"npc/gamekeeper_owin": "res://assets/npc_sheets/npc/gamekeeper_owin.png",
 	"npc/general_store_nell": "res://assets/npc_sheets/npc/general_store_nell.png",
 	"npc/knight_lieutenant": "res://assets/npc_sheets/npc/knight_lieutenant.png",
 	"npc/sentry_rolf": "res://assets/npc_sheets/npc/sentry_rolf.png",
