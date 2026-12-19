@@ -52,6 +52,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 
 - `settle`: 단계 뒤 상태가 잠잠해질 때까지 기다리는 초(기본 1). 단계마다 `"settle"` 로 바꿀 수 있다
 - `timeout`: 전체 제한 초. 단계마다 `"timeout"`(기본 30초)
+- `time_of_day`: `day` 또는 `night` 면 서버 낮밤을 고정한다(local_up `--time-of-day`). 없으면 벽시계 낮밤
 
 `setup.accounts[]`(서버 기동 전에 시험 DB 에 넣는다)
 
@@ -120,6 +121,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 `scenarios/dungeon-bar.json`(코볼드 굴 C3: 입장 뒤 던전 표시줄과 미니맵 숨김 → 새벽빛 기둥 팝오버 → 나가기 확인 창 →
 돌상 앞, 서버 S4 e76f24a 이상). 셋 다 서버 작업 트리의
 `configs/dungeon.json` `enabled` 를 로컬에서만 `on` 으로 바꿔 `--server <그 폴더>` 로 준다(커밋하지 않는다).
+`scenarios/prop-scale.json`(방 사물 크기 비율 전·후 비교, item 176: 교회 마당 (2,0)·소탕대 집결지 (-1,2)·(-9,4)·넬 상점·코볼드 굴
+첫 방을 다시 접속하며 낮으로 찍는다. 코볼드 굴 때문에 dungeon `enabled` 를 로컬에서만 on 으로 바꾼 서버 작업 트리를 `--server` 로 준다).
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
 다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).
 
