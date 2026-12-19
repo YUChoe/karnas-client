@@ -268,7 +268,14 @@ func _draw_actor(actor: Dictionary) -> void:
 	# 플레이어는 외형 도형이다. 쓰러지면 옅게 그린다(색조는 옷 부위에만, `LookLayers`)
 	var figure := LookLayers.of_entity(entity) if zone == EntityGroups.PLAYERS and texture == null else {}
 	draw_set_transform(foot, 0.0, Vector2(SCALE, SCALE))
-	if not figure.is_empty():
+	if texture != null and EntitySprites.is_sheet(entity):
+		# 미리 구운 NPC 그림: 우리 편은 남서, 적은 남동. 쓰러지면 옅게 그린다
+		var clock := Time.get_ticks_msec() / 1000.0
+		var diagonal := Look3DStudio.SOUTH_EAST if Protocol.as_bool(actor.get("enemy")) else Look3DStudio.SOUTH_WEST
+		NpcSheet.draw(self, Vector2.ZERO, texture, Look3DBaker.COMBAT, diagonal,
+			NpcSheet.frame_of(clock, float(posmod(hash(id), 1000)) / 1000.0), Color.WHITE if alive else FALLEN_TINT)
+		_looks.note_drawn()
+	elif not figure.is_empty():
 		var pose := pose_of(actor, Protocol.as_dict(_motions.get(id)), Time.get_ticks_msec() / 1000.0)
 		_looks.draw(self, Vector2.ZERO, figure, pose, 0.0, Color.WHITE if alive else FALLEN_TINT, true, SCALE)
 	else:
@@ -336,6 +343,6 @@ func _gui_input(event: InputEvent) -> void:
 ## 이름표·떠오르는 숫자를 둘 높이(배율 1). 3D 외형 플레이어는 `Look3DSprites.HEIGHT`, 그 밖은 도형 크기
 func _height_of(entity: Dictionary) -> float:
 	var figure_player := EntityGroups.zone_of(entity) == EntityGroups.PLAYERS 		and EntitySprites.texture_of(EntitySprites.resolve(entity)) == null and entity.get("look") is Dictionary
-	if _looks.enabled and figure_player:
+	if EntitySprites.is_sheet(entity) or (_looks.enabled and figure_player):
 		return Look3DSprites.HEIGHT
 	return RoomPainter.actor_size(EntitySprites.shape_of(entity)).y

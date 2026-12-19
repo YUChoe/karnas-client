@@ -1,0 +1,100 @@
+# NPC 그림 (item 174)
+
+이름 있는 NPC 는 하늘색 기본 도형 대신 플레이어와 같은 3D 인물로 그려집니다. 플레이어는 실행 중에 굽지만(`Look3DBaker`),
+NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 둡니다. 실행 중 굽기도 서버 변경도 없습니다.
+
+## 어떻게 동작하나
+
+1. 서버가 NPC 엔티티에 보내는 그림 열쇠 `sprite`(`npc/<npc_key>`, 템플릿은 `monster/<template_id>`)를 그대로 씁니다.
+   (`docs/protocol/entities.md` "그림 열쇠" 는 서버 저장소의 계약입니다.)
+2. `EntitySprites.PATHS` 가 열쇠 → 구운 그림 경로 표입니다. 표는 도구가 만든 `scripts/room/npc_sheet_paths.gd`(`NpcSheetPaths`)입니다.
+   표에 없는 열쇠는 지금처럼 기본 도형입니다(대체 순서 `sprite` → `sprite_template` → 기본 열쇠는 그대로).
+3. 방(`RoomActors`)과 전투(`CombatStage`)가 엔티티 그림이 표에 있으면 `NpcSheet` 의 칸을 그립니다. 플레이어용 표시
+   (발밑 파란 고리, 파란 이름표 색)는 붙지 않습니다.
+
+그림 한 장(`assets/npc_sheets/<열쇠>.png`, 지금 288x960)의 짜임은 `NpcSheet` 가 정합니다.
+
+| 묶음 | 줄 | 칸 크기(px) | 화면 크기 |
+|---|---|---|---|
+| 방 | 대각선 4줄(남동, 남서, 북서, 북동) | 108x144(1.5배로 굽기) | 72x96, 방 화면 1배 |
+| 전투 | 남동, 남서 2줄(적은 남동, 우리 편은 남서) | 144x192(2배로 굽기) | 72x96, 전투 화면 2배 |
+
+줄마다 서기 2장이 가로로 놓입니다(플레이어의 서기와 같은 장 수, 같은 1.6초 한 바퀴). 걷기·쉬기·공격·맞음·쓰러짐 동작은
+없습니다. 걷는 NPC 는 미끄러지며 걷는 방향을 봅니다. 전투에서 쓰러지면 옅게 그립니다.
+
+키는 플레이어와 같습니다. 한 칸의 화면 크기가 3D 외형과 같은 72x96 이고 캐릭터 키 1.0 = 60px 입니다
+(`PropScales.CHARACTER_PX`). 사물 크기 배율표는 그대로 맞습니다.
+
+## 데이터 파일 하나: `godot/resources/looks/npc_looks.json`
+
+`roles` 는 역할 묶음(플레이어 외형 13키 + 착용 장비 외형), `sprites` 는 그림 열쇠별 NPC 입니다.
+
+```json
+"roles": {
+  "soldier": {"look": {13키}, "gear": {}}
+},
+"sprites": {
+  "npc/sergeant_bran": {"role": "soldier", "look": {"hair": "hair_crop", "hair_c": "hc_dark_grey"}},
+  "npc/sentry_rolf": {"role": "soldier", "look": {"hair": "hair_buzz"}, "gear": {"head": "metal"}}
+}
+```
+
+- NPC 의 모습 = 역할의 `look` 위에 NPC 의 `look`(덮어쓸 키만)을 덮은 것입니다.
+- 장비 외형 `gear` 는 칸(`head`, `chest`, `left_arm`, `right_arm`, `legs`, `feet`) → 재질(`metal`, `leather`, `cloth`)입니다.
+  NPC 에 `gear` 를 적으면 역할의 `gear` 를 통째로 바꿉니다(`{}` 는 장비 없음).
+- 값은 `resources/looks/catalog.json` 의 id 입니다. 3D 모양이 없는 값은 플레이어와 똑같이 가까운 모양으로 그려집니다
+  (`Look3DFallback`). 모르는 id 는 도구와 시험(`test_npc_sheet.gd`)이 잡습니다.
+- 한 NPC 는 한 줄로 적습니다.
+
+### 현재 값(1단계)
+
+| 역할 | 쓰임 |
+|---|---|
+| `soldier` | 병사. 십장 브란, 파수병 롤프 |
+| `merchant` | 상인. 잡화상 넬 |
+| `monk` | 수도사. 마르쿠스 수도사 |
+| `officer` | 기사단 장교(흉갑). 기사단 부관 |
+
+## 새 NPC 를 늘리려면
+
+1. `npc_looks.json` 의 `sprites` 에 한 줄을 더합니다. 열쇠는 서버가 보내는 `sprite` 와 같습니다(`npc/<npc_key>`).
+   맞는 역할이 없으면 `roles` 에 한 줄을 더합니다.
+2. 도구를 돌립니다. 창이 뜹니다(헤드리스에서는 그릴 수 없습니다).
+
+   ```bash
+   bash scripts/dev/bake-npc.sh                  # 모든 NPC
+   bash scripts/dev/bake-npc.sh npc/sentry_rolf  # 그 NPC 만 다시(경로 표는 늘 전체를 다시 씁니다)
+   ```
+
+   `godot/assets/npc_sheets/<열쇠>.png`, 그 `.png.import`, `godot/scripts/room/npc_sheet_paths.gd` 가 만들어집니다.
+   (직접 돌리려면 `godot --path godot --script res://tools/npc_bake/npc_bake.gd -- [열쇠...]` 뒤에 `--headless --import`.)
+3. 새 파일(`.png`, `.png.import`, `.gd.uid` 포함)과 `npc_looks.json`, `npc_sheet_paths.gd` 를 커밋합니다. 시험이 데이터와 경로 표와
+   그림 파일이 서로 맞는지, 그림 크기가 굽기 규격(`Look3DBaker.LAYOUTS`)과 맞는지, 칸이 비지 않았는지 확인합니다.
+
+굽기 규격(칸 크기, 줄, 3D 자산)이 바뀌면 모든 NPC 를 다시 굽습니다. 규격이 바뀌면 시험이 그림 크기로 알려 줍니다.
+
+그림 한 장은 약 80KB(PNG)입니다. NPC 30명이면 약 2.5MB 입니다.
+
+## 2단계: 무명 템플릿 11종
+
+무명 템플릿(`monster/template_<id>`)도 같은 방식으로 열쇠 한 줄이면 됩니다. 이름은 이 표로 잡아 두었습니다
+(역할은 데이터에 아직 없는 것이 있어 그때 더합니다).
+
+| 그림 열쇠 | 역할 |
+|---|---|
+| `monster/template_town_guard`, `template_square_guard`, `template_fort_soldier`, `template_light_armored_guard`, `template_mercenary` | `soldier` |
+| `monster/template_heavy_armored_guard` | `heavy_guard`(새) |
+| `monster/template_town_merchant` | `merchant` |
+| `monster/template_crypt_keeper` | `monk` |
+| `monster/template_refugee`, `template_harbor_guide` | `drifter`(새) |
+| `monster/template_fort_worker` | `labourer`(새) |
+
+주의: 같은 템플릿에서 나온 몬스터는 모두 같은 그림입니다. 적대 사람형의 무기 표식(도형에만 있음)은 그림에서는 안 보입니다.
+
+## 라이선스
+
+모델·텍스처·동작은 Quaternius 의 무료(Standard) 팩 셋(Universal Base Characters, Modular Character Outfits - Fantasy,
+Universal Animation Library, 모두 팩 안 라이선스 파일이 CC0 1.0)에서 고친 `godot/assets/look3d/` 입니다. 구운 그림은 그
+파생물이라 같은 라이선스(CC0 1.0)로 보고, 출처와 받은 날짜는 `godot/assets/look3d/CREDITS.md` 와 같습니다.
+`godot/assets/npc_sheets/CREDITS.md` 가 이 폴더의 표기를 두고, `scripts/collect-licenses.py` 가 빌드의 `THIRD_PARTY.md` 에
+모읍니다. 사이트(quaternius.com)의 QAL v1.0 표기 건은 `godot/assets/look3d/CREDITS.md` 의 "라이선스 판에 대해" 와 같습니다.
