@@ -321,8 +321,10 @@ def main() -> int:
     code = 1
     try:
         tree, made_tree = resolve_server(args.server, tmp)
+        # 장면의 time_of_day(day/night)는 서버 낮밤을 고정한다. 없으면 벽시계 낮밤
+        extra = ("--time-of-day", scenario["time_of_day"]) if scenario.get("time_of_day") else ()
         server, ready = start_server(tree, server_python(tree, args.python), tmp, scenario.get("setup", {}),
-                                     args.web or bool(scenario.get("web")), args.keep)
+                                     args.web or bool(scenario.get("web")), args.keep, extra)
         log(f"서버 준비 {time.monotonic() - started:.1f}초 (게임 {ready['game_port']})")
         gateway, ws_port = start_gateway(tmp, ready["game_port"])
         log(f"게이트웨이 {ws_port}")

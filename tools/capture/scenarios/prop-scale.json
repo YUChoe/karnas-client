@@ -1,0 +1,272 @@
+{
+  "description": "방 사물 크기 비율 전·후 비교(item 176): 교회 마당 (2,0), 소탕대 집결지 (-1,2), 성벽 모서리 (-9,4), 넬 상점, 코볼드 굴 첫 방. 장면마다 다른 계정으로 다시 접속한다. 코볼드 굴은 서버 작업 트리의 configs/dungeon.json enabled 를 로컬에서만 on 으로 바꿔 --server 로 준다(커밋하지 않는다)",
+  "locale": "ko",
+  "time_of_day": "day",
+  "timeout": 300,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "accounts": [
+      {
+        "username": "capscale01",
+        "password": "capscalepass01",
+        "display_name": "비율손님",
+        "look": {
+          "body": "body_2",
+          "skin": "skin_3",
+          "hair": "hair_shoulder",
+          "hair_c": "hc_copper",
+          "beard": "beard_none",
+          "torso": "torso_jerkin",
+          "torso_c": "cl_wine",
+          "legs": "legs_trousers",
+          "legs_c": "cl_charcoal",
+          "feet": "feet_boots",
+          "feet_c": "fc_dark_brown"
+        },
+        "room": [
+          2,
+          0
+        ],
+        "cell": [
+          4,
+          3
+        ]
+      },
+      {
+        "username": "capscale02",
+        "password": "capscalepass02",
+        "display_name": "비율손님",
+        "look": {
+          "body": "body_2",
+          "skin": "skin_3",
+          "hair": "hair_shoulder",
+          "hair_c": "hc_copper",
+          "beard": "beard_none",
+          "torso": "torso_jerkin",
+          "torso_c": "cl_wine",
+          "legs": "legs_trousers",
+          "legs_c": "cl_charcoal",
+          "feet": "feet_boots",
+          "feet_c": "fc_dark_brown"
+        },
+        "room": [
+          -1,
+          2
+        ],
+        "cell": [
+          4,
+          4
+        ]
+      },
+      {
+        "username": "capscale03",
+        "password": "capscalepass03",
+        "display_name": "비율손님",
+        "look": {
+          "body": "body_2",
+          "skin": "skin_3",
+          "hair": "hair_shoulder",
+          "hair_c": "hc_copper",
+          "beard": "beard_none",
+          "torso": "torso_jerkin",
+          "torso_c": "cl_wine",
+          "legs": "legs_trousers",
+          "legs_c": "cl_charcoal",
+          "feet": "feet_boots",
+          "feet_c": "fc_dark_brown"
+        },
+        "room": [
+          -9,
+          4
+        ],
+        "cell": [
+          4,
+          4
+        ]
+      },
+      {
+        "username": "capscale04",
+        "password": "capscalepass04",
+        "display_name": "비율손님",
+        "look": {
+          "body": "body_2",
+          "skin": "skin_3",
+          "hair": "hair_shoulder",
+          "hair_c": "hc_copper",
+          "beard": "beard_none",
+          "torso": "torso_jerkin",
+          "torso_c": "cl_wine",
+          "legs": "legs_trousers",
+          "legs_c": "cl_charcoal",
+          "feet": "feet_boots",
+          "feet_c": "fc_dark_brown"
+        },
+        "near_npc": "general_store_nell"
+      },
+      {
+        "username": "capscale05",
+        "password": "capscalepass05",
+        "display_name": "비율손님",
+        "look": {
+          "body": "body_2",
+          "skin": "skin_3",
+          "hair": "hair_shoulder",
+          "hair_c": "hc_copper",
+          "beard": "beard_none",
+          "torso": "torso_jerkin",
+          "torso_c": "cl_wine",
+          "legs": "legs_trousers",
+          "legs_c": "cl_charcoal",
+          "feet": "feet_boots",
+          "feet_c": "fc_dark_brown"
+        },
+        "room": [
+          -12,
+          2
+        ],
+        "cell": [
+          4,
+          5
+        ],
+        "items": [
+          {
+            "template": "smooth_stone",
+            "quantity": 5
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "capscale01",
+        "password": "capscalepass01"
+      }
+    },
+    {
+      "wait_for": "baked",
+      "timeout": 60
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "church-yard"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login",
+      "timeout": 30
+    },
+    {
+      "login": {
+        "username": "capscale02",
+        "password": "capscalepass02"
+      }
+    },
+    {
+      "wait_for": "baked",
+      "timeout": 60
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "muster"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login",
+      "timeout": 30
+    },
+    {
+      "login": {
+        "username": "capscale03",
+        "password": "capscalepass03"
+      }
+    },
+    {
+      "wait_for": "baked",
+      "timeout": 60
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "west-wall"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login",
+      "timeout": 30
+    },
+    {
+      "login": {
+        "username": "capscale04",
+        "password": "capscalepass04"
+      }
+    },
+    {
+      "wait_for": "baked",
+      "timeout": 60
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "nell-shop"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login",
+      "timeout": 30
+    },
+    {
+      "login": {
+        "username": "capscale05",
+        "password": "capscalepass05"
+      }
+    },
+    {
+      "click": "Alva's Offering Table"
+    },
+    {
+      "verb": "offer"
+    },
+    {
+      "spin": "OfferQty_smooth_stone",
+      "value": 3
+    },
+    {
+      "press": "OfferButton"
+    },
+    {
+      "press": "ConfirmOffer"
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "wait_for": "baked",
+      "timeout": 60
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "kobold-den"
+    }
+  ]
+}

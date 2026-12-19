@@ -120,3 +120,68 @@ table_short, table_short_chairs, table_round, table_round_chairs, table_broken, 
 stone_pillar, wooden_posts, wooden_frame, table_large, table_decorated, table_decorated_chairs,
 display_case_open, display_case_books, bookcase_glass, bookcase_destroyed.
 방향은 `_n|_e|_s|_w` 접미사이고, 없으면 `s`.
+
+## 크기 배율(item 176)
+
+사물 그림의 크기는 `godot/scripts/room/prop_scales.gd`(`PropScales`) 한 곳에서 정한다. `RoomPainter.draw_prop` 이
+`KenneyArt.draw` 에 키별 배율을 넘기고, 그림 속 칸 중심(발 기준점)이 칸 중심에 머물도록 키운다.
+클릭 판정·막힘 칸은 그대로다. 바닥 층(깔개)·벽 층 그림과 벽 조각은 배율을 쓰지 않는다(늘 1).
+위의 야외 자연물 표 배율(x0.45 등)은 원본 → 192 칸 그림으로 굽는 배율이고, 화면 크기는 이 표가 정한다.
+
+기준은 캐릭터 키(1.75m) = 1.0 = 화면 60px(외형 3D 굽기 `Look3DStudio.HEIGHT_PX` 120 의 절반)이다.
+투영은 2:1(고도 30도)이라 세로 1m 가 34.3px 이고, 바닥 칸(96x48 마름모)의 한 변은 1.71m(키의 0.98배),
+칸 한 변을 세운 높이는 58.8px 다. Kenney 미니어처는 칸 한 변이 약 2.5m 인 세계로 그려져 그대로 놓으면 실물의
+0.6~0.7배로 보인다.
+
+| 종류 | 키 대비 높이 | 예 |
+|---|---|---|
+| ground | 0 ~ 0.25 | 어린 작물·꽃밭·판자 단 |
+| low | 0.15 ~ 0.45 | 자루·닫힌 궤·나무 더미·뼈 무더기·쓰러진 가구·풀포기·짚단 한 층 |
+| seat | 0.25 ~ 0.65 | 긴 의자(등받이 없음 0.3)·등받이 의자(0.55) |
+| waist | 0.35 ~ 0.65 | 통·상자·탁자·진열장·계산대·제단·모루·수레·쌓은 짚·관목 |
+| chest | 0.6 ~ 1.0 | 반 책장·독서대·촛대·횃대·다 자란 작물·덤불·바위·수정 |
+| tall | 1.0 ~ 1.4 | 책장 |
+| pillar | 1.3 ~ 1.8 | 돌기둥·분수 자리·조각 기둥·버섯 기둥 |
+| tree | 2.0 ~ 4.0 | 나무 |
+| edge | (배율 1 고정) | 칸 가장자리 조각: 울타리·버팀목·깃대·사다리·굴뚝·화덕·문기둥 |
+| 벽(참고) | 1.5 안팎이 목표 | 지금 벽 조각은 약 1.03(1.8m). item 175 와 함께 정하므로 바꾸지 않았다 |
+
+높이 재기: Kenney 미니어처는 칸에 놓인 상자로 보고 (불투명 높이 - 폭/2) 다(바닥 면이 화면에서 폭의 절반 높이를
+차지한다). 한 방향 자연물(`mirror`)은 발에서 맨 위까지다. 알파 0.5 이하(옆 그림자)는 뺀다.
+`test_prop_scales.gd` 가 모든 키를 재서 종류 범위 안인지, 키운 폭이 1.1칸을 넘지 않는지(나무 제외) 본다.
+
+새 그림(예: 코볼드 굴 C5)을 넣을 때: `KenneyArt.PROPS` 에 등록하고 `PropScales.PROPS` 에 종류와 배율을 넣은 뒤
+아래 도구로 재서 범위 안에 드는 배율을 고른다. 배율 2 가 원본 해상도(그림을 절반으로 그리므로)의 끝이다.
+
+```bash
+godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 키별 마크다운 표, 범위 밖이면 종료 코드 1
+```
+
+고친 배율(배율 1 일 때 → 고친 뒤, 키 대비 높이)
+
+| 키 | 배율 | 높이 |
+|---|---|---|
+| table, table_decorated, stall, altar, altar_stone / table_chairs, table_decorated_chairs | 1.8 | 0.22 → 0.39 / 0.29 → 0.53 |
+| table_large, counter | 1.6 | 0.30 → 0.47 |
+| table_short, table_round / table_short_chairs, table_round_chairs / table_broken | 1.75 | 0.24 → 0.42 / 0.33 → 0.58 / 0.19 → 0.33 |
+| chair, pew, stool | 1.7 | 0.32 → 0.54 |
+| bench | 1.25 | 0.24 → 0.30 |
+| barrel, barrels, barrels_stacked | 1.5 | 0.32 → 0.48, 0.37 → 0.55 |
+| wooden_crate, anvil / wooden_crates / cart | 1.5 / 1.5 / 1.7 | 0.27 → 0.40 / 0.36 → 0.54 / 0.36 → 0.62 |
+| chest, safe / chest_open | 1.5 | 0.20 → 0.31 / 0.35 → 0.53 |
+| wooden_pile, junk_pile, bone_pile | 1.5 | 0.22 → 0.33 |
+| hay / hay_bales, straw_pallet | 1.5 | 0.33 → 0.49 / 0.26 → 0.39 |
+| sack, bundles / crates | 1.5 / 1.6 | 0.25 → 0.37 / 0.14 → 0.23 |
+| crop_row / corn_young, flowerbed | 1.4 / 1.5 | 0.50 → 0.71 / 0.08 → 0.13 |
+| display_case 무리(진열장·무기·방패 걸이·석관·기록 더미) | 1.25 | 0.46 → 0.58 |
+| shelf | 1.35 | 0.48 → 0.65 |
+| bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.2 | 0.86 → 1.03 / 0.35 → 0.42 |
+| candles, candle_stand / torch | 1.4 / 1.5 | 0.51 → 0.71, 0.57 → 0.80 / 0.57 → 0.86 |
+| lectern / signpost | 1.6 / 1.8 | 0.39 → 0.62 / 0.39 → 0.70 |
+| stone_pillar, fountain, wall_carving, mushroom_pillar | 1.5 | 0.97 → 1.46 |
+| tree | 1.6 | 1.77 → 2.84 |
+| crystal | 1.2 | 0.75 → 0.90 |
+| grass_tuft | 0.5 | 0.89 → 0.45 |
+| rock, shrub, bush, plank_stage, edge 조각 | 1 | 범위 안이라 그대로 |
+
+책장은 벽(1.03)보다 높아 보이지 않게 범위 아래쪽(1.03)에 두었다. 벽을 1.5 로 올리면 책장 배율을 1.35(1.16)로 올린다.
