@@ -273,19 +273,23 @@ static func texture_of(ref: String, dir: String = DEFAULT_DIR) -> Texture2D:
 
 
 ## 칸 중심 `foot` 에 그림을 놓는다. modulate 로 밤을 어둡게 한다. flip 이면 좌우 반전.
+## scale: 사물 크기 배율(`PropScales`). 칸 중심을 기준으로 키운다.
 static func draw(
 	canvas: CanvasItem, texture: Texture2D, foot: Vector2, modulate: Color = Color.WHITE,
-	flip: bool = false
+	flip: bool = false, scale: float = 1.0
 ) -> void:
-	canvas.draw_texture_rect(texture, draw_rect(texture.get_size(), foot, flip), false, modulate)
+	canvas.draw_texture_rect(texture, draw_rect(texture.get_size(), foot, flip, scale), false, modulate)
 
 
 ## 그림 크기 `texture_size` 의 그리기 사각형. 그림 크기의 절반으로 그리고, 아래 가운데에서
 ## `FOOT_ABOVE_BOTTOM` 위가 칸 중심 `foot` 이다. flip 이면 폭만 음수다. Godot 는 폭이 음수면
 ## 같은 자리에서 좌우만 뒤집어 그리므로 위치를 옮기지 않는다(옮기면 폭만큼 오른쪽으로 밀린다).
-static func draw_rect(texture_size: Vector2, foot: Vector2, flip: bool = false) -> Rect2:
-	var size := texture_size * DRAW_SCALE
-	var position := foot - Vector2(size.x * 0.5, size.y - FOOT_ABOVE_BOTTOM)
+## scale 은 그림 속 칸 중심이 `foot` 에 머물도록 키운다(발 기준점이 그대로다).
+static func draw_rect(
+	texture_size: Vector2, foot: Vector2, flip: bool = false, scale: float = 1.0
+) -> Rect2:
+	var size := texture_size * DRAW_SCALE * scale
+	var position := foot - Vector2(size.x * 0.5, size.y - FOOT_ABOVE_BOTTOM * scale)
 	if flip:
 		size.x = -size.x
 	return Rect2(position, size)

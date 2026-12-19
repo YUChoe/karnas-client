@@ -172,7 +172,8 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 	var foot := IsoGrid.cell_to_local(cell)
 	var texture := RoomArt.object_texture(prop)
 	if texture != null:
-		KenneyArt.draw(canvas, texture, foot, Color.WHITE, RoomArt.is_flipped(prop))
+		KenneyArt.draw(canvas, texture, foot, Color.WHITE, RoomArt.is_flipped(prop),
+			PropScales.scale_of(Protocol.as_string(prop.get("sprite"))))
 		return
 	if Protocol.as_string(prop.get("sprite")) == "prop/torch":
 		canvas.draw_rect(Rect2(foot + Vector2(-2, -34), Vector2(4, 34)), Color("5d4037"))
