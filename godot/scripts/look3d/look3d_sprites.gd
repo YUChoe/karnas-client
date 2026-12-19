@@ -59,6 +59,11 @@ func _process(delta: float) -> void:
 			changed.emit()
 
 
+## 이 프레임에 그렸다고 알린다. 3D 외형 말고 미리 구운 그림(`NpcSheet`)만 그린 화면도 서기 장 바뀜을 받는다
+func note_drawn() -> void:
+	_drawn_frame = Engine.get_process_frames()
+
+
 ## 인물을 그린다. pose: {"set": 묶음, "row": 대각선 번호, "role": 역할, "time": 그 역할을 시작한 뒤 초(일회 동작),
 ## "phase": 0~1(반복 동작의 어긋남)}. 나머지는 `FigureCache.draw` 와 같다
 func draw(

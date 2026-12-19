@@ -38,6 +38,8 @@ static func build(
 		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
 		"sprite": sprite, "shape": EntitySprites.shape_of(entity), "armed": EntitySprites.is_armed(entity),
 		"texture": texture, "figure": figure,
+		# 미리 구운 NPC 그림(`NpcSheet`)이 있으면 참. 도형이나 플레이어 표시(고리·이름표 색)를 쓰지 않는다
+		"sheet": texture != null and Protocol.as_string(entity.get("kind")) == ActionRules.KIND_MONSTER,
 		"icon": IconSheet.room_texture_of(ItemIcons.number_of_item(entity)) if zone == EntityGroups.OBJECTS else null,
 	}
 	if zone == EntityGroups.OBJECTS:
@@ -66,13 +68,23 @@ static func ring_of(actor: Dictionary) -> Variant:
 	return PLAYER_RING
 
 
-## 엔티티를 그린다. 외형이 있으면 3D 굽기 그림(굽기 전·자산 없음이면 외형 도형), 아니면 `RoomPainter.draw_actor`
+## 엔티티를 그린다. 외형이 있으면 3D 굽기 그림(굽기 전·자산 없음이면 외형 도형), 미리 구운 NPC 그림이 있으면 그 칸,
+## 아니면 `RoomPainter.draw_actor`
 ## looks: 외형 그리기(`Look3DSprites`). 없으면 도형을 바로 그린다. walks: 걷기·방향(`WalkAnimator`)
 static func draw(
 	canvas: CanvasItem, actor: Dictionary, foot: Vector2, lift: float, looks: Look3DSprites = null,
 	walks: WalkAnimator = null
 ) -> void:
 	var figure := Protocol.as_dict(actor.get("figure"))
+	if Protocol.as_bool(actor.get("sheet")) and actor.get("texture") is Texture2D:
+		var sheet: Texture2D = actor["texture"]
+		var pose := pose_of(actor, walks)
+		var clock := Time.get_ticks_msec() / 1000.0
+		NpcSheet.draw(canvas, foot, sheet, Look3DBaker.ROOM, Protocol.as_int(pose.get("row")),
+			NpcSheet.frame_of(clock, Protocol.as_float(pose.get("phase"))))
+		if looks != null:
+			looks.note_drawn()
+		return
 	if not figure.is_empty() and looks != null:
 		looks.draw(canvas, foot, figure, pose_of(actor, walks), lift, Color.WHITE, false, IsoCamera.SCALE)
 		return
@@ -100,8 +112,10 @@ static func pose_of(actor: Dictionary, walks: WalkAnimator) -> Dictionary:
 	}
 
 
-## 이름표를 둘 높이(발에서 머리 위). 3D 외형 인물은 `Look3DSprites.HEIGHT`, 그 밖은 도형 크기
+## 이름표를 둘 높이(발에서 머리 위). 3D 외형 인물과 미리 구운 NPC 그림은 `Look3DSprites.HEIGHT`, 그 밖은 도형 크기
 static func height_of(actor: Dictionary, looks: Look3DSprites = null) -> float:
+	if Protocol.as_bool(actor.get("sheet")):
+		return Look3DSprites.HEIGHT
 	if looks != null and looks.enabled and not Protocol.as_dict(actor.get("figure")).is_empty():
 		return Look3DSprites.HEIGHT
 	return RoomPainter.actor_size(actor.get("shape")).y

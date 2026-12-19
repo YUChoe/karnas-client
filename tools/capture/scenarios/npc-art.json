@@ -1,0 +1,35 @@
+{
+  "description": "미리 구운 NPC 그림(item 174): 이름 있는 NPC 5명이 있는 방을 하나씩 찍는다",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [
+    {"username": "capnpa_bran", "password": "capnpapass01", "display_name": "하얀서리", "near_npc": "sergeant_bran", "look": {"body": "body_1"}},
+    {"username": "capnpa_rolf", "password": "capnpapass01", "display_name": "하얀서리", "near_npc": "sentry_rolf", "look": {"body": "body_1"}},
+    {"username": "capnpa_marcus", "password": "capnpapass01", "display_name": "하얀서리", "near_npc": "brother_marcus", "look": {"body": "body_1"}},
+    {"username": "capnpa_nell", "password": "capnpapass01", "display_name": "하얀서리", "near_npc": "general_store_nell", "look": {"body": "body_1"}},
+    {"username": "capnpa_lt", "password": "capnpapass01", "display_name": "하얀서리", "near_npc": "knight_lieutenant", "look": {"body": "body_1"}}
+  ]},
+  "steps": [
+    {"login": {"username": "capnpa_bran", "password": "capnpapass01"}},
+    {"wait_for": "baked"},
+    {"shot": "npc-art-bran-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "capnpa_rolf", "password": "capnpapass01"}},
+    {"wait_for": "baked"},
+    {"shot": "npc-art-rolf-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "capnpa_marcus", "password": "capnpapass01"}},
+    {"wait_for": "baked"},
+    {"shot": "npc-art-marcus-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "capnpa_nell", "password": "capnpapass01"}},
+    {"wait_for": "baked"},
+    {"shot": "npc-art-nell-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "capnpa_lt", "password": "capnpapass01"}},
+    {"wait_for": "baked"},
+    {"shot": "npc-art-lt-room"},
+    {"reconnect": true}, {"wait_for": "login"}
+  ]
+}

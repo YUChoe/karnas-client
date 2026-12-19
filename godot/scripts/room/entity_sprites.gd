@@ -19,9 +19,9 @@ const DEFAULT_MONSTER := "default/monster"
 ## 서버 계약과 같은 열쇠 형식
 const KEY_PATTERN := "^[a-z0-9_]+(/[a-z0-9_]+)*$"
 
-## 그림 열쇠 → 리소스 경로. 그림 파일이 생기면 한 줄씩 더한다.
-## 예: "npc/merchant_wilmer": "res://resources/sprites/npc/merchant_wilmer.png",
-const PATHS: Dictionary = {}
+## 그림 열쇠 → 미리 구운 그림(item 174, `NpcSheet` 짜임). 표는 `tools/npc_bake` 가 `resources/looks/npc_looks.json` 에서
+## 만든 `NpcSheetPaths` 다. 이 표의 그림은 모두 `NpcSheet` 한 장(방·전투 서기 칸)이고, 방·전투 화면이 그 칸을 그린다.
+const PATHS: Dictionary = NpcSheetPaths.PATHS
 
 ## 그림이 없을 때 그리는 기본 도형(`RoomPainter.draw_actor`)
 const SHAPE_PERSON := "person"
@@ -59,6 +59,8 @@ const SHAPES: Dictionary = {
 }
 
 static var _key_regex: RegEx = null
+## 경로 → 읽은 그림
+static var _loaded: Dictionary = {}
 
 
 ## 고를 열쇠를 앞에서부터. 형식이 틀린 값과 겹치는 값은 뺀다.
@@ -105,12 +107,26 @@ static func is_armed(entity: Dictionary, shapes: Dictionary = SHAPES) -> bool:
 		and HUMANOID_SHAPES.has(shape_of(entity, shapes)))
 
 
+## 몬스터·NPC 엔티티가 미리 구운 그림(`NpcSheet`)을 쓰는지. 표에 있고 파일이 있으면 참
+static func is_sheet(entity: Dictionary, paths: Dictionary = PATHS) -> bool:
+	if Protocol.as_string(entity.get("kind")) != ActionRules.KIND_MONSTER:
+		return false
+	return texture_of(resolve(entity, paths), paths) != null
+
+
 ## 열쇠의 그림. 표에 없거나 파일이 없으면 null(자리표시자 도형으로 그린다).
 static func texture_of(key: String, paths: Dictionary = PATHS) -> Texture2D:
 	var path := Protocol.as_string(paths.get(key))
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	return load(path) as Texture2D
+	# 붙잡아 둔다. 그리는 쪽이 그리기 명령만 남기고 손을 놓으면 그림이 풀려 흰 칸으로 그려진다(전투 무대)
+	var kept: Variant = _loaded.get(path)
+	if kept is Texture2D:
+		return kept
+	var texture := load(path) as Texture2D
+	if texture != null:
+		_loaded[path] = texture
+	return texture
 
 
 static func is_valid_key(key: String) -> bool:
