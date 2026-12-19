@@ -26,6 +26,8 @@ const NOTICE_UNREACHABLE := "ui.room.cell_unreachable"
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _layout: RoomLayout = null
+## 깊이 정렬에 넣을 덩어리 경계 벽·울타리·덤불(`RoomArt.sorted_walls`). 방마다 한 번 계산한다
+var _walls: Array[Dictionary] = []
 ## 지금 그리는 방. 방 전환 효과가 다 덮기 전에는 옛 방을 그린다
 var _room_id := ""
 var _night := false
@@ -118,6 +120,7 @@ func show_room() -> void:
 		_room_id = Protocol.as_string(_state.room.get("id"))
 		_night = _state.time_of_day == "night"
 		RoomArt.warn_floor_blocks(_layout)
+	_walls = RoomArt.sorted_walls(_layout) if _layout != null else ([] as Array[Dictionary])
 	visible = _layout != null
 	_hover_cell = Vector2i(-1, -1)
 	_hover_id = ""
@@ -354,9 +357,13 @@ func _self_actor() -> Dictionary:
 	return {}
 
 
-## 장식물과 엔티티를 깊이 순서로 섞어 그린다.
+## 장식물·덩어리 경계 벽과 엔티티를 깊이 순서로 섞어 그린다.
 func _draw_sprites() -> void:
-	var items: Array[Dictionary] = []
+	var boxes: Array[Dictionary] = []
+	for actor: Dictionary in _actors:
+		var body := RoomPainter.actor_size(actor.get("shape"))
+		boxes.append({"cell": actor.get("cell"), "rect": Rect2(_foot(actor) - Vector2(body.x * 0.5, body.y), body)})
+	var items: Array[Dictionary] = RoomArt.fade_walls(_walls, boxes)
 	for prop: Dictionary in RoomArt.sorted_props(_layout):
 		items.append({"prop": prop, "cell": prop.get("cell"), "zone": "", "stack": 0})
 	for actor: Dictionary in _actors:
@@ -367,7 +374,9 @@ func _draw_sprites() -> void:
 		var cell: Vector2i = item.get("cell")
 		var texture: Texture2D = item.get("texture")
 		var icon: Texture2D = item.get("icon")
-		if item.has("prop"):
+		if item.has("wall"):
+			RoomArt.draw_sorted_wall(self, item)
+		elif item.has("prop"):
 			RoomPainter.draw_prop(self, Protocol.as_dict(item.get("prop")))
 		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
 			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture, icon)

@@ -10,7 +10,7 @@ extends RefCounted
 ## Kenney 미니어처는 칸 한 변이 약 2.5m 인 세계로 그려져 우리 칸에 그대로 놓으면 실물의 0.6~0.7배로
 ## 보인다. 그래서 대부분 1.5 안팎으로 키운다. 칸 가장자리에 붙은 조각(울타리·버팀목·사다리·굴뚝·문기둥)은
 ## 키우면 가장자리에서 떨어지므로 1 로 둔다. 바닥 층(깔개)·벽 층 그림은 이 표를 쓰지 않는다(늘 1).
-## 벽 높이는 키의 약 1.03배(1.8m)이며 item 175 와 함께 정하므로 여기서 바꾸지 않는다.
+## 벽 높이는 `WallSets.WALL_SCALE` 로 키의 약 1.5배다(item 175). 책장은 그보다 낮은 1.16 이다.
 ##
 ## 높이 재기(`height_of`): Kenney 미니어처는 칸에 놓인 상자로 보고 (그림 높이 - 그림 폭/2) 다.
 ## 바닥 면이 화면에서 폭의 절반 높이를 차지하기 때문이다. 한 방향 자연물(`KenneyArt` 의 mirror)은
@@ -50,12 +50,12 @@ const MAX_WIDTH_TILES := 1.1
 const PROPS := {
 	# 서재 팩
 	"prop/shelf": ["chest", 1.35],
-	"prop/bookcase": ["tall", 1.2],
-	"prop/bookcase_wide": ["tall", 1.2],
-	"prop/bookcase_empty": ["tall", 1.2],
-	"prop/bookcase_glass": ["tall", 1.2],
-	"prop/bookcase_destroyed": ["tall", 1.2],
-	"prop/cloth_bolts": ["tall", 1.2],
+	"prop/bookcase": ["tall", 1.35],
+	"prop/bookcase_wide": ["tall", 1.35],
+	"prop/bookcase_empty": ["tall", 1.35],
+	"prop/bookcase_glass": ["tall", 1.35],
+	"prop/bookcase_destroyed": ["tall", 1.35],
+	"prop/cloth_bolts": ["tall", 1.35],
 	"prop/bookcase_fallen": ["low", 1.2],
 	"prop/broken_furniture": ["low", 1.2],
 	"prop/display_case": ["waist", 1.25],

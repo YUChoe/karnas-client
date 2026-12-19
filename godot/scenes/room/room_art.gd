@@ -7,6 +7,8 @@ extends RefCounted
 
 ## 밤에 바닥을 어둡게 하는 정도. 코드 바닥의 `darkened(0.35)` 와 같다
 const NIGHT := Color(0.65, 0.65, 0.65)
+## 뒤에 엔티티가 가려진 덩어리 뒤쪽 벽의 불투명도(`fade_walls`)
+const FADE_ALPHA := 0.45
 
 static var _cell_order: Array[Vector2i] = []
 
@@ -18,7 +20,8 @@ static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool
 		return false
 	var tint := KenneyArt.floor_tint(layout.floor_key) * (NIGHT if night else Color.WHITE)
 	for cell: Vector2i in _cells_back_to_front():
-		KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(cell), tint)
+		if not layout.is_hidden(cell):
+			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(cell), tint)
 	return true
 
 
@@ -86,16 +89,68 @@ static func layer_of(prop: Dictionary) -> String:
 	return Protocol.as_string(entry.get("layer"))
 
 
-## 북·서 벽 조각. 세트가 없거나 그림을 못 읽으면 false.
+## 격자 둘레의 북·서 벽 조각. 세트가 없거나 그림을 못 읽으면 false.
 static func draw_back_walls(canvas: CanvasItem, layout: RoomLayout) -> bool:
-	var pieces: Variant = WallSets.back_pieces(layout)
-	return pieces != null and _draw_pieces(canvas, pieces)
+	return _draw_outer(canvas, WallSets.back_pieces(layout))
 
 
-## 남·동 앞벽 조각. 세트에 앞벽이 없거나 그림을 못 읽으면 false.
+## 격자 둘레의 남·동 앞벽 조각. 세트에 앞벽이 없거나 그림을 못 읽으면 false.
 static func draw_front_walls(canvas: CanvasItem, layout: RoomLayout) -> bool:
-	var pieces: Variant = WallSets.front_pieces(layout)
-	return pieces != null and _draw_pieces(canvas, pieces)
+	return _draw_outer(canvas, WallSets.front_pieces(layout))
+
+
+## 깊이 정렬에 넣을 덩어리 경계의 벽·울타리와 덤불(`WallSets.sorted_pieces`).
+static func sorted_walls(layout: RoomLayout) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for piece: Dictionary in WallSets.sorted_pieces(layout):
+		items.append({"wall": piece, "cell": piece.get("cell"), "zone": "", "stack": 0,
+			"order": piece.get("order")})
+	return items
+
+
+## 덩어리 뒤쪽 벽(order -1)이 그보다 먼저 그린(뒤에 선) 엔티티를 덮으면 `fade` 를 단 사본을
+## 돌려준다. boxes: [{cell, rect}] 엔티티 몸의 로컬 사각형. 높아진 벽 뒤 구석의 엔티티가 보이게 한다.
+static func fade_walls(walls: Array[Dictionary], boxes: Array[Dictionary]) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	for item: Dictionary in walls:
+		var piece := Protocol.as_dict(item.get("wall"))
+		var cell: Vector2i = piece.get("cell")
+		var fade := false
+		if Protocol.as_int(item.get("order")) < 0:
+			var foot := IsoGrid.cell_to_local(cell)
+			var left := foot.x if piece.get("edge") == "n" else foot.x - IsoGrid.TILE_W * 0.5
+			var top := foot.y - IsoGrid.TILE_H * 0.5 - RoomPainter.WALL_HEIGHT
+			var rect := Rect2(left, top, IsoGrid.TILE_W * 0.5, foot.y - top)
+			for box: Dictionary in boxes:
+				var box_cell: Vector2i = box.get("cell")
+				if IsoGrid.depth(box_cell) < IsoGrid.depth(cell) and rect.intersects(box.get("rect")):
+					fade = true
+					break
+		items.append(item.merged({"fade": true}) if fade else item)
+	return items
+
+
+## 깊이 정렬 안의 조각 하나. 그림이 없으면 벽 변은 코드 벽으로 그린다.
+static func draw_sorted_wall(canvas: CanvasItem, item: Dictionary) -> void:
+	var piece := Protocol.as_dict(item.get("wall"))
+	var cell: Vector2i = piece.get("cell")
+	var texture := KenneyArt.texture_of(
+		Protocol.as_string(piece.get("ref")), Protocol.as_string(piece.get("dir")))
+	if texture != null:
+		draw_piece(canvas, texture, piece,
+			Color(1, 1, 1, FADE_ALPHA) if Protocol.as_bool(item.get("fade")) else Color.WHITE)
+	elif not Protocol.as_string(piece.get("edge")).is_empty():
+		RoomPainter.draw_code_wall(canvas, cell, Protocol.as_string(piece.get("edge")))
+
+
+## 둘레 조각만 그린다. 덩어리 경계 조각(`inner`)은 깊이 정렬 안에서 그린다. 둘레 조각이 없으면
+## (둘레가 모두 덩어리) 그린 것으로 본다.
+static func _draw_outer(canvas: CanvasItem, pieces: Variant) -> bool:
+	if pieces == null:
+		return false
+	var outer: Array = Protocol.as_array(pieces).filter(
+		func(p: Dictionary) -> bool: return not p.get("inner"))
+	return outer.is_empty() or _draw_pieces(canvas, outer)
 
 
 ## 벽 줄 조각을 대신하지 못한 벽 층 사물. 조각을 그린 뒤에 얹는다.
@@ -115,7 +170,8 @@ static func _draw_pieces(canvas: CanvasItem, pieces: Array) -> bool:
 		var texture := KenneyArt.texture_of(
 			Protocol.as_string(piece.get("ref")), Protocol.as_string(piece.get("dir")))
 		if texture != null:
-			items.append({"cell": piece.get("cell"), "texture": texture, "order": items.size()})
+			items.append({"cell": piece.get("cell"), "texture": texture, "order": items.size(),
+				"piece": piece})
 	if items.is_empty():
 		return false
 	# 같은 칸이면 나온 순서대로(모서리 기둥이 벽 위에 온다)
@@ -125,8 +181,35 @@ static func _draw_pieces(canvas: CanvasItem, pieces: Array) -> bool:
 		return depth_a < depth_b or (depth_a == depth_b
 			and Protocol.as_int(a.get("order")) < Protocol.as_int(b.get("order"))))
 	for item: Dictionary in items:
-		KenneyArt.draw(canvas, item.get("texture"), IsoGrid.cell_to_local(item.get("cell")))
+		draw_piece(canvas, item.get("texture"), Protocol.as_dict(item.get("piece")))
 	return true
+
+
+## 조각 그림 하나. `raise`(`WallSets.WALL_SCALE`)가 있으면 칸 변의 밑선을 그대로 두고 높이만
+## 늘린다. 밑선은 북 변이 위 → 오른쪽, 서 변이 왼쪽 → 위 꼭짓점이고 모서리 기둥은 위 꼭짓점이다.
+## 문·창 조각도 같은 배율이라 벽 줄과 어긋나지 않는다.
+static func draw_piece(
+	canvas: CanvasItem, texture: Texture2D, piece: Dictionary, modulate: Color = Color.WHITE
+) -> void:
+	var foot := IsoGrid.cell_to_local(piece.get("cell"))
+	var flip := Protocol.as_bool(piece.get("flip"))
+	var raise := Protocol.as_float(piece.get("raise"), 1.0)
+	if is_equal_approx(raise, 1.0):
+		KenneyArt.draw(canvas, texture, foot, modulate, flip)
+		return
+	var slope := 0.0
+	if not Protocol.as_bool(piece.get("corner")):
+		slope = 0.5 if piece.get("edge") == "n" else -0.5
+	var top_y := foot.y - IsoGrid.TILE_H * 0.5
+	var rect := KenneyArt.draw_rect(texture.get_size(), foot, flip)
+	var points := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for uv: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]:
+		var point := rect.position + rect.size * uv
+		var base_y := top_y + slope * (point.x - foot.x)
+		points.append(Vector2(point.x, base_y + (point.y - base_y) * raise))
+		uvs.append(uv)
+	canvas.draw_polygon(points, PackedColorArray([modulate]), uvs, texture)
 
 
 ## 칸을 뒤(화면 위)에서 앞으로.
