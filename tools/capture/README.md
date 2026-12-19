@@ -69,6 +69,10 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `flags` | `{"unlock.eol_stat_raise": "1"}` |
 | `skills` | `{"weapon:club": [1, 25]}` 무기 숙련 [단계, 연습치](nethack-items 서버의 `player_skills`) |
 
+`setup.checkpoints[]`: `{"account": "qa_den_ready", "checkpoint": "den_ready"}` 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`,
+서버 item 182)로 qa 계정을 만들고 그 지점 상태(퀘스트·소지품·장비·스탯·HP·위치·외형)로 맞춘다. 비밀번호는 `qa-local-pass`.
+체크포인트가 있는 서버(PR #161 이상)가 필요하다.
+
 `setup.monsters[]`: `{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}` 그 방에서 영어 이름이 같은
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
 
@@ -103,6 +107,11 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
 | `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
+
+첫 장 화면 묶음(서버 item 182 E): `scenarios/ch1-pack.json` 이 체크포인트 qa 계정 여섯으로 첫 장 갈림 장면 14장
+(마르쿠스 첫 인사·이름 입력, 광장·인벤토리, 마지막 퀘스트 제안, 알바 돌상·바치기 모달, 제단지기 마무리, 고블린 전투·부활)을 찍는다(약 1.5분).
+`python tools/capture/sheet.py <--out 폴더>` 가 그 폴더의 PNG 를 대조표 `sheet.png` 와 목록 `index.md` 로 묶는다.
+대사 대본(한·영)은 서버 첫 장 하니스가 만든다(`KARNAS_TRANSCRIPT_DIR=<폴더> local_up --only chapter1`).
 
 실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계(비밀번호는 가림), 받은 이벤트와 번역 문장)과 로그
 폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
