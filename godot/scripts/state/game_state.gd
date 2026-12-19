@@ -369,6 +369,8 @@ func apply_event(payload: Dictionary) -> void:
 	if entry.get("message") is Dictionary:
 		entry["message"] = WeaponSkills.named_message(Protocol.as_dict(entry.get("message")),
 			Protocol.as_array(inventory.get("items")), Protocol.as_array(player.get("skills")))
+		# 던전 실패는 사유별 문구로 그린다(서버는 사유와 상관없이 한 문장이다)
+		entry["message"] = DungeonView.event_message(Protocol.as_dict(entry.get("message")))
 	_append_capped(event_log, entry)
 	event_received.emit(entry)
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))

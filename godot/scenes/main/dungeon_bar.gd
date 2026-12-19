@@ -14,6 +14,13 @@ extends HBoxContainer
 ## 길이다. 대상 없이 `dungeon_leave` 를 보내고, 클리어 전이면 서버가 `dungeon.leave_confirm` 으로
 ## 거절한다. 그 문구로 확인 창을 띄우고(회차 획득물이 있으면 사라진다는 줄을 덧붙인다) 확인하면
 ## `confirm: true` 로 다시 보낸다. 클리어 뒤에는 서버가 묻지 않고 내보낸다.
+##
+## 클리어하거나 실패하면(`state` 가 `cleared`·`failed`) 남은 시간은 제단 방으로 옮겨지기까지의
+## 초라 "돌상 앞으로 m:ss" 로 적는다(item 173 C4). 클리어 뒤 상태는 `player.dungeon` 과
+## `dungeon.cleared`(`eject_in`)로만 온다. 다시 접속해 이어 하면(`dungeon.resumed`) 그 `expires_in` 으로 맞춘다.
+
+## 나가기 확인 창을 띄웠다. 탐험 화면이 열린 팝오버를 닫는다
+signal confirm_shown()
 
 const TICK_SECONDS := 1.0
 const CONFIRM_SIZE := Vector2i(440, 120)
@@ -27,6 +34,8 @@ var _spacer: Control = null
 var _instance: Dictionary = {}
 ## 남은 시간이 0 이 되는 `Time.get_ticks_msec()` 시각
 var _deadline_msec := 0
+## 클리어·실패로 곧 제단 방으로 옮겨진다. 남은 시간 문구가 바뀐다
+var _closing := false
 
 var _place := Label.new()
 var _clock := Label.new()
@@ -67,6 +76,8 @@ static func attach(
 	spacer.add_sibling(bar)
 	bar.bind(state, translator, sender, spacer)
 	main.leave_requested.connect(bar.request_leave)
+	# 확인 창이 뜨면 열린 팝오버(새벽빛 기둥 메뉴 등)를 닫는다. 막이 열릴 때와 같은 길이다
+	bar.confirm_shown.connect(main.on_overlay_changed.bind(true))
 	return bar
 
 
@@ -80,6 +91,7 @@ func bind(
 	_spacer = spacer
 	_state.room_changed.connect(_on_room_changed)
 	_state.player_changed.connect(_on_player_changed)
+	_state.event_received.connect(_on_event)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())
 	_on_room_changed()
 
@@ -105,6 +117,7 @@ func handle_rejected(payload: Dictionary) -> bool:
 	_confirm.dialog_text = confirm_text(payload)
 	if _confirm.is_inside_tree():
 		_confirm.popup_centered(CONFIRM_SIZE)
+	confirm_shown.emit()
 	return true
 
 
@@ -121,6 +134,11 @@ func is_confirm_open() -> bool:
 	return _confirm.visible
 
 
+## 클리어·실패로 곧 제단 방으로 옮겨지는가.
+func is_closing() -> bool:
+	return _closing
+
+
 func _send_confirmed() -> void:
 	if _sender != null and not _instance.is_empty():
 		_sender.send_action(DungeonView.LEAVE_VERB, "", {"confirm": true})
@@ -128,6 +146,7 @@ func _send_confirmed() -> void:
 
 func _on_room_changed() -> void:
 	_instance = DungeonView.instance_of(_state.room)
+	_closing = DungeonView.is_closing(_instance)
 	visible = not _instance.is_empty()
 	if _instance.is_empty():
 		_confirm.hide()
@@ -141,10 +160,33 @@ func _on_player_changed() -> void:
 	var summary := DungeonView.active_of(_state.player)
 	if _instance.is_empty() or summary.is_empty():
 		return
-	if Protocol.as_string(summary.get("instance_id")) != Protocol.as_string(_instance.get("instance_id")):
+	if not _is_current(summary):
 		return
+	_closing = DungeonView.is_closing(summary)
 	_anchor(summary)
 	_render_clock()
+
+
+## 클리어는 `eject_in`, 이어 하기는 `expires_in` 으로 남은 시간을 맞춘다. 같은 던전 인스턴스만.
+func _on_event(entry: Dictionary) -> void:
+	var params := Protocol.as_dict(Protocol.as_dict(entry.get("message")).get("params"))
+	if _instance.is_empty() or not _is_current(params):
+		return
+	match DungeonView.message_key(entry):
+		DungeonView.CLEARED_KEY:
+			_closing = true
+			if params.has("eject_in"):
+				_deadline_msec = Time.get_ticks_msec() + maxi(0, Protocol.as_int(params.get("eject_in"))) * 1000
+		DungeonView.RESUMED_KEY:
+			if params.has("expires_in"):
+				_anchor(params)
+		_:
+			return
+	_render_clock()
+
+
+func _is_current(summary: Dictionary) -> bool:
+	return Protocol.as_string(summary.get("instance_id")) == Protocol.as_string(_instance.get("instance_id"))
 
 
 func _anchor(summary: Dictionary) -> void:
@@ -165,7 +207,7 @@ func _render() -> void:
 
 func _render_clock() -> void:
 	if _translator != null:
-		_clock.text = _translator.t("ui.dungeon.time_left",
+		_clock.text = _translator.t("ui.dungeon.eject_in" if _closing else "ui.dungeon.time_left",
 			{"time": DungeonView.clock_text(seconds_left())})
 
 

@@ -34,6 +34,7 @@ var _inventory: InventoryScreen = null
 var _journal: JournalScreen = null
 var _offer: OfferScreen = null
 var _dungeon_bar: DungeonBar = null
+var _dungeon_reward: DungeonReward = null
 var _combat: CombatScreen = null
 var _status: StatusScreen = null
 var _reading: ReadingScreen = null
@@ -142,6 +143,9 @@ func _build_screens() -> void:
 	_offer = OfferEntry.build(_main, _store, _translator, _action_sender, [_inventory, _journal])
 	# 던전 표시줄(item 173 C3). HUD 가운데에 붙고 나가기 확인을 묻는다
 	_dungeon_bar = DungeonBar.attach(_main, _store, _translator, _action_sender)
+	# 클리어 보상 패널과 입장·실패 중앙 알림(item 173 C4). 보상 패널은 세 모달과 겹치지 않는다
+	_dungeon_reward = DungeonReward.attach(_main, _store, _translator, _dungeon_bar, [_inventory, _journal, _offer])
+	DungeonNotice.attach(_main, _store, _translator)
 
 	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
@@ -187,7 +191,7 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _look.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _main.handle_escape())
+		func() -> bool: return _look.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape())
 	for screen: Control in [_status, _reading]:
 		_router.add(screen, _show_main)
 	_router.add(_combat, Callable(), _combat.handle_escape)

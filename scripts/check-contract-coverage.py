@@ -54,7 +54,9 @@ CLIENT_FIELDS = {
     # `event` 아래 하위 절이다
     "인스턴스 던전": ("instance", "dungeon_id", "name", "index", "total",
                 # 던전 표시줄의 남은 시간(item 173 C3)
-                "instance_id", "expires_in"),
+                "instance_id", "expires_in",
+                # 클리어 보상 패널·클리어 뒤 표시줄·실패 사유(item 173 C4, 서버 S5 e7d8f44)
+                "state", "rewards", "first_clear", "eject_in", "reason"),
 }
 # 엔티티 계약(entities.md)의 절 → 클라이언트가 읽는 필드(넷핵 방식 1단계, 서버 PR #132)
 ENTITY_FIELDS = {

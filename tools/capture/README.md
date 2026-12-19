@@ -93,7 +93,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
 | `{"wait_event": "combat.victory"}` | 이 단계 직전 단계 이후 받은 이벤트 키가 이것으로 시작할 때까지 |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
-| `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격 |
+| `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격. 그 적이 쓰러지면 살아 있는 다른 적을, 끝난 직후(2초 안) 다른 적이 덤비면 이어 싸운다 |
+| `{"descend": "Crested Kobold Chieftain"}` | 던전 인스턴스에서 온 길이 아닌 출구로 방을 옮겨 그 우두머리가 있는 방까지 가고, 길을 막는 전투와 우두머리를 쓰러뜨려 `dungeon.cleared` 를 받고 2초 잠잠할 때까지(`capture_walk.gd`) |
 | `{"click": "Small Rat"}`, `{"click": "Small Rat", "double": true}`, `{"click": "...", "right": true}` | 아이소 화면의 그 엔티티를 마우스로 누른다(더블클릭, 우클릭) |
 | `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
@@ -119,7 +120,10 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 `scenarios/dungeon-offer.json`(코볼드 굴 C2: 알바의 돌상 팝오버 → 재물 바치기 모달 → 수량 → 확인 → 바치고 입장)과
 `scenarios/dungeon-offer-empty.json`(바칠 것이 없을 때 안내 → 장착을 풀면 목록에 선다),
 `scenarios/dungeon-bar.json`(코볼드 굴 C3: 입장 뒤 던전 표시줄과 미니맵 숨김 → 새벽빛 기둥 팝오버 → 나가기 확인 창 →
-돌상 앞, 서버 S4 e76f24a 이상). 셋 다 서버 작업 트리의
+돌상 앞, 서버 S4 e76f24a 이상),
+`scenarios/dungeon-clear.json`(코볼드 굴 C4: 입장 중앙 알림 → 다섯 방을 걸어 우두머리 처치 → 보상 패널 → 표시줄 "돌상 앞으로" →
+우두머리 방 새벽빛 기둥으로 나가기 → 다시 바치고 끊었다 이어 하기 → 나가기 확인 → 포기 실패 문구, 서버 S5 e7d8f44 이상).
+넷 다 서버 작업 트리의
 `configs/dungeon.json` `enabled` 를 로컬에서만 `on` 으로 바꿔 `--server <그 폴더>` 로 준다(커밋하지 않는다).
 `scenarios/prop-scale.json`(방 사물 크기 비율 전·후 비교, item 176: 교회 마당 (2,0)·소탕대 집결지 (-1,2)·(-9,4)·넬 상점·코볼드 굴
 첫 방을 다시 접속하며 낮으로 찍는다. 코볼드 굴 때문에 dungeon `enabled` 를 로컬에서만 on 으로 바꾼 서버 작업 트리를 `--server` 로 준다).

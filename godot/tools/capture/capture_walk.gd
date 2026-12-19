@@ -1,0 +1,90 @@
+extends RefCounted
+
+## 캡처 드라이버(`capture_driver.gd`)의 던전 걷기(`descend`)와 전투 대상 고르기 도우미(item 173 C4).
+## 드라이버가 자기 경로 옆에서 읽는다(class_name 을 두지 않는 까닭은 capture_input.gd 와 같다).
+##
+## `descend` 는 우두머리 방까지 걷고 우두머리와 덤비는 적을 모두 쓰러뜨려 클리어 알림을 받을 때까지다.
+## 던전 인스턴스 경로는 재물 시드로 정해져 미리 알 수 없다. 방마다 온 길이 아닌 출구로 나가면
+## 경로 상자의 다음 방이다(경로 방의 출구는 앞뒤 둘뿐이다). 던전 인스턴스 방은 좌표가 제단 방으로
+## 가려 오므로 방이 바뀐 것은 `room.id` 로 본다. 길을 막는 전투는 내 차례마다 살아 있는 적을 친다.
+
+const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
+## 이동이 거절되거나 응답이 없을 때 같은 방향으로 다시 보내기까지(초)
+const RETRY := 2.0
+const TURN_GAP := 0.8
+
+var _state: GameStateStore = null
+## 드라이버의 `_send(verb, target, params)`
+var _send := Callable()
+var _room := ""
+var _dir := ""
+var _wait := 0.0
+var _turn := 0.0
+
+
+func _init(state: GameStateStore, send: Callable) -> void:
+	_state = state
+	_send = send
+
+
+func reset() -> void:
+	_room = ""
+	_dir = ""
+	_wait = 0.0
+	_turn = 0.0
+
+
+func in_combat() -> bool:
+	return not _state.combat.is_empty() and not Protocol.as_bool(_state.combat.get("is_over"))
+
+
+## 살아 있는 적 가운데 `preferred` 가 있으면 그것, 없으면 첫 적. 적이 없으면 `preferred`.
+func living_target(preferred: String) -> String:
+	var first := ""
+	for value: Variant in Protocol.as_array(_state.combat.get("enemies")):
+		var enemy := Protocol.as_dict(value)
+		var id := Protocol.as_string(enemy.get("id"))
+		if Protocol.as_int(enemy.get("hp"), 1) <= 0 or id.is_empty():
+			continue
+		if id == preferred:
+			return id
+		if first.is_empty():
+			first = id
+	return first if not first.is_empty() else preferred
+
+
+## 우두머리(`boss_id`, 방에 없으면 빈 문자열)가 있는 방까지 걷고 쓰러뜨린다. 클리어 알림을 받았고
+## 전투 없이 `quiet` 초가 잠잠하면 참이다. `pending` 은 드라이버가 보낸 마지막 요청이 답을 기다리는가다.
+func poll(boss_id: String, cleared: bool, delta: float, pending: bool, quiet: float) -> bool:
+	if in_combat():
+		var ready := Protocol.as_bool(_state.combat.get("is_my_turn")) and not pending
+		_turn = _turn + delta if ready else 0.0
+		if _turn >= TURN_GAP:
+			_turn = 0.0
+			_send.call("attack", living_target(""), {})
+		_wait = 0.0
+		return false
+	if cleared:
+		return quiet >= 2.0
+	if not boss_id.is_empty():
+		_wait += delta
+		if _wait >= RETRY and not pending:
+			_wait = 0.0
+			_send.call("attack", boss_id, {})
+		return false
+	var room := Protocol.as_string(_state.room.get("id"))
+	if room != _room:
+		var back := Protocol.as_string(OPPOSITE.get(_dir, ""))
+		_dir = ""
+		for exit: Variant in Protocol.as_array(_state.room.get("exits")):
+			if _dir.is_empty() and str(exit) != back:
+				_dir = str(exit)
+		_room = room
+	else:
+		_wait += delta
+		if _wait < RETRY or pending:
+			return false
+	_wait = 0.0
+	if not _dir.is_empty():
+		_send.call("move", "", {"direction": _dir})
+	return false

@@ -18,6 +18,7 @@ const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
+	"descend",
 ]
 
 var _state: GameStateStore = null
@@ -49,8 +50,9 @@ var _connected_for := 0.0
 var _last_seq := 0
 var _changed := false
 var _baked_for := 0.0
-## 입력 흉내·실행 기록 도우미(capture_input.gd). 이 스크립트 옆에서 읽는다
+## 입력 흉내·실행 기록 도우미(capture_input.gd)와 던전 걷기 도우미(capture_walk.gd). 이 스크립트 옆에서 읽는다
 var _input: GDScript = null
+var _walk: RefCounted = null
 
 
 func _ready() -> void:
@@ -59,6 +61,7 @@ func _ready() -> void:
 	_out = OS.get_environment("KARNAS_CAPTURE_OUT")
 	_state = get_node_or_null("/root/GameState") as GameStateStore
 	_translator = get_node_or_null("/root/Translator") as TranslatorService
+	_walk = (load(own.resource_path.get_base_dir().path_join("capture_walk.gd")) as GDScript).new(_state, _send)
 	var text := FileAccess.get_file_as_string(OS.get_environment("KARNAS_CAPTURE_SCENARIO"))
 	var parsed: Variant = JSON.parse_string(text)
 	if not (parsed is Dictionary) or _state == null:
@@ -145,8 +148,7 @@ func _start() -> void:
 		"move":
 			_room_key = _current_room()
 			_send("move", "", {"direction": str(value)})
-		"talk", "attack":
-			_send(_kind, _entity_id(str(value)))
+		"talk", "attack": _send(_kind, _entity_id(str(value)))
 		"equip", "use":
 			_send(_kind, _item_id(str(value), false))
 		"unequip":
@@ -157,14 +159,12 @@ func _start() -> void:
 			if resolved.is_empty() and not target.is_empty():
 				resolved = _item_id(target, Protocol.as_bool(_step.get("equipped")), false)
 			_send(str(value), resolved if not resolved.is_empty() else target, Protocol.as_dict(_step.get("params")))
-		"choose":
-			_send("dialogue_choice", "", {"choice": Protocol.as_int(value)})
+		"choose": _send("dialogue_choice", "", {"choice": Protocol.as_int(value)})
 		"buy":
 			var choice := _buy_choice(str(value))
 			if choice >= 0:
 				_send("dialogue_choice", "", {"choice": choice})
-		"end_dialogue":
-			_send("dialogue_end")
+		"end_dialogue": _send("dialogue_end")
 		"fill":
 			var edit := _visible(str(value)) as LineEdit
 			if edit == null:
@@ -196,13 +196,11 @@ func _start() -> void:
 			# 이미 전투 중이면 내 차례에 `_poll_fight` 가 공격한다
 			if _state.combat.is_empty() or Protocol.as_bool(_state.combat.get("is_over")):
 				_send("attack", _target_id)
-		"shot":
-			_shot(str(value))
+		"shot": _shot(str(value))
 		"reconnect": _input.call("drop", get_tree().root)
-		"key":
-			_input.call("key", str(value))
-		"click":
-			_click(_entity_id(str(value)))
+		"key": _input.call("key", str(value))
+		"click": _click(_entity_id(str(value)))
+		"descend": _walk.call("reset")
 		"list_click":
 			var id := _entity_id(str(value))
 			var row := _find(get_tree().root, func(n: Node) -> bool:
@@ -213,8 +211,7 @@ func _start() -> void:
 				row.activated.emit(id)
 			else:
 				row.pressed.emit()
-		"panel":
-			(_find(get_tree().root, func(n: Node) -> bool: return n is MainArea) as MainArea).set_panel_open(Protocol.as_bool(value))
+		"panel": (_find(get_tree().root, func(n: Node) -> bool: return n is MainArea) as MainArea).set_panel_open(Protocol.as_bool(value))
 		"verb":
 			var label := _translator.t("ui.verb.%s" % value)
 			var verb_button := _find(get_tree().root, func(n: Node) -> bool:
@@ -265,6 +262,9 @@ func _poll(delta: float) -> bool:
 			return _poll_seek(str(value))
 		"fight":
 			return _poll_fight(delta)
+		"descend":
+			return _walk.call("poll", _entity_id(str(value), false), _events.slice(_event_mark).has("dungeon.cleared"), delta,
+				_sender().is_pending(_last_seq), _quiet) == true
 	return true
 
 
@@ -337,7 +337,7 @@ func _poll_fight(delta: float) -> bool:
 	var in_combat := not _state.combat.is_empty() and not Protocol.as_bool(_state.combat.get("is_over"))
 	if in_combat:
 		_combat_seen = true
-	elif _combat_seen:
+	elif _combat_seen and _quiet >= 2.0:  # 끝난 직후 다른 적이 덤비면(던전 우두머리 방) 이어 싸운다
 		return true
 	if not in_combat or not Protocol.as_bool(_state.combat.get("is_my_turn")) or _sender().is_pending(_last_seq):
 		_turn_wait = 0.0
@@ -345,7 +345,7 @@ func _poll_fight(delta: float) -> bool:
 	_turn_wait += delta
 	if _turn_wait >= TURN_GAP:
 		_turn_wait = 0.0
-		_send("attack", _target_id)
+		_send("attack", str(_walk.call("living_target", _target_id)))
 	return false
 
 
