@@ -1,0 +1,29 @@
+{
+  "description": "코볼드 굴 C3: 바치고 입장 → 던전 표시줄(이름·방 순서·남은 시간·나가기)과 미니맵 숨김 → 새벽빛 기둥 팝오버 → 나가기 확인 창(서버 문구) → 확인하고 돌상 앞(표시줄이 사라지고 미니맵이 돌아온다). 서버는 던전 S4(e76f24a) 이상이고 configs/dungeon.json enabled 를 로컬에서만 on 으로 바꾼 작업 트리(--server)가 필요하다",
+  "locale": "ko",
+  "timeout": 240,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capleave01", "password": "capleavepass01", "display_name": "새벽손님", "look": {},
+                          "room": [-12, 2], "cell": [4, 5],
+                          "items": [{"template": "club"}, {"template": "smooth_stone", "quantity": 5},
+                                    {"template": "bread", "quantity": 3}]}]},
+  "steps": [
+    {"login": {"username": "capleave01", "password": "capleavepass01"}},
+    {"equip": "Club"},
+    {"click": "Alva's Offering Table"},
+    {"verb": "offer"},
+    {"spin": "OfferQty_smooth_stone", "value": 3},
+    {"press": "OfferButton"},
+    {"press": "ConfirmOffer"},
+    {"wait": 2.0},
+    {"shot": "leave-1-bar"},
+    {"click": "Shaft of Dawn Light"},
+    {"shot": "leave-2-shaft-popover"},
+    {"verb": "dungeon_leave"},
+    {"wait": 1.0},
+    {"shot": "leave-3-confirm"},
+    {"action": "dungeon_leave", "params": {"confirm": true}},
+    {"wait": 2.0},
+    {"shot": "leave-4-altar"}
+  ]
+}
