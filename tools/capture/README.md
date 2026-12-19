@@ -72,7 +72,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 `setup.monsters[]`: `{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}` 그 방에서 영어 이름이 같은
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
 
-`steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다)
+`steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다. 엔티티 이름은 `"A|B"` 로 쓰면 방에 있는 첫 이름이다)
 
 | 단계 | 하는 일 |
 |---|---|
@@ -95,6 +95,8 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격. 그 적이 쓰러지면 살아 있는 다른 적을, 끝난 직후(2초 안) 다른 적이 덤비면 이어 싸운다 |
 | `{"descend": "Crested Kobold Chieftain"}` | 던전 인스턴스에서 온 길이 아닌 출구로 방을 옮겨 그 우두머리가 있는 방까지 가고, 길을 막는 전투와 우두머리를 쓰러뜨려 `dungeon.cleared` 를 받고 2초 잠잠할 때까지(`capture_walk.gd`) |
+| `{"advance": 1, "calm": 6}` | `descend` 와 같은 걷기로 던전 방을 n 개 더 들어가 전투 없이 `calm` 초(기본 1.5) 잠잠할 때까지(방마다 찍을 때). 고른 출구는 다음 `advance`·`{"descend": ..., "continue": true}` 로 이어진다 |
+| `{"step_on": "Kobold Snare"}` | 이 방의 그 사물 칸으로 걸어 들어갔다가(올무가 발동한다) 처음 칸으로 돌아와 1초 잠잠할 때까지. 길을 막는 전투는 쓰러뜨린다 |
 | `{"click": "Small Rat"}`, `{"click": "Small Rat", "double": true}`, `{"click": "...", "right": true}` | 아이소 화면의 그 엔티티를 마우스로 누른다(더블클릭, 우클릭) |
 | `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
@@ -125,6 +127,10 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 우두머리 방 새벽빛 기둥으로 나가기 → 다시 바치고 끊었다 이어 하기 → 나가기 확인 → 포기 실패 문구, 서버 S5 e7d8f44 이상).
 넷 다 서버 작업 트리의
 `configs/dungeon.json` `enabled` 를 로컬에서만 `on` 으로 바꿔 `--server <그 폴더>` 로 준다(커밋하지 않는다).
+`scenarios/dungeon-art.json`(코볼드 굴 C5 그림: 알바 돌상 → 입구 방 새벽빛 기둥 → 방마다 찍기 → 올무를 밟고 돌아와 풀린 올무 →
+코볼드 전투 화면 → 우두머리 방 → 보상 패널 아이콘 → 우두머리 방 새벽빛 기둥)과 `scenarios/cave-before-after.json`(첫 장 동굴 (8,-3),
+돌상 방, 코볼드 굴 입구 방을 C5 전·후 클라이언트에서 같은 장면으로). 둘 다 서버 작업 트리의 dungeon `enabled` 를 로컬에서만 on 으로,
+`scripts/kobold_den/plan.json` 의 돌상 장식 `prop/stone_pillar_s` 를 `prop/alva_table` 로 바꿔 `--server` 로 준다(커밋하지 않는다).
 `scenarios/prop-scale.json`(방 사물 크기 비율 전·후 비교, item 176: 교회 마당 (2,0)·소탕대 집결지 (-1,2)·(-9,4)·넬 상점·코볼드 굴
 첫 방을 다시 접속하며 낮으로 찍는다. 코볼드 굴 때문에 dungeon `enabled` 를 로컬에서만 on 으로 바꾼 서버 작업 트리를 `--server` 로 준다).
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →

@@ -1,0 +1,190 @@
+{
+  "description": "코볼드 굴 C5 그림: 알바 돌상 → 바치고 입구 방(새벽빛 기둥·동굴 벽·바닥) → 둘째 방에 들자마자(코볼드·무장 올무) → 코볼드 전투 화면 → 올무 칸을 밟고 돌아와 풀린 올무 → 셋째·넷째 방 → 우두머리 방 → 우두머리 전투 화면 → 처치 뒤 보상 패널 아이콘 → 우두머리 방에 생긴 새벽빛 기둥. 서버는 던전 S6(93d3dda) 이상이고 configs/dungeon.json enabled 를 로컬에서만 on, scripts/kobold_den/plan.json 의 돌상 장식을 prop/alva_table 로 바꾼 작업 트리(--server)가 필요하다",
+  "locale": "ko",
+  "timeout": 1200,
+  "window": [
+    1280,
+    720
+  ],
+  "time_of_day": "day",
+  "setup": {
+    "accounts": [
+      {
+        "username": "capdenart01",
+        "password": "capdenartpass01",
+        "display_name": "굴손님",
+        "look": {},
+        "room": [
+          -12,
+          2
+        ],
+        "cell": [
+          4,
+          4
+        ],
+        "stats": {
+          "strength": 18,
+          "dexterity": 18,
+          "constitution": 18
+        },
+        "items": [
+          {
+            "template": "guard_heavy_sword"
+          },
+          {
+            "template": "chain_shirt"
+          },
+          {
+            "template": "iron_cap"
+          },
+          {
+            "template": "smooth_stone",
+            "quantity": 6
+          },
+          {
+            "template": "bread",
+            "quantity": 3
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "capdenart01",
+        "password": "capdenartpass01"
+      }
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "art-01-altar-table"
+    },
+    {
+      "equip": "Heavy Sword"
+    },
+    {
+      "equip": "Chain Shirt"
+    },
+    {
+      "equip": "Iron Cap"
+    },
+    {
+      "click": "Alva's Offering Table"
+    },
+    {
+      "verb": "offer"
+    },
+    {
+      "spin": "OfferQty_smooth_stone",
+      "value": 3
+    },
+    {
+      "press": "OfferButton"
+    },
+    {
+      "press": "ConfirmOffer"
+    },
+    {
+      "wait": 6.0
+    },
+    {
+      "shot": "art-02-entry"
+    },
+    {
+      "advance": 1,
+      "calm": 0.3,
+      "timeout": 120
+    },
+    {
+      "shot": "art-03-room2"
+    },
+    {
+      "attack": "Kobold Scavenger|Kobold Slinger|Kobold Trapper"
+    },
+    {
+      "wait_for": "combat"
+    },
+    {
+      "wait": 1.5
+    },
+    {
+      "shot": "art-04-kobold-combat"
+    },
+    {
+      "fight": "Kobold Scavenger|Kobold Slinger|Kobold Trapper",
+      "timeout": 300
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "step_on": "Kobold Snare",
+      "timeout": 120
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "art-05-snare-sprung"
+    },
+    {
+      "advance": 1,
+      "calm": 0.3,
+      "timeout": 300
+    },
+    {
+      "shot": "art-06-room3"
+    },
+    {
+      "advance": 1,
+      "calm": 0.3,
+      "timeout": 300
+    },
+    {
+      "shot": "art-07-room4"
+    },
+    {
+      "advance": 1,
+      "calm": 0.3,
+      "timeout": 300
+    },
+    {
+      "shot": "art-08-boss-room"
+    },
+    {
+      "attack": "Crested Kobold Chieftain"
+    },
+    {
+      "wait_for": "combat"
+    },
+    {
+      "wait": 1.5
+    },
+    {
+      "shot": "art-09-chief-combat"
+    },
+    {
+      "descend": "Crested Kobold Chieftain",
+      "continue": true,
+      "timeout": 480
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "shot": "art-10-reward"
+    },
+    {
+      "press": "RewardClose"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "art-11-boss-cleared-shaft"
+    }
+  ]
+}
