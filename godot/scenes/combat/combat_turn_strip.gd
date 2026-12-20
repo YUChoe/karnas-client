@@ -45,8 +45,9 @@ func show_turns(combat: Dictionary, turn: String, round_number: int, names: Dict
 
 
 ## 새 `combat_state`(끝 상태면 차례를 비운 모습)로 남은 시간을 맞춘다. 칩은 `show_turns` 가 그린다.
-func sync_clock(combat: Dictionary) -> void:
-	_clock.sync(combat, Time.get_ticks_msec())
+## `lag_ms` 는 받은 뒤 그리기까지 늦춘 시간이다. 서버의 30초는 받은 때부터 줄므로 그만큼 뺀다.
+func sync_clock(combat: Dictionary, lag_ms: int = 0) -> void:
+	_clock.sync(combat, Time.get_ticks_msec() - lag_ms)
 	_shown = -2
 
 

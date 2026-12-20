@@ -14,6 +14,8 @@ signal actor_hovered(combatant_id: String)
 signal back_requested()
 
 const SCALE := 2.0
+## 접힌 기록 창의 자리(Stage 아래 가운데 기준 왼쪽·위·오른쪽·아래)
+const LOG_COLLAPSED := Vector4(-250, -150, 250, -8)
 ## 편마다 발 위치의 가로 비율. 같은 편 안에서는 아래로 갈수록 바깥으로 조금씩 비킨다
 const ENEMY_X := 0.24
 const ALLY_X := 0.74
@@ -338,6 +340,26 @@ func _gui_input(event: InputEvent) -> void:
 			if not pressed.is_empty():
 				actor_pressed.emit(pressed)
 				accept_event()
+
+
+## 기록 창을 펼치거나 접는다(L). 접힌 동안만 바탕이 비친다. 펼치면 무대를 가리고 읽는다.
+static func layout_log(panel: PanelContainer, open: bool) -> void:
+	panel.self_modulate.a = 1.0 if open else 0.88
+	if open:
+		panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+		panel.offset_left = 8
+		panel.offset_top = 48
+		panel.offset_right = -8
+		panel.offset_bottom = -8
+		return
+	panel.anchor_left = 0.5
+	panel.anchor_right = 0.5
+	panel.anchor_top = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = LOG_COLLAPSED.x
+	panel.offset_top = LOG_COLLAPSED.y
+	panel.offset_right = LOG_COLLAPSED.z
+	panel.offset_bottom = LOG_COLLAPSED.w
 
 
 ## 이름표·떠오르는 숫자를 둘 높이(배율 1). 3D 외형 플레이어는 `Look3DSprites.HEIGHT`, 그 밖은 도형 크기

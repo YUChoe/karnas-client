@@ -37,10 +37,12 @@ func _apply(rat_hp: int, my_turn: bool = true, over: bool = false, combat_id: St
 		"is_my_turn": my_turn, "turn_order": ["me", "r1"], "is_over": over,
 		"allies": [{"id": "me", "name": {"ko": "하얀서리"}, "hp": 15, "max_hp": 15, "is_alive": true}],
 		"enemies": [{"id": "r1", "name": {"ko": "작은 쥐"}, "hp": rat_hp, "max_hp": 6, "is_alive": rat_hp > 0}]})
+	_combat.settle()
 
 
 func _event(key: String, params: Dictionary = {}) -> void:
 	_state.apply_event({"category": "combat", "message": {"key": key, "params": params}})
+	_combat.settle()
 
 
 func _stage() -> CombatStage:
@@ -140,6 +142,7 @@ func test_끝_상태에서도_떠난_나를_보이고_라운드를_세지_않는
 	_state.apply_combat_state({"combat_id": "c1", "current_turn": "r1", "is_my_turn": false,
 		"turn_order": ["r1"], "is_over": true, "allies": [],
 		"enemies": [{"id": "r1", "name": {"ko": "작은 쥐"}, "hp": 0, "max_hp": 6, "is_alive": false}]})
+	_combat.settle()
 	assert_true(_stage().actor_position("me") is Vector2)
 	assert_eq(_combat.current_round(), 1)
 	var allies: CombatRoster = _combat.get_node("%AllyRows")
@@ -165,6 +168,7 @@ func test_서버_라운드와_동료_기력을_보인다() -> void:
 			"is_alive": true, "stamina": 2.5, "max_stamina": 5.0}],
 		"enemies": [{"id": "r1", "name": {"ko": "작은 쥐"}, "combatant_type": "monster", "hp": 6, "max_hp": 6,
 			"is_alive": true, "stamina": null, "max_stamina": null}]})
+	_combat.settle()
 	assert_eq(_combat.current_round(), 3)
 	var allies: CombatRoster = _combat.get_node("%AllyRows")
 	assert_eq(allies.row_ids, ["me", "p2"] as Array[String])

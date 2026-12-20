@@ -40,6 +40,7 @@ func _apply(turn: String) -> void:
 		"enemies": [{"id": "r1", "name": {"ko": "작은 쥐"}, "hp": 4, "max_hp": 6, "is_alive": true},
 			{"id": "r2", "name": {"ko": "작은 쥐"}, "hp": 6, "max_hp": 6, "is_alive": true}],
 		"is_over": false})
+	_combat.settle()
 
 
 func _texts(container: Node) -> Array[String]:
