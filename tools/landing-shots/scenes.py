@@ -42,6 +42,7 @@ class Cast:
         self.conf = conf
         self.scene = scene
         specs = [scene["player"], *scene.get("others", [])]
+        self.locales = scene.get("locales", conf["locales"])
         self.people = [dict(spec, username=f"lshot{index}u{i}", password=secrets.token_hex(8))
                        for i, spec in enumerate(specs)]
 
@@ -68,7 +69,7 @@ class Cast:
 
     def driver(self, target: str = "") -> dict[str, Any]:
         """캡처 드라이버 장면. `{"shot": "x"}` 는 언어마다 `x-<언어>.png` 로 늘린다"""
-        locales = self.conf["locales"]
+        locales = self.locales
         player = self.people[0]
         steps: list[dict[str, Any]] = [{"login": {"username": player["username"], "password": player["password"]}}]
         steps += [{"equip": name} for name in player.get("equip", [])]
@@ -91,7 +92,7 @@ class Cast:
     def shots(self) -> list[str]:
         """이 장면이 남겨야 할 PNG 이름(확장자 없이)"""
         return [f"{step['shot']}-{locale}" for step in self.scene["steps"] if "shot" in step
-                for locale in self.conf["locales"]]
+                for locale in self.locales]
 
 
 def setup(casts: list[Cast]) -> dict[str, Any]:

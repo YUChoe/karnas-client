@@ -93,6 +93,13 @@
    "outputs": [
     {"shot": "dungeon", "crop": "combat", "file": {"ko": "dungeon-duo.webp", "en": "dungeon-duo-en.webp"}}
    ]
-  }
+  },
+  {"name": "v17-owin", "description": "????? ?? NPC ??(itch ?)", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "near_npc": "gamekeeper_owin"}, "steps": [{"wait": 1.0}, {"shot": "v17-owin"}]},
+  {"name": "v17-bran", "description": "?? ?? NPC ??(itch ?)", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "near_npc": "sergeant_bran"}, "steps": [{"wait": 1.0}, {"shot": "v17-bran"}]},
+  {"name": "v17-walls", "description": "??? ?? ?? ?(?? ??? ?? ?, itch ?)", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "room": [-3, -1], "cell": [4, 4]}, "steps": [{"wait": 1.0}, {"shot": "v17-walls"}]},
+  {"name": "v17-look", "description": "? ??? ??(??) ??? ??(itch ?)", "locales": ["en"], "player": {"name": "Eileen"}, "steps": [{"wait": 1.0}, {"shot": "v17-look"}]},
+  {"name": "v17-turn", "description": "?? ? ??? ?? ??(itch ?)", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "room": [2, -3], "stats": {"strength": 2, "constitution": 1}, "items": [{"template": "club"}, {"template": "leather_cap"}], "equip": ["Club", "Leather Cap"]}, "steps": [{"wait": 0.5}, {"seek": "Small Rat", "path": [], "timeout": 60}, {"click": "Small Rat"}, {"verb": "attack", "settle": 0.1}, {"wait_for": "combat", "timeout": 20, "settle": 0.15}, {"shot": "v17-turn"}]},
+  {"name": "v17-den", "description": "??? ? ?(itch ?). ?? origin/mvp, ?? ?? on", "locales": ["en"], "timeout": 420, "player": {"name": "Eileen", "look": "eileen", "room": [-12, 2], "cell": [4, 4], "stats": {"strength": 18, "dexterity": 18, "constitution": 18}, "items": [{"template": "guard_heavy_sword"}, {"template": "chain_shirt"}, {"template": "iron_cap"}, {"template": "smooth_stone", "quantity": 6}], "equip": ["Heavy Sword", "Chain Shirt", "Iron Cap"]}, "steps": [{"wait": 1.0}, {"click": "Alva's Offering Table"}, {"verb": "offer"}, {"spin": "OfferQty_smooth_stone", "value": 3}, {"press": "OfferButton"}, {"press": "ConfirmOffer"}, {"wait": 6.0}, {"shot": "v17-den-entry"}, {"advance": 1, "calm": 0.3, "timeout": 120}, {"shot": "v17-den-room"}, {"attack": "Kobold Scavenger|Kobold Slinger|Kobold Trapper"}, {"wait_for": "combat"}, {"wait": 1.5}, {"shot": "v17-den-fight"}]},
+  {"name": "v17-square", "description": "?? ??(itch ?, ???)", "locales": ["en"], "time_of_day": "night", "player": {"name": "Eileen", "room": [0, 0], "cell": [3, 3], "look": "eileen"}, "others": [{"name": "Serin", "room": [0, 0], "cell": [4, 3], "look": "serin"}, {"name": "Rowan", "room": [0, 0], "cell": [5, 3], "look": "rowan"}, {"name": "Bria", "room": [0, 0], "cell": [4, 2], "look": "bria"}], "monsters": [{"room": [0, 0], "name": "Veteran Guard", "cell": [2, 4], "roam": false}, {"room": [0, 0], "name": "Wilmer the Merchant", "cell": [6, 2], "roam": false}], "steps": [{"wait": 1.5}, {"shot": "v17-square"}]}
  ]
 }
