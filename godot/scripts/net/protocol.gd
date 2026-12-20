@@ -30,6 +30,8 @@ const CONTENT_FETCH := "content_fetch"
 const FEATURE_ROOM_CELLS := "room_cells"
 ## 기록(저널, journal spec R3.3). 서버가 알리기만 한다. `login.features` 로 보내지 않는다
 const FEATURE_JOURNAL := "journal"
+## 기록 화면의 대화 기록 탭(`request_dialogue_log`). 알리기만 한다
+const FEATURE_DIALOGUE_LOG := "dialogue_log"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
 const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS]
 
@@ -68,6 +70,8 @@ const SKIN_STATE := "skin_state"
 const STORE_CATALOG := "store_catalog"
 ## 기록(journal spec 5.1). `request_quests` verb 의 응답
 const QUEST_LOG := "quest_log"
+## `request_dialogue_log` verb 의 응답. 대화 묶음·화자·처음 들은 외침
+const DIALOGUE_LOG := "dialogue_log"
 
 const SERVER_TYPES: Array[String] = [
 	WELCOME, REGISTER_RESULT, LOGIN_RESULT, LOGOUT_RESULT, PONG,
@@ -78,7 +82,7 @@ const SERVER_TYPES: Array[String] = [
 	ACTION_REJECTED, ERROR,
 	CONTENT_MANIFEST, CONTENT_CHUNK,
 	WALLET_STATE, SKIN_STATE, STORE_CATALOG,
-	QUEST_LOG,
+	QUEST_LOG, DIALOGUE_LOG,
 ]
 
 ## 게이트웨이가 자체 생성하는 프레임.

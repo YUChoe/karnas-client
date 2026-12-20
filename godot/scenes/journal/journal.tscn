@@ -24,10 +24,10 @@ color = Color(0, 0, 0, 0.55)
 [node name="Frame" type="PanelContainer" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchor_left = 0.1
-anchor_top = 0.02
-anchor_right = 0.9
-anchor_bottom = 0.98
+anchor_left = 0.03
+anchor_top = 0.01
+anchor_right = 0.97
+anchor_bottom = 0.99
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("2_stone")
@@ -68,6 +68,13 @@ unique_name_in_owner = true
 layout_mode = 2
 toggle_mode = true
 text = "Done"
+
+[node name="DialogueTab" type="Button" parent="Frame/Box/Tabs"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+toggle_mode = true
+text = "Conversations"
 
 [node name="TabSeparator" type="HSeparator" parent="Frame/Box"]
 layout_mode = 2

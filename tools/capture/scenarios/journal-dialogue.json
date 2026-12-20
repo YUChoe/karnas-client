@@ -1,0 +1,30 @@
+{
+  "description": "기록 모달 대화 탭: 광장에서 베테랑 경비병의 외침을 듣고 마르쿠스와 이야기한 뒤 대화 탭을 한·영과 외침 칸으로 찍는다(journal spec R9, item 200). 서버는 dialogue_log 기능이 있는 mvp 0050055 이상",
+  "locale": "ko",
+  "timeout": 360,
+  "setup": {"accounts": [{"username": "capdlog01", "password": "capdlogpass01", "room": [0, 0], "look": {"body": "body_1"}}]},
+  "steps": [
+    {"login": {"username": "capdlog01", "password": "capdlogpass01"}},
+    {"wait": 8},
+    {"move": "east"},
+    {"move": "east"},
+    {"talk": "Brother Marcus"},
+    {"choose": 5},
+    {"choose": 1},
+    {"wait_for": "dialogue_input"},
+    {"input": "하얀서리"},
+    {"end_dialogue": true},
+    {"press": "JournalButton"},
+    {"press": "DialogueTab"},
+    {"wait": 1},
+    {"shot": "client-journal-dialogue-ko"},
+    {"locale": "en"},
+    {"wait": 1},
+    {"shot": "client-journal-dialogue-en"},
+    {"locale": "ko"},
+    {"press": "RecordHead_1"},
+    {"wait": 1},
+    {"shot": "client-journal-dialogue-shouts"},
+    {"press": "JournalClose"}
+  ]
+}

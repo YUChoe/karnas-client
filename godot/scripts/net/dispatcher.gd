@@ -130,6 +130,8 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.wallet.apply_catalog(payload)
 		Protocol.QUEST_LOG:
 			state.apply_quest_log(payload)
+		Protocol.DIALOGUE_LOG:
+			state.apply_dialogue_log(payload)
 		Protocol.ACTION_REJECTED:
 			action_rejected.emit(payload)
 		Protocol.CONTENT_MANIFEST:
