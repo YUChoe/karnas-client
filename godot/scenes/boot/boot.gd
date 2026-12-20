@@ -203,6 +203,7 @@ func _build_screens() -> void:
 
 func _show_login() -> void:
 	_show_only(_login)
+	_login.set_busy(false)
 	_entry_gate.reset()
 	_in_game = false
 	_login.focus_first()
