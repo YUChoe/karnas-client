@@ -1,12 +1,13 @@
 class_name JournalScreen
 extends Control
 
-## 기록(저널) 모달(journal spec R8, design 7.1). 소지품 모달처럼 탐험 화면 가운데 영역 위에
-## 막을 덮고 돌 판 창을 띄운다. HUD·로그·말하기 줄은 가리지 않는다.
+## 기록(저널) 모달(journal spec R8, design 7.1). 상태 모달처럼 게임 화면 전체(아래 채팅 줄 포함)를
+## 막으로 덮고 돌 판 창을 가운데에 띄운다(`StatusScreen` 과 같은 크기 규칙, item 203).
 ##
-## 탭은 진행 중과 끝난 일 둘이다. 항목은 제목(줄 끝에 게임 날짜), 요약, 단계 문구다. 문장은
+## 탭은 진행 중·끝난 일·대화 셋이다. 항목은 제목(줄 끝에 게임 날짜), 요약, 단계 문구다. 문장은
 ## 서버 quest 묶음의 번역 키로만 그리고, 상태는 `quest_log` 값으로만 정한다(`JournalModel`).
-## 머리줄 [기록]·`J` 로 열고 닫으며 `Esc`·[닫기] 로도 닫는다(`JournalEntry`).
+## 머리줄 [기록]·`J` 로 열고 닫으며 `Esc`·[닫기] 로도 닫는다(`JournalEntry`). 열려 있는 동안 키는
+## 뒤 화면으로 보내지 않고, 상태(C)·소지품(I)만 넘겨 그 창이 열리면 이 창이 닫힌다.
 
 ## 열리거나 닫혔다. 탐험 화면이 뒤 화면의 키 입력을 막고 푼다
 signal open_changed(open: bool)
@@ -18,6 +19,7 @@ const MUTED_COLOR := Color(0.62, 0.6, 0.56)
 ## 단계 문구 앞 표식. 문장이 아니라 번역하지 않는다
 const STAGE_MARK := "▸ "
 
+@onready var _frame: PanelContainer = %Frame
 @onready var _title: Label = %JournalTitle
 @onready var _close: Button = %JournalClose
 @onready var _list: VBoxContainer = %EntryList
@@ -30,11 +32,15 @@ var _tab := JournalModel.TAB_ACTIVE
 var _tab_buttons: Dictionary = {}
 ## 대화 탭 본문. 퀘스트 목록(`EntryScroll`) 대신 보인다
 var _dialogue: DialogueLogView = null
+## 탐험 화면이 보이는가. 거짓이면 열 수 없고 열려 있던 것도 닫는다
+var _gate := false
 
 
 func _ready() -> void:
 	visible = false
-	add_to_group(MainArea.OVERLAY_GROUP)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	resized.connect(_fit)
+	_fit()
 	_close.pressed.connect(close)
 	_tab_buttons = {
 		JournalModel.TAB_ACTIVE: %ActiveTab as Button,
@@ -83,9 +89,10 @@ func is_open() -> bool:
 
 ## 열 때 최신 목록을 요청한다. 이미 열려 있으면 그대로 둔다.
 func open() -> void:
-	if visible:
+	if visible or not _gate:
 		return
 	visible = true
+	_fit()
 	open_changed.emit(true)
 	request()
 	if _tab == JournalModel.TAB_DIALOGUE:
@@ -153,19 +160,39 @@ func _on_event(event: Dictionary) -> void:
 		request()
 
 
-## `J` 로 열고 닫는다. 진입점이 켜졌을 때만 연다. 열려 있는 동안 숫자키는 창 뒤 대화 모달의
-## 선택지로 넘기지 않는다.
+## `J` 로 열고 닫는다. 진입점이 켜졌을 때만 연다. 열려 있는 동안 상태(C)·소지품(I) 키만 아래로
+## 넘기고 나머지 키는 뒤 화면으로 보내지 않는다. 문자 입력 중에는 받지 않는다.
 func _unhandled_key_input(event: InputEvent) -> void:
-	var host := get_parent_control()
-	if host == null or not host.is_visible_in_tree() or KeyBindings.is_typing(get_viewport()):
+	if not _gate or KeyBindings.is_typing(get_viewport()):
 		return
 	if event.is_action_pressed(KeyBindings.TOGGLE_JOURNAL):
 		if not visible and (_state == null or not JournalModel.available(_state)):
 			return
 		toggle()
-	elif not visible or KeyBindings.choice_number(event) == 0:
+	elif not visible or event.is_action_pressed(KeyBindings.TOGGLE_STATUS) \
+			or event.is_action_pressed(KeyBindings.TOGGLE_INVENTORY):
 		return
-	get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(KeyBindings.CLOSE):
+		close()
+	if is_inside_tree():
+		get_viewport().set_input_as_handled()
+
+
+## 탐험 화면이 보이는 동안만 열 수 있다. 가려지면 닫는다.
+func set_gate(open: bool) -> void:
+	_gate = open
+	if not open:
+		close()
+
+
+## 창을 화면 가운데에 둔다. 크기는 상태 모달과 같다(화면의 94% 와 최대 크기 중 작은 쪽).
+func _fit() -> void:
+	if _frame == null:
+		return
+	_frame.size = Vector2(
+		minf(size.x * StatusScreen.FILL, StatusScreen.MAX_SIZE.x),
+		minf(size.y * StatusScreen.FILL, StatusScreen.MAX_SIZE.y))
+	_frame.position = ((size - _frame.size) / 2.0).floor()
 
 
 func _refresh() -> void:

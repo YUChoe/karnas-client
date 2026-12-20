@@ -133,7 +133,7 @@ func _build_screens() -> void:
 	_main.notice_requested.connect(_report)
 	# 소지품은 화면이 아니라 탐험 화면 가운데 영역 위 모달이다
 	_inventory = InventoryEntry.build(_main, _store, _translator, _on_screen_action, _report)
-	_journal = JournalEntry.build(_main, _store, _translator, _on_screen_action)
+	_journal = JournalEntry.build(self, _main, _store, _translator, _on_screen_action)
 	# 두 모달은 겹쳐 열지 않는다
 	_inventory.open_changed.connect(func(open: bool) -> void: if open: _journal.close())
 	_journal.open_changed.connect(func(open: bool) -> void: if open: _inventory.close())

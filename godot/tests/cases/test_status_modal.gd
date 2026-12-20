@@ -39,6 +39,7 @@ func before_each() -> void:
 	_journal = JournalEntry.create(_main)
 	_notify_ready(_journal)
 	JournalEntry.wire(_journal, _main, _state, _translator, _record)
+	_journal.set_gate(true)
 	_root = Node.new()
 	_modal = StatusEntry.create(_root)
 	_notify_ready(_modal)
