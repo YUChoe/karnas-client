@@ -48,6 +48,7 @@ func before_each() -> void:
 	_modal = JournalEntry.create(_main)
 	_notify_ready(_modal)
 	JournalEntry.wire(_modal, _main, _state, _translator, _record)
+	_modal.set_gate(true)
 
 
 ## 러너는 루트가 트리에 들어가기 전에 돈다. 엔진처럼 자식부터 READY 를 보낸다
@@ -189,15 +190,97 @@ func test_게임_진입_때_기능이_있는_서버에만_묻는다() -> void:
 func test_머리줄_버튼으로_열고_다시_누르면_닫는다() -> void:
 	_enable()
 	var area := _main.get_node("%MainArea") as MainArea
-	assert_eq(_modal.get_parent(), area, "가운데 영역 위 모달이 아니다")
+	assert_ne(_modal.get_parent(), area, "가운데 영역 위가 아니라 화면 전체를 덮는 모달이다")
 	assert_eq(_button().text, "기록")
 	_button().pressed.emit()
 	assert_true(_modal.visible)
-	assert_true(area.overlay_open())
+	assert_false(_room_keys(), "뒤 화면 키를 막는다")
 	assert_eq(_actions.back(), ["request_quests", "", {}], "열 때 최신 목록을 요청한다")
-	assert_true((_main.get_node("%EventLog") as Control).visible, "로그는 그대로 보인다")
 	_button().pressed.emit()
 	assert_false(_modal.visible)
+	assert_true(_room_keys(), "닫으면 푼다")
+
+
+func _key(action: String) -> InputEventKey:
+	var event := InputEventKey.new()
+	event.physical_keycode = (InputMap.action_get_events(action)[0] as InputEventKey).physical_keycode
+	event.pressed = true
+	return event
+
+
+func _room_keys() -> bool:
+	return (_main.get_node("%RoomView") as RoomView).keys_enabled
+
+
+func test_가리는_막이_마우스를_받고_화면_전체를_덮는다() -> void:
+	assert_eq(_modal.mouse_filter, Control.MOUSE_FILTER_STOP)
+	assert_eq((_modal.get_node("Dim") as ColorRect).mouse_filter, Control.MOUSE_FILTER_STOP)
+	assert_eq(_modal.anchor_right, 1.0)
+	assert_eq(_modal.anchor_bottom, 1.0)
+
+
+func test_J_키로_열고_닫고_다른_키는_뒤로_보내지_않는다() -> void:
+	_enable()
+	_modal._unhandled_key_input(_key(KeyBindings.TOGGLE_JOURNAL))
+	assert_true(_modal.visible)
+	_modal._unhandled_key_input(_key(KeyBindings.CLOSE))
+	assert_false(_modal.visible, "Esc 로 닫는다")
+	_modal.open()
+	_modal._unhandled_key_input(_key(KeyBindings.TOGGLE_JOURNAL))
+	assert_false(_modal.visible, "J 를 다시 누르면 닫는다")
+
+
+func test_진입점이_꺼져_있으면_J_로_열리지_않는다() -> void:
+	_modal._unhandled_key_input(_key(KeyBindings.TOGGLE_JOURNAL))
+	assert_false(_modal.visible)
+
+
+func test_열려_있을_때_상태나_소지품을_열면_기록이_닫힌다() -> void:
+	_enable()
+	var status_root := Node.new()
+	var inventory := InventoryEntry.create(_main)
+	_notify_ready(inventory)
+	InventoryEntry.wire(inventory, _main, _state, _translator, _record,
+		func(_key_name: String, _params: Dictionary) -> void: pass)
+	# 소지품과 기록이 서로 닫는 것은 조립 지점(`boot.gd`)이 잇는다
+	inventory.open_changed.connect(func(open: bool) -> void: if open: _modal.close())
+	var status := StatusEntry.create(status_root)
+	_notify_ready(status)
+	StatusEntry.wire(status, _main, _state, _translator, _record, inventory, _modal)
+	status.set_gate(true)
+	_modal.open()
+	status._unhandled_key_input(_key(KeyBindings.TOGGLE_STATUS))
+	assert_true(status.visible, "기록이 열려 있어도 C 는 상태로 넘어간다")
+	assert_false(_modal.visible)
+	assert_false(_room_keys(), "상태가 열려 있는 동안 뒤 화면 키를 막는다")
+	status.close()
+	_modal.open()
+	inventory.open()
+	assert_false(_modal.visible, "소지품을 열면 기록이 닫힌다")
+	status_root.free()
+
+
+func test_탐험_화면이_가려져_있으면_열리지_않는다() -> void:
+	_enable()
+	_modal.set_gate(false)
+	_button().pressed.emit()
+	assert_false(_modal.visible)
+	_modal.set_gate(true)
+	_modal.open()
+	_modal.set_gate(false)
+	assert_false(_modal.visible, "탐험 화면이 가려지면 닫힌다")
+	assert_true(_room_keys())
+
+
+func test_창은_상태_모달과_같은_크기로_가운데에_놓인다() -> void:
+	_modal.size = Vector2(1280, 720)
+	_modal._fit()
+	var frame := _modal.get_node("%Frame") as Control
+	assert_eq(frame.size.x, minf(1280 * StatusScreen.FILL, StatusScreen.MAX_SIZE.x))
+	assert_eq(frame.position, ((_modal.size - frame.size) / 2.0).floor())
+	_modal.size = Vector2(800, 600)
+	_modal._fit()
+	assert_true(frame.size.x <= 800 and frame.size.y <= 600, "작은 화면 안에 들어간다")
 
 
 func test_진행_중_탭은_제목_요약_단계_문구_시작일을_그린다() -> void:

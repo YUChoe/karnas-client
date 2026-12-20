@@ -41,6 +41,7 @@ func before_each() -> void:
 	_modal = JournalEntry.create(_main)
 	_notify_ready(_modal)
 	JournalEntry.wire(_modal, _main, _state, _translator, _record)
+	_modal.set_gate(true)
 
 
 ## 러너는 루트가 트리에 들어가기 전에 돈다. 엔진처럼 자식부터 READY 를 보낸다

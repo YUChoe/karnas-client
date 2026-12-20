@@ -147,8 +147,9 @@ HUD / 가운데 영역 / 로그 / 말하기 줄 넷으로 나눈다(UI/UX spec 3
   이 상자에 남긴다. 옛 서버(`dungeon` 필드 없음)와 다른 캐릭터는 보지 않는다.
 
 겹침 순서(아래가 뒤): RoomView → MapCorner → ListPanel·ListHandle → PopoverLayer →
-DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Journal(기록 모달, `JournalEntry`) → Offer(재물 바치기 모달,
-`OfferEntry`) → 던전 보상 패널(DungeonReward) → 던전 중앙 알림(DungeonNotice). 모달 넷은 겹쳐 열지 않는다. 옛 서버에서는 RoomView·ListPanel·ListHandle·MapCorner 가 숨고 목록형
+DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Offer(재물 바치기 모달,
+`OfferEntry`) → 던전 보상 패널(DungeonReward) → 던전 중앙 알림(DungeonNotice). 기록 모달(`JournalEntry`)과 상태 모달은 이 영역이
+아니라 게임 화면 전체 위에 있다. 모달들은 겹쳐 열지 않는다. 옛 서버에서는 RoomView·ListPanel·ListHandle·MapCorner 가 숨고 목록형
 화면(ListModeView)이 영역을 채운다.
 
 ### 목록 패널 (ListPanel)
@@ -239,7 +240,10 @@ DialogueModal → Inventory(소지품 모달, `InventoryEntry`) → Journal(기�
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- journal spec R8(위키 `spec.client.journal.*`). 소지품 모달과 같은 자리·막·여닫기 규칙이다. 폭 94%·높이 98%(소지품, 상태 모달과 같다).
+- journal spec R8(위키 `spec.client.journal.*`). 상태 모달(item 203)과 같은 방식이다. 조립 지점(boot) 루트의 자식이라
+  게임 화면 전체(HUD·로그·말하기 줄 포함)를 막으로 덮고, 돌 판 창은 화면의 94% 와 960×700 중 작은 쪽으로 가운데에 둔다.
+- [닫기]·`Esc`·`J` 로 닫는다. 열려 있는 동안 뒤 화면 키(방향키·`M`·`V`)를 막고, `C`·`I` 를 누르면 기록이 닫히고 그 창이 열린다.
+  탐험 화면이 가려지면 열 수 없고 열려 있던 것도 닫는다.
 - 머리줄 [기록]·`J` 는 서버가 `welcome.features` 에 `journal` 을 알리고 첫 `quest_log` 를 받은 뒤에만 켜진다.
   게임 화면에 들어올 때 기능이 있는 서버에만 `request_quests` 를 한 번 보낸다. 열 때마다 다시 보낸다.
 - 항목: 제목(금빛)과 줄 끝 게임 날짜("N일째", 진행 중은 시작일·끝난 일은 완료일), 요약, 단계 문구(▸, 흐림).
@@ -372,7 +376,7 @@ RoomView 는 타일 원래 크기(배율 1)로 그리고 내 캐릭터(몸 가�
 | 회원가입 | `scenes/register/` | 로그인 화면의 [계정 만들기]. 로그인과 같은 로고·폼 배치 |
 | 캐릭터 | `scenes/status/` | HUD [캐릭터] |
 | 소지품 | `scenes/inventory/` | 화면이 아니라 탐험 화면 위 모달(위 "소지품 모달"). 머리줄 [인벤토리]·`I` |
-| 기록 | `scenes/journal/` | 화면이 아니라 탐험 화면 위 모달(위 "기록 모달"). 머리줄 [기록]·`J` |
+| 기록 | `scenes/journal/` | 화면이 아니라 게임 화면 전체 위 모달(위 "기록 모달"). 머리줄 [기록]·`J` |
 | 설정 | `scenes/settings/` | 머리줄 [설정], 로그인 화면 [설정] |
 | 전투 | `scenes/combat/` | 전투가 시작되면 자동. 위는 무대(흐린 방 배경, 적 왼쪽·우리 편 오른쪽, 차례 띠, 안내 띠, 접힌 전투 기록·`L` 로 펼침), 아래는 3칸(적 · 명령 · 우리 편). 행동 → 하위 메뉴 → 대상 순으로 고른다(`CombatFlow`, spec.client.combat-ui.design). HP 가 바뀐 참가자 위에 숫자, 대상을 알면 "빗나감", 위쪽 띠에 행동 이름. 끝나면 "전투 종료" 알림을 짧게 띄운 뒤(키·클릭으로 넘김) 탐험 화면으로 |
 | 대화 | `scenes/dialogue/` | 화면이 아니라 탐험 화면 위 모달(DialogueModal). NPC 와 대화하면 자동 |

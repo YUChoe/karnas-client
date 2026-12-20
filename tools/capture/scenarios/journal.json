@@ -6,6 +6,7 @@
       {
         "username": "capjournal01",
         "password": "capjournalpass01",
+        "look": {"body": "body_1"},
         "display_name": "기록시험",
         "quests": [
           {"id": "tutorial_basic_equipment", "status": "completed", "stage": "done", "rewards_granted": 1},
