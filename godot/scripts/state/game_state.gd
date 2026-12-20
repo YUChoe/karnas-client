@@ -28,6 +28,10 @@ signal entity_left(entity: Dictionary)
 ## 방 안에서 걸음을 옮겼다(`entity_move`). 칸은 이미 반영됐다. moves 는
 ## {entity_id, from: Vector2i, to: Vector2i, ticks} 배열이다
 signal entities_moved(moves: Array, tick_ms: int)
+## 몬스터가 이웃 방에서 출구로 들어왔다(`entity_enter.from_exit`). 칸은 이미 사본에 있다
+signal entity_walked_in(entity_id: String, from_exit: String)
+## 엔티티가 출구로 나갔다(`entity_leave.direction`). 사본에서 지우기 전의 엔티티를 넘긴다
+signal entity_walked_out(entity: Dictionary, direction: String)
 ## 내 걸음이 목표 전에 멈췄다. 경로 포기·강제 이동(`entity_update.changes.cell`)이나
 ## 출구 앞 기력 부족(`system.stamina_exhausted` 이벤트)이다
 signal self_walk_stopped()
@@ -208,6 +212,9 @@ func apply_entity_enter(payload: Dictionary) -> void:
 	# 로그에 남기지 않는다
 	if not known:
 		entity_entered.emit(entity)
+		var from_exit := Protocol.as_string(payload.get("from_exit"))
+		if not from_exit.is_empty():
+			entity_walked_in.emit(id, from_exit)
 
 
 func apply_entity_leave(payload: Dictionary) -> void:
@@ -216,6 +223,10 @@ func apply_entity_leave(payload: Dictionary) -> void:
 		return
 	var entity: Dictionary = Protocol.as_dict(entities[id])
 	entities.erase(id)
+	var direction := Protocol.as_string(payload.get("direction"))
+	# 화면이 사본에서 빠진 엔티티를 출구까지 걸려 그리려면 갱신보다 먼저 알아야 한다
+	if not direction.is_empty():
+		entity_walked_out.emit(entity, direction)
 	entities_changed.emit()
 	entity_left.emit(entity)
 

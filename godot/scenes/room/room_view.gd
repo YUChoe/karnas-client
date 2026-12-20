@@ -45,6 +45,7 @@ var _double_press := false
 var _sender: ActionSender = null
 var _walker := RoomWalker.new()
 var _walks := WalkAnimator.new()
+var _exits := ExitWalks.new()  # 출구로 드나드는 걸음
 ## 갈 수 없다고 표시 중인 칸과 남은 시간
 var _refused_cell := Vector2i(-1, -1)
 var _refused_left := 0.0
@@ -72,6 +73,7 @@ func bind(
 	_translator = translator
 	_sender = sender
 	_state.entities_moved.connect(_on_entities_moved)
+	_exits.connect_to(_state, _walks, func() -> RoomLayout: return _layout, _on_exit_walk)
 	# 걸음이 멈췄다(경로 포기·기력 부족). 목표와 미리보기 선을 지운다
 	_state.self_walk_stopped.connect(_walker.clear)
 	# 장비를 바꾸면 내 외형 도형의 가린 부위가 바뀐다
@@ -91,13 +93,14 @@ func advance(delta: float) -> void:
 	# 이번 프레임에 걸음이 끝나도 끝 칸까지 바로 맞춘다
 	var was_walking := _self_walking()
 	_walks.advance(delta)
+	if _exits.prune(_walks): refresh_entities()
 	_aim_camera(was_walking)
 	_camera.advance(delta)
 	_walker.tick()
 	_refused_left = maxf(0.0, _refused_left - delta)
 	queue_redraw()
 	set_process(_walks.is_active() or _walker.has_pending() or _refused_left > 0.0
-		or _camera.is_moving())
+		or _camera.is_moving() or _exits.is_active())
 
 
 func is_walking(entity_id: String) -> bool:
@@ -126,6 +129,7 @@ func show_room() -> void:
 	_hover_id = ""
 	_camera.reset()
 	_walks.clear()
+	_exits.clear()  # 옛 방에서 나가던 엔티티
 	_walker.clear()
 	_refused_left = 0.0
 	refresh_entities()
@@ -151,6 +155,7 @@ func refresh_entities() -> void:
 			stack = Protocol.as_int(stacks.get(cell))
 			stacks[cell] = stack + 1
 		_actors.append(_actor(entity, cell, zone, stack))
+	_exits.add_actors(_actors, _actor)
 
 	var self_cell: Variant = _state.self_cell
 	var me := EntityGroups.self_entity(_state.player)
@@ -205,6 +210,10 @@ func _on_entities_moved(moves: Array, tick_ms: int) -> void:
 		_walks.start(id, start, to, seconds)
 	refresh_entities()
 	set_process(true)
+
+
+func _on_exit_walk() -> void:
+	_on_entities_moved([], 0)  # 걸음 없이 다시 읽고 보간을 돌린다
 
 
 func _process(delta: float) -> void:
@@ -473,7 +482,7 @@ func entity_at(point: Vector2) -> String:
 		var box := Rect2(foot - Vector2(box_size.x * 0.5, box_size.y), box_size)
 		if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
 			box = RoomPainter.object_box(foot, actor.get("icon") != null)
-		if box.grow(pad).has_point(local):
+		if box.grow(pad).has_point(local) and not Protocol.as_bool(actor.get("leaving")):
 			return Protocol.as_string(actor.get("id"))
 	return ""
 
