@@ -47,6 +47,8 @@ var _translator: TranslatorService = null
 var _message_key := ""
 var _message_params: Dictionary = {}
 var _content_label: Label = null
+## 서버 연결 여부. 입력 잠금을 풀 때 로그인 버튼을 되살릴지 정한다
+var _connected := true
 
 
 func _ready() -> void:
@@ -100,7 +102,11 @@ func prefill(username: String, password: String, remember: bool) -> void:
 
 ## 연결이 준비되지 않았으면 입력을 막는다.
 func set_connected(connected: bool) -> void:
+	_connected = connected
 	_submit.disabled = not connected
+	if connected:
+		_username.editable = true
+		_password.editable = true
 	if not connected:
 		_set_message("ui.login.not_connected")
 	elif _message_key == "ui.login.not_connected":
@@ -108,11 +114,13 @@ func set_connected(connected: bool) -> void:
 
 
 func set_busy(busy: bool) -> void:
-	_submit.disabled = busy
+	_submit.disabled = busy or not _connected
 	_username.editable = not busy
 	_password.editable = not busy
 	if busy:
 		_set_message("ui.login.signing_in")
+	elif _message_key == "ui.login.signing_in":
+		clear_message()
 
 
 func show_rejection(reason_code: String, params: Dictionary = {}) -> void:

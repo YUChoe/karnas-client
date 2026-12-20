@@ -1,0 +1,17 @@
+{
+  "description": "로그아웃 뒤 로그인 버튼이 다시 켜지는지(item 198): 로그인 → 설정 → 로그아웃 → 로그인 화면(버튼 활성) → 재로그인 성공.",
+  "locale": "en",
+  "timeout": 120,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "caplogout01", "password": "caplogoutpass01", "display_name": "Relogin"}]},
+  "steps": [
+    {"login": {"username": "caplogout01", "password": "caplogoutpass01"}},
+    {"shot": "logout-01-in-game"},
+    {"press": "SettingsButton"},
+    {"press": "LogoutButton"},
+    {"wait_for": "login", "timeout": 30},
+    {"shot": "logout-02-login-screen"},
+    {"login": {"username": "caplogout01", "password": "caplogoutpass01"}},
+    {"shot": "logout-03-relogin"}
+  ]
+}
