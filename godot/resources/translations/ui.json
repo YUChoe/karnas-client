@@ -599,6 +599,34 @@
         "en": "You have not finished any task yet.",
         "ko": "아직 끝낸 일이 없다."
     },
+    "ui.journal.tab.dialogue": {
+        "en": "Conversations",
+        "ko": "대화"
+    },
+    "ui.journal.speaker_label": {
+        "en": "Speaker",
+        "ko": "화자"
+    },
+    "ui.journal.speaker_all": {
+        "en": "Everyone",
+        "ko": "모두"
+    },
+    "ui.journal.more": {
+        "en": "Show earlier",
+        "ko": "더 보기"
+    },
+    "ui.journal.shouts": {
+        "en": "Shouts you have heard",
+        "ko": "들은 외침"
+    },
+    "ui.journal.faded_line": {
+        "en": "…you cannot recall what was said.",
+        "ko": "…기억나지 않는 말이다."
+    },
+    "ui.journal.empty.dialogue": {
+        "en": "You have no conversations on record yet.",
+        "ko": "아직 기록된 대화가 없다."
+    },
     "ui.inventory.row": {
         "en": "{name}  ({weight:.1f})",
         "ko": "{name}  ({weight:.1f})"

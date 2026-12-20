@@ -28,6 +28,8 @@ var _translator: TranslatorService = null
 var _tab := JournalModel.TAB_ACTIVE
 ## 탭 이름 → 버튼
 var _tab_buttons: Dictionary = {}
+## 대화 탭 본문. 퀘스트 목록(`EntryScroll`) 대신 보인다
+var _dialogue: DialogueLogView = null
 
 
 func _ready() -> void:
@@ -37,9 +39,16 @@ func _ready() -> void:
 	_tab_buttons = {
 		JournalModel.TAB_ACTIVE: %ActiveTab as Button,
 		JournalModel.TAB_DONE: %DoneTab as Button,
+		JournalModel.TAB_DIALOGUE: %DialogueTab as Button,
 	}
+	_dialogue = DialogueLogView.new()
+	_dialogue.visible = false
+	_list.get_parent().get_parent().add_child(_dialogue)
+	_dialogue.request_made.connect(
+		func(params: Dictionary) -> void:
+			action_requested.emit(DialogueLogModel.VERB_REQUEST, "", params))
 	var group := ButtonGroup.new()
-	for tab: String in JournalModel.TABS:
+	for tab: String in _tab_buttons:
 		var button: Button = _tab_buttons[tab]
 		button.button_group = group
 		button.pressed.connect(select_tab.bind(tab))
@@ -49,6 +58,8 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_state = state
 	_translator = translator
 	_state.quest_log_changed.connect(_refresh)
+	_state.dialogue_log_changed.connect(_dialogue.refresh)
+	_dialogue.bind(_state.dialogue_log, translator)
 	_state.event_received.connect(_on_event)
 	_translator.locale_changed.connect(func(_locale: String) -> void: apply_texts())
 	apply_texts()
@@ -59,9 +70,10 @@ func apply_texts() -> void:
 		return
 	_title.text = _translator.t("ui.journal.title").to_upper()
 	_close.text = _translator.t("ui.journal.close")
-	for tab: String in JournalModel.TABS:
+	for tab: String in _tab_buttons:
 		var button: Button = _tab_buttons[tab]
 		button.text = _translator.t("ui.journal.tab.%s" % tab)
+	_dialogue.refresh()
 	_refresh()
 
 
@@ -76,6 +88,8 @@ func open() -> void:
 	visible = true
 	open_changed.emit(true)
 	request()
+	if _tab == JournalModel.TAB_DIALOGUE:
+		_dialogue.open()
 
 
 func close() -> void:
@@ -115,12 +129,22 @@ func current_tab() -> String:
 
 
 func select_tab(tab: String) -> void:
+	if tab == JournalModel.TAB_DIALOGUE and not _dialogue_enabled():
+		tab = JournalModel.TAB_ACTIVE
+	var entering := tab == JournalModel.TAB_DIALOGUE and _tab != tab
 	_tab = tab
 	# `set_pressed_no_signal` 은 ButtonGroup 의 다른 버튼을 풀지 않는다. 탭마다 맞춘다
-	for name: String in JournalModel.TABS:
+	for name: String in _tab_buttons:
 		var button: Button = _tab_buttons[name]
 		button.set_pressed_no_signal(name == tab)
 	_refresh()
+	if entering and visible:
+		_dialogue.open()
+
+
+## 서버가 대화 기록 기능을 알렸는가. 상태 저장소가 없는 시험에서는 켠다
+func _dialogue_enabled() -> bool:
+	return _state == null or JournalModel.dialogue_available(_state)
 
 
 ## 시작·완료 알림은 로그에 남는다(`EventLog`). 열려 있으면 목록을 다시 받는다(R8.7).
@@ -146,6 +170,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	if _state == null or _translator == null:
+		return
+	# 옛 서버에서는 대화 탭을 숨기고, 보고 있던 탭이면 진행 중으로 돌아간다
+	var dialogue_on := _dialogue_enabled()
+	var dialogue_button: Button = _tab_buttons[JournalModel.TAB_DIALOGUE]
+	dialogue_button.visible = dialogue_on
+	if _tab == JournalModel.TAB_DIALOGUE and not dialogue_on:
+		select_tab(JournalModel.TAB_ACTIVE)
+		return
+	var in_dialogue := _tab == JournalModel.TAB_DIALOGUE
+	_list.get_parent_control().visible = not in_dialogue
+	_dialogue.visible = in_dialogue
+	if in_dialogue:
 		return
 	for child: Node in _list.get_children():
 		if child != _empty:

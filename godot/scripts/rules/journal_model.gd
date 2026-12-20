@@ -10,6 +10,8 @@ const VERB_REQUEST := "request_quests"
 
 const TAB_ACTIVE := "active"
 const TAB_DONE := "done"
+## 대화 기록 탭. 서버가 `dialogue_log` 기능을 알릴 때만 켠다. 퀘스트 목록이 아니므로 `TABS` 에 없다
+const TAB_DIALOGUE := "dialogue"
 const TABS: Array[String] = [TAB_ACTIVE, TAB_DONE]
 
 const STATUS_IN_PROGRESS := "in_progress"
@@ -23,6 +25,11 @@ const NOTICE_PREFIX := "system.quest."
 ## 진입점(머리줄 [기록], J)을 켤 때인가. 서버가 기능을 알리고 첫 `quest_log` 를 받은 뒤다.
 static func available(state: GameStateStore) -> bool:
 	return state.has_feature(Protocol.FEATURE_JOURNAL) and state.quest_log_received
+
+
+## 대화 탭을 보일 때인가. 옛 서버(기능을 알리지 않는다)에서는 감춘다.
+static func dialogue_available(state: GameStateStore) -> bool:
+	return state.has_feature(Protocol.FEATURE_DIALOGUE_LOG)
 
 
 ## 탭에 들어갈 항목. 서버 순서를 지킨다. 모르는 상태는 어느 탭에도 넣지 않는다.
