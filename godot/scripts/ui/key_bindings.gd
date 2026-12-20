@@ -17,6 +17,8 @@ const TOGGLE_LIST := "karnas_toggle_list"
 const TOGGLE_INVENTORY := "karnas_toggle_inventory"
 ## 기록 모달 열고 닫기(journal spec R8)
 const TOGGLE_JOURNAL := "karnas_toggle_journal"
+## 상태 모달 열고 닫기(item 203)
+const TOGGLE_STATUS := "karnas_toggle_status"
 ## 대화 선택지 1~9
 const CHOICE_PREFIX := "karnas_choice_"
 const CHOICE_COUNT := 9
@@ -29,6 +31,7 @@ static func ensure() -> void:
 	_add(TOGGLE_LIST, [KEY_V])
 	_add(TOGGLE_INVENTORY, [KEY_I])
 	_add(TOGGLE_JOURNAL, [KEY_J])
+	_add(TOGGLE_STATUS, [KEY_C])
 	for number: int in range(1, CHOICE_COUNT + 1):
 		_add(CHOICE_PREFIX + str(number), [KEY_0 + number, KEY_KP_0 + number])
 

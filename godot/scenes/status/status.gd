@@ -1,7 +1,9 @@
 class_name StatusScreen
-extends VBoxContainer
+extends Control
 
-## 상태 화면.
+## 상태 모달(item 203). 게임 화면 전체를 덮는 막 위에 돌 판 창을 띄운다(`StatusEntry`).
+## 헤더의 [닫기]·`Esc`·`C` 로 닫는다. 열려 있는 동안 마우스는 막이 받고 키는 이 노드가 받아
+## 뒤 탐험 화면이 움직이지 않는다. 창이 화면보다 크면 본문만 스크롤한다.
 ##
 ## `player_state` 가 필요한 값을 모두 담는다. 별도 요청 없이 상태 저장소를 본다.
 ##
@@ -12,6 +14,8 @@ extends VBoxContainer
 ## 하고 이 화면은 그리기만 한다. 방을 옮기면 성소 여부가 바뀌므로 다시 그린다.
 
 signal closed()
+## 열리거나 닫혔다. 탐험 화면이 뒤 화면의 키 입력을 막고 푼다
+signal open_changed(open: bool)
 signal action_requested(verb: String, target_id: String, params: Dictionary)
 ## "외형 고치기". 튜토리얼 전(`look_free`)에만 보인다(spec.client.char-appearance requirements C2.1)
 signal look_requested()
@@ -23,6 +27,7 @@ const STATS: Array[String] = [
 	"intelligence", "wisdom", "charisma",
 ]
 
+@onready var _frame: PanelContainer = %Frame
 @onready var _title: Label = %StatusTitle
 @onready var _close: Button = %StatusClose
 @onready var _look: Button = %LookButton
@@ -60,9 +65,23 @@ var _portrait := LookPortrait.new()
 var _rename_server_key := ""
 
 
+## 창 최대 크기와 화면 대비 비율
+const MAX_SIZE := Vector2(960, 700)
+const FILL := 0.94
+
+## 탐험 화면이 보이는가. 거짓이면 열 수 없고 열려 있던 것도 닫는다
+var _gate := false
+
+
 func _ready() -> void:
-	_close.pressed.connect(func() -> void: closed.emit())
-	_look.pressed.connect(func() -> void: look_requested.emit())
+	visible = false
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	resized.connect(_fit)
+	_fit()
+	_close.pressed.connect(close)
+	_look.pressed.connect(func() -> void:
+		close()
+		look_requested.emit())
 	_rename_button.pressed.connect(_on_rename_pressed)
 	_rename_edit.text_submitted.connect(func(_text: String) -> void: _on_rename_pressed())
 	_rename_edit.text_changed.connect(_on_rename_changed)
@@ -105,6 +124,68 @@ func apply_texts() -> void:
 	_rename_edit.placeholder_text = _translator.t("ui.status.rename_placeholder")
 	_refresh_rename_note()
 	_refresh()
+
+
+func set_gate(open: bool) -> void:
+	_gate = open
+	if not open:
+		close()
+
+
+## 열 때 최신 상태를 요청한다. 이미 열려 있거나 탐험 화면이 가려져 있으면 아무것도 하지 않는다.
+func open() -> void:
+	if visible or not _gate:
+		return
+	visible = true
+	_fit()
+	open_changed.emit(true)
+	on_opened()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	open_changed.emit(false)
+	closed.emit()
+
+
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()
+
+
+## Esc. 열려 있으면 닫는다.
+func handle_escape() -> bool:
+	if not visible:
+		return false
+	close()
+	return true
+
+
+## `C` 로 열고 닫는다. 열려 있는 동안 소지품·기록 키(I, J)만 아래로 넘기고 나머지 키는
+## 뒤 화면으로 보내지 않는다. 문자 입력 중에는 받지 않는다.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _gate or KeyBindings.is_typing(get_viewport()):
+		return
+	if event.is_action_pressed(KeyBindings.TOGGLE_STATUS):
+		toggle()
+	elif not visible or event.is_action_pressed(KeyBindings.TOGGLE_INVENTORY) \
+			or event.is_action_pressed(KeyBindings.TOGGLE_JOURNAL):
+		return
+	elif event.is_action_pressed(KeyBindings.CLOSE):
+		close()
+	if is_inside_tree(): get_viewport().set_input_as_handled()
+
+
+## 창을 화면 가운데에 둔다. 크기는 화면의 94% 와 최대 크기 중 작은 쪽이다.
+func _fit() -> void:
+	if _frame == null:
+		return
+	_frame.size = Vector2(minf(size.x * FILL, MAX_SIZE.x), minf(size.y * FILL, MAX_SIZE.y))
+	_frame.position = ((size - _frame.size) / 2.0).floor()
 
 
 ## 화면에 들어올 때 최신 상태를 요청한다.

@@ -1,93 +1,128 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/status/status.gd" id="1_status"]
+[ext_resource type="Script" path="res://scripts/ui/stone_panel.gd" id="2_stone"]
 
-[node name="Status" type="VBoxContainer"]
-offset_right = 720.0
-offset_bottom = 480.0
-theme_override_constants/separation = 8
-size_flags_vertical = 3
+[node name="Status" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_status")
 
-[node name="Header" type="HBoxContainer" parent="."]
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Frame" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 960.0
+offset_bottom = 680.0
+script = ExtResource("2_stone")
+
+[node name="Box" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Frame/Box"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="StatusTitle" type="Label" parent="Header"]
+[node name="StatusTitle" type="Label" parent="Frame/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="IdentityLabel" type="Label" parent="Header"]
+[node name="IdentityLabel" type="Label" parent="Frame/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="FactionLabel" type="Label" parent="Header"]
+[node name="FactionLabel" type="Label" parent="Frame/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LookButton" type="Button" parent="Header"]
+[node name="LookButton" type="Button" parent="Frame/Box/Header"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Change look"
 
-[node name="StatusClose" type="Button" parent="Header"]
+[node name="StatusClose" type="Button" parent="Frame/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Back"
 
-[node name="VitalsRow" type="HBoxContainer" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="Frame/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Body" type="VBoxContainer" parent="Frame/Box/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="VitalsRow" type="HBoxContainer" parent="Frame/Box/Scroll/Body"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="HpLabel" type="Label" parent="VitalsRow"]
+[node name="HpLabel" type="Label" parent="Frame/Box/Scroll/Body/VitalsRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="StaminaLabel" type="Label" parent="VitalsRow"]
+[node name="StaminaLabel" type="Label" parent="Frame/Box/Scroll/Body/VitalsRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RestingLabel" type="Label" parent="VitalsRow"]
+[node name="RestingLabel" type="Label" parent="Frame/Box/Scroll/Body/VitalsRow"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="OverweightLabel" type="Label" parent="VitalsRow"]
+[node name="OverweightLabel" type="Label" parent="Frame/Box/Scroll/Body/VitalsRow"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 1
 
-[node name="StatsTitle" type="Label" parent="."]
+[node name="StatsTitle" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EolLabel" type="Label" parent="."]
+[node name="EolLabel" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="StatRows" type="GridContainer" parent="."]
+[node name="StatRows" type="GridContainer" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
 columns = 4
 
-[node name="EolNotice" type="Label" parent="."]
+[node name="EolNotice" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="GeneralSkillsTitle" type="Label" parent="."]
+[node name="GeneralSkillsTitle" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="GeneralSkillRows" type="GridContainer" parent="."]
+[node name="GeneralSkillRows" type="GridContainer" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -95,72 +130,72 @@ theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
 columns = 4
 
-[node name="SkillsTitle" type="Label" parent="."]
+[node name="SkillsTitle" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SkillRows" type="GridContainer" parent="."]
+[node name="SkillRows" type="GridContainer" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
 columns = 4
 
-[node name="BonusesTitle" type="Label" parent="."]
+[node name="BonusesTitle" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="BonusesLabel" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-autowrap_mode = 3
-
-[node name="EffectsTitle" type="Label" parent="."]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="EffectsLabel" type="Label" parent="."]
+[node name="BonusesLabel" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="ReputationTitle" type="Label" parent="."]
+[node name="EffectsTitle" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ReputationRows" type="GridContainer" parent="."]
+[node name="EffectsLabel" type="Label" parent="Frame/Box/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="ReputationTitle" type="Label" parent="Frame/Box/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ReputationRows" type="GridContainer" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 4
 columns = 2
 
-[node name="RenameRow" type="HBoxContainer" parent="."]
+[node name="RenameRow" type="HBoxContainer" parent="Frame/Box/Scroll/Body"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="RenameLabel" type="Label" parent="RenameRow"]
+[node name="RenameLabel" type="Label" parent="Frame/Box/Scroll/Body/RenameRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RenameEdit" type="LineEdit" parent="RenameRow"]
+[node name="RenameEdit" type="LineEdit" parent="Frame/Box/Scroll/Body/RenameRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="RenameButton" type="Button" parent="RenameRow"]
+[node name="RenameButton" type="Button" parent="Frame/Box/Scroll/Body/RenameRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Change display name"
 
-[node name="RenameNote" type="Label" parent="."]
+[node name="RenameNote" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
-[node name="StatusNotice" type="Label" parent="."]
+[node name="StatusNotice" type="Label" parent="Frame/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3

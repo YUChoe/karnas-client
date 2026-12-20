@@ -8,7 +8,6 @@ extends Node
 const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
 const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
-const STATUS_SCENE := preload("res://scenes/status/status.tscn")
 const READING_SCENE := preload("res://scenes/reading/reading.tscn")
 const SETTINGS_SCENE := preload("res://scenes/settings/settings.tscn")
 
@@ -132,7 +131,6 @@ func _build_screens() -> void:
 	_main.bind(_store, _translator, _action_sender, _config.profile, _config)
 	_main.settings_requested.connect(_show_settings)
 	_main.notice_requested.connect(_report)
-	_main.status_requested.connect(_show_status)
 	# 소지품은 화면이 아니라 탐험 화면 가운데 영역 위 모달이다
 	_inventory = InventoryEntry.build(_main, _store, _translator, _on_screen_action, _report)
 	_journal = JournalEntry.build(_main, _store, _translator, _on_screen_action)
@@ -149,11 +147,8 @@ func _build_screens() -> void:
 
 	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
-	_status = STATUS_SCENE.instantiate()
-	_screens.add_child(_status)
-	_status.bind(_store, _translator)
-	_status.closed.connect(_show_main)
-	_status.action_requested.connect(_on_screen_action)
+	# 상태는 화면이 아니라 모든 화면 위 모달이다(item 203)
+	_status = StatusEntry.build(self, _main, _store, _translator, _on_screen_action, _inventory, _journal)
 
 	_reading = READING_SCENE.instantiate()
 	_screens.add_child(_reading)
@@ -191,9 +186,8 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _look.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape())
-	for screen: Control in [_status, _reading]:
-		_router.add(screen, _show_main)
+		func() -> bool: return _look.handle_escape() or _status.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape())
+	_router.add(_reading, _show_main)
 	_router.add(_combat, Callable(), _combat.handle_escape)
 	_router.add(_settings, _on_settings_closed)
 
@@ -244,12 +238,6 @@ func _show_inventory() -> void:
 	if not _main.visible:
 		_show_main()
 	_inventory.open()
-
-
-func _show_status() -> void:
-	_show_only(_status)
-	_clear_notice()
-	_status.on_opened()
 
 
 func _show_combat() -> void:
