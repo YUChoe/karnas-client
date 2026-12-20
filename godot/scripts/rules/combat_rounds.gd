@@ -72,3 +72,22 @@ static func display_names(snapshot: Dictionary, translator: TranslatorService) -
 		for i: int in ids.size():
 			out[ids[i]] = shown[i]
 	return out
+
+
+## 끝 상태(`is_over`)의 보이는 모습. 떠나는 사람(나)은 참가자 목록에서 빠져 오므로 직전 상태(`previous`)의
+## 참가자로 채우고, 차례는 비운다. "전투 종료" 알림 동안 무대가 비지 않게 한다.
+static func ended_view(snapshot: Dictionary, previous: Dictionary) -> Dictionary:
+	var view := snapshot.duplicate(true)
+	view["current_turn"] = ""
+	if Protocol.as_string(previous.get("combat_id")) != Protocol.as_string(snapshot.get("combat_id")):
+		return view
+	for side: String in ["enemies", "allies"]:
+		var listed: Array = Protocol.as_array(view.get(side)).duplicate()
+		var ids: Array[String] = []
+		for value: Variant in listed:
+			ids.append(Protocol.as_string(Protocol.as_dict(value).get("id")))
+		for value: Variant in Protocol.as_array(previous.get(side)):
+			if not ids.has(Protocol.as_string(Protocol.as_dict(value).get("id"))):
+				listed.append(value)
+		view[side] = listed
+	return view

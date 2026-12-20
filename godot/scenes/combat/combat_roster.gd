@@ -22,6 +22,34 @@ const CURSOR_COLOUR := Color("f2c14e")
 var row_ids: Array[String] = []
 
 
+## 한 쪽의 행 목록. `marks` 는 {"turn", "cursor", "me"}(차례·커서 참가자와 내 id), `names` 는 참가자 id → 보이는 이름,
+## `my_state` 는 내 `player_state`(우리 편만 넘기고 적은 빈 딕셔너리). 기력은 우리 편만이고, 나는 자주 오는
+## `player_state` 값을, 동료는 참가자의 `stamina`·`max_stamina`(D6)를 쓴다. 값이 없으면(몬스터, 접속 끊김, 옛 서버) 비운다.
+static func build_rows(combatants: Array, marks: Dictionary, names: Dictionary, my_state: Dictionary,
+		translator: TranslatorService) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	for value: Variant in combatants:
+		var combatant: Dictionary = Protocol.as_dict(value)
+		var id := Protocol.as_string(combatant.get("id"))
+		var alive := Protocol.as_bool(combatant.get("is_alive"), true)
+		var status := ""
+		if not alive:
+			status = translator.t("ui.combat.fallen")
+		elif Protocol.as_bool(combatant.get("is_defending")):
+			status = translator.t("ui.combat.defending")
+		var source := my_state if id == Protocol.as_string(marks.get("me")) and not my_state.is_empty() else combatant
+		var player := Protocol.as_string(combatant.get("combatant_type"), "player") == "player"
+		var stamina: Variant = null
+		if player and source.get("stamina") != null and source.get("max_stamina") != null:
+			stamina = [Protocol.as_float(source.get("stamina")), Protocol.as_float(source.get("max_stamina"))]
+		rows.append({
+			"id": id, "name": Protocol.as_string(names.get(id)), "alive": alive, "status": status, "stamina": stamina,
+			"hp": Protocol.as_int(combatant.get("hp")), "max_hp": Protocol.as_int(combatant.get("max_hp"), 1),
+			"cursor": id == Protocol.as_string(marks.get("cursor")), "current": id == Protocol.as_string(marks.get("turn")),
+		})
+	return rows
+
+
 ## 행을 다시 만든다. `rows` 의 항목은 {"id", "name", "hp", "max_hp", "alive", "cursor",
 ## "current", "stamina"(null 또는 [값, 최대], 실수), "status"}. `columns` 가 참이면 기력·상태 칸을 둔다.
 func show_rows(rows: Array[Dictionary], columns: bool) -> void:

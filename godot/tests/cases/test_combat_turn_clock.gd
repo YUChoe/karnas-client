@@ -44,6 +44,11 @@ func _snapshot(turn: String, extra: Dictionary = {}) -> Dictionary:
 	return snapshot
 
 
+func _push(snapshot: Dictionary) -> void:
+	_state.apply_combat_state(snapshot)
+	_combat.settle()
+
+
 func _strip() -> CombatTurnStrip:
 	return _combat.get_node("%TurnStrip")
 
@@ -83,7 +88,7 @@ func test_10초_이하는_급하다() -> void:
 
 
 func test_차례_띠의_라운드_칩_뒤에_남은_시간을_보인다() -> void:
-	_state.apply_combat_state(_snapshot("me", {"turn_time_limit": 30, "turn_time_left": 27}))
+	_push(_snapshot("me", {"turn_time_limit": 30, "turn_time_left": 27}))
 	var strip := _strip()
 	assert_eq(strip.time_text(), "⏳ 27초")
 	assert_eq((strip.get_child(1) as Label).text, "⏳ 27초", "라운드 칩 바로 뒤")
@@ -91,24 +96,24 @@ func test_차례_띠의_라운드_칩_뒤에_남은_시간을_보인다() -> voi
 
 
 func test_다른_파티원_차례도_보이고_몬스터_차례면_숨긴다() -> void:
-	_state.apply_combat_state(_snapshot("ally", {"turn_order": ["me", "ally", "r1"], "turn_time_left": 12}))
+	_push(_snapshot("ally", {"turn_order": ["me", "ally", "r1"], "turn_time_left": 12}))
 	assert_eq(_strip().time_text(), "⏳ 12초")
-	_state.apply_combat_state(_snapshot("r1", {"turn_time_left": null}))
+	_push(_snapshot("r1", {"turn_time_left": null}))
 	assert_eq(_strip().time_text(), "")
 	assert_eq(_strip().get_child_count(), 3, "라운드 + 참가자 둘")
 
 
 func test_옛_서버면_남은_시간_칩이_없다() -> void:
-	_state.apply_combat_state(_snapshot("me"))
+	_push(_snapshot("me"))
 	assert_eq(_strip().time_text(), "")
 	assert_eq(_strip().get_child_count(), 3)
 
 
 func test_남은_시간이_적으면_붉게_그린다() -> void:
-	_state.apply_combat_state(_snapshot("me", {"turn_time_left": 25}))
+	_push(_snapshot("me", {"turn_time_left": 25}))
 	var chip := _strip().get_child(1) as Label
 	assert_ne(chip.get_theme_color("font_color"), CombatTurnStrip.TIME_URGENT)
-	_state.apply_combat_state(_snapshot("me", {"turn_time_left": 8}))
+	_push(_snapshot("me", {"turn_time_left": 8}))
 	chip = _strip().get_child(1) as Label
 	assert_eq(chip.text, "⏳ 8초")
 	assert_eq(chip.get_theme_color("font_color"), CombatTurnStrip.TIME_URGENT)
@@ -116,8 +121,8 @@ func test_남은_시간이_적으면_붉게_그린다() -> void:
 
 
 func test_전투가_끝나면_남은_시간을_거둔다() -> void:
-	_state.apply_combat_state(_snapshot("me", {"turn_time_left": 20}))
-	_state.apply_combat_state(_snapshot("me", {"turn_time_left": 20, "is_over": true}))
+	_push(_snapshot("me", {"turn_time_left": 20}))
+	_push(_snapshot("me", {"turn_time_left": 20, "is_over": true}))
 	assert_eq(_strip().time_text(), "")
 
 

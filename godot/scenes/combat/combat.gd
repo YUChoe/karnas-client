@@ -14,7 +14,6 @@ extends VBoxContainer
 signal action_requested(verb: String, target_id: String, params: Dictionary)
 signal notice_requested(key: String, params: Dictionary)
 
-const LOG_COLLAPSED := Vector4(-250, -150, 250, -8)
 const POP_DAMAGE := Color("ffe1d9")
 const POP_CRITICAL := Color("ffd166")
 const POP_HEAL := Color("9be39b")
@@ -26,6 +25,7 @@ const BAND_START_SECONDS := 0.8
 @onready var _strip: CombatTurnStrip = %TurnStrip
 @onready var _banner: CombatBanner = %BandPanel
 @onready var _end_notice: CombatEndNotice = %EndNotice
+@onready var _turn_banner: CombatTurnBanner = %TurnBanner
 @onready var _log_toggle: Button = %LogToggle
 @onready var _log_panel: PanelContainer = %LogPanel
 @onready var _log: EventLog = %CombatLog
@@ -38,6 +38,9 @@ const BAND_START_SECONDS := 0.8
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _flow := CombatFlow.new()
+var _playback: CombatPlayback = null
+## 재생 줄이 비면 띄울 "전투 종료" 알림 뒤에 할 일. boot 가 `play_end` 로 맡긴다
+var _pending_end := Callable()
 var _rounds := CombatRounds.new()
 var _round := 1
 ## 참가자 id → 보이는 이름(같은 이름 A/B)
@@ -58,6 +61,7 @@ var _view: Dictionary = {}
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_state = state
 	_translator = translator
+	_playback = CombatPlayback.new(_play)
 
 	_state.combat_changed.connect(_on_combat_changed)
 	_state.inventory_changed.connect(_refresh_items)
@@ -129,8 +133,25 @@ func flow() -> CombatFlow:
 
 ## 전투가 끝났다(`is_over`, boot 가 부른다). "전투 종료" 알림을 짧게 띄우고 `done` 을 부른다(D4).
 func play_end(done: Callable) -> void:
+	_pending_end = done
+	_play_pending_end()
+
+
+## 재생 줄이 비어야 끝 알림을 띄운다. 밀린 행동 결과와 차례 표시가 알림과 겹치지 않게 한다.
+func _play_pending_end() -> void:
+	if not _pending_end.is_valid() or not _playback.is_idle():
+		return
+	var done := _pending_end
+	_pending_end = Callable()
 	_banner.clear_flash()
+	_turn_banner.cancel()
 	_end_notice.play(_translator.t("ui.combat.end.%s" % _feedback.outcome(_last_verb)), done)
+
+
+func _process(delta: float) -> void:
+	if _playback != null:
+		_playback.advance(delta)
+		_play_pending_end()
 
 
 ## "전투 종료" 알림. 시험이 쓴다.
@@ -141,6 +162,11 @@ func end_notice() -> CombatEndNotice:
 ## 클라이언트가 센 라운드. 시험이 쓴다.
 func current_round() -> int:
 	return _round
+
+
+## 밀린 재생을 기다리지 않고 모두 그린다. 시험이 쓴다.
+func settle() -> void:
+	_playback.flush()
 
 
 ## Esc. 한 단계 뒤로 갔으면 참이다(라우터가 이 화면이 보일 때 안쪽 닫기로 부른다).
@@ -238,7 +264,28 @@ func _on_combat_changed() -> void:
 	if _state == null:
 		return
 	var snapshot := _state.combat
+	var item := {"kind": "state", "snapshot": snapshot.duplicate(true), "at": Time.get_ticks_msec()}
+	if snapshot.is_empty():
+		_playback.flush()
+		_play(item)
+	else:
+		_playback.push(item)
+
+
+## 줄에서 나온 항목 하나를 그리고 다음 항목을 붙잡을 초를 돌려준다.
+func _play(item: Dictionary) -> float:
+	if Protocol.as_string(item.get("kind")) == "event":
+		var entry := Protocol.as_dict(item.get("entry"))
+		if Protocol.as_bool(item.get("accepted")):
+			_log.add_event(entry)
+		_on_combat_event(entry)
+		return 0.0
+	return _apply_state(Protocol.as_dict(item.get("snapshot")), Time.get_ticks_msec() - Protocol.as_int(item.get("at")))
+
+
+func _apply_state(snapshot: Dictionary, lag_ms: int) -> float:
 	var over := Protocol.as_bool(snapshot.get("is_over"))
+	var announce := CombatPlayback.turn_started(_previous, snapshot)
 	_flow.apply_state(snapshot, _my_id())
 	# 끝 상태는 떠난 사람이 빠지고 순서가 줄어 라운드를 세지 않는다
 	if not snapshot.is_empty() and not over:
@@ -247,38 +294,27 @@ func _on_combat_changed() -> void:
 		_round = server if server > 0 else counted
 	var combat_id := Protocol.as_string(snapshot.get("combat_id"))
 	var started := not over and not combat_id.is_empty() and combat_id != Protocol.as_string(_previous.get("combat_id"))
-	_view = _ended_view(snapshot) if over else snapshot
-	_strip.sync_clock(_view)
+	_view = CombatRounds.ended_view(snapshot, _previous) if over else snapshot
+	_strip.sync_clock(_view, lag_ms)
 	_names = CombatRounds.display_names(_view, _translator)
 	if started:
 		_on_combat_started(snapshot)
 	_pop_hp_changes(snapshot)
 	_previous = snapshot.duplicate(true)
 	_render()
-
-
-## 끝 상태(`is_over`)의 보이는 모습. 떠나는 사람(나)은 참가자 목록에서 빠져 오므로 직전 상태의
-## 참가자로 채우고, 차례는 비운다. "전투 종료" 알림 동안 무대가 비지 않게 한다.
-func _ended_view(snapshot: Dictionary) -> Dictionary:
-	var view := snapshot.duplicate(true)
-	view["current_turn"] = ""
-	if Protocol.as_string(_previous.get("combat_id")) != Protocol.as_string(snapshot.get("combat_id")):
-		return view
-	for side: String in ["enemies", "allies"]:
-		var listed: Array = Protocol.as_array(view.get(side)).duplicate()
-		var ids: Array[String] = []
-		for value: Variant in listed:
-			ids.append(Protocol.as_string(Protocol.as_dict(value).get("id")))
-		for value: Variant in Protocol.as_array(_previous.get(side)):
-			if not ids.has(Protocol.as_string(Protocol.as_dict(value).get("id"))):
-				listed.append(value)
-		view[side] = listed
-	return view
+	if over or snapshot.is_empty():
+		_turn_banner.cancel()
+	var who := _name_of(Protocol.as_string(snapshot.get("current_turn")))
+	if not announce or who.is_empty():
+		return 0.0
+	_turn_banner.play(_translator.t("ui.combat.turn_banner", {"name": who}))
+	return CombatTurnBanner.SECONDS
 
 
 ## 새 전투. 끝 알림이 떠 있었으면 거두고 시작 띠를 띄운다.
 func _on_combat_started(snapshot: Dictionary) -> void:
 	_feedback.begin(snapshot)
+	_pending_end = Callable()
 	_end_notice.cancel()
 	_banner.clear_flash()
 	_last_verb = ""
@@ -337,8 +373,9 @@ func _render() -> void:
 	_render_band(turn)
 	_stage.show_actors(_stage_actors(combat), turn)
 	_stage.show_cursor(cursor, targets)
-	_enemies.show_rows(_rows(Protocol.as_array(combat.get("enemies")), turn, cursor, false), false)
-	_allies.show_rows(_rows(Protocol.as_array(combat.get("allies")), turn, cursor, true), true)
+	var marks := {"turn": turn, "cursor": cursor, "me": _my_id()}
+	_enemies.show_rows(CombatRoster.build_rows(Protocol.as_array(combat.get("enemies")), marks, _names, {}, _translator), false)
+	_allies.show_rows(CombatRoster.build_rows(Protocol.as_array(combat.get("allies")), marks, _names, _state.player, _translator), true)
 	_commands.render(_flow, _item_groups, _translator, _name_of(turn))
 
 
@@ -395,68 +432,21 @@ func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 	return entity
 
 
-func _rows(combatants: Array, turn: String, cursor: String, allies: bool) -> Array[Dictionary]:
-	var rows: Array[Dictionary] = []
-	var me := _my_id()
-	for value: Variant in combatants:
-		var combatant: Dictionary = Protocol.as_dict(value)
-		var id := Protocol.as_string(combatant.get("id"))
-		var alive := Protocol.as_bool(combatant.get("is_alive"), true)
-		var status := ""
-		if not alive:
-			status = _translator.t("ui.combat.fallen")
-		elif Protocol.as_bool(combatant.get("is_defending")):
-			status = _translator.t("ui.combat.defending")
-		rows.append(_row(combatant, id, alive, status, allies and id == me, turn, cursor))
-	return rows
-
-
-## 한 행. 기력은 우리 편만이고, 나는 자주 오는 `player_state` 값을, 동료는 참가자의
-## `stamina`·`max_stamina`(D6)를 쓴다. 값이 없으면(몬스터, 접속 끊김, 옛 서버) 비운다.
-func _row(combatant: Dictionary, id: String, alive: bool, status: String, is_me: bool, turn: String,
-		cursor: String) -> Dictionary:
-	var source := _state.player if is_me else combatant
-	var player := Protocol.as_string(combatant.get("combatant_type"), "player") == "player"
-	var stamina: Variant = null
-	if player and source.get("stamina") != null and source.get("max_stamina") != null:
-		stamina = [Protocol.as_float(source.get("stamina")), Protocol.as_float(source.get("max_stamina"))]
-	return {
-		"id": id, "name": _name_of(id), "alive": alive, "status": status, "stamina": stamina,
-		"hp": Protocol.as_int(combatant.get("hp")), "max_hp": Protocol.as_int(combatant.get("max_hp"), 1),
-		"cursor": id == cursor, "current": id == turn,
-	}
-
-
 func _name_of(combatant_id: String) -> String:
 	return Protocol.as_string(_names.get(combatant_id))
 
 
 func _set_log_open(open: bool) -> void:
 	_log_open = open
-	# 펼치면 무대를 가리고 읽는다. 접힌 동안만 바탕이 비친다
-	_log_panel.self_modulate.a = 1.0 if open else 0.88
-	if open:
-		_log_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_log_panel.offset_left = 8
-		_log_panel.offset_top = 48
-		_log_panel.offset_right = -8
-		_log_panel.offset_bottom = -8
-	else:
-		_log_panel.anchor_left = 0.5
-		_log_panel.anchor_right = 0.5
-		_log_panel.anchor_top = 1.0
-		_log_panel.anchor_bottom = 1.0
-		_log_panel.offset_left = LOG_COLLAPSED.x
-		_log_panel.offset_top = LOG_COLLAPSED.y
-		_log_panel.offset_right = LOG_COLLAPSED.z
-		_log_panel.offset_bottom = LOG_COLLAPSED.w
+	CombatStage.layout_log(_log_panel, open)
 
 
 func _on_event_received(entry: Dictionary) -> void:
-	if CombatScreen.accepts_event(entry, is_visible_in_tree()):
-		_log.add_event(entry)
 	if Protocol.as_string(entry.get("category")) == "combat":
-		_on_combat_event(entry)
+		_playback.push({
+			"kind": "event", "entry": entry,
+			"accepted": CombatScreen.accepts_event(entry, is_visible_in_tree()),
+		})
 
 
 ## 행동 이름 띠와 빗나감 글자(design 6장). 로그 줄은 서버 문구 그대로다.

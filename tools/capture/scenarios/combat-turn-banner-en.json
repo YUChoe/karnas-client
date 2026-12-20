@@ -1,0 +1,24 @@
+{
+  "description": "전투 중앙 차례 표시(item 194): 같은 장면을 영어로 찍는다",
+  "locale": "en",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capturnen01", "password": "capturnenpass01", "display_name": "Whitefrost", "locale": "en"}]},
+  "steps": [
+    {"login": {"username": "capturnen01", "password": "capturnenpass01"}},
+    {"move": "east"},
+    {"move": "east"},
+    {"seek": "Small Rat", "path": ["south", "south", "south"], "timeout": 90},
+    {"attack": "Small Rat"},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.15},
+    {"shot": "turn-en-01-first", "settle": 0.05},
+    {"wait_for": "my_turn", "timeout": 20, "settle": 0.1},
+    {"shot": "turn-en-02-my-turn", "settle": 0.05},
+    {"wait": 1.5},
+    {"key": "1", "settle": 0.1},
+    {"key": "Enter", "settle": 0.1},
+    {"shot": "turn-en-03-enemy-turn", "settle": 0.05},
+    {"wait": 5.0},
+    {"shot": "turn-en-04-after"}
+  ]
+}

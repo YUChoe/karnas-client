@@ -1,0 +1,24 @@
+{
+  "description": "전투 중앙 차례 표시(item 194): 전투 시작의 첫 차례, 내 행동 직후 몹 차례, 몹 행동 뒤 내 차례를 배너가 보이는 순간에 찍는다(한국어)",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capturnko01", "password": "capturnkopass01", "display_name": "하얀서리"}]},
+  "steps": [
+    {"login": {"username": "capturnko01", "password": "capturnkopass01"}},
+    {"move": "east"},
+    {"move": "east"},
+    {"seek": "Small Rat", "path": ["south", "south", "south"], "timeout": 90},
+    {"attack": "Small Rat"},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.15},
+    {"shot": "turn-ko-01-first", "settle": 0.05},
+    {"wait_for": "my_turn", "timeout": 20, "settle": 0.1},
+    {"shot": "turn-ko-02-my-turn", "settle": 0.05},
+    {"wait": 1.5},
+    {"key": "1", "settle": 0.1},
+    {"key": "Enter", "settle": 0.1},
+    {"shot": "turn-ko-03-enemy-turn", "settle": 0.05},
+    {"wait": 5.0},
+    {"shot": "turn-ko-04-after"}
+  ]
+}
