@@ -65,6 +65,8 @@ var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _sender: ActionSender = null
 var _nav_busy := false
+## 화면 전체를 덮는 상태 모달이 열려 있다(`StatusEntry`). 뒤 화면의 키 입력을 막는다
+var status_open := false
 ## 선택한 대상. 비어 있으면 선택 없음. 목록과 아이소가 함께 쓴다
 var _selected_id := ""
 ## 마지막으로 그린 자신의 휴식 여부
@@ -215,7 +217,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func on_overlay_changed(open: bool) -> void:
 	if open:
 		_clear_selection()
-	_room_view.keys_enabled = not _area.overlay_open()
+	_room_view.keys_enabled = not _area.overlay_open() and not status_open
 	_minimap.keys_enabled = _room_view.keys_enabled
 
 

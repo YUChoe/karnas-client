@@ -1,0 +1,24 @@
+{
+  "description": "상태 모달(item 203): 방 화면 위 전체 화면 막과 가운데 창(ko·en), 닫기와 소지품과의 상호 배타. 서버 karnas-server PR #158 이상",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [
+    {"username": "capstatusa", "password": "capstatuspass01", "display_name": "바람결", "near_npc": "tailor_britta",
+     "look": {"body": "body_1"}, "flags": {"unlock.eol_stat_raise": "1"},
+     "items": [{"template": "club"}, {"template": "silver_coin", "quantity": 112}],
+     "skills": {"weapon:club": [1, 25]},
+     "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done", "rewards_granted": 1}]}
+  ]},
+  "steps": [
+    {"login": {"username": "capstatusa", "password": "capstatuspass01"}},
+    {"wait": 1.0},
+    {"status": true},
+    {"shot": "status-modal-ko"},
+    {"locale": "en"},
+    {"shot": "status-modal-en"},
+    {"locale": "ko"},
+    {"status": false},
+    {"shot": "status-modal-closed"}
+  ]
+}
