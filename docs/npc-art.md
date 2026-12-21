@@ -113,3 +113,15 @@ Universal Animation Library, 모두 팩 안 라이선스 파일이 CC0 1.0)에�
 파생물이라 같은 라이선스(CC0 1.0)로 보고, 출처와 받은 날짜는 `godot/assets/look3d/CREDITS.md` 와 같습니다.
 `godot/assets/npc_sheets/CREDITS.md` 가 이 폴더의 표기를 두고, `scripts/collect-licenses.py` 가 빌드의 `THIRD_PARTY.md` 에
 모읍니다. 사이트(quaternius.com)의 QAL v1.0 표기 건은 `godot/assets/look3d/CREDITS.md` 의 "라이선스 판에 대해" 와 같습니다.
+
+## 청록 도형으로 보일 때 (item 211)
+
+방 화면에서 NPC 가 청록 같은 단색 도형이면 그림이 없는 것이 아니라 서버가 템플릿 열쇠를 보내지 못한 경우가 많습니다.
+서버는 몬스터 행의 `properties.template_id` 와 `npc_key` 가 모두 비면 `default/monster_<관계>` 를 보내고, 클라이언트에는
+그 열쇠의 그림이 없어 기본 도형으로 그립니다(중립은 청록). 2026-12-21 광장 경비병이 이 경우였습니다. 운영 DB 의 옛 행에
+`template_id` 가 없었습니다. 클라이언트에서 이름으로 그림을 고르는 우회는 두지 않습니다(계약은 열쇠만 정합니다).
+
+- 서버 템플릿(`monsters/*.json` 의 `template_id`)마다 `monster/<template_id>` 그림이 구운 그림 표나 기본 도형 표에 있는지는
+  `python scripts/check-contract-coverage.py <서버 저장소>`(check.sh 에 들어 있음)의 "몬스터 템플릿 그림" 줄이 봅니다.
+- 템플릿이 시험 DB 어디에도 서 있지 않으면 `tools/capture` 장면의 `setup.spawn` 으로 방에 더해 찍습니다.
+  `tools/capture/scenarios/npc-templates-all.json` 이 무명 템플릿 11종을 방 화면에서 한 번씩 찍습니다.

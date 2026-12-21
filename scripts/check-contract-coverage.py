@@ -372,6 +372,30 @@ def check_looks(server_repo: Path) -> int:
     return len(problems)
 
 
+SPRITE_KEY = re.compile(r'"(monster/[a-z0-9_]+)"')
+NPC_SHEET_PATHS = CLIENT_ROOT / "godot" / "scripts" / "room" / "npc_sheet_paths.gd"
+ENTITY_SPRITES = CLIENT_ROOT / "godot" / "scripts" / "room" / "entity_sprites.gd"
+
+
+def check_template_sprites(server_repo: Path) -> int:
+    """서버 몬스터 템플릿마다 클라이언트가 그림을 가졌는가(item 211).
+
+    서버는 템플릿 행에 `monster/<template_id>` 그림 열쇠를 보낸다. 구운 그림 표(`NpcSheetPaths`)에도
+    기본 도형 표(`EntitySprites.SHAPES`)에도 없으면 그 템플릿은 기본 도형(관계에 따라 청록 등 단색)으로 떨어진다.
+    """
+    folder = server_content(server_repo, "monsters", "monsters")
+    templates = sorted(
+        json.loads(path.read_text(encoding="utf-8")).get("template_id", "") for path in folder.glob("*.json"))
+    have = set(SPRITE_KEY.findall(NPC_SHEET_PATHS.read_text(encoding="utf-8")))
+    have |= set(SPRITE_KEY.findall(ENTITY_SPRITES.read_text(encoding="utf-8")))
+    missing = [t for t in templates if t and "monster/" + t not in have]
+    print("%s 몬스터 템플릿 그림: 서버 %d종, 그림 없는 템플릿 %d종"
+          % ("OK  " if not missing else "FAIL", len(templates), len(missing)))
+    for template_id in missing:
+        print("       - monster/%s  (그림 표에도 기본 도형 표에도 없음)" % template_id)
+    return len(missing)
+
+
 def main() -> int:
     server_repo = Path(sys.argv[1] if len(sys.argv) > 1
                        else os.environ.get("SERVER_REPO", DEFAULT_SERVER))
@@ -417,6 +441,7 @@ def main() -> int:
     failures += check_fields(docs)
     failures += check_looks(server_repo)
     failures += check_server_keys(server_repo)
+    failures += check_template_sprites(server_repo)
 
     print()
     print("전체 통과" if failures == 0 else "누락 %d종" % failures)
