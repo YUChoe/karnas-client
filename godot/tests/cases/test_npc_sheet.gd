@@ -16,7 +16,7 @@ func after_each() -> void:
 
 static func _monster(sprite: String) -> Dictionary:
 	return {"id": "n1", "kind": "monster", "disposition": "friendly", "sprite": sprite,
-		"sprite_template": "monster/template_town_guard"}
+		"sprite_template": "monster/template_no_art"}
 
 
 func test_데이터가_맞다() -> void:
@@ -140,6 +140,33 @@ func test_구운_그림은_방_칸_크기로_그려진다() -> void:
 	assert_eq(Vector2(NpcSheet.cell_of(Look3DBaker.ROOM)) / Look3DSprites.SIZE, Vector2(1.5, 1.5), "방은 1.5배로 굽는다")
 	assert_eq(Vector2(NpcSheet.cell_of(Look3DBaker.COMBAT)) / Look3DSprites.SIZE, Vector2(2, 2), "전투는 2배")
 	assert_eq(PropScales.CHARACTER_PX, 60.0)
+
+
+const TEMPLATES: Array[String] = [
+	"town_guard", "square_guard", "fort_soldier", "light_armored_guard", "mercenary", "heavy_armored_guard",
+	"town_merchant", "crypt_keeper", "refugee", "harbor_guide", "fort_worker",
+]
+
+
+func test_무명_템플릿_11종이_모두_그림이_있고_서로_다르다() -> void:
+	var seen: Dictionary = {}
+	for id: String in TEMPLATES:
+		var key := "monster/template_%s" % id
+		assert_true(NpcLooks.keys().has(key), "%s 열쇠" % key)
+		var entity := {"id": "t", "kind": "monster", "disposition": "neutral", "sprite": key}
+		assert_true(EntitySprites.is_sheet(entity), "%s 구운 그림" % key)
+		var signature := JSON.stringify([NpcLooks.look_of(key), NpcLooks.gear_of(key)])
+		assert_false(seen.has(signature), "%s 가 %s 와 같은 모습" % [key, seen.get(signature)])
+		seen[signature] = key
+	assert_eq(TEMPLATES.size(), 11)
+
+
+func test_걷는_그림은_대각선_네_방향_줄이_다_있다() -> void:
+	# 몹 칸 걷기(ExitWalks)는 걸음 방향의 줄로 서기 장을 그린다. 방 묶음은 대각선 4줄이다
+	var rows: Dictionary = {}
+	for facing: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(-1, -1), Vector2(1, -1)]:
+		rows[Look3DSprites.row_index(Look3DBaker.ROOM, Look3DStudio.diagonal_of(facing))] = true
+	assert_eq(rows.size(), 4, "네 방향이 서로 다른 줄")
 
 
 ## 칸에 그려진(투명하지 않은) 점이 충분히 있는가

@@ -1,0 +1,40 @@
+{
+  "description": "무명 사람형 템플릿 그림(item 189): 템플릿이 서 있는 방을 하나씩 찍는다",
+  "locale": "ko",
+  "timeout": 400,
+  "window": [1280, 720],
+  "setup": {"accounts": [
+    {"username": "captpl_a", "password": "captplpass01", "display_name": "하얀서리", "room": [-9, -2], "look": {"body": "body_1"}},
+    {"username": "captpl_b", "password": "captplpass01", "display_name": "하얀서리", "room": [-2, -2], "look": {"body": "body_1"}},
+    {"username": "captpl_c", "password": "captplpass01", "display_name": "하얀서리", "room": [-3, -3], "look": {"body": "body_1"}},
+    {"username": "captpl_d", "password": "captplpass01", "display_name": "하얀서리", "room": [-5, -3], "look": {"body": "body_1"}},
+    {"username": "captpl_e", "password": "captplpass01", "display_name": "하얀서리", "room": [-5, 0], "look": {"body": "body_1"}},
+    {"username": "captpl_f", "password": "captplpass01", "display_name": "하얀서리", "room": [2, -1], "look": {"body": "body_1"}}
+  ]},
+  "steps": [
+    {"login": {"username": "captpl_a", "password": "captplpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "tpl-fort-soldiers-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "captpl_b", "password": "captplpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "tpl-mercenaries-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "captpl_c", "password": "captplpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "tpl-refugees-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "captpl_d", "password": "captplpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "tpl-workers-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "captpl_e", "password": "captplpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "tpl-light-guard-room"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "captpl_f", "password": "captplpass01"}},
+    {"wait_for": "baked"},
+    {"shot": "tpl-crypt-keeper-room"},
+    {"reconnect": true}, {"wait_for": "login"}
+  ]
+}

@@ -54,6 +54,10 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
 | `merchant` | 상인. 잡화상 넬 |
 | `monk` | 수도사. 마르쿠스 수도사 |
 | `officer` | 기사단 장교(흉갑). 기사단 부관 |
+| `hunter` | 사냥꾼(가죽 갑옷). 사냥터지기 오윈 |
+| `heavy_guard` | 중갑 경비병(머리·몸·팔·다리·발 모두 금속). 중장 경비병 |
+| `drifter` | 떠돌이(기운 옷, 해진 팔·다리, 발 싸개). 난민, 항구 안내인 |
+| `labourer` | 일꾼(셔츠, 걷은 소매, 손 싸개). 요새 일꾼 |
 
 ## 새 NPC 를 늘리려면
 
@@ -75,19 +79,28 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
 
 그림 한 장은 약 80KB(PNG)입니다. NPC 30명이면 약 2.5MB 입니다.
 
-## 2단계: 무명 템플릿 11종
+## 2단계: 무명 템플릿 11종(완료)
 
-무명 템플릿(`monster/template_<id>`)도 같은 방식으로 열쇠 한 줄이면 됩니다. 이름은 이 표로 잡아 두었습니다
-(역할은 데이터에 아직 없는 것이 있어 그때 더합니다).
+무명 템플릿(`monster/template_<id>`)도 같은 방식으로 열쇠 한 줄입니다. 열쇠는 서버 `content/monsters/` 의 사람형 11종과
+같습니다. 같은 템플릿에서 나온 몬스터는 모두 같은 그림이므로(무작위 없음) 템플릿마다 머리·수염·피부·옷 색·장비를
+달리 줘 서로 구분되게 했습니다. 그림은 역할 위에 템플릿의 `look`/`gear` 를 덮은 것입니다.
 
-| 그림 열쇠 | 역할 |
-|---|---|
-| `monster/template_town_guard`, `template_square_guard`, `template_fort_soldier`, `template_light_armored_guard`, `template_mercenary` | `soldier` |
-| `monster/template_heavy_armored_guard` | `heavy_guard`(새) |
-| `monster/template_town_merchant` | `merchant` |
-| `monster/template_crypt_keeper` | `monk` |
-| `monster/template_refugee`, `template_harbor_guide` | `drifter`(새) |
-| `monster/template_fort_worker` | `labourer`(새) |
+| 그림 열쇠 | 역할 | 템플릿 값 |
+|---|---|---|
+| `monster/template_town_guard` | `soldier` | 짧은 머리, 검은 머리칼, 수염 자국, 남색 윗옷, 투구와 가죽 흉갑 |
+| `monster/template_square_guard` | `soldier` | 넘긴 머리, 콧수염, 포도주색 윗옷, 투구 |
+| `monster/template_fort_soldier` | `soldier` | 역할 그대로에 잿빛 윗옷, 밝은 피부 |
+| `monster/template_light_armored_guard` | `soldier` | 까까머리, 턱수염, 숲색 윗옷, 가죽 흉갑·다리·발 |
+| `monster/template_mercenary` | `soldier` | 헝클어진 붉은 머리, 덥수룩한 수염, 끈 맨 윗옷, 감은 팔, 가죽 흉갑·왼팔 |
+| `monster/template_heavy_armored_guard` | `heavy_guard` | 역할 그대로(전신 금속) |
+| `monster/template_town_merchant` | `merchant` | 밀짚색 머리, 염소수염, 자주색 윗옷 |
+| `monster/template_crypt_keeper` | `monk` | 민머리, 긴 수염, 흰 피부, 검은 승복 |
+| `monster/template_refugee` | `drifter` | 역할 그대로 |
+| `monster/template_harbor_guide` | `drifter` | 바람 맞은 은빛 머리, 청록 망토, 감은 다리 |
+| `monster/template_fort_worker` | `labourer` | 역할 그대로 |
+
+걷는 템플릿(경비·용병)은 방에서 걸음 방향(대각선 4개)에 맞는 줄의 서기 장을 그립니다(`RoomActors.pose_of`).
+전투 화면(`CombatStage`)은 같은 열쇠의 전투 칸(남동·남서)을 씁니다.
 
 주의: 같은 템플릿에서 나온 몬스터는 모두 같은 그림입니다. 적대 사람형의 무기 표식(도형에만 있음)은 그림에서는 안 보입니다.
 
