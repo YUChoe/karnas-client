@@ -9,7 +9,9 @@
     "hunter": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_none", "torso": "torso_jerkin", "arms": "arms_short", "hands": "hands_leather", "legs": "legs_patched", "feet": "feet_boots", "skin": "skin_3", "hair_c": "hc_brown", "torso_c": "cl_olive", "legs_c": "cl_umber", "feet_c": "fc_dark_brown"}, "gear": {"chest": "leather", "left_arm": "leather", "right_arm": "leather", "legs": "leather", "feet": "leather"}},
     "heavy_guard": {"look": {"body": "body_1", "hair": "hair_none", "beard": "beard_none", "torso": "torso_padded", "arms": "arms_long", "hands": "hands_leather", "legs": "legs_reinforced", "feet": "feet_boots", "skin": "skin_3", "hair_c": "hc_dark_grey", "torso_c": "cl_charcoal", "legs_c": "cl_charcoal", "feet_c": "fc_black"}, "gear": {"head": "metal", "chest": "metal", "left_arm": "metal", "right_arm": "metal", "legs": "metal", "feet": "metal"}},
     "drifter": {"look": {"body": "body_1", "hair": "hair_messy", "beard": "beard_stubble", "torso": "torso_patched", "arms": "arms_torn", "hands": "hands_bare", "legs": "legs_torn", "feet": "feet_wraps", "skin": "skin_5", "hair_c": "hc_dark_brown", "torso_c": "cl_linen", "legs_c": "cl_umber", "feet_c": "fc_tan"}, "gear": {}},
-    "labourer": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_none", "torso": "torso_shirt", "arms": "arms_rolled", "hands": "hands_wraps", "legs": "legs_patched", "feet": "feet_boots", "skin": "skin_4", "hair_c": "hc_brown", "torso_c": "cl_straw", "legs_c": "cl_umber", "feet_c": "fc_brown"}, "gear": {}}
+    "labourer": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_none", "torso": "torso_shirt", "arms": "arms_rolled", "hands": "hands_wraps", "legs": "legs_patched", "feet": "feet_boots", "skin": "skin_4", "hair_c": "hc_brown", "torso_c": "cl_straw", "legs_c": "cl_umber", "feet_c": "fc_brown"}, "gear": {}},
+    "smith": {"look": {"body": "body_1", "hair": "hair_short", "beard": "beard_full", "torso": "torso_jerkin", "arms": "arms_short", "hands": "hands_leather", "legs": "legs_reinforced", "feet": "feet_boots", "skin": "skin_5", "hair_c": "hc_dark_grey", "torso_c": "cl_umber", "legs_c": "cl_charcoal", "feet_c": "fc_black"}, "gear": {"chest": "leather", "left_arm": "leather", "right_arm": "leather"}},
+    "healer": {"look": {"body": "body_2", "hair": "hair_bun", "beard": "beard_none", "torso": "torso_wrap", "arms": "arms_rolled", "hands": "hands_bare", "legs": "legs_long_skirt", "feet": "feet_shoes", "skin": "skin_3", "hair_c": "hc_chestnut", "torso_c": "cl_white", "legs_c": "cl_bone", "feet_c": "fc_tan"}, "gear": {}}
   },
   "sprites": {
     "npc/sergeant_bran": {"role": "soldier", "look": {"hair": "hair_crop", "beard": "beard_short", "skin": "skin_5", "hair_c": "hc_dark_grey"}},
@@ -28,6 +30,14 @@
     "monster/template_crypt_keeper": {"role": "monk", "look": {"hair": "hair_none", "beard": "beard_long", "skin": "skin_1", "torso_c": "cl_charcoal", "legs_c": "cl_charcoal", "feet_c": "fc_black"}},
     "monster/template_refugee": {"role": "drifter"},
     "monster/template_harbor_guide": {"role": "drifter", "look": {"hair": "hair_windswept", "beard": "beard_none", "torso": "torso_mantle", "arms": "arms_short", "legs": "legs_wrapped", "feet": "feet_shoes", "skin": "skin_7", "hair_c": "hc_silver", "torso_c": "cl_teal", "legs_c": "cl_tan", "feet_c": "fc_russet"}},
-    "monster/template_fort_worker": {"role": "labourer"}
+    "monster/template_fort_worker": {"role": "labourer"},
+    "npc/quartermaster_volk": {"role": "soldier", "look": {"hair": "hair_side_part", "beard": "beard_moustache", "torso": "torso_vest", "arms": "arms_rolled", "hands": "hands_bare", "skin": "skin_2", "hair_c": "hc_dark_grey", "torso_c": "cl_ochre", "legs_c": "cl_charcoal"}},
+    "npc/tailor_britta": {"role": "merchant", "look": {"body": "body_2", "hair": "hair_braid", "torso": "torso_laced", "arms": "arms_puffed", "hands": "hands_bare", "legs": "legs_pleated_skirt", "skin": "skin_3", "hair_c": "hc_copper", "torso_c": "cl_dusk", "legs_c": "cl_plum"}},
+    "npc/healer_idel": {"role": "healer", "look": {"hair": "hair_low_tail", "skin": "skin_2", "hair_c": "hc_ash"}},
+    "npc/blacksmith_aldric": {"role": "smith", "look": {"hair": "hair_none", "beard": "beard_long", "skin": "skin_6", "hair_c": "hc_silver"}},
+    "npc/weapon_tender_thorin": {"role": "smith", "look": {"hair": "hair_crop", "beard": "beard_braided", "arms": "arms_bare", "skin": "skin_4", "hair_c": "hc_rust", "torso_c": "cl_tan", "legs_c": "cl_umber"}, "gear": {"chest": "leather", "legs": "leather"}},
+    "npc/innkeeper_elena": {"role": "merchant", "look": {"body": "body_2", "hair": "hair_crown_braid", "torso": "torso_vest", "arms": "arms_rolled", "legs": "legs_long_skirt", "skin": "skin_4", "hair_c": "hc_walnut", "torso_c": "cl_moss", "legs_c": "cl_umber"}},
+    "npc/merchant_wilmer": {"role": "merchant", "look": {"hair": "hair_curls", "beard": "beard_moustache", "torso": "torso_jerkin", "skin": "skin_5", "hair_c": "hc_amber", "torso_c": "cl_teal", "legs_c": "cl_tan"}},
+    "npc/banker_goldwin": {"role": "merchant", "look": {"hair": "hair_swept", "beard": "beard_goatee", "torso": "torso_short_coat", "arms": "arms_cuffed", "hands": "hands_leather", "skin": "skin_1", "hair_c": "hc_silver", "torso_c": "cl_plum", "legs_c": "cl_charcoal", "feet": "feet_boots", "feet_c": "fc_black"}}
   }
 }
