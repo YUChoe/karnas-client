@@ -277,7 +277,10 @@ bash scripts/verify-web.sh https://mud.noizze.net/play/ --expect-version 0.2.0
 - `web-publish.sh` 는 해시 파일을 먼저, `version.json` 과 `index.html` 을 마지막에 올립니다. 마지막 두 파일이
   전환점이고 그 전까지 열린 탭과 새로고침은 옛 해시 파일을 씁니다. 옛 해시 파일은 지우지 않습니다.
 - 올릴 때마다 지금 판과 새 판의 `index.html`·`version.json` 을 `<대상>/.releases/<client_version>/` 에 남깁니다.
-  최근 3개 릴리스를 남기고 그보다 오래된 해시 파일과 보관본은 손으로 지웁니다(`web-publish.sh --list`).
+  지금 판과 직전 2개(모두 3개)만 남기고 그보다 오래된 해시 파일과 보관본은 손으로 지우지 않고 서버 저장소의
+  `python -m scripts.deploy prune`(미리 보기) → `prune --yes` 로 지웁니다. 반영 마지막 단계이고 `verify` 가 통과한 뒤에 합니다.
+  규칙(`/play` 백업 최근 2개, DB·콘텐츠 백업, 게임 로그 포함)은 카르나스 서버 저장소 `docs/deploy.md` 의 '보관 규칙과 prune' 표에
+  있습니다. 남은 판은 `web-publish.sh --list` 로 봅니다.
 - 롤백: `bash scripts/web-publish.sh --rollback <이전 버전> /var/www/mud/play`. 보관본이 가리키는 해시 파일이
   남아 있는지 확인한 뒤 같은 순서로 되돌립니다. 서버 최저 버전(13장)도 같은 점검에서 되돌립니다.
 - `verify-web.sh` 는 읽기 전용입니다. `index.html` 200, 해시 이름, 다섯 파일의 200, wasm 의 `application/wasm`,
