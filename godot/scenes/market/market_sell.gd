@@ -11,6 +11,8 @@ extends HBoxContainer
 signal post_requested(intent: Dictionary)
 ## 고른 물건의 시세가 필요하다(2차 `price`). 값은 템플릿 id
 signal price_requested(template_id: String)
+## 소지품이 바뀌어 `unit_max` 를 다시 받아야 한다(보이는 동안만)
+signal mine_stale()
 
 const FORM_WIDTH := 380.0
 const ROW_HEIGHT := 44.0
@@ -34,6 +36,7 @@ var _mode_buttons: Dictionary = {}
 var _quantity_row := HBoxContainer.new()
 var _quantity_label := Label.new()
 var _quantity := SpinBox.new()
+var _quantity_hint := Label.new()
 var _price_row := HBoxContainer.new()
 var _price_label := Label.new()
 var _price := SpinBox.new()
@@ -54,7 +57,7 @@ func bind(state: GameStateStore, translator: TranslatorService, flow: MarketFlow
 	_translator = translator
 	_flow = flow
 	_build()
-	_state.inventory_changed.connect(_render_list)
+	_state.inventory_changed.connect(_on_inventory_changed)
 	_store.mine_changed.connect(_render_list)
 	_store.state_changed.connect(_on_state_changed)
 	_store.price_changed.connect(func(_template: String) -> void: _refresh_form())
@@ -121,6 +124,9 @@ func _build() -> void:
 	_quantity.value_changed.connect(func(_v: float) -> void: _refresh_form())
 	_quantity_row.add_child(_quantity)
 	_form.add_child(_quantity_row)
+	_quantity_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_quantity_hint.add_theme_color_override("font_color", MarketView.MUTED)
+	_form.add_child(_quantity_hint)
 	_price_row.add_child(_price_label)
 	_price_row.add_child(MarketView.spacer())
 	_price.step = 1
@@ -176,6 +182,12 @@ func _chosen_duration() -> int:
 	if _duration.selected < 0 or _duration.item_count == 0:
 		return 0
 	return Protocol.as_int(_duration.get_item_metadata(_duration.selected))
+
+
+func _on_inventory_changed() -> void:
+	_render_list()
+	if visible:
+		mine_stale.emit()
 
 
 func _on_state_changed() -> void:
@@ -237,16 +249,23 @@ func _row(item: Dictionary) -> Button:
 func _pick(object_id: String) -> void:
 	_object_id = object_id
 	var item := _item_of(object_id)
-	var count := maxi(Items.stack_count(item), 1)
-	_quantity.max_value = count
-	_quantity.value = count
+	# 처음 값은 고른 행의 수량이다. 개당 가격은 올릴 수 있는 수(`unit_max`)까지 늘릴 수 있다
+	_quantity.max_value = maxi(_quantity_limit(item), 1)
+	_quantity.value = maxi(Items.stack_count(item), 1)
 	_render_list()
 	price_requested.emit(Protocol.as_string(item.get("template_id")))
 
 
-## 개당 가격 방식을 낼 수 있는 상태인가(서버 `units` 기능이 있고 고른 물건이 한 행에 여럿)
+## 지금 방식에서 올릴 수 있는 수의 상한. 개당 가격은 같은 물건 모두(`unit_max`), 그 밖은 고른 행까지다
+func _quantity_limit(item: Dictionary) -> int:
+	if _mode == MarketRules.MODE_UNIT and _unit_allowed(item):
+		return MarketUnits.unit_max(_store.mine, item)
+	return maxi(Items.stack_count(item), 1)
+
+
+## 개당 가격 방식을 낼 수 있는 상태인가(서버 `units` 기능이 있고 고른 물건을 한 개 이상 모아 올릴 수 있다)
 func _unit_allowed(item: Dictionary) -> bool:
-	return _store.has_capability("units") and not item.is_empty() and MarketUnits.sellable_as_unit(item)
+	return _store.has_capability("units") and not item.is_empty() and MarketUnits.unit_max(_store.mine, item) > 0
 
 
 func _on_suggest() -> void:
@@ -275,9 +294,16 @@ func _refresh_form() -> void:
 		fixed_button.button_pressed = true
 	var auction := _mode == MarketRules.MODE_AUCTION
 	var unit := _mode == MarketRules.MODE_UNIT
+	# 방식이 바뀌면 수량의 상한과 값이 그 방식에 맞아야 한다
+	var limit := _quantity_limit(item)
+	if has_item and int(_quantity.max_value) != limit:
+		_quantity.max_value = limit
+	var unit_total := MarketUnits.unit_max(_store.mine, item) if has_item else 0
 	_summary.text = (ItemQuality.display_name(item, _translator) if has_item
 		else _translator.t("ui.market.sell.pick"))
-	_quantity_row.visible = has_item and Items.stack_count(item) > 1
+	_quantity_row.visible = has_item and limit > 1
+	_quantity_hint.visible = has_item and unit and unit_total > 0
+	_quantity_hint.text = _translator.t("ui.market.sell.unit_max", {"max": unit_total})
 	_duration_row.visible = auction
 	var price_key := "ui.market.sell.price"
 	if auction:
@@ -319,8 +345,7 @@ func _on_post() -> void:
 		return
 	var config := _store.config()
 	var price := int(_price.value)
-	var count := Items.stack_count(item)
-	var quantity := int(_quantity.value) if count > 1 else 0
+	var quantity := int(_quantity.value) if _quantity_row.visible else 0
 	var intent := MarketIntents.post(_object_id, ItemQuality.display_name(item, _translator), _mode, price,
 		quantity, _chosen_duration(), MarketRules.sale_estimate(price, config),
 		_translator.t("premium.name"))
