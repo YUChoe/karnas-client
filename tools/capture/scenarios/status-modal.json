@@ -12,7 +12,7 @@
   ]},
   "steps": [
     {"login": {"username": "capstatusa", "password": "capstatuspass01"}},
-    {"wait": 1.0},
+    {"wait_for": "baked"},
     {"status": true},
     {"shot": "status-modal-ko"},
     {"locale": "en"},

@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "전투 복귀 배경(item 169): 평소 전투 시작과 재접속 복귀 직후의 전투 화면을 같은 조건(내 차례)에서 찍는다. 첫 일격에 끝나지 않게 맨손으로 싸운다",
   "locale": "ko",
   "timeout": 300,

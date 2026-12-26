@@ -38,6 +38,8 @@ var _quiet := 0.0
 var _clock := 0.0
 var _events: Array[String] = []
 var _event_mark := 0
+## 직전 단계가 시작될 때의 `_events` 길이. `wait_event` 는 직전 단계 동안 온 이벤트부터 본다
+var _prev_mark := 0
 var _room_key := ""
 var _target_id := ""
 var _path: Array = []
@@ -132,6 +134,7 @@ func _next() -> void:
 	_quiet = 0.0
 	_last_seq = 0
 	_changed = false
+	_prev_mark = _event_mark
 	_event_mark = _events.size()
 	print("CAP %.1f step %d %s" % [_clock, _index, JSON.stringify(_input.call("masked", _step))])
 	_start()
@@ -255,7 +258,7 @@ func _poll(delta: float) -> bool:
 				return _poll_baked(delta)
 			return _condition(str(value))
 		"wait_event":
-			for i: int in range(_event_mark, _events.size()):
+			for i: int in range(_prev_mark, _events.size()):
 				if _events[i].begins_with(str(value)):
 					return true
 			return false
@@ -363,12 +366,9 @@ func _poll_baked(delta: float) -> bool:
 func _condition(name: String) -> bool:
 	var in_combat := not _state.combat.is_empty() and not Protocol.as_bool(_state.combat.get("is_over"))
 	match name:
-		"dialogue":
-			return not _state.dialogue.is_empty()
-		"no_dialogue":
-			return _state.dialogue.is_empty()
-		"dialogue_input":
-			return _visible("DialogueInput") != null
+		"dialogue": return not _state.dialogue.is_empty()
+		"no_dialogue": return _state.dialogue.is_empty()
+		"dialogue_input": return _visible("DialogueInput") != null
 		"combat":
 			return in_combat
 		"combat_over":

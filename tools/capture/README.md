@@ -6,11 +6,12 @@
 python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json --out <폴더>
 python tools/capture/run.py --server origin/feat/x --scenario <파일> --out <폴더>      # 서버 브랜치·커밋
 python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파일> --out <폴더>
+python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json tools/capture/scenarios/journal.json --out <폴더>   # 서버 한 번에 여러 장면
 ```
 
 | 인자 | 뜻 |
 |---|---|
-| `--scenario` | 장면 파일(JSON. PyYAML 이 있으면 `.yaml` 도) |
+| `--scenario` | 장면 파일(JSON. PyYAML 이 있으면 `.yaml` 도). 여러 개를 주면 아래 "여러 장면" 대로 서버를 함께 쓰고 `<out>/<장면 이름>/` 에 찍는다 |
 | `--out` | PNG 를 둘 폴더 |
 | `--server` | 서버 작업 트리 폴더, 또는 커밋·브랜치(기본 `origin/mvp`). 커밋이면 `KARNAS_SERVER_REPO`(기본 `C:/Users/USER/src/karnas-server`)를 fetch 해 임시 worktree 로 풀고 끝나면 지운다 |
 | `--python` | 서버 venv python. 기본은 서버 작업 트리 자신의 `.venv`, 없으면(임시 worktree 등) 캐시 venv |
@@ -34,6 +35,21 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 
 `godot/override.cfg` 가 이미 있으면 시작하지 않는다(같은 작업 공간에서 캡처를 두 개 동시에 돌리지 않는다).
 걸리는 시간은 서버 준비 약 12~18초에 장면 길이를 더한 정도다(예시 셋 27~65초).
+
+### 여러 장면
+
+`--scenario` 에 장면을 여러 개 주면 서버·게이트웨이를 한 번 띄워 장면을 차례로 돌린다. 장면마다 클라이언트와 user://
+폴더는 새로 만든다. 서버를 함께 쓰는 묶음은 `time_of_day`·`web` 이 같은 장면들이고, 그 묶음의 `setup` 을 합쳐 서버 기동 전에
+넣는다. 다음 장면은 혼자 새 서버를 쓴다.
+
+- `"fresh_server": true` 인 장면. 앞 장면이 남긴 세계 상태(잡은 몬스터, 바닥에 떨어진 물건, 경매 등록 등)에 기대거나, 뒤
+  장면의 세계를 바꾸는 장면에 단다. 지금은 바깥 세계에서 싸우거나 줍는 장면(작은 쥐 전투 등)에 달려 있다. 던전 안 전투는
+  인스턴스라 달지 않았다
+- `setup` 에 `monsters`·`spawn` 이 있는 장면(자동)
+- 대화 입력칸에 이름을 넣는 장면(`input` 단계, 자동). 서버는 표시 이름이 겹치면 거절하는데 다른 장면의 계정이 이미 그 이름을 쓴다
+
+한 묶음 안에서 계정 이름이 겹치면 시작하지 않는다. 한 장면이 실패해도 나머지를 돌리고, 끝에 실패한 장면을 적고 종료
+코드 1 로 끝난다. 띄운 프로세스는 묶음이 끝날 때마다 끈다.
 
 ## 장면 파일
 
@@ -97,7 +113,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠), `login`(로그인 화면이 보이고 연결된 지 1초) |
 | `{"reconnect": true}` | 네트워크가 끊긴 것처럼 소켓만 닫는다. 연결이 스스로 다시 붙고 로그인 화면이 뜬다. 뒤에 `{"wait_for": "login"}`, `login` 을 둔다 |
 | `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
-| `{"wait_event": "combat.victory"}` | 이 단계 직전 단계 이후 받은 이벤트 키가 이것으로 시작할 때까지 |
+| `{"wait_event": "combat.victory"}` | 직전 단계가 시작된 뒤 받은 이벤트 키가 이것으로 시작할 때까지(직전 단계 동안 이미 왔으면 바로 넘어간다) |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격. 그 적이 쓰러지면 살아 있는 다른 적을, 끝난 직후(2초 안) 다른 적이 덤비면 이어 싸운다 |
 | `{"descend": "Crested Kobold Chieftain"}` | 던전 인스턴스에서 온 길이 아닌 출구로 방을 옮겨 그 우두머리가 있는 방까지 가고, 길을 막는 전투와 우두머리를 쓰러뜨려 `dungeon.cleared` 를 받고 2초 잠잠할 때까지(`capture_walk.gd`) |
@@ -111,6 +127,27 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"market": {"op": "tab", "tab": "sell"}}` | 경매장 창 조작(item 235). `op`: `watch`, `tab`, `select`, `press_key`, `code`(TOTP 비밀이 든 환경 변수 이름과 `offset`), `spin`, `mode`, `log`, `browser_stub`, `code_submit`, `buy_units`, `star`, `filter`. 자세한 표는 `godot/tools/capture/capture_market.gd`. 가짜 메시지는 쓰지 않고 단추를 눌러 서버에 보낸다. 인증 코드는 기록에 남지 않는다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
+### 기다리기 규칙
+
+고정 `wait` 는 그 시간만큼 늘 걸린다. 기다리는 까닭이 상태라면 조건으로 쓴다. 조건이 차면 바로 넘어가고, 늦으면 단계 `timeout` 까지 기다린다.
+
+| 기다리는 까닭 | 쓰는 단계 |
+|---|---|
+| 로그인·외형 확정·장착·던전 입장과 나가기 뒤 화면이 다 그려지기 | `{"wait_for": "baked"}`(3D 외형 굽기가 끝나 0.6초 잠잠) |
+| 서버가 보내는 알림·외침 | `{"wait_event": "<키 앞부분>"}` |
+| 대화·전투·내 차례·로그인 화면 | `{"wait_for": "dialogue" \| "combat" \| "combat_over" \| "my_turn" \| "login"}` |
+
+모든 단계는 끝난 뒤 `settle`(기본 1.0초) 동안 잠잠하기를 기다린다. 그 뒤에 같은 목적의 `wait` 를 또 두지 않는다.
+
+조건이 없어 `wait` 로 둔 것(2026-12 기준 저장소 장면)
+
+| 경우 | 까닭 |
+|---|---|
+| 전투 화면에 들어선 뒤, 내 차례가 된 뒤, 전투가 끝난 뒤의 1~4초(`combat-*`, `look*`, `equip-look`, `dungeon-art`, `dead-rat`, `ch1-pack`) | 차례 띠·승리 알림·부활 같은 연출이 끝나는 시점을 알리는 상태가 없다. `settle` 을 0.5 로 줄여 본 시험에서 전투 첫 사진이 띠가 바뀌는 중간에 찍혔다 |
+| `combat-turn-timeout` 의 19초, `combat-turn-banner` 의 5초 | 차례 제한 시간이 흐르는 것 자체를 찍는다 |
+| 확인 창·보상 패널을 열고 닫은 뒤(`dungeon-bar`, `dungeon-clear`, `dungeon-art`) | 창이 보이는지 보는 조건이 없다 |
+| 기록 창 탭·언어를 바꾼 뒤(`journal-dialogue`) | 다시 그리기를 알리는 상태가 없다 |
+| 도구 밖 봇을 기다리기(`look-create`, `look3d`, `combat-duo`) | 봇의 동작은 이 도구가 알 수 없다 |
 첫 장 화면 묶음(서버 item 182 E): `scenarios/ch1-pack.json` 이 체크포인트 qa 계정 여섯으로 첫 장 갈림 장면 14장
 (마르쿠스 첫 인사·이름 입력, 광장·인벤토리, 마지막 퀘스트 제안, 알바 돌상·바치기 모달, 제단지기 마무리, 고블린 전투·부활)을 찍는다(약 1.5분).
 `python tools/capture/sheet.py <--out 폴더>` 가 그 폴더의 PNG 를 대조표 `sheet.png` 와 목록 `index.md` 로 묶는다.

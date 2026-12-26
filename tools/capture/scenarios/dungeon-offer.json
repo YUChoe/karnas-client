@@ -21,7 +21,7 @@
     {"press": "OfferButton"},
     {"shot": "offer-4-confirm"},
     {"press": "ConfirmOffer"},
-    {"wait": 2.0},
+    {"wait_for": "baked"},
     {"shot": "offer-5-entered"}
   ]
 }

@@ -5,7 +5,7 @@
   "setup": {"accounts": [{"username": "capdlog01", "password": "capdlogpass01", "room": [0, 0], "look": {"body": "body_1"}}]},
   "steps": [
     {"login": {"username": "capdlog01", "password": "capdlogpass01"}},
-    {"wait": 8},
+    {"wait_event": "npc.veteran_guard.shout.tutorial"},
     {"move": "east"},
     {"move": "east"},
     {"talk": "Brother Marcus"},

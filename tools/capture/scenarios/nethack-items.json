@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "클라이언트 8(넷핵 방식 1단계): 강화값만 다른 곤봉 묶음·강화 모름·짐 단계 → 상태 화면 무기 숙련 → 전투 굴림 내역 줄",
   "locale": "ko",
   "timeout": 360,

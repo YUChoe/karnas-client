@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "외형은 신체만 고르고 옷은 입은 장비(equip-look): 만들기 화면(맨몸 누더기 미리보기) → 맨몸 방·초상·전투 → 리넨 상·하의를 입은 뒤 방·초상·전투",
   "locale": "ko",
   "timeout": 420,

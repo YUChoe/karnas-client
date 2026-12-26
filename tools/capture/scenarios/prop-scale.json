@@ -152,9 +152,6 @@
       "timeout": 60
     },
     {
-      "wait": 1.0
-    },
-    {
       "shot": "church-yard"
     },
     {
@@ -173,9 +170,6 @@
     {
       "wait_for": "baked",
       "timeout": 60
-    },
-    {
-      "wait": 1.0
     },
     {
       "shot": "muster"
@@ -198,9 +192,6 @@
       "timeout": 60
     },
     {
-      "wait": 1.0
-    },
-    {
       "shot": "west-wall"
     },
     {
@@ -219,9 +210,6 @@
     {
       "wait_for": "baked",
       "timeout": 60
-    },
-    {
-      "wait": 1.0
     },
     {
       "shot": "nell-shop"
@@ -256,14 +244,8 @@
       "press": "ConfirmOffer"
     },
     {
-      "wait": 2.0
-    },
-    {
       "wait_for": "baked",
       "timeout": 60
-    },
-    {
-      "wait": 1.0
     },
     {
       "shot": "kobold-den"
