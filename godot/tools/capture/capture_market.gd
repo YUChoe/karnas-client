@@ -10,7 +10,10 @@ extends RefCounted
 ## | `select` | `name`(한국어나 영어 이름). 둘러보기에서는 목록의 그 물건, 팔기에서는 소지품의 그 물건 |
 ## | `press_key` | `key`(번역 키). 지금 보이는 단추 가운데 그 글자인 것을 누른다 |
 ## | `code` | `env`(TOTP 비밀이 든 환경 변수 이름), `offset`(30초 단계 어긋남). 인증 코드 칸에 코드를 적는다. 비밀과 코드는 기록에 남기지 않는다 |
-## | `spin` | `field`(`price`·`quantity`·`bid`), `value`. 팔기 양식과 입찰 칸의 수를 바꾼다 |
+## | `buy_units` | 개당 가격 묶음 상세의 [합계 N에 구매] 단추를 누른다 |
+## | `star` | `name`. 목록에서 그 물건의 즐겨찾기 별을 누른다 |
+## | `filter` | `quality`(0~5), `usable`, `favorites`. 거르기 칸을 정하고 다시 검색한다 |
+## | `spin` | `field`(`price`·`quantity`·`bid`·`units`), `value`. 팔기 양식, 입찰 칸, 개당 가격 사기 수량을 바꾼다 |
 ## | `mode` | `mode`: fixed, auction. 팔기 양식의 방식을 고른다 |
 ## | `log` | 창이 보이는 상태(탭, 안내 줄, 작은 창, 지갑, 개수)를 실행 기록에 남긴다 |
 ## | `browser_stub` | 계정 화면 열기가 실제 브라우저를 열지 않고 주소만 기록에 남긴다 |
@@ -50,6 +53,7 @@ static func _run(root: Node, translator: TranslatorService, step: Dictionary) ->
 				picked = buttons[str(step.get("mode"))]
 			if picked == null:
 				return "모르는 방식 %s" % step.get("mode")
+			picked.set_pressed_no_signal(true)
 			picked.pressed.emit()
 		"log": _log(screen)
 		"browser_stub":
@@ -59,6 +63,13 @@ static func _run(root: Node, translator: TranslatorService, step: Dictionary) ->
 		"code_submit":
 			var secret := OS.get_environment(str(step.get("env")))
 			screen.flow().submit_code(totp(secret, int(step.get("offset", 0))))
+		"buy_units":
+			var browse_page: MarketBrowse = screen.get_node("%BrowsePage")
+			var detail: MarketDetail = browse_page.get("_detail")
+			var buy: Button = detail.get("_buy_units")
+			buy.pressed.emit()
+		"star": return _star(screen, str(step.get("name")))
+		"filter": _filter(screen, step)
 		_: return "모르는 경매장 op %s" % step.get("op")
 	return ""
 
@@ -90,10 +101,11 @@ static func _select(screen: MarketScreen, translator: TranslatorService, name: S
 				(screen.get_node("%SellPage") as MarketSell).select(str(item.get("id")))
 				return ""
 		return "소지품에 %s 이 없다" % name
-	for raw: Variant in Protocol.as_array(state.market.results.get("listings")):
+	var page: MarketBrowse = screen.get_node("%BrowsePage")
+	for raw: Variant in Protocol.as_dict(page.get("_rows")).values():
 		var listing := Protocol.as_dict(raw)
 		if name in _names(listing.get("name")):
-			(screen.get_node("%BrowsePage") as MarketBrowse).select(str(listing.get("id")))
+			page.select(str(listing.get("id")))
 			return ""
 	return "목록에 %s 이 없다" % name
 
@@ -133,12 +145,46 @@ static func _spin(root: Node, step: Dictionary) -> String:
 	match str(step.get("field")):
 		"price": spin = (_screen(root).get_node("%SellPage") as MarketSell).get("_price")
 		"quantity": spin = (_screen(root).get_node("%SellPage") as MarketSell).get("_quantity")
-		"bid": spin = (_screen(root).get_node("%BrowsePage") as MarketBrowse).get("_bid_spin")
+		"bid":
+			var bid_page: MarketBrowse = _screen(root).get_node("%BrowsePage")
+			var bid_detail: MarketDetail = bid_page.get("_detail")
+			spin = bid_detail.get("_bid_spin")
+		"units":
+			var page: MarketBrowse = _screen(root).get_node("%BrowsePage")
+			var detail: MarketDetail = page.get("_detail")
+			spin = detail.get("_qty_spin")
 	if spin == null:
 		return "모르는 칸 %s" % step.get("field")
 	spin.value = float(step.get("value"))
 	spin.value_changed.emit(spin.value)
 	return ""
+
+
+static func _star(screen: MarketScreen, name: String) -> String:
+	var browse: MarketBrowse = screen.get_node("%BrowsePage")
+	var rows := Protocol.as_dict(browse.get("_rows")).values()
+	var list: VBoxContainer = browse.get("_list")
+	for index: int in range(mini(rows.size(), list.get_child_count())):
+		if name in _names(Protocol.as_dict(rows[index]).get("name")):
+			var star := list.get_child(index).get_child(0) as StarButton
+			if star == null:
+				return "%s 줄에 별이 없다" % name
+			star.pressed.emit()
+			return ""
+	return "목록에 %s 이 없다" % name
+
+
+## 거르기 칸을 고르고 다시 검색한다. `quality`(0~5), `usable`, `favorites`
+static func _filter(screen: MarketScreen, step: Dictionary) -> void:
+	var browse: MarketBrowse = screen.get_node("%BrowsePage")
+	var filters: MarketFilters = browse.get("_extras")
+	var quality: OptionButton = filters.get("_quality")
+	var usable: CheckBox = filters.get("_usable")
+	var favorites: CheckBox = filters.get("_favorites")
+	quality.select(int(step.get("quality", 0)))
+	usable.button_pressed = bool(step.get("usable", false))
+	favorites.button_pressed = bool(step.get("favorites", false))
+	browse.call("_search_now", 1)
 
 
 static func _log(screen: MarketScreen) -> void:

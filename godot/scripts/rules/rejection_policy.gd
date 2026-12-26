@@ -90,6 +90,7 @@ const EFFECTS := {
 	Protocol.SELLER_WEEKLY_CAP: Effect.SHOW_NOTICE,
 	Protocol.OVERWEIGHT: Effect.SHOW_NOTICE,
 	Protocol.INSUFFICIENT_SUPPLY: Effect.ADJUST_QUANTITY,
+	Protocol.FAVORITE_LIMIT: Effect.SHOW_NOTICE,
 }
 
 const NOTICE_PREFIX := "ui.rejection."

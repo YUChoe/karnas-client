@@ -49,6 +49,8 @@ var _tab := Tab.BROWSE
 var _tab_buttons: Array[Button] = []
 var _account_url := ""
 var _notice_message: Dictionary = {}
+## 마지막으로 요청한 서버 기능 묶음(JSON). 처음 알았거나 바뀌면 보던 탭을 다시 요청한다
+var _loaded_caps := ""
 
 
 func _ready() -> void:
@@ -95,14 +97,20 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_mine.bind(_store, _translator, _flow)
 	_browse.search_requested.connect(func(params: Dictionary) -> void:
 		_flow.read(MarketRules.VERB_SEARCH, params))
-	_browse.detail_requested.connect(func(id: String) -> void:
-		_flow.read(MarketRules.VERB_DETAIL, {"listing_id": id}))
+	_browse.detail_requested.connect(func(id: String, template_id: String) -> void:
+		_flow.read(MarketRules.VERB_DETAIL, MarketRules.detail_params(id))
+		_request_price(template_id))
 	_browse.buy_requested.connect(func(listing: Dictionary) -> void:
 		_flow.begin(MarketIntents.buy(listing, ItemQuality.display_name(listing, _translator), _currency())))
 	_browse.bid_requested.connect(func(listing: Dictionary, amount: int) -> void:
 		_flow.begin(MarketIntents.bid(listing, amount, ItemQuality.display_name(listing, _translator),
 			_currency())))
+	_browse.buy_units_requested.connect(func(template: String, label: String, quantity: int, total: int) -> void:
+		_flow.begin(MarketIntents.buy_units(template, label, quantity, total, _currency())))
+	_browse.favorite_requested.connect(func(template: String, on: bool) -> void:
+		_flow.read(MarketRules.VERB_FAVORITE, {"template_id": template, "on": on}))
 	_sell.post_requested.connect(_flow.begin)
+	_sell.price_requested.connect(_request_price)
 	_mine.cancel_requested.connect(func(listing: Dictionary) -> void:
 		_flow.begin(MarketIntents.cancel(listing, ItemQuality.display_name(listing, _translator))))
 	_mine.claim_requested.connect(func(entry: Dictionary) -> void: _flow.begin(MarketIntents.claim(entry)))
@@ -143,6 +151,7 @@ func open(npc_id: String, npc_name: String = "") -> void:
 		return
 	_flow.reset()
 	_flow.npc_id = npc_id
+	_loaded_caps = ""
 	_store.reset()
 	_npc_name.text = npc_name
 	visible = true
@@ -184,6 +193,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func show_tab(tab: Tab) -> void:
 	_tab = tab
+	# 앞 탭의 안내는 그 탭의 일이다
+	_notice_message = {}
+	_render_notice()
 	_browse.visible = tab == Tab.BROWSE
 	_sell.visible = tab == Tab.SELL
 	_mine.visible = tab == Tab.MINE
@@ -191,9 +203,11 @@ func show_tab(tab: Tab) -> void:
 		_tab_buttons[index].set_pressed_no_signal(index == int(tab))
 	match tab:
 		Tab.BROWSE:
-			_browse.ensure_loaded()
+			# 상태(서버 기능)를 받기 전에는 요청하지 않는다. 받으면 `_on_state_changed` 가 요청한다
+			if not _store.state.is_empty():
+				_browse.ensure_loaded()
 		_:
-			_flow.read(MarketRules.VERB_MINE)
+			_read_mine()
 
 
 ## 보고 있는 탭의 내용을 다시 요청한다
@@ -201,9 +215,20 @@ func refresh_current() -> void:
 	match _tab:
 		Tab.BROWSE:
 			_browse.refresh()
-			_flow.read(MarketRules.VERB_MINE)
+			_read_mine()
 		_:
-			_flow.read(MarketRules.VERB_MINE)
+			_read_mine()
+
+
+## 내 목록. 개당 가격 등록은 서버 `units` 기능이 있을 때 `units: true` 를 보내야 온다
+func _read_mine() -> void:
+	_flow.read(MarketRules.VERB_MINE, MarketRules.mine_params(_store))
+
+
+## 시세는 서버 `price` 기능이 있을 때만 요청한다
+func _request_price(template_id: String) -> void:
+	if _store.has_capability("price") and not template_id.is_empty():
+		_flow.read(MarketRules.VERB_PRICE, {"template_id": template_id})
 
 
 func _build_tabs() -> void:
@@ -278,6 +303,15 @@ func _flow_begin_auth() -> void:
 func _on_state_changed() -> void:
 	apply_texts()
 	_flow.on_state_changed()
+	# 서버 기능(`capabilities`)을 처음 알았거나 바뀌었으면 보던 탭을 그 기능으로 다시 요청한다
+	var caps := JSON.stringify(_store.state.get("capabilities"))
+	if visible and not _store.state.is_empty() and caps != _loaded_caps:
+		_loaded_caps = caps
+		if _tab == Tab.BROWSE:
+			_browse.refresh()
+		else:
+			_read_mine()
+		return
 	# 다른 사람의 구매 등으로 보던 것이 바뀌었을 수 있다
 	if visible and Protocol.as_bool(_store.state.get("dirty")):
 		refresh_current()

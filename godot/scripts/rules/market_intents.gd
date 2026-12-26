@@ -40,24 +40,45 @@ static func post(object_id: String, name: String, mode: String, price: int, quan
 	if mode == MarketRules.MODE_AUCTION:
 		params["start_price"] = price
 		params["duration_h"] = duration_h
+	elif mode == MarketRules.MODE_UNIT:
+		params["unit_price"] = price
 	else:
 		params["price"] = price
+	var text_key := "post_fixed"
+	if mode == MarketRules.MODE_AUCTION:
+		text_key = "post_auction"
+	elif mode == MarketRules.MODE_UNIT:
+		text_key = "post_unit"
 	return {
 		"verb": MarketRules.VERB_POST,
 		"params": params,
-		"text_key": CONFIRM_PREFIX + ("post_auction" if mode == MarketRules.MODE_AUCTION else "post_fixed"),
+		"text_key": CONFIRM_PREFIX + text_key,
 		"text_params": {"name": name, "quantity": maxi(quantity, 1), "price": price, "currency": currency,
 			"listing": Protocol.as_int(estimate.get("listing_fee")), "hours": duration_h},
 		"confirm": true,
 	}
 
 
+## 개당 가격으로 사기. `total` 은 사다리로 계산해 사용자에게 보인 합계이고 `expected_total` 로 보낸다.
+## 서버 계산이 다르면 `PRICE_CHANGED`(`params.total`)다
+static func buy_units(template_id: String, name: String, quantity: int, total: int, currency: String) -> Dictionary:
+	return {
+		"verb": MarketRules.VERB_BUY_UNITS,
+		"params": {"template_id": template_id, "quantity": quantity, "expected_total": total},
+		"text_key": CONFIRM_PREFIX + "buy_units",
+		"text_params": {"name": name, "quantity": quantity, "price": total, "currency": currency},
+		"confirm": true,
+	}
+
+
+## 등록 취소. 개당 가격 등록이면 남은 수가 수령함으로 돌아온다고 적는다(일부 팔렸어도 취소할 수 있다)
 static func cancel(listing: Dictionary, name: String) -> Dictionary:
+	var is_unit := Protocol.as_string(listing.get("mode")) == MarketRules.MODE_UNIT
 	return {
 		"verb": MarketRules.VERB_CANCEL,
 		"params": {"listing_id": Protocol.as_string(listing.get("id"))},
-		"text_key": CONFIRM_PREFIX + "cancel_listing",
-		"text_params": {"name": name},
+		"text_key": CONFIRM_PREFIX + ("cancel_units" if is_unit else "cancel_listing"),
+		"text_params": {"name": name, "remaining": Protocol.as_int(listing.get("remaining"))},
 		"confirm": true,
 	}
 
