@@ -38,6 +38,8 @@ const END_TURN := "end_turn"
 const OFFER := OfferRules.VERB
 ## 던전 인스턴스에서 나가기. 대상 없이 보내고 확인은 던전 표시줄이 묻는다(`DungeonBar`)
 const DUNGEON_LEAVE := DungeonView.LEAVE_VERB
+## 경매인의 경매장 열기. 경매장 창을 연다(`MarketEntry`)
+const MARKET_OPEN := MarketRules.VERB_OPEN
 
 ## 시체의 그림 열쇠(서버 `CORPSE_SPRITE`)
 const CORPSE_SPRITE := "object/corpse"
@@ -58,10 +60,11 @@ const WILDLIFE_FACTIONS: Array[String] = ["animals"]
 ## `context` 는 엔티티 밖의 조건을 담는다.
 ##   `has_inventory_items` — 내 인벤토리에 아이템이 있는가(플레이어 대상 `give`)
 ##   `self_id` — 내 플레이어 id(본인 전용 시체 `open`)
+##   `market_enabled` — 서버가 `market` 기능을 알렸는가(경매인의 `market_open`)
 static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Array[String]:
 	match Protocol.as_string(entity.get("kind")):
 		KIND_MONSTER:
-			return for_monster(entity)
+			return for_monster(entity, context)
 		KIND_OBJECT:
 			return for_room_object(entity, context)
 		KIND_PLAYER:
@@ -84,14 +87,22 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 서버가 우호 대상 공격을 막지 않으므로 잘못 누르면 전투가 열린다. 그 밖의
 ## 동물(`neutral`)과 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다. 살펴보기는
 ## 늘 둘째다.
-static func for_monster(entity: Dictionary) -> Array[String]:
+##
+## 경매인(`auction_house`)은 서버가 `market` 기능을 알렸을 때만 [경매장 열기] 가 맨 앞에 붙는다.
+## 기능이 없으면 일반 NPC 와 같다(서버가 필드도 보내지 않는다).
+static func for_monster(entity: Dictionary, context: Dictionary = {}) -> Array[String]:
 	if not Protocol.as_bool(entity.get("is_alive"), true):
 		return []
 
+	var verbs: Array[String] = []
 	if (is_friendly(entity) or Protocol.as_bool(entity.get("can_talk"))
 			or needs_confirm(entity, ATTACK)):
-		return [TALK, EXAMINE, ATTACK]
-	return [ATTACK, EXAMINE, TALK]
+		verbs = [TALK, EXAMINE, ATTACK]
+	else:
+		verbs = [ATTACK, EXAMINE, TALK]
+	if MarketRules.offers_market(entity, Protocol.as_bool(context.get("market_enabled"))):
+		verbs.push_front(MARKET_OPEN)
+	return verbs
 
 
 ## 더블클릭에 보낼 동사. 그 대상의 동사 목록 첫째다(목록이 비면 빈 문자열).

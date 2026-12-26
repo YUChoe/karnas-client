@@ -18,7 +18,8 @@ signal request_sent(seq: int, label: String)
 signal request_settled(seq: int, label: String, message_type: String)
 ## 응답이 오지 않았다. 화면은 버튼을 되살리고 경고를 표시한다.
 signal request_timed_out(seq: int, label: String)
-## 게임 액션을 보냈다. 탐험 화면이 "내가 한 행동" 줄을 로그에 남긴다.
+## 게임 액션을 보냈다. 탐험 화면이 "내가 한 행동" 줄을 로그에 남긴다. `params` 는 로그에 남겨도 되는
+## 값이다(경매장 인증 코드는 가렸다, `MarketRules.redact`).
 signal action_sent(seq: int, verb: String, target: String, params: Dictionary)
 ## 요청이 `action_rejected` 로 끝났다. 보낸 화면이 제 요청의 거절을 알아보는 데 쓴다.
 signal request_rejected(seq: int, payload: Dictionary)
@@ -52,7 +53,7 @@ func send_action(verb: String, target: String = "", params: Dictionary = {}) -> 
 		fields["params"] = params
 	var seq := send_request(Protocol.ACTION, fields, verb)
 	if seq != 0:
-		action_sent.emit(seq, verb, target, params)
+		action_sent.emit(seq, verb, target, MarketRules.redact(verb, params))
 	return seq
 
 

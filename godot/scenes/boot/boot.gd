@@ -36,6 +36,7 @@ var _dungeon_bar: DungeonBar = null
 var _dungeon_reward: DungeonReward = null
 var _combat: CombatScreen = null
 var _status: StatusScreen = null
+var _market: MarketScreen = null
 var _reading: ReadingScreen = null
 var _settings: SettingsScreen = null
 ## 외형 만들기·바꾸기(모든 화면 위 막)
@@ -149,6 +150,9 @@ func _build_screens() -> void:
 
 	# 상태는 화면이 아니라 모든 화면 위 모달이다(item 203)
 	_status = StatusEntry.build(self, _main, _store, _translator, _on_screen_action, _inventory, _journal)
+	# 경매장 창도 모든 화면 위 모달이다(item 235). 다른 모달과 겹쳐 열지 않는다
+	_market = MarketEntry.build(self, _main, _store, _translator, _action_sender,
+		[_inventory, _journal, _status], _report)
 
 	_reading = READING_SCENE.instantiate()
 	_screens.add_child(_reading)
@@ -186,7 +190,7 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _look.handle_escape() or _status.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape())
+		func() -> bool: return _look.handle_escape() or _market.handle_escape() or _status.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape())
 	_router.add(_reading, _show_main)
 	_router.add(_combat, Callable(), _combat.handle_escape)
 	_router.add(_settings, _on_settings_closed)
@@ -395,7 +399,8 @@ func _on_action_rejected(payload: Dictionary) -> void:
 				_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 			var notice := RejectionPolicy.notice_message(payload)
 			if (not notice.is_empty() and not RejectionPolicy.handled_by_screen(verb, _router.current() is ShopScreen)
-					and not RejectionPolicy.handled_by_offer(verb, _offer.is_open())):
+					and not RejectionPolicy.handled_by_offer(verb, _offer.is_open())
+					and not RejectionPolicy.handled_by_market(verb, _market.visible)):
 				_report(Protocol.as_string(notice.get("key")), Protocol.as_dict(notice.get("params")))
 
 

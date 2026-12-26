@@ -92,6 +92,8 @@ var chat_log: Array = []
 var event_log: Array = []
 ## 치장 지갑: 잔액, 스킨, 상점 카탈로그(`wallet_state`·`skin_state`·`store_catalog`)
 var wallet := WalletStore.new()
+## 게임 안 경매장(`market_*`). 서버가 `market` 기능을 알릴 때만 화면이 쓴다
+var market := MarketStore.new()
 
 ## 마지막 `quest_log.quests`. 서버 순서 그대로다
 var quests: Array = []
@@ -120,6 +122,7 @@ func reset_session() -> void:
 	combat = {}
 	dialogue = {}
 	wallet.reset()
+	market.reset()
 	quests = []
 	quest_log_received = false
 	dialogue_log.reset()
@@ -147,6 +150,11 @@ func apply_welcome(payload: Dictionary) -> void:
 
 func has_feature(feature: String) -> bool:
 	return server_features.has(feature)
+
+
+## 게임 안 경매장을 쓸 수 있는가. 서버가 `market` 을 알리지 않으면 경매장에 관한 것은 아무것도 보이지 않는다
+func market_enabled() -> bool:
+	return has_feature(Protocol.FEATURE_MARKET)
 
 
 ## `login.features` 에 담을 이름. 서버가 알린 것 중 이 클라이언트가 쓰는 것만.
