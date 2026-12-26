@@ -6,7 +6,6 @@ extends Node
 ## (`tools/*` 는 내보내기에서 빠진다). 장면 파일의 `steps` 를 차례로 실행하고, 단계마다 서버 응답이
 ## 끝나고 상태가 잠잠해질 때까지(`settle` 초) 기다린 뒤 다음으로 넘어간다. 실패하면 화면을 `_fail-<n>.png`
 ## 로 남기고 종료 코드 2 로 끝난다. 단계 종류는 `tools/capture/README.md` 에 적었다.
-##
 ## 표준 출력의 `CAP ` 줄이 실행 기록이다. run.py 가 모아 보여 준다.
 
 const STEP_TIMEOUT := 30.0
@@ -18,7 +17,7 @@ const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
-	"descend", "advance", "step_on",
+	"descend", "advance", "step_on", "market",
 ]
 
 var _state: GameStateStore = null
@@ -202,6 +201,7 @@ func _start() -> void:
 		"descend": _walk.call("reset", Protocol.as_bool(_step.get("continue")))
 		"advance": _walk.call("start_advance", Protocol.as_int(value), Protocol.as_float(_step.get("calm"), 1.5))
 		"step_on": _walk.call("start_step_on", _entity_id(str(value)))
+		"market": (load(_input.resource_path.get_base_dir().path_join("capture_market.gd")) as GDScript).call("run", get_tree().root, _translator, Protocol.as_dict(value), _fail)
 		"list_click":
 			var id := _entity_id(str(value))
 			var row := _find(get_tree().root, func(n: Node) -> bool:

@@ -223,6 +223,10 @@ func apply_texts() -> void:
 		return
 	_title.text = _translator.t("ui.market.title").to_upper()
 	_close.text = _translator.t("ui.market.close")
+	# 경매인 이름은 언어를 바꾸면 다시 고른다(엔티티가 방에 있을 때)
+	var npc := Protocol.as_dict(_state.entities.get(_flow.npc_id))
+	if not npc.is_empty():
+		_npc_name.text = _translator.pick(npc.get("name"))
 	_test_badge.text = _translator.t("ui.market.test_units")
 	var claims := Protocol.as_int(_store.state.get("claims"))
 	_tab_buttons[Tab.BROWSE].text = _translator.t("ui.market.tab.browse")

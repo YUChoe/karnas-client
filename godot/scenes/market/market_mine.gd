@@ -136,8 +136,10 @@ func _listing_row(listing: Dictionary, now: float) -> Control:
 
 func _bid_row(bid: Dictionary, now: float) -> Control:
 	var panel := _line()
-	var row_item := {"name": bid.get("name"), "template_id": bid.get("template_id")}
-	var line := _row_box(panel, row_item, _translator.pick(bid.get("name")))
+	var row_item := {"name": bid.get("name"), "template_id": bid.get("template_id"), "quality": bid.get("quality")}
+	var quantity := Protocol.as_int(bid.get("quantity"), 1)
+	var bid_name := ItemQuality.display_name(row_item, _translator)
+	var line := _row_box(panel, row_item, bid_name if quantity <= 1 else "%s ×%d" % [bid_name, quantity])
 	var state := Protocol.as_string(bid.get("state"))
 	var colour: Color = MarketView.GOOD if state == "leading" or state == "won" else MarketView.WARN
 	line.add_child(MarketView.cell(_translator.t("ui.market.mine.bid_state." + state), COL_STATE, colour))
