@@ -32,8 +32,10 @@ const FEATURE_ROOM_CELLS := "room_cells"
 const FEATURE_JOURNAL := "journal"
 ## 기록 화면의 대화 기록 탭(`request_dialogue_log`). 알리기만 한다
 const FEATURE_DIALOGUE_LOG := "dialogue_log"
+## 게임 안 경매장. 서버가 알리고 클라이언트가 `login.features` 로 선언해야 경매인 NPC 에 `auction_house` 가 온다
+const FEATURE_MARKET := "market"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
-const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS]
+const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS, FEATURE_MARKET]
 
 const CLIENT_TYPES: Array[String] = [
 	REGISTER, LOGIN, LOGOUT, ACTION, CHAT, PING, CLIENT_INFO, CONTENT_FETCH,
@@ -72,6 +74,15 @@ const STORE_CATALOG := "store_catalog"
 const QUEST_LOG := "quest_log"
 ## `request_dialogue_log` verb 의 응답. 대화 묶음·화자·처음 들은 외침
 const DIALOGUE_LOG := "dialogue_log"
+## 게임 안 경매장 메시지(client-to-server.md "경매장", server-to-client.md "경매장 메시지")
+const MARKET_STATE := "market_state"
+const MARKET_RESULTS := "market_results"
+const MARKET_LISTING := "market_listing"
+const MARKET_MINE := "market_mine"
+const MARKET_RESULT := "market_result"
+## 2차 기능(`capabilities` 에 `price`). 이번 판은 받아서 버린다
+const MARKET_PRICE := "market_price"
+const MARKET_CLOSED := "market_closed"
 
 const SERVER_TYPES: Array[String] = [
 	WELCOME, REGISTER_RESULT, LOGIN_RESULT, LOGOUT_RESULT, PONG,
@@ -83,6 +94,8 @@ const SERVER_TYPES: Array[String] = [
 	CONTENT_MANIFEST, CONTENT_CHUNK,
 	WALLET_STATE, SKIN_STATE, STORE_CATALOG,
 	QUEST_LOG, DIALOGUE_LOG,
+	MARKET_STATE, MARKET_RESULTS, MARKET_LISTING, MARKET_MINE, MARKET_RESULT, MARKET_PRICE,
+	MARKET_CLOSED,
 ]
 
 ## 게이트웨이가 자체 생성하는 프레임.
@@ -129,6 +142,40 @@ const ITEM_MOVED := "ITEM_MOVED"
 const BUSY := "BUSY"
 ## 외형 값이 카탈로그 밖이다(`look_set`, spec.server.char-appearance)
 const INVALID_LOOK := "INVALID_LOOK"
+## 경매장 거절(entities.md "거절 이유 코드", "경매장 거절 코드"). 서버 문구 키는 `market.reject.<코드 소문자>`
+const MFA_REQUIRED := "MFA_REQUIRED"
+const MFA_INVALID := "MFA_INVALID"
+const MFA_NOT_ENROLLED := "MFA_NOT_ENROLLED"
+const LOCKED := "LOCKED"
+const NOT_ELIGIBLE := "NOT_ELIGIBLE"
+const SERVICE_UNAVAILABLE := "SERVICE_UNAVAILABLE"
+const EQUIPPED := "EQUIPPED"
+const BOUND := "BOUND"
+const NOT_TRADABLE := "NOT_TRADABLE"
+const PRICE_TOO_LOW := "PRICE_TOO_LOW"
+const BAD_DURATION := "BAD_DURATION"
+const LISTING_LIMIT := "LISTING_LIMIT"
+const NOT_OPEN := "NOT_OPEN"
+const ENDED := "ENDED"
+const OWN_LISTING := "OWN_LISTING"
+const WRONG_MODE := "WRONG_MODE"
+const PRICE_CHANGED := "PRICE_CHANGED"
+const BID_TOO_LOW := "BID_TOO_LOW"
+const BID_LIMIT := "BID_LIMIT"
+const HAS_BIDS := "HAS_BIDS"
+const WEEKLY_BUY_LIMIT := "WEEKLY_BUY_LIMIT"
+const SELLER_WEEKLY_CAP := "SELLER_WEEKLY_CAP"
+const OVERWEIGHT := "OVERWEIGHT"
+## 2차 기능(개당 가격). 이번 판은 쓰지 않지만 오면 안내한다
+const INSUFFICIENT_SUPPLY := "INSUFFICIENT_SUPPLY"
+
+## 경매장 거절 코드 전부. 코드마다 `market.reject.<소문자>` 문구가 있어야 한다
+const MARKET_REJECTION_CODES: Array[String] = [
+	MFA_REQUIRED, MFA_INVALID, MFA_NOT_ENROLLED, LOCKED, NOT_ELIGIBLE, SERVICE_UNAVAILABLE,
+	EQUIPPED, BOUND, NOT_TRADABLE, PRICE_TOO_LOW, BAD_DURATION, LISTING_LIMIT, NOT_OPEN, ENDED,
+	OWN_LISTING, WRONG_MODE, PRICE_CHANGED, BID_TOO_LOW, BID_LIMIT, HAS_BIDS, WEEKLY_BUY_LIMIT,
+	SELLER_WEEKLY_CAP, OVERWEIGHT, INSUFFICIENT_SUPPLY,
+]
 
 const REJECTION_CODES: Array[String] = [
 	NOT_AUTHENTICATED, NOT_FOUND, NOT_APPLICABLE, PERMISSION_DENIED,
@@ -137,6 +184,10 @@ const REJECTION_CODES: Array[String] = [
 	COOLDOWN, TARGET_REQUIRED, INVALID_PARAMS, INTERNAL_ERROR,
 	UNKNOWN_SKIN, NOT_ON_SALE, ALREADY_OWNED, INVALID_SKIN, NOT_OWNED, LISTED,
 	COST_CHANGED, NEGATIVE_BALANCE, RATE_LIMITED, ITEM_MOVED, BUSY, INVALID_LOOK,
+	MFA_REQUIRED, MFA_INVALID, MFA_NOT_ENROLLED, LOCKED, NOT_ELIGIBLE, SERVICE_UNAVAILABLE,
+	EQUIPPED, BOUND, NOT_TRADABLE, PRICE_TOO_LOW, BAD_DURATION, LISTING_LIMIT, NOT_OPEN, ENDED,
+	OWN_LISTING, WRONG_MODE, PRICE_CHANGED, BID_TOO_LOW, BID_LIMIT, HAS_BIDS, WEEKLY_BUY_LIMIT,
+	SELLER_WEEKLY_CAP, OVERWEIGHT, INSUFFICIENT_SUPPLY,
 ]
 
 ## `error` 전용 코드. 계약 위반에만 쓰이며 게임 로직 거절과 구분된다.

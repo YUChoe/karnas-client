@@ -65,6 +65,31 @@ const EFFECTS := {
 	Protocol.BUSY: Effect.SHOW_NOTICE,
 	# 외형 표가 서버 카탈로그와 어긋났다. 외형 화면이 로그에 남기고 다시 그린다
 	Protocol.INVALID_LOOK: Effect.LOG_CLIENT_BUG,
+	# 경매장. 서버 문구(market.reject.*)나 코드별 문구를 경매장 창이 직접 보인다
+	Protocol.MFA_REQUIRED: Effect.SHOW_NOTICE,
+	Protocol.MFA_INVALID: Effect.SHOW_NOTICE,
+	Protocol.MFA_NOT_ENROLLED: Effect.SHOW_NOTICE,
+	Protocol.LOCKED: Effect.SHOW_COOLDOWN,
+	Protocol.NOT_ELIGIBLE: Effect.SHOW_NOTICE,
+	Protocol.SERVICE_UNAVAILABLE: Effect.SHOW_NOTICE,
+	Protocol.EQUIPPED: Effect.SHOW_NOTICE,
+	Protocol.BOUND: Effect.SHOW_NOTICE,
+	Protocol.NOT_TRADABLE: Effect.SHOW_NOTICE,
+	Protocol.PRICE_TOO_LOW: Effect.SHOW_NOTICE,
+	Protocol.BAD_DURATION: Effect.SHOW_NOTICE,
+	Protocol.LISTING_LIMIT: Effect.SHOW_NOTICE,
+	Protocol.NOT_OPEN: Effect.SHOW_NOTICE,
+	Protocol.ENDED: Effect.SHOW_NOTICE,
+	Protocol.OWN_LISTING: Effect.SHOW_NOTICE,
+	Protocol.WRONG_MODE: Effect.SHOW_NOTICE,
+	Protocol.PRICE_CHANGED: Effect.CONFIRM_REPLACE,
+	Protocol.BID_TOO_LOW: Effect.SHOW_NOTICE,
+	Protocol.BID_LIMIT: Effect.SHOW_NOTICE,
+	Protocol.HAS_BIDS: Effect.SHOW_NOTICE,
+	Protocol.WEEKLY_BUY_LIMIT: Effect.SHOW_NOTICE,
+	Protocol.SELLER_WEEKLY_CAP: Effect.SHOW_NOTICE,
+	Protocol.OVERWEIGHT: Effect.SHOW_NOTICE,
+	Protocol.INSUFFICIENT_SUPPLY: Effect.ADJUST_QUANTITY,
 }
 
 const NOTICE_PREFIX := "ui.rejection."
@@ -82,6 +107,8 @@ const SHOP_SCREEN_VERBS: Array[String] = ["skin_buy", "skin_equip"]
 const LOOK_SCREEN_VERBS: Array[String] = ["look_set"]
 ## 거절 안내를 재물 바치기 모달이 직접 하는 verb(instance-dungeon C2). 모달 아래 안내 줄에 남는다
 const OFFER_MODAL_VERBS: Array[String] = ["offer"]
+## 거절 안내를 경매장 창이 직접 하는 verb. 창 아래 안내 줄에 남는다(`MarketScreen`)
+const MARKET_SCREEN_VERBS: Array[String] = MarketRules.ALL_VERBS
 
 ## 게임 행동의 거절·안내를 남길 곳(이슈 #45, item 79).
 enum Sink {
@@ -148,6 +175,11 @@ static func handled_by_screen(verb: String, shop_visible: bool) -> bool:
 ## 바치기 모달이 그 거절을 안내하는가. 모달이 열려 있을 때만 맡긴다.
 static func handled_by_offer(verb: String, offer_open: bool) -> bool:
 	return offer_open and OFFER_MODAL_VERBS.has(verb)
+
+
+## 경매장 창이 그 거절을 안내하는가. 창이 떠 있을 때만 맡긴다.
+static func handled_by_market(verb: String, market_open: bool) -> bool:
+	return market_open and MARKET_SCREEN_VERBS.has(verb)
 
 
 ## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가

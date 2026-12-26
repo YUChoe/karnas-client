@@ -24,6 +24,8 @@ extends PanelContainer
 signal action_requested(verb: String, target_id: String)
 ## 아이템을 골라야 보낼 수 있는 동사를 눌렀다
 signal item_required(verb: String)
+## 경매인의 [경매장 열기] 를 눌렀다. 경매장 창(`MarketEntry`)이 받아 열고 `market_open` 도 그 창이 보낸다
+signal market_requested(npc_id: String)
 signal closed()
 
 ## 대상만으로는 보낼 수 없는 동사. `give` 는 건넬 아이템이 있어야 한다.
@@ -209,6 +211,9 @@ func _on_verb_pressed(verb: String) -> void:
 		return
 	if ActionRules.needs_confirm(_entity, verb):
 		_ask(verb)
+		return
+	if verb == ActionRules.MARKET_OPEN:
+		market_requested.emit(target_id())
 		return
 	if VERBS_NEEDING_ITEM.has(verb):
 		item_required.emit(verb)

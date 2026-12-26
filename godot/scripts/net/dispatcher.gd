@@ -132,6 +132,21 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.apply_quest_log(payload)
 		Protocol.DIALOGUE_LOG:
 			state.apply_dialogue_log(payload)
+		Protocol.MARKET_STATE:
+			state.market.apply_state(payload)
+		Protocol.MARKET_RESULTS:
+			state.market.apply_results(payload)
+		Protocol.MARKET_LISTING:
+			state.market.apply_listing(payload)
+		Protocol.MARKET_MINE:
+			state.market.apply_mine(payload)
+		Protocol.MARKET_RESULT:
+			state.market.apply_result(payload)
+		Protocol.MARKET_CLOSED:
+			state.market.apply_closed(payload)
+		Protocol.MARKET_PRICE:
+			# 2차 기능. 이번 판은 화면이 없다
+			pass
 		Protocol.ACTION_REJECTED:
 			action_rejected.emit(payload)
 		Protocol.CONTENT_MANIFEST:
