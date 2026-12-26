@@ -87,7 +87,7 @@
       }
     },
     {
-      "wait_for": "baked"
+      "wait": 1.0
     },
     {
       "shot": "03-create-default"
@@ -127,7 +127,7 @@
       "settle": 1.5
     },
     {
-      "wait_for": "baked"
+      "wait": 3.0
     },
     {
       "shot": "05-room-players"
@@ -139,7 +139,7 @@
       "equip": "Chain Shirt"
     },
     {
-      "wait_for": "baked"
+      "wait": 1.0
     },
     {
       "shot": "06-room-gear"

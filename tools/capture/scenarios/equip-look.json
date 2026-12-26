@@ -10,6 +10,7 @@
   ]},
   "steps": [
     {"login": {"username": "capeqlk", "password": "capeqlkpass01"}},
+    {"wait": 1.0},
     {"wait_for": "baked", "timeout": 20},
     {"shot": "01-create"},
     {"press": "LookBody_body_2"},
@@ -35,6 +36,7 @@
     {"wait": 3.0},
     {"equip": "Linen Shirt"},
     {"equip": "Linen Trousers"},
+    {"wait": 1.0},
     {"wait_for": "baked", "timeout": 20},
     {"shot": "06-room-linen"},
     {"status": true, "settle": 2.0},
