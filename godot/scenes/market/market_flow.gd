@@ -34,6 +34,8 @@ const SEND_FAILED_KEY := "ui.market.send_failed"
 const TIMEOUT_KEY := "ui.market.timeout"
 const UNLOCKED_KEY := "ui.market.unlocked"
 const BAD_CODE_KEY := "ui.market.code.bad"
+const CLAIMS_PARTIAL_KEY := "ui.market.claims.partial"
+const CLAIMS_WAIT_KEY := "ui.market.claims.partial_wait"
 const DONE_KEY := "ui.market.done."
 const ELIGIBLE_KEY := "ui.market.eligible."
 
@@ -53,6 +55,9 @@ var _confirming: Dictionary = {}
 var _awaiting_unlock := false
 ## 이어서 보낼 수령함 행(`begin_claims`)
 var _claim_queue: Array[Dictionary] = []
+## 지금 받는 수령함 묶음의 전체 수량과 지금까지 받은 수량(안내용)
+var _batch_total := 0
+var _batch_received := 0
 
 
 func bind(store: MarketStore, translator: TranslatorService, send: Callable) -> void:
@@ -80,6 +85,8 @@ func reset() -> void:
 	_confirming = {}
 	_awaiting_unlock = false
 	_claim_queue = []
+	_batch_total = 0
+	_batch_received = 0
 	npc_id = ""
 	if was_busy:
 		busy_changed.emit(false)
@@ -91,9 +98,14 @@ func begin_claims(intents: Array[Dictionary]) -> void:
 	if is_busy() or intents.is_empty():
 		return
 	_claim_queue = intents.slice(1)
+	_batch_total = 0
+	_batch_received = 0
+	for intent: Dictionary in intents:
+		_batch_total += Protocol.as_int(intent.get("claim_quantity"), 1)
 	begin(intents[0])
 	if not is_busy() and _resume.is_empty():
 		_claim_queue = []
+		_batch_total = 0
 
 
 ## 보내려고 줄 세운 수령함 행이 남았는가
@@ -142,6 +154,7 @@ func begin_auth() -> void:
 func cancel_auth() -> void:
 	_resume = {}
 	_claim_queue = []
+	_batch_total = 0
 	auth_finished.emit()
 
 
@@ -189,8 +202,11 @@ func on_result(payload: Dictionary) -> void:
 	var verb := Protocol.as_string(payload.get("verb"))
 	if MarketRules.is_write(verb):
 		notice.emit({"key": DONE_KEY + verb, "params": {}})
+		if verb == MarketRules.VERB_CLAIM:
+			_batch_received += Protocol.as_int(Protocol.as_dict(payload.get("claimed")).get("quantity"), 1)
 		# 수령함 묶음을 받는 중이면 마지막 행이 끝났을 때 한 번만 다시 받는다
 		if _claim_queue.is_empty():
+			_batch_total = 0
 			refresh_requested.emit()
 
 
@@ -207,9 +223,10 @@ func on_settled(seq: int) -> void:
 func on_timed_out(seq: int) -> void:
 	if _inflight.has(seq):
 		_inflight.erase(seq)
-		_claim_queue = []
 		busy_changed.emit(is_busy())
-		notice.emit({"key": TIMEOUT_KEY, "params": {}})
+		var timeout := {"key": TIMEOUT_KEY, "params": {}}
+		notice.emit(timeout)
+		_stop_claims(timeout)
 
 
 ## 거절. `on_settled` 보다 먼저 불려야 보낸 일을 알 수 있다.
@@ -217,7 +234,6 @@ func on_rejected(seq: int, payload: Dictionary) -> void:
 	var verb := Protocol.as_string(payload.get("verb"))
 	if not MarketRules.is_market_verb(verb):
 		return
-	_claim_queue = []
 	if verb == MarketRules.VERB_UNLOCK:
 		_awaiting_unlock = false
 	var intent := Protocol.as_dict(_inflight.get(seq))
@@ -230,6 +246,8 @@ func on_rejected(seq: int, payload: Dictionary) -> void:
 		close_requested.emit()
 		return
 	notice.emit(message)
+	if verb == MarketRules.VERB_CLAIM:
+		_stop_claims(message, code == Protocol.RATE_LIMITED)
 	match code:
 		Protocol.MFA_REQUIRED:
 			if not intent.is_empty():
@@ -246,6 +264,26 @@ func on_rejected(seq: int, payload: Dictionary) -> void:
 		Protocol.NOT_OPEN, Protocol.ENDED, Protocol.WRONG_MODE, Protocol.ITEM_MOVED, Protocol.INSUFFICIENT_SUPPLY, \
 		Protocol.INSUFFICIENT_QUANTITY:
 			refresh_requested.emit()
+
+
+## 수령함 묶음을 받다가 멈췄다(거절이나 시간 초과). 까닭과 관계없이 목록을 다시 받아 받은 행이 사라지게 하고,
+## 일부를 받았거나 요청 제한이면 받은 수와 남은 수를 안내한다. 남은 줄은 보내지 않는다
+func _stop_claims(reason: Dictionary, rate_limited: bool = false) -> void:
+	if _batch_total <= 0:
+		_claim_queue = []
+		return
+	var received := _batch_received
+	var left := maxi(_batch_total - received, 0)
+	_batch_total = 0
+	_batch_received = 0
+	_claim_queue = []
+	refresh_requested.emit()
+	var args := {"received": received, "left": left}
+	if rate_limited:
+		notice.emit({"key": CLAIMS_WAIT_KEY, "params": args})
+	elif received > 0:
+		args["reason"] = _translator.t(Protocol.as_string(reason.get("key")), Protocol.as_dict(reason.get("params")))
+		notice.emit({"key": CLAIMS_PARTIAL_KEY, "params": args})
 
 
 ## 확인받았던 가격이 바뀌었다. 새 가격으로 다시 확인받는다.

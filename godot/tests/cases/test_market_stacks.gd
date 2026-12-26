@@ -320,6 +320,117 @@ func test_중간에_거절되면_나머지는_보내지_않고_수령함에_남�
 	assert_true(_texts(mine).has("체력 물약 ×2"), "남은 것이 그대로 보인다")
 
 
+func _claimed(id: String) -> Dictionary:
+	return {"type": "market_result", "verb": "market_claim", "claimed": {"object_id": id, "quantity": 1}}
+
+
+func _claims_sent() -> Array[String]:
+	var ids: Array[String] = []
+	for frame: Dictionary in _connection.sent:
+		if frame.get("verb") == "market_claim":
+			ids.append(Protocol.as_string(Protocol.as_dict(frame.get("params")).get("object_id")))
+	return ids
+
+
+## 열두 개 중 열 개를 받고 요청 제한에 걸린 모습까지 만든다
+func _stopped_at_eleventh() -> MarketMine:
+	var mine := _mine_ready(12)
+	_claim_buttons(mine)[0].pressed.emit()
+	for index: int in range(10):
+		_answer(_claimed("claim-%d" % (index + 1)))
+	_answer(MarketFixtures.rejection("market_claim", 0, "RATE_LIMITED", {"retry_after": 6}))
+	return mine
+
+
+func _rest_mine(first: int) -> Dictionary:
+	var rest := _claims_mine(12)
+	rest["claims"] = Protocol.as_array(rest.get("claims")).slice(first)
+	return rest
+
+
+func test_제한에_걸려_멈추면_목록을_다시_받고_받은_수와_남은_수를_안내한다() -> void:
+	var mine := _stopped_at_eleventh()
+	assert_eq(_last().get("verb"), "market_mine", "일부라도 받고 멈추면 목록을 다시 받는다")
+	assert_contains(_modal.notice_text(), "10개를 받았고 2개가 남았습니다")
+	assert_contains(_modal.notice_text(), "잠시 뒤")
+	_answer(_rest_mine(10))
+	assert_true(_texts(mine).has("체력 물약 ×2"), "받은 것은 사라지고 남은 것만 보인다")
+
+
+func test_멈춘_뒤_다시_누르면_나머지만_받는다() -> void:
+	var mine := _stopped_at_eleventh()
+	_answer(_rest_mine(10))
+	_claim_buttons(mine)[0].pressed.emit()
+	assert_eq(_params(), {"object_id": "claim-11"}, "이미 받은 첫 행부터 다시 보내지 않는다")
+	_answer(_claimed("claim-11"))
+	_answer(_claimed("claim-12"))
+	var sent := _claims_sent()
+	# 열한째는 제한에 걸린 한 번과 다시 누른 한 번이다. 받은 열 행은 다시 보내지 않는다
+	assert_eq(sent.size(), 13)
+	assert_eq(sent.slice(10), ["claim-11", "claim-11", "claim-12"])
+	assert_eq(_last().get("verb"), "market_mine")
+
+
+func test_이유와_관계없이_일부를_받고_멈추면_목록을_다시_받는다() -> void:
+	for code: String in ["INVENTORY_FULL", "OVERWEIGHT", "NOT_FOUND"]:
+		before_each()
+		var mine := _mine_ready(3)
+		_claim_buttons(mine)[0].pressed.emit()
+		_answer(_claimed("claim-1"))
+		_answer(MarketFixtures.rejection("market_claim", 0, code))
+		assert_eq(_last().get("verb"), "market_mine", code)
+		assert_contains(_modal.notice_text(), "1개를 받았고 2개가 남았습니다")
+
+
+func test_시간이_지나_멈춰도_목록을_다시_받는다() -> void:
+	var mine := _mine_ready(3)
+	_claim_buttons(mine)[0].pressed.emit()
+	_answer(_claimed("claim-1"))
+	_modal.flow().on_timed_out(int(_last().get("seq")))
+	assert_eq(_last().get("verb"), "market_mine")
+	assert_contains(_modal.notice_text(), "1개를 받았고 2개가 남았습니다")
+
+
+# 내 등록: 끝난 개당 가격 등록의 팔린 수
+
+func _mine_with_unit(status: String, remaining: Variant, quantity: int = 4) -> MarketMine:
+	_inventory(0)
+	_modal.open(MarketFixtures.NPC, "")
+	_answer(MarketFixtures.state(true, true, true, null, CAPS, []))
+	_answer(MarketFixtures.results())
+	_modal.show_tab(MarketScreen.Tab.MINE)
+	var mine := MarketFixtures.mine()
+	var row := MarketFixtures.unit_listing("u1", 5, 0, quantity, true)
+	row["status"] = status
+	if remaining == null:
+		row.erase("remaining")
+	else:
+		row["remaining"] = remaining
+	mine["listings"] = [row]
+	_answer(mine)
+	return _modal.get_node("%MinePage")
+
+
+func test_취소된_개당_가격_등록은_팔린_수를_적는다() -> void:
+	var mine := _mine_with_unit("cancelled", 2)
+	assert_true(_texts(mine).has("취소됨 · 2/4개 팔림"), str(_texts(mine)))
+
+
+func test_다_팔린_개당_가격_등록은_처음_수를_적는다() -> void:
+	var mine := _mine_with_unit("sold", 0)
+	assert_true(_texts(mine).has("팔림 ×4"), str(_texts(mine)))
+
+
+func test_하나도_안_팔리고_취소되면_0개_팔림으로_보인다() -> void:
+	var mine := _mine_with_unit("cancelled", 4)
+	assert_true(_texts(mine).has("취소됨 · 0/4개 팔림"), str(_texts(mine)))
+
+
+func test_남은_수를_모르는_서버는_이전처럼_처음_수를_적는다() -> void:
+	var mine := _mine_with_unit("cancelled", null)
+	assert_true(_texts(mine).has("취소됨 ×4"), str(_texts(mine)))
+
+
 func _all_labels(node: Node, out: Array[String]) -> void:
 	var label := node as Label
 	if label != null:

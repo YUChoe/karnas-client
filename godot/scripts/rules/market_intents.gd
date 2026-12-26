@@ -93,9 +93,13 @@ static func claim(claim_entry: Dictionary) -> Dictionary:
 	}
 
 
-## 수령함 묶음의 행마다 하나씩. 서버가 행마다만 받게 하므로 흐름이 차례로 보낸다
+## 수령함 묶음의 행마다 하나씩. 서버가 행마다만 받게 하므로 흐름이 차례로 보낸다.
+## `claim_quantity` 는 그 행의 수량으로, 받은 수와 남은 수를 안내하는 데 쓴다
 static func claims(group: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for raw: Variant in Protocol.as_array(group.get("object_ids")):
-		out.append(claim({"object_id": raw}))
+	for raw: Variant in Protocol.as_array(group.get("rows")):
+		var row := Protocol.as_dict(raw)
+		var intent := claim(row)
+		intent["claim_quantity"] = Protocol.as_int(row.get("quantity"), 1)
+		out.append(intent)
 	return out

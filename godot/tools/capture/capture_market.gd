@@ -14,7 +14,7 @@ extends RefCounted
 ## | `star` | `name`. 목록에서 그 물건의 즐겨찾기 별을 누른다 |
 ## | `filter` | `quality`(0~5), `usable`, `favorites`. 거르기 칸을 정하고 다시 검색한다 |
 ## | `spin` | `field`(`price`·`quantity`·`bid`·`units`), `value`. 팔기 양식, 입찰 칸, 개당 가격 사기 수량을 바꾼다 |
-## | `mode` | `mode`: fixed, auction. 팔기 양식의 방식을 고른다 |
+## | `mode` | `mode`: fixed, auction, unit. 팔기 양식의 방식 단추를 마우스 입력으로 누른다 |
 ## | `log` | 창이 보이는 상태(탭, 안내 줄, 작은 창, 지갑, 개수)를 실행 기록에 남긴다 |
 ## | `browser_stub` | 계정 화면 열기가 실제 브라우저를 열지 않고 주소만 기록에 남긴다 |
 ## | `code_submit` | `env`, `offset`. 인증 코드 칸을 거치지 않고 코드를 곧바로 보낸다(서버의 `MFA_NOT_ENROLLED` 확인용) |
@@ -53,8 +53,8 @@ static func _run(root: Node, translator: TranslatorService, step: Dictionary) ->
 				picked = buttons[str(step.get("mode"))]
 			if picked == null:
 				return "모르는 방식 %s" % step.get("mode")
-			picked.set_pressed_no_signal(true)
-			picked.pressed.emit()
+			# 사람이 누르는 것과 같은 마우스 입력. 같은 그룹의 다른 단추가 풀리는지까지 같이 본다
+			_click(picked)
 		"log": _log(screen)
 		"browser_stub":
 			screen.url_opener = func(url: String) -> int:
@@ -72,6 +72,24 @@ static func _run(root: Node, translator: TranslatorService, step: Dictionary) ->
 		"filter": _filter(screen, step)
 		_: return "모르는 경매장 op %s" % step.get("op")
 	return ""
+
+
+## 단추 가운데에 마우스 이동과 왼쪽 단추 누름, 뗌을 넣는다(창의 입력 경로를 그대로 지난다)
+static func _click(button: Button) -> void:
+	var viewport := button.get_viewport()
+	var at := button.get_global_rect().get_center()
+	var move := InputEventMouseMotion.new()
+	move.position = at
+	move.global_position = at
+	viewport.push_input(move)
+	for down: bool in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = down
+		click.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		click.position = at
+		click.global_position = at
+		viewport.push_input(click)
 
 
 static func _screen(root: Node) -> MarketScreen:

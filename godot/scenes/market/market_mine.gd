@@ -7,7 +7,7 @@ extends ScrollContainer
 ## 입찰이 있는 등록은 서버가 취소를 거절하므로(`HAS_BIDS`) 단추를 잠그고 이유를 적는다.
 
 signal cancel_requested(listing: Dictionary)
-## 수령함 묶음 `{object_ids, ...}` 하나를 누른 것. 묶음 안의 행을 차례로 받는다(서버는 행마다만 받는다)
+## 수령함 묶음 `{rows, ...}` 하나를 누른 것. 묶음 안의 행을 차례로 받는다(서버는 행마다만 받는다)
 signal claim_requested(group: Dictionary)
 
 const ROW_HEIGHT := 40.0
@@ -117,15 +117,25 @@ func _listing_row(listing: Dictionary, now: float) -> Control:
 	var status := Protocol.as_string(listing.get("status"))
 	var is_open := status == "open"
 	var state_text := _translator.t("ui.market.mine.status." + status)
+	var state_width := COL_STATE
 	if Protocol.as_string(listing.get("mode")) == MarketRules.MODE_AUCTION and is_open:
 		state_text = _translator.t("ui.market.row.bids", {"n": Protocol.as_int(listing.get("bid_count"))})
 	elif is_unit:
-		# 개당 가격 등록: 남은 수와 처음 올린 수
-		state_text = _translator.t("ui.market.mine.units_left", {"left": Protocol.as_int(listing.get("remaining")),
-			"total": quantity}) if is_open else "%s ×%d" % [state_text, quantity]
-	line.add_child(MarketView.cell(state_text, COL_STATE, MarketView.MUTED))
-	line.add_child(MarketView.cell(_time_text(Protocol.as_string(listing.get("ends_at")), now) if is_open else "",
-		COL_TIME))
+		# 개당 가격 등록: 남은 수와 처음 올린 수. 끝난 뒤에는 팔린 수(처음 수 - 남은 수)를 적는다.
+		# 취소로 돌아온 수가 처음 수로 오해되지 않게 한다. 서버가 `remaining` 을 보낼 때만 계산한다
+		if is_open:
+			state_text = _translator.t("ui.market.mine.units_left", {"left": Protocol.as_int(listing.get("remaining")),
+				"total": quantity})
+		elif listing.has("remaining") and status != "sold":
+			state_text = _translator.t("ui.market.mine.units_done", {"state": state_text,
+				"sold": clampi(quantity - Protocol.as_int(listing.get("remaining")), 0, quantity), "total": quantity})
+			state_width += COL_TIME + 10.0
+		else:
+			state_text = "%s ×%d" % [state_text, quantity]
+	line.add_child(MarketView.cell(state_text, state_width, MarketView.MUTED))
+	if state_width == COL_STATE:
+		line.add_child(MarketView.cell(_time_text(Protocol.as_string(listing.get("ends_at")), now) if is_open else "",
+			COL_TIME))
 	var price_text := str(MarketRules.shown_price(listing))
 	if is_unit:
 		price_text = _translator.t("ui.market.row.unit_each", {"n": price_text})

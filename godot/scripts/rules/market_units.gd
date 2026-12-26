@@ -80,7 +80,8 @@ static func unit_max(mine: Dictionary, item: Dictionary) -> int:
 
 
 ## 수령함 행을 같은 물건끼리 묶는다(템플릿, 품질, 이름이 같은 것). 개당 가격 구매나 취소 하나로 행이 여럿 들어온다.
-## 템플릿을 모르는 행(옛 서버)은 묶지 않는다. 묶음은 `{name, template_id, quality, quantity, object_ids}` 다
+## 템플릿을 모르는 행(옛 서버)은 묶지 않는다. 묶음은 `{name, template_id, quality, quantity, rows}` 이고
+## `rows` 는 `{object_id, quantity}` 의 목록이다
 static func group_claims(claims: Array) -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
 	var index: Dictionary = {}
@@ -93,10 +94,11 @@ static func group_claims(claims: Array) -> Array[Dictionary]:
 		if not index.has(key):
 			index[key] = groups.size()
 			groups.append({"name": claim.get("name"), "template_id": claim.get("template_id"),
-				"quality": claim.get("quality"), "quantity": 0, "object_ids": []})
+				"quality": claim.get("quality"), "quantity": 0, "rows": []})
 		var group := groups[int(index[key])]
-		group["quantity"] = Protocol.as_int(group.get("quantity")) + Protocol.as_int(claim.get("quantity"), 1)
-		Protocol.as_array(group.get("object_ids")).append(id)
+		var row_quantity := Protocol.as_int(claim.get("quantity"), 1)
+		group["quantity"] = Protocol.as_int(group.get("quantity")) + row_quantity
+		Protocol.as_array(group.get("rows")).append({"object_id": id, "quantity": row_quantity})
 	return groups
 
 
