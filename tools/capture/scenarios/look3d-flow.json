@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "외형 2단계 전체 흐름(릴리스 빌드 확인용): 가입 → 로그인 → 만들기(실시간 3D) → 마르쿠스 이름 → 방(굽기 그림) → 곤봉 → 첫 전투(전투 동작) → 상태 화면 초상·무료 바꾸기",
   "locale": "ko",
   "timeout": 420,
@@ -20,7 +21,7 @@
       }
     },
     {
-      "wait": 1.5
+      "wait_for": "baked"
     },
     {
       "shot": "f01-create"
@@ -54,7 +55,7 @@
       "settle": 2.0
     },
     {
-      "wait": 2.0
+      "wait_for": "baked"
     },
     {
       "shot": "f03-first-room"
@@ -99,7 +100,7 @@
       "timeout": 90
     },
     {
-      "wait": 2.0
+      "wait_for": "baked"
     },
     {
       "shot": "f05-room-rat"

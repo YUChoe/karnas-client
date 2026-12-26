@@ -41,7 +41,7 @@
       }
     },
     {
-      "wait": 1.0
+      "wait_for": "baked"
     },
     {
       "press": "LookBody_body_2"
@@ -92,7 +92,7 @@
       "equip": "Chain Shirt"
     },
     {
-      "wait": 1.0
+      "wait_for": "baked"
     },
     {
       "inventory": true,

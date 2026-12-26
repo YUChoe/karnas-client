@@ -57,7 +57,7 @@
       }
     },
     {
-      "wait": 1.0
+      "wait_for": "baked"
     },
     {
       "shot": "art-01-altar-table"
@@ -88,7 +88,7 @@
       "press": "ConfirmOffer"
     },
     {
-      "wait": 6.0
+      "wait_for": "baked"
     },
     {
       "shot": "art-02-entry"

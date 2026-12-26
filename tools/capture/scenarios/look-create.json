@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "캐릭터 외형 1단계: 첫 로그인 만들기 화면 → 정하기 → 방(다른 플레이어 capluxb 곁) → 장비 가림 → 상태 화면 무료 바꾸기 → 전투. capluxb 는 이 도구 밖의 봇이 움직인다(외형을 정하고 방에 머물다가 내 감정 표현을 보면 작은 쥐를 공격)",
   "locale": "ko",
   "timeout": 400,
@@ -10,7 +11,7 @@
   ]},
   "steps": [
     {"login": {"username": "capluxa", "password": "capluxpass01"}},
-    {"wait": 1.0},
+    {"wait_for": "baked"},
     {"shot": "01-create-default"},
     {"press": "LookBody_body_1"},
     {"press": "LookNext_hair"}, {"press": "LookNext_hair"}, {"press": "LookNext_hair"},
@@ -18,11 +19,11 @@
     {"press": "LookSwatch_skin_6"}, {"press": "LookSwatch_hc_copper"},
     {"shot": "02-create-edited"},
     {"press": "LookConfirm", "settle": 1.5},
-    {"wait": 3.0},
+    {"wait_for": "baked"},
     {"shot": "03-room-players"},
     {"equip": "Iron Cap"},
     {"equip": "Chain Shirt"},
-    {"wait": 1.0},
+    {"wait_for": "baked"},
     {"shot": "04-room-gear"},
     {"status": true},
     {"press": "LookButton", "settle": 1.0},

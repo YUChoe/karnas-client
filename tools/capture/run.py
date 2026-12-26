@@ -16,6 +16,9 @@
     저장소의 client.cfg·사용자 설정은 건드리지 않는다
  5. 끝나면 자기가 띄운 프로세스만 끄고 override.cfg·user:// 폴더·worktree·임시 폴더를 지운다
 
+--scenario 에 장면을 여러 개 주면 서버·게이트웨이를 한 번 띄워 차례로 돌린다(plan_groups). 장면마다 클라이언트와
+user:// 폴더는 새로 만들고 사진은 --out/<장면 이름>/ 에 둔다. 한 장면이 실패해도 나머지를 돌리고 종료 코드는 1 이다.
+
 장면 파일 형식과 단계 종류는 같은 폴더의 README.md 에 있다.
 """
 
@@ -297,53 +300,92 @@ def run_client(tmp: Path, scenario: dict, out: Path, timeout: float, exe: Path |
     return code, [line[4:] for line in text.splitlines() if line.startswith("CAP ")]
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="로컬 서버·게이트웨이·클라이언트를 띄워 장면대로 화면을 찍는다")
-    parser.add_argument("--scenario", required=True, type=Path, help="장면 파일(JSON, PyYAML 이 있으면 YAML)")
-    parser.add_argument("--out", required=True, type=Path, help="캡처 PNG 를 둘 폴더")
-    parser.add_argument("--server", default="origin/mvp", help="서버 작업 트리 폴더 또는 커밋·브랜치(기본 origin/mvp)")
-    parser.add_argument("--python", help="서버 venv python(기본: 작업 트리의 .venv, 없으면 requirements 해시별 캐시 venv)")
-    parser.add_argument("--web", action="store_true", help="웹 서비스도 띄운다")
-    parser.add_argument("--keep", action="store_true", help="임시 폴더(로그, 시험 DB)를 지우지 않는다")
-    parser.add_argument("--timeout", type=float, default=0, help="클라이언트 제한 시간(초, 기본 장면 timeout+60)")
-    parser.add_argument("--exe", type=Path, help="편집기 대신 내보낸 Windows 실행 파일(릴리스 빌드 확인). override.cfg 를 그 옆에 둔다")
-    args = parser.parse_args()
+def plan_groups(scenarios: list[tuple[Path, dict]]) -> list[list[tuple[Path, dict]]]:
+    """서버 하나를 함께 쓸 장면 묶음. 낮밤 고정·웹이 같으면 한 서버에 올린다.
 
-    started = time.monotonic()
-    scenario = load_scenario(args.scenario)
-    out = args.out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    tmp = Path(tempfile.mkdtemp(prefix="karnas-capture-"))
+    `"fresh_server": true` 인 장면, `setup` 에 몬스터를 고정·추가하는 장면(`monsters`, `spawn`), 대화 입력칸에 이름을
+    넣는 장면(`input`. 서버는 표시 이름이 겹치면 거절하고 다른 장면의 계정이 이미 그 이름을 쓴다)은 앞 장면이 바꾼
+    세계에 기대거나 뒤 장면의 세계를 바꾸므로 혼자 새 서버를 쓴다. 한 묶음 안에서 계정 이름이 겹치면 실패한다.
+    """
+    groups: list[list[tuple[Path, dict]]] = []
+    shared: dict[tuple, list[tuple[Path, dict]]] = {}
+    for path, scenario in scenarios:
+        setup = scenario.get("setup", {})
+        named = any("input" in step for step in scenario.get("steps", []))
+        if scenario.get("fresh_server") or setup.get("monsters") or setup.get("spawn") or named:
+            groups.append([(path, scenario)])
+            continue
+        key = (scenario.get("time_of_day"), bool(scenario.get("web")))
+        if key not in shared:
+            shared[key] = []
+            groups.append(shared[key])
+        shared[key].append((path, scenario))
+    for group in groups:
+        seen: dict[str, str] = {}
+        for path, scenario in group:
+            setup = scenario.get("setup", {})
+            names = [acc.get("username", "") for acc in setup.get("accounts", [])]
+            names += [cp.get("account", "") for cp in setup.get("checkpoints", [])]
+            for name in names:
+                if name in seen:
+                    raise CaptureError(f"계정 {name} 이 {seen[name]} 와 {path.name} 에 겹친다. 한쪽에 fresh_server 를 둔다")
+                seen[name] = path.name
+    return groups
+
+
+def merged_setup(group: list[tuple[Path, dict]]) -> dict:
+    setup: dict[str, list] = {}
+    for _, scenario in group:
+        for key, value in scenario.get("setup", {}).items():
+            setup.setdefault(key, []).extend(value)
+    return setup
+
+
+def run_one(tmp: Path, path: Path, scenario: dict, out: Path, ws_port: int, args: argparse.Namespace) -> bool:
+    """켜 둔 서버·게이트웨이에 클라이언트 하나를 붙여 장면 하나를 돌린다. user:// 폴더는 장면마다 새로 만든다"""
+    exe = args.exe.resolve() if args.exe else None
     dir_name = f"karnas-capture-{uuid.uuid4().hex[:8]}"
-    tree: Path | None = None
-    made_tree = False
-    server = gateway = None
-    code = 1
+    work = tmp / path.stem
+    work.mkdir(exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     try:
-        tree, made_tree = resolve_server(args.server, tmp)
-        # 장면의 time_of_day(day/night)는 서버 낮밤을 고정한다. 없으면 벽시계 낮밤
-        extra = ("--time-of-day", scenario["time_of_day"]) if scenario.get("time_of_day") else ()
-        server, ready = start_server(tree, server_python(tree, args.python), tmp, scenario.get("setup", {}),
-                                     args.web or bool(scenario.get("web")), args.keep, extra)
-        log(f"서버 준비 {time.monotonic() - started:.1f}초 (게임 {ready['game_port']})")
+        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name, exe)
+        started = time.monotonic()
+        timeout = args.timeout or float(scenario.get("timeout", 300)) + 60
+        exit_code, lines = run_client(work, scenario, out, timeout, exe)
+        for line in lines:
+            print(f"  {line}")
+        shots = [line.split(" ")[2] for line in lines if " saved " in line]
+        log(f"{path.name}: 클라이언트 종료 코드 {exit_code}, {time.monotonic() - started:.1f}초, 캡처 {len(shots)}장")
+        return exit_code == 0
+    except Exception as exc:  # noqa: BLE001 - 한 장면이 무엇으로 실패하든 다음 장면을 돌린다
+        log(f"{path.name}: 실패: {exc!r}")
+        return False
+    finally:
+        override_of(exe).unlink(missing_ok=True)
+        shutil.rmtree(user_dir(dir_name), ignore_errors=True)
+
+
+def run_group(tree: Path, group: list[tuple[Path, dict]], tmp: Path, out_of: dict[Path, Path],
+              args: argparse.Namespace, results: dict[Path, bool]) -> None:
+    """서버·게이트웨이를 한 번 띄워 묶음의 장면을 차례로 돌린다. 한 장면이 실패해도 나머지를 돌린다"""
+    first = group[0][1]
+    started = time.monotonic()
+    server = gateway = None
+    try:
+        extra = ("--time-of-day", first["time_of_day"]) if first.get("time_of_day") else ()
+        server, ready = start_server(tree, server_python(tree, args.python), tmp, merged_setup(group),
+                                     args.web or bool(first.get("web")), args.keep, extra)
+        log(f"서버 준비 {time.monotonic() - started:.1f}초 (게임 {ready['game_port']}, 장면 {len(group)}개)")
         gateway, ws_port = start_gateway(tmp, ready["game_port"])
         log(f"게이트웨이 {ws_port}")
         if args.exe is None:
             ensure_import()
-        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name, args.exe.resolve() if args.exe else None)
-        client_started = time.monotonic()
-        timeout = args.timeout or float(scenario.get("timeout", 300)) + 60
-        exit_code, lines = run_client(tmp, scenario, out, timeout, args.exe.resolve() if args.exe else None)
-        for line in lines:
-            print(f"  {line}")
-        shots = [line.split(" ")[2] for line in lines if " saved " in line]
-        log(f"클라이언트 종료 코드 {exit_code}, {time.monotonic() - client_started:.1f}초, 캡처 {len(shots)}장")
-        code = 0 if exit_code == 0 else 1
-    except CaptureError as exc:
+        for path, scenario in group:
+            results[path] = run_one(tmp, path, scenario, out_of[path], ws_port, args)
+    except Exception as exc:  # noqa: BLE001 - 이 묶음만 실패로 두고 다음 묶음을 돌린다
         log(f"실패: {exc}")
     finally:
-        override_of(args.exe.resolve() if args.exe else None).unlink(missing_ok=True)
-        shutil.rmtree(user_dir(dir_name), ignore_errors=True)
         if gateway is not None:
             gateway.terminate()
             try:
@@ -352,17 +394,63 @@ def main() -> int:
                 kill_tree(gateway)
         if server is not None:
             stop_server(server)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="로컬 서버·게이트웨이·클라이언트를 띄워 장면대로 화면을 찍는다")
+    parser.add_argument("--scenario", required=True, type=Path, nargs="+",
+                        help="장면 파일(JSON, PyYAML 이 있으면 YAML). 여러 개면 서버를 함께 쓰고 --out/<장면 이름>/ 에 찍는다")
+    parser.add_argument("--out", required=True, type=Path, help="캡처 PNG 를 둘 폴더")
+    parser.add_argument("--server", default="origin/mvp", help="서버 작업 트리 폴더 또는 커밋·브랜치(기본 origin/mvp)")
+    parser.add_argument("--python", help="서버 venv python(기본: 작업 트리의 .venv, 없으면 requirements 해시별 캐시 venv)")
+    parser.add_argument("--web", action="store_true", help="웹 서비스도 띄운다")
+    parser.add_argument("--keep", action="store_true", help="임시 폴더(로그, 시험 DB)를 지우지 않는다")
+    parser.add_argument("--timeout", type=float, default=0, help="클라이언트 제한 시간(초, 기본 장면 timeout+60)")
+    parser.add_argument("--exe", type=Path, help="편집기 대신 내보낸 Windows 실행 파일(릴리스 빌드 확인). override.cfg 를 그 옆에 둔다")
+    args = parser.parse_args()
+    # 표준 출력을 파일로 돌리면 콘솔 코드 페이지가 되어 이벤트 문장의 그림 문자에서 print 가 죽는다
+    sys.stdout.reconfigure(errors="replace")
+
+    started = time.monotonic()
+    out = args.out.resolve()
+    scenarios = [(path, load_scenario(path)) for path in args.scenario]
+    if len({path.stem for path, _ in scenarios}) != len(scenarios):
+        log("실패: 장면 파일 이름이 겹친다(출력 폴더가 장면 이름이다)")
+        return 1
+    out_of = {path: out if len(scenarios) == 1 else out / path.stem for path, _ in scenarios}
+    try:
+        groups = plan_groups(scenarios)
+    except CaptureError as exc:
+        log(f"실패: {exc}")
+        return 1
+    out.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix="karnas-capture-"))
+    tree: Path | None = None
+    made_tree = False
+    results: dict[Path, bool] = {}
+    try:
+        tree, made_tree = resolve_server(args.server, tmp)
+        for index, group in enumerate(groups):
+            group_tmp = tmp / f"group-{index}"
+            group_tmp.mkdir()
+            run_group(tree, group, group_tmp, out_of, args, results)
+    except CaptureError as exc:
+        log(f"실패: {exc}")
+    finally:
         if made_tree and tree is not None:
             try:
                 git("worktree", "remove", "--force", str(tree))
             except CaptureError as exc:
                 log(str(exc))
-        if args.keep or code != 0:
-            log(f"로그를 남겼다: {tmp} (local_up.log, gateway.log, client.log)")
+        failed = [path.name for path, _ in scenarios if not results.get(path)]
+        if len(scenarios) > 1:
+            log(f"장면 {len(scenarios)}개, 서버 {len(groups)}번, 실패 {len(failed)}개 {' '.join(failed)}")
+        if args.keep or failed:
+            log(f"로그를 남겼다: {tmp} (group-*/local_up.log, gateway.log, <장면>/client.log)")
         else:
             shutil.rmtree(tmp, ignore_errors=True)
         log(f"전체 {time.monotonic() - started:.1f}초")
-    return code
+    return 0 if not failed else 1
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "전투 중앙 차례 표시(item 194): 전투 시작의 첫 차례, 내 행동 직후 몹 차례, 몹 행동 뒤 내 차례를 배너가 보이는 순간에 찍는다(한국어)",
   "locale": "ko",
   "timeout": 300,

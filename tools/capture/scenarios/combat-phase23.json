@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "전투 UI 2·3단계: 시작 띠, 데미지 숫자, 빗나감, 행동 이름 띠, 전투 종료 알림(튜토리얼 쥐)",
   "locale": "ko",
   "timeout": 300,

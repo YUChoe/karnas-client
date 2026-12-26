@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "전투 차례 제한 시간(item 170): 내 차례의 남은 시간 칩, 10초 이하의 붉은 칩, 30초 뒤 넘김 안내 줄과 다음 내 차례의 새 30초. 서버는 item 170(5b53b97) 이상",
   "locale": "ko",
   "timeout": 300,

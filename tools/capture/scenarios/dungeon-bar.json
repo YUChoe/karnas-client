@@ -15,7 +15,7 @@
     {"spin": "OfferQty_smooth_stone", "value": 3},
     {"press": "OfferButton"},
     {"press": "ConfirmOffer"},
-    {"wait": 2.0},
+    {"wait_for": "baked"},
     {"shot": "leave-1-bar"},
     {"click": "Shaft of Dawn Light"},
     {"shot": "leave-2-shaft-popover"},
@@ -23,7 +23,7 @@
     {"wait": 1.0},
     {"shot": "leave-3-confirm"},
     {"action": "dungeon_leave", "params": {"confirm": true}},
-    {"wait": 2.0},
+    {"wait_for": "baked"},
     {"shot": "leave-4-altar"}
   ]
 }

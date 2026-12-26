@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "전투 중앙 차례 표시(item 194): 같은 장면을 영어로 찍는다",
   "locale": "en",
   "timeout": 300,

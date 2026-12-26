@@ -10,19 +10,19 @@
      "items": [{"template": "smooth_stone", "quantity": 6}]}]},
   "steps": [
     {"login": {"username": "capcave01", "password": "capcavepass01"}},
-    {"wait": 1.0},
+    {"wait_for": "baked"},
     {"shot": "cave-1-world-8-3"},
     {"reconnect": true},
     {"wait_for": "login"},
     {"login": {"username": "capcave02", "password": "capcavepass02"}},
-    {"wait": 1.0},
+    {"wait_for": "baked"},
     {"shot": "cave-2-altar-room"},
     {"click": "Alva's Offering Table"},
     {"verb": "offer"},
     {"spin": "OfferQty_smooth_stone", "value": 3},
     {"press": "OfferButton"},
     {"press": "ConfirmOffer"},
-    {"wait": 6.0},
+    {"wait_for": "baked"},
     {"shot": "cave-3-den-entry"}
   ]
 }

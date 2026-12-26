@@ -1,4 +1,5 @@
 {
+  "fresh_server": true,
   "description": "외형은 신체만 고르고 옷은 입은 장비(equip-look): 만들기 화면(맨몸 누더기 미리보기) → 맨몸 방·초상·전투 → 리넨 상·하의를 입은 뒤 방·초상·전투",
   "locale": "ko",
   "timeout": 420,
@@ -9,7 +10,6 @@
   ]},
   "steps": [
     {"login": {"username": "capeqlk", "password": "capeqlkpass01"}},
-    {"wait": 1.0},
     {"wait_for": "baked", "timeout": 20},
     {"shot": "01-create"},
     {"press": "LookBody_body_2"},
@@ -35,7 +35,6 @@
     {"wait": 3.0},
     {"equip": "Linen Shirt"},
     {"equip": "Linen Trousers"},
-    {"wait": 1.0},
     {"wait_for": "baked", "timeout": 20},
     {"shot": "06-room-linen"},
     {"status": true, "settle": 2.0},
