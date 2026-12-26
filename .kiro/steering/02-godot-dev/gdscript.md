@@ -42,7 +42,11 @@ bash scripts/godot-test.sh     # 단위 테스트
 
 bash 에서 Godot 출력을 `$(...)` 나 파이프(`| tail` 등)로 받지 말고 파일로 받는다
 (`godot ... > "$f" 2>&1`). 이 환경에서는 그렇게 받으면 Godot 이 8~12초 느려진다.
-`godot-check.sh` 는 스크립트를 `CHECK_JOBS`(기본 8)개씩 병렬로 검사한다.
+`godot-check.sh` 는 기본으로 프로세스 하나가 모든 스크립트를 검사한다
+(`godot/tools/check/check_scripts.gd`). `--per-file` 은 스크립트마다 `--check-only` 를
+`CHECK_JOBS`(기본 8)개씩 병렬로 돌리는 옛 검사이고, `--both` 는 둘을 돌려 판정이 다르면
+실패한다(GitHub Actions). 두 검사가 같은 종류의 오류를 잡는지는
+`bash scripts/dev/check-equivalence.sh` 가 비교한다.
 
 테스트는 `godot/tests/cases/test_*.gd` 에 두고 `TestCase` 를 상속해 `test_`
 메서드를 둔다. gdUnit4 나 GUT 를 쓰지 않는다. 둘 다 저장소 밖에서 받아
