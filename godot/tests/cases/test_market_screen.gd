@@ -521,3 +521,33 @@ func test_팝오버의_경매장_열기_버튼이_창을_연다() -> void:
 	# 언어를 바꾸면 경매인 이름도 그 언어로 다시 그린다
 	_translator.set_locale("en")
 	assert_eq(name_label.text, "Aldous")
+
+
+func _opened_required(required: Variant, enrolled: bool) -> void:
+	_request(MarketFixtures.NPC)
+	_answer(MarketFixtures.state(false, enrolled, true, null, [], [], required))
+	_answer(MarketFixtures.results())
+
+
+func test_인증_요구가_꺼지면_코드를_묻지_않고_인증_단추도_없다() -> void:
+	_opened_required(false, false)
+	var unlock: Button = _modal.get_node("%UnlockButton")
+	assert_false(unlock.visible)
+	_browse().buy_requested.emit(_listing(0))
+	assert_eq(_overlay().mode(), MarketOverlay.Mode.CONFIRM, "확인 창은 그대로 둔다")
+	_press("%OverlayOk")
+	assert_eq(_last().get("verb"), "market_buy")
+
+
+func test_인증_요구가_꺼져도_서버가_MFA_REQUIRED_로_거절하면_코드_입력으로_간다() -> void:
+	_opened_required(false, true)
+	_browse().buy_requested.emit(_listing(0))
+	_press("%OverlayOk")
+	_answer(MarketFixtures.rejection("market_buy", 0, "MFA_REQUIRED"))
+	assert_eq(_overlay().mode(), MarketOverlay.Mode.CODE)
+
+
+func test_인증_요구_필드가_없으면_지금처럼_인증_단추가_보인다() -> void:
+	_opened_required(null, false)
+	var unlock: Button = _modal.get_node("%UnlockButton")
+	assert_true(unlock.visible)

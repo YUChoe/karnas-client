@@ -272,7 +272,7 @@ func _refresh_form() -> void:
 	if _mode == MarketRules.MODE_UNIT and not unit_ok:
 		_mode = MarketRules.MODE_FIXED
 		var fixed_button: Button = _mode_buttons[MarketRules.MODE_FIXED]
-		fixed_button.set_pressed_no_signal(true)
+		fixed_button.button_pressed = true
 	var auction := _mode == MarketRules.MODE_AUCTION
 	var unit := _mode == MarketRules.MODE_UNIT
 	_summary.text = (ItemQuality.display_name(item, _translator) if has_item

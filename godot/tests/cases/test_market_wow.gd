@@ -505,3 +505,22 @@ func test_수령함_줄은_template_id_가_오면_아이콘을_그린다() -> vo
 			found = true
 		stack.append_array(node.get_children())
 	assert_true(found)
+
+
+func test_방식이_바뀐_뒤_눌린_단추는_항상_하나다() -> void:
+	var sell := _sell_ready(ALL)
+	sell.select("claw-1")
+	# 실제 누름처럼 눌림 상태를 먼저 바꾸고 신호를 낸다
+	_mode_button(sell, "unit").button_pressed = true
+	unit_mode(sell)
+	assert_eq(_pressed_modes(sell), ["unit"])
+	sell.select("sword-1")
+	assert_eq(_pressed_modes(sell), ["fixed"], "개당 가격을 쓸 수 없으면 고정가만 눌린다")
+
+
+func _pressed_modes(sell: Node) -> Array[String]:
+	var pressed: Array[String] = []
+	for mode: String in Protocol.as_dict(sell.get("_mode_buttons")):
+		if _mode_button(sell, mode).button_pressed:
+			pressed.append(mode)
+	return pressed

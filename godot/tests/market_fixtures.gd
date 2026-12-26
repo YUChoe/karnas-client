@@ -12,8 +12,9 @@ const ACCOUNT_URL := "https://karnas.noizze.net/account/#wallet"
 
 
 static func state(unlocked: bool = false, enrolled: bool = true, test_units: bool = true,
-		eligible: Variant = null, capabilities: Array = [], favorites: Array = []) -> Dictionary:
-	return {
+		eligible: Variant = null, capabilities: Array = [], favorites: Array = [],
+		mfa_required: Variant = null) -> Dictionary:
+	var payload := {
 		"type": "market_state", "seq": 68, "npc": NPC,
 		"mfa": {"enrolled": enrolled, "unlocked": unlocked, "account_url": ACCOUNT_URL},
 		"eligible": eligible,
@@ -26,6 +27,10 @@ static func state(unlocked: bool = false, enrolled: bool = true, test_units: boo
 		"wallet": {"available": 280, "pending": 90, "reserved": 0},
 		"claims": 2, "notices": 1, "dirty": false, "capabilities": capabilities, "favorites": favorites,
 	}
+	if mfa_required != null:
+		var mfa := Protocol.as_dict(payload.get("mfa"))
+		mfa["required"] = mfa_required
+	return payload
 
 
 static func listing(id: String, name_en: String, name_ko: String, template: String, mode: String,

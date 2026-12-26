@@ -139,9 +139,12 @@ static func page_count(results: Dictionary) -> int:
 	return maxi(ceili(Protocol.as_int(results.get("total")) / float(size)), 1)
 
 
-## 2단계 인증 상태: 켜지 않음, 잠김(이 접속에서 코드 전), 풀림
+## 2단계 인증 상태: 켜지 않음, 잠김(이 접속에서 코드 전), 풀림.
+## mfa.required 가 거짓이면(시험 재화 기간) 코드를 묻지 않으므로 풀림으로 본다. 필드가 없으면 참이다
 static func mfa_mode(state: Dictionary) -> String:
 	var mfa := Protocol.as_dict(state.get("mfa"))
+	if not Protocol.as_bool(mfa.get("required"), true):
+		return MFA_UNLOCKED
 	if not Protocol.as_bool(mfa.get("enrolled")):
 		return MFA_UNENROLLED
 	return MFA_UNLOCKED if Protocol.as_bool(mfa.get("unlocked")) else MFA_LOCKED
