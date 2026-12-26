@@ -91,3 +91,11 @@ static func claim(claim_entry: Dictionary) -> Dictionary:
 		"text_params": {},
 		"confirm": false,
 	}
+
+
+## 수령함 묶음의 행마다 하나씩. 서버가 행마다만 받게 하므로 흐름이 차례로 보낸다
+static func claims(group: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for raw: Variant in Protocol.as_array(group.get("object_ids")):
+		out.append(claim({"object_id": raw}))
+	return out

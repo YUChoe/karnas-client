@@ -7,7 +7,8 @@ extends ScrollContainer
 ## 입찰이 있는 등록은 서버가 취소를 거절하므로(`HAS_BIDS`) 단추를 잠그고 이유를 적는다.
 
 signal cancel_requested(listing: Dictionary)
-signal claim_requested(claim_entry: Dictionary)
+## 수령함 묶음 `{object_ids, ...}` 하나를 누른 것. 묶음 안의 행을 차례로 받는다(서버는 행마다만 받는다)
+signal claim_requested(group: Dictionary)
 
 const ROW_HEIGHT := 40.0
 const ICON_EDGE := 30
@@ -64,8 +65,8 @@ func render() -> void:
 	_section("ui.market.mine.claims", claims.size())
 	if claims.is_empty():
 		_body.add_child(_none("ui.market.mine.no_claims"))
-	for raw: Variant in claims:
-		_body.add_child(_claim_row(Protocol.as_dict(raw)))
+	for group: Dictionary in MarketUnits.group_claims(claims):
+		_body.add_child(_claim_row(group))
 
 
 func _section(key: String, count: int) -> void:
@@ -157,14 +158,14 @@ func _bid_row(bid: Dictionary, now: float) -> Control:
 	return panel
 
 
-func _claim_row(claim: Dictionary) -> Control:
+func _claim_row(group: Dictionary) -> Control:
 	var panel := _line()
-	var quantity := Protocol.as_int(claim.get("quantity"), 1)
-	var row_item := {"name": claim.get("name"), "template_id": claim.get("template_id"), "quality": claim.get("quality")}
+	var quantity := Protocol.as_int(group.get("quantity"), 1)
+	var row_item := {"name": group.get("name"), "template_id": group.get("template_id"), "quality": group.get("quality")}
 	var name := ItemQuality.display_name(row_item, _translator)
 	var line := _row_box(panel, row_item, name if quantity <= 1 else "%s ×%d" % [name, quantity])
 	var take := MarketView.button(_translator.t("ui.market.mine.claim"),
-		func() -> void: claim_requested.emit(claim))
+		func() -> void: claim_requested.emit(group))
 	take.disabled = _flow.is_busy()
 	_buttons.append(take)
 	line.add_child(take)

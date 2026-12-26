@@ -113,7 +113,11 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_sell.price_requested.connect(_request_price)
 	_mine.cancel_requested.connect(func(listing: Dictionary) -> void:
 		_flow.begin(MarketIntents.cancel(listing, ItemQuality.display_name(listing, _translator))))
-	_mine.claim_requested.connect(func(entry: Dictionary) -> void: _flow.begin(MarketIntents.claim(entry)))
+	_mine.claim_requested.connect(func(group: Dictionary) -> void:
+		_flow.begin_claims(MarketIntents.claims(group)))
+	_sell.mine_stale.connect(func() -> void:
+		if visible and _tab == Tab.SELL:
+			_read_mine())
 	_build_tabs()
 	apply_texts()
 

@@ -68,11 +68,36 @@ static func cumulative(ladder: Array) -> Array[int]:
 	return out
 
 
-## 개당 가격으로 올릴 수 있을 법한 소지품인가. 서버가 쌓이는 물건과 퀄리티를 클라이언트에 알리지 않아
-## (`max_stack` 은 보내지 않고 `quality` 는 늘 있다) 한 행에 여럿(`stack_count` > 1)인 것만 내놓는다.
-## 틀리면 서버가 `WRONG_MODE`(`params.reason`)로 거절한다
-static func sellable_as_unit(item: Dictionary) -> bool:
-	return Items.stack_count(item) > 1
+## 소지품 한 행을 개당 가격으로 올릴 때 모을 수 있는 최대 수. 서버가 `market_mine.sellable[].unit_max` 를
+## 보내면 그 값(null 이면 올릴 수 없어 0)을 쓴다. 필드가 없는 서버는 그 행에 여럿(`stack_count` > 1)일 때만
+## 그 수까지다. 틀리면 서버가 `WRONG_MODE`(`params.reason`)나 `INSUFFICIENT_QUANTITY` 로 거절한다
+static func unit_max(mine: Dictionary, item: Dictionary) -> int:
+	var entry := MarketRules.sellable_entry(mine, Protocol.as_string(item.get("id")))
+	if entry.has("unit_max"):
+		return maxi(Protocol.as_int(entry.get("unit_max")), 0)
+	var count := Items.stack_count(item)
+	return count if count > 1 else 0
+
+
+## 수령함 행을 같은 물건끼리 묶는다(템플릿, 품질, 이름이 같은 것). 개당 가격 구매나 취소 하나로 행이 여럿 들어온다.
+## 템플릿을 모르는 행(옛 서버)은 묶지 않는다. 묶음은 `{name, template_id, quality, quantity, object_ids}` 다
+static func group_claims(claims: Array) -> Array[Dictionary]:
+	var groups: Array[Dictionary] = []
+	var index: Dictionary = {}
+	for raw: Variant in claims:
+		var claim := Protocol.as_dict(raw)
+		var id := Protocol.as_string(claim.get("object_id"))
+		var template := Protocol.as_string(claim.get("template_id"))
+		var key := id if template.is_empty() else "%s|%s|%s" % [template, str(claim.get("quality")),
+			JSON.stringify(claim.get("name"))]
+		if not index.has(key):
+			index[key] = groups.size()
+			groups.append({"name": claim.get("name"), "template_id": claim.get("template_id"),
+				"quality": claim.get("quality"), "quantity": 0, "object_ids": []})
+		var group := groups[int(index[key])]
+		group["quantity"] = Protocol.as_int(group.get("quantity")) + Protocol.as_int(claim.get("quantity"), 1)
+		Protocol.as_array(group.get("object_ids")).append(id)
+	return groups
 
 
 ## 시세 줄에 쓸 값. 서버 `market_price` 에서 그 퀄리티의 것(`by_quality`)이 있으면 그것을, 없으면 전체 값을 쓴다.

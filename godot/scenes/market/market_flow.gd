@@ -51,6 +51,8 @@ var _resume: Dictionary = {}
 var _confirming: Dictionary = {}
 ## 코드를 보내고 풀림 응답을 기다린다
 var _awaiting_unlock := false
+## 이어서 보낼 수령함 행(`begin_claims`)
+var _claim_queue: Array[Dictionary] = []
 
 
 func bind(store: MarketStore, translator: TranslatorService, send: Callable) -> void:
@@ -77,9 +79,26 @@ func reset() -> void:
 	_resume = {}
 	_confirming = {}
 	_awaiting_unlock = false
+	_claim_queue = []
 	npc_id = ""
 	if was_busy:
 		busy_changed.emit(false)
+
+
+## 수령함 묶음을 받는다. 첫 행을 보내고 나머지는 응답이 올 때마다 차례로 보낸다(요청 제한을 넘지 않게
+## 한 번에 하나씩). 중간에 거절되면 남은 행은 보내지 않고 수령함에 그대로 둔다
+func begin_claims(intents: Array[Dictionary]) -> void:
+	if is_busy() or intents.is_empty():
+		return
+	_claim_queue = intents.slice(1)
+	begin(intents[0])
+	if not is_busy() and _resume.is_empty():
+		_claim_queue = []
+
+
+## 보내려고 줄 세운 수령함 행이 남았는가
+func has_queued_claims() -> bool:
+	return not _claim_queue.is_empty()
 
 
 ## 읽기 verb. 응답을 기다리는 동안에도 다시 보낼 수 있다.
@@ -122,6 +141,7 @@ func begin_auth() -> void:
 ## 인증 입력을 취소했다. 하려던 일도 버린다
 func cancel_auth() -> void:
 	_resume = {}
+	_claim_queue = []
 	auth_finished.emit()
 
 
@@ -169,7 +189,9 @@ func on_result(payload: Dictionary) -> void:
 	var verb := Protocol.as_string(payload.get("verb"))
 	if MarketRules.is_write(verb):
 		notice.emit({"key": DONE_KEY + verb, "params": {}})
-		refresh_requested.emit()
+		# 수령함 묶음을 받는 중이면 마지막 행이 끝났을 때 한 번만 다시 받는다
+		if _claim_queue.is_empty():
+			refresh_requested.emit()
 
 
 ## 요청이 끝났다(성공이든 거절이든). 같은 쓰기를 다시 보낼 수 있다.
@@ -177,11 +199,15 @@ func on_settled(seq: int) -> void:
 	if _inflight.has(seq):
 		_inflight.erase(seq)
 		busy_changed.emit(is_busy())
+		if not _claim_queue.is_empty():
+			var next: Dictionary = _claim_queue.pop_front()
+			_dispatch(next, Protocol.as_dict(next.get("params")))
 
 
 func on_timed_out(seq: int) -> void:
 	if _inflight.has(seq):
 		_inflight.erase(seq)
+		_claim_queue = []
 		busy_changed.emit(is_busy())
 		notice.emit({"key": TIMEOUT_KEY, "params": {}})
 
@@ -191,6 +217,7 @@ func on_rejected(seq: int, payload: Dictionary) -> void:
 	var verb := Protocol.as_string(payload.get("verb"))
 	if not MarketRules.is_market_verb(verb):
 		return
+	_claim_queue = []
 	if verb == MarketRules.VERB_UNLOCK:
 		_awaiting_unlock = false
 	var intent := Protocol.as_dict(_inflight.get(seq))
@@ -216,7 +243,8 @@ func on_rejected(seq: int, payload: Dictionary) -> void:
 		Protocol.PRICE_CHANGED:
 			_reconfirm_price(intent, params)
 			refresh_requested.emit()
-		Protocol.NOT_OPEN, Protocol.ENDED, Protocol.WRONG_MODE, Protocol.ITEM_MOVED, Protocol.INSUFFICIENT_SUPPLY:
+		Protocol.NOT_OPEN, Protocol.ENDED, Protocol.WRONG_MODE, Protocol.ITEM_MOVED, Protocol.INSUFFICIENT_SUPPLY, \
+		Protocol.INSUFFICIENT_QUANTITY:
 			refresh_requested.emit()
 
 
