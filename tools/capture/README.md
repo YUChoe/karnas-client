@@ -108,6 +108,7 @@ python tools/capture/run.py --server C:/path/to/server-worktree --scenario <파�
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
 | `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다 |
+| `{"market": {"op": "tab", "tab": "sell"}}` | 경매장 창 조작(item 235). `op`: `watch`, `tab`, `select`, `press_key`, `code`(TOTP 비밀이 든 환경 변수 이름과 `offset`), `spin`, `mode`, `log`, `browser_stub`, `code_submit`. 자세한 표는 `godot/tools/capture/capture_market.gd`. 가짜 메시지는 쓰지 않고 단추를 눌러 서버에 보낸다. 인증 코드는 기록에 남지 않는다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
 첫 장 화면 묶음(서버 item 182 E): `scenarios/ch1-pack.json` 이 체크포인트 qa 계정 여섯으로 첫 장 갈림 장면 14장

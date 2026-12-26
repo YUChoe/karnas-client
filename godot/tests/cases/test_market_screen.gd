@@ -485,6 +485,27 @@ func test_영어로도_그린다() -> void:
 	assert_eq(tabs[0].text, "Browse")
 
 
+func test_내_입찰_줄은_수량과_퀄리티를_보인다() -> void:
+	_opened(true)
+	_modal.show_tab(MarketScreen.Tab.MINE)
+	var mine := MarketFixtures.mine()
+	var bid := Protocol.as_dict(Protocol.as_array(mine.get("bids"))[0])
+	bid["quantity"] = 3
+	bid["quality"] = 4
+	_answer(mine)
+	var texts: Array[String] = []
+	_collect_labels(_modal.get_node("%MinePage"), texts)
+	assert_true(texts.has("우수한 가죽 망토 ×3"), str(texts))
+
+
+func _collect_labels(node: Node, out: Array[String]) -> void:
+	var label := node as Label
+	if label != null:
+		out.append(label.text)
+	for child: Node in node.get_children():
+		_collect_labels(child, out)
+
+
 func test_팝오버의_경매장_열기_버튼이_창을_연다() -> void:
 	var npc := {"id": MarketFixtures.NPC, "kind": "monster", "disposition": "friendly", "is_alive": true,
 		"auction_house": true, "name": {"en": "Aldous", "ko": "올드"}}
@@ -497,3 +518,6 @@ func test_팝오버의_경매장_열기_버튼이_창을_연다() -> void:
 	assert_eq(_verbs().count("market_open"), 1, "팝오버가 아니라 창이 보낸다")
 	var name_label: Label = _modal.get_node("%NpcName")
 	assert_eq(name_label.text, "올드")
+	# 언어를 바꾸면 경매인 이름도 그 언어로 다시 그린다
+	_translator.set_locale("en")
+	assert_eq(name_label.text, "Aldous")
