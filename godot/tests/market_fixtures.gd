@@ -12,8 +12,9 @@ const ACCOUNT_URL := "https://karnas.noizze.net/account/#wallet"
 
 
 static func state(unlocked: bool = false, enrolled: bool = true, test_units: bool = true,
-		eligible: Variant = null) -> Dictionary:
-	return {
+		eligible: Variant = null, capabilities: Array = [], favorites: Array = [],
+		mfa_required: Variant = null) -> Dictionary:
+	var payload := {
 		"type": "market_state", "seq": 68, "npc": NPC,
 		"mfa": {"enrolled": enrolled, "unlocked": unlocked, "account_url": ACCOUNT_URL},
 		"eligible": eligible,
@@ -24,8 +25,12 @@ static func state(unlocked: bool = false, enrolled: bool = true, test_units: boo
 			"test_units": test_units,
 		},
 		"wallet": {"available": 280, "pending": 90, "reserved": 0},
-		"claims": 2, "notices": 1, "dirty": false, "capabilities": [], "favorites": [],
+		"claims": 2, "notices": 1, "dirty": false, "capabilities": capabilities, "favorites": favorites,
 	}
+	if mfa_required != null:
+		var mfa := Protocol.as_dict(payload.get("mfa"))
+		mfa["required"] = mfa_required
+	return payload
 
 
 static func listing(id: String, name_en: String, name_ko: String, template: String, mode: String,
@@ -43,6 +48,43 @@ static func listing(id: String, name_en: String, name_ko: String, template: Stri
 		row["start_price"] = price
 		row["min_bid"] = price
 	return row
+
+
+## 개당 가격 등록 행(서버 `mode: "unit"`: `unit_price`, `remaining`, 처음 수량 `quantity`)
+static func unit_listing(id: String, unit_price: int, remaining: int, quantity: int, mine: bool = false) -> Dictionary:
+	var row := listing(id, "Goblin Claw", "고블린 발톱", "goblin_claw", "unit", 3, quantity, 0)
+	row["price"] = null
+	row["start_price"] = null
+	row["min_bid"] = null
+	row["unit_price"] = unit_price
+	row["remaining"] = remaining
+	row["mine"] = mine
+	row["category"] = "material"
+	return row
+
+
+static func unit_results() -> Dictionary:
+	return {
+		"type": "market_results", "seq": 72, "page": 1, "page_size": 20, "total": 3,
+		"listings": [
+			unit_listing("aa000000-0000-0000-0000-000000000001", 3, 4, 4),
+			listing(SWORD, "Guard's Sword", "경비병의 검", "guard_sword", "fixed", 4, 1, 48),
+			unit_listing("aa000000-0000-0000-0000-000000000002", 2, 6, 6),
+		],
+	}
+
+
+static func ladder_detail() -> Dictionary:
+	return {"type": "market_listing", "seq": 76, "template_id": "goblin_claw",
+		"name": {"en": "Goblin Claw", "ko": "고블린 발톱"},
+		"ladder": [{"unit_price": 2, "quantity": 6}, {"unit_price": 3, "quantity": 4}], "available": 10,
+		"description": {"en": "A curved claw.", "ko": "휜 발톱입니다."}, "required_str": 0, "can_wear": true}
+
+
+static func price(trades: int = 12, median: Variant = 3, last: Variant = 3) -> Dictionary:
+	return {"type": "market_price", "seq": 80, "template_id": "goblin_claw", "window_days": 7,
+		"median_unit": median if trades > 0 else null, "last_unit": last if trades > 0 else null, "trades": trades,
+		"npc_buy": 1, "npc_sell": null, "by_quality": []}
 
 
 static func results(empty: bool = false) -> Dictionary:

@@ -145,8 +145,7 @@ func _route(message_type: String, payload: Dictionary) -> void:
 		Protocol.MARKET_CLOSED:
 			state.market.apply_closed(payload)
 		Protocol.MARKET_PRICE:
-			# 2차 기능. 이번 판은 화면이 없다
-			pass
+			state.market.apply_price(payload)
 		Protocol.ACTION_REJECTED:
 			action_rejected.emit(payload)
 		Protocol.CONTENT_MANIFEST:

@@ -9,6 +9,8 @@ extends HBoxContainer
 ## 올리기를 누르면 신호로 창에 알리고 창이 2단계 인증과 확인을 거쳐 보낸다(`MarketFlow`).
 
 signal post_requested(intent: Dictionary)
+## 고른 물건의 시세가 필요하다(2차 `price`). 값은 템플릿 id
+signal price_requested(template_id: String)
 
 const FORM_WIDTH := 380.0
 const ROW_HEIGHT := 44.0
@@ -39,6 +41,8 @@ var _duration_row := HBoxContainer.new()
 var _duration_label := Label.new()
 var _duration := OptionButton.new()
 var _estimate := Label.new()
+var _price_box := VBoxContainer.new()
+var _suggest := Button.new()
 var _fee_note := Label.new()
 var _problem := Label.new()
 var _post := Button.new()
@@ -53,6 +57,7 @@ func bind(state: GameStateStore, translator: TranslatorService, flow: MarketFlow
 	_state.inventory_changed.connect(_render_list)
 	_store.mine_changed.connect(_render_list)
 	_store.state_changed.connect(_on_state_changed)
+	_store.price_changed.connect(func(_template: String) -> void: _refresh_form())
 	_flow.busy_changed.connect(func(_busy: bool) -> void: _refresh_form())
 	_translator.locale_changed.connect(func(_locale: String) -> void: apply_texts())
 	apply_texts()
@@ -98,7 +103,7 @@ func _build() -> void:
 	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_form.add_child(_summary)
 	var group := ButtonGroup.new()
-	for mode: String in MarketRules.MODES:
+	for mode: String in MarketRules.SEARCH_MODES:
 		var button := Button.new()
 		button.toggle_mode = true
 		button.button_group = group
@@ -132,6 +137,9 @@ func _build() -> void:
 	for label: Label in [_estimate, _fee_note, _problem]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_form.add_child(label)
+	_form.add_child(_price_box)
+	_suggest.pressed.connect(_on_suggest)
+	_form.add_child(_suggest)
 	_fee_note.add_theme_color_override("font_color", MarketView.MUTED)
 	_problem.add_theme_color_override("font_color", MarketView.WARN)
 	_post.pressed.connect(_on_post)
@@ -216,7 +224,7 @@ func _row(item: Dictionary) -> Button:
 	line.add_child(MarketView.icon_box(item, ICON_EDGE, _translator))
 	var count := Items.stack_count(item)
 	var name := ItemQuality.display_name(item, _translator)
-	var title := MarketView.cell(name if count <= 1 else "%s ×%d" % [name, count], 0,
+	var title := MarketView.cell(name if count <= 1 or ItemQuality.has_assembled(item) else "%s ×%d" % [name, count], 0,
 		MarketView.quality_colour(item) if reason.is_empty() else MarketView.MUTED)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(title)
@@ -233,6 +241,22 @@ func _pick(object_id: String) -> void:
 	_quantity.max_value = count
 	_quantity.value = count
 	_render_list()
+	price_requested.emit(Protocol.as_string(item.get("template_id")))
+
+
+## 개당 가격 방식을 낼 수 있는 상태인가(서버 `units` 기능이 있고 고른 물건이 한 행에 여럿)
+func _unit_allowed(item: Dictionary) -> bool:
+	return _store.has_capability("units") and not item.is_empty() and MarketUnits.sellable_as_unit(item)
+
+
+func _on_suggest() -> void:
+	var item := _item_of(_object_id)
+	var unit := MarketPriceView.suggested_unit(_store, Protocol.as_string(item.get("template_id")), ItemQuality.of(item))
+	if unit <= 0:
+		return
+	# 개당 가격은 개당 값 그대로, 고정가와 입찰은 올리는 묶음 전체 값이다
+	_price.value = unit if _mode == MarketRules.MODE_UNIT else unit * maxi(int(_quantity.value), 1)
+	_refresh_form()
 
 
 func _refresh_form() -> void:
@@ -241,28 +265,52 @@ func _refresh_form() -> void:
 	var config := _store.config()
 	var item := _item_of(_object_id)
 	var has_item := not item.is_empty()
+	var template := Protocol.as_string(item.get("template_id"))
+	var unit_ok := _unit_allowed(item)
+	var unit_button: Button = _mode_buttons[MarketRules.MODE_UNIT]
+	unit_button.visible = unit_ok
+	if _mode == MarketRules.MODE_UNIT and not unit_ok:
+		_mode = MarketRules.MODE_FIXED
+		var fixed_button: Button = _mode_buttons[MarketRules.MODE_FIXED]
+		fixed_button.button_pressed = true
 	var auction := _mode == MarketRules.MODE_AUCTION
+	var unit := _mode == MarketRules.MODE_UNIT
 	_summary.text = (ItemQuality.display_name(item, _translator) if has_item
 		else _translator.t("ui.market.sell.pick"))
 	_quantity_row.visible = has_item and Items.stack_count(item) > 1
 	_duration_row.visible = auction
-	_price_label.text = _translator.t("ui.market.sell.start" if auction else "ui.market.sell.price")
+	var price_key := "ui.market.sell.price"
+	if auction:
+		price_key = "ui.market.sell.start"
+	elif unit:
+		price_key = "ui.market.sell.unit_price"
+	_price_label.text = _translator.t(price_key)
 	var minimum := maxi(Protocol.as_int(config.get("min_price")), 1)
 	_price.min_value = minimum
 	if _price.value < minimum:
 		_price.value = minimum
 	var price := int(_price.value)
-	var estimate := MarketRules.sale_estimate(price, config)
-	_estimate.text = _translator.t("ui.market.sell.estimate", {
-		"listing": Protocol.as_int(estimate.get("listing_fee")),
-		"fee": Protocol.as_int(estimate.get("sale_fee")), "net": Protocol.as_int(estimate.get("net"))})
+	# 개당 가격은 다 팔렸을 때의 합계(개당 값 × 올린 수)로 예상 수입을 낸다
+	var lot := price * maxi(int(_quantity.value), 1) if unit else price
+	var estimate := MarketRules.sale_estimate(lot, config)
+	var estimate_args := {"listing": Protocol.as_int(estimate.get("listing_fee")),
+		"fee": Protocol.as_int(estimate.get("sale_fee")), "net": Protocol.as_int(estimate.get("net")), "total": lot}
+	_estimate.text = _translator.t("ui.market.sell.estimate_units" if unit else "ui.market.sell.estimate", estimate_args)
 	if auction:
 		_estimate.text += " " + _translator.t("ui.market.sell.at_start")
-	_fee_note.text = _translator.t("ui.market.sell.fee_note", {"hours": Protocol.as_int(config.get("fixed_hours"))}
-		) if not auction else _translator.t("ui.market.sell.fee_note_auction")
+	_fee_note.text = _translator.t("ui.market.sell.fee_note_auction" if auction else "ui.market.sell.fee_note",
+		{"hours": Protocol.as_int(config.get("fixed_hours"))})
 	var problem_key := MarketRules.post_problem(_mode, price, _chosen_duration(), config)
 	_problem.text = _translator.t(problem_key, {"min": minimum}) if has_item and not problem_key.is_empty() else ""
 	_post.disabled = not has_item or not problem_key.is_empty() or _flow.is_busy()
+	MarketView.clear(_price_box)
+	var view := MarketPriceView.build(_translator, _store, template, ItemQuality.of(item) if has_item else -1)
+	_price_box.visible = has_item and view.visible
+	_price_box.add_child(view)
+	var suggested := MarketPriceView.suggested_unit(_store, template, ItemQuality.of(item)) if has_item else 0
+	_suggest.visible = has_item and _store.has_capability("price")
+	_suggest.disabled = suggested <= 0
+	_suggest.text = _translator.t("ui.market.sell.suggest")
 
 
 func _on_post() -> void:

@@ -16,19 +16,32 @@ const VERB_BUY := "market_buy"
 const VERB_BID := "market_bid"
 const VERB_CANCEL := "market_cancel"
 const VERB_CLAIM := "market_claim"
+## 2차(개당 가격 사기, 시세, 즐겨찾기). `capabilities` 에 있을 때만 쓴다
+const VERB_BUY_UNITS := "market_buy_units"
+const VERB_PRICE := "market_price"
+const VERB_FAVORITE := "market_favorite"
 
 ## 2단계 인증 코드가 필요한 쓰기. 서버가 `MFA_REQUIRED` 로 거절한다
-const WRITE_VERBS: Array[String] = [VERB_POST, VERB_BUY, VERB_BID, VERB_CANCEL, VERB_CLAIM]
+const WRITE_VERBS: Array[String] = [VERB_POST, VERB_BUY, VERB_BID, VERB_CANCEL, VERB_CLAIM, VERB_BUY_UNITS]
 const ALL_VERBS: Array[String] = [
 	VERB_OPEN, VERB_UNLOCK, VERB_SEARCH, VERB_DETAIL, VERB_MINE,
-	VERB_POST, VERB_BUY, VERB_BID, VERB_CANCEL, VERB_CLAIM,
+	VERB_POST, VERB_BUY, VERB_BID, VERB_CANCEL, VERB_CLAIM, VERB_BUY_UNITS, VERB_PRICE, VERB_FAVORITE,
 ]
 
 const MODE_FIXED := "fixed"
 const MODE_AUCTION := "auction"
+## 개당 가격(2차 `units`). 검색 행의 `mode`, 등록·검색 params 의 `mode`
+const MODE_UNIT := "unit"
+## 같은 종류의 개당 가격 등록을 묶은 줄(클라이언트가 만든다). `id` 는 `unit:<template_id>`
+const MODE_UNIT_GROUP := "unit_group"
+const UNIT_PREFIX := "unit:"
 const CATEGORIES: Array[String] = ["weapon", "armor", "consumable", "material", "readable", "misc"]
 const MODES: Array[String] = [MODE_FIXED, MODE_AUCTION]
+## 검색의 방식 거르기에 쓸 수 있는 값(`unit` 은 `units` 기능이 있을 때만 내놓는다)
+const SEARCH_MODES: Array[String] = [MODE_FIXED, MODE_AUCTION, MODE_UNIT]
 const SORTS: Array[String] = ["ends", "new", "price_asc", "price_desc"]
+## 2차 `filters` 가 있을 때만 쓰는 정렬
+const SORT_QUALITY := "quality"
 const DEFAULT_SORT := "ends"
 ## 검색어 상한(계약 `q` 최대 50자)
 const QUERY_MAX := 50
@@ -79,20 +92,45 @@ static func clean_code(raw: String) -> String:
 
 
 ## 검색 params. 기본값은 싣지 않는다(서버 기본: 전체, 마감 임박 순, 1쪽).
-static func search_params(query: String, category: String, mode: String, sort: String, page: int) -> Dictionary:
+## `options` 는 2차 기능 값이다: `units`(개당 가격 등록을 결과에 넣는다), `quality_min`(1~5), `usable_only`,
+## `favorites_only`. 기능이 없는 서버에는 호출하는 쪽이 싣지 않는다.
+static func search_params(query: String, category: String, mode: String, sort: String, page: int,
+		options: Dictionary = {}) -> Dictionary:
 	var params: Dictionary = {}
 	var q := query.strip_edges().left(QUERY_MAX)
 	if not q.is_empty():
 		params["q"] = q
 	if CATEGORIES.has(category):
 		params["category"] = category
-	if MODES.has(mode):
+	if SEARCH_MODES.has(mode) and (mode != MODE_UNIT or Protocol.as_bool(options.get("units"))):
 		params["mode"] = mode
-	if SORTS.has(sort) and sort != DEFAULT_SORT:
+	if (SORTS.has(sort) or (sort == SORT_QUALITY and Protocol.as_bool(options.get("filters")))) \
+			and sort != DEFAULT_SORT:
 		params["sort"] = sort
 	if page > 1:
 		params["page"] = page
+	if Protocol.as_bool(options.get("units")):
+		params["units"] = true
+	if Protocol.as_bool(options.get("filters")):
+		var quality := Protocol.as_int(options.get("quality_min"))
+		if quality >= ItemQuality.MIN and quality <= ItemQuality.MAX:
+			params["quality_min"] = quality
+		for key: String in ["usable_only", "favorites_only"]:
+			if Protocol.as_bool(options.get(key)):
+				params[key] = true
 	return params
+
+
+## 내 목록 params. 개당 가격 등록은 `units: true` 를 보내야 온다
+static func mine_params(store: MarketStore) -> Dictionary:
+	return {"units": true} if store.has_capability("units") else {}
+
+
+## 상세 params. 개당 가격 묶음 줄(`unit:<template_id>`)은 템플릿으로, 그 밖은 등록 id 로 묻는다
+static func detail_params(id: String) -> Dictionary:
+	if id.begins_with(UNIT_PREFIX):
+		return {"template_id": id.substr(UNIT_PREFIX.length())}
+	return {"listing_id": id}
 
 
 ## 전체 쪽 수. 결과가 없어도 1 이다
@@ -101,9 +139,12 @@ static func page_count(results: Dictionary) -> int:
 	return maxi(ceili(Protocol.as_int(results.get("total")) / float(size)), 1)
 
 
-## 2단계 인증 상태: 켜지 않음, 잠김(이 접속에서 코드 전), 풀림
+## 2단계 인증 상태: 켜지 않음, 잠김(이 접속에서 코드 전), 풀림.
+## mfa.required 가 거짓이면(시험 재화 기간) 코드를 묻지 않으므로 풀림으로 본다. 필드가 없으면 참이다
 static func mfa_mode(state: Dictionary) -> String:
 	var mfa := Protocol.as_dict(state.get("mfa"))
+	if not Protocol.as_bool(mfa.get("required"), true):
+		return MFA_UNLOCKED
 	if not Protocol.as_bool(mfa.get("enrolled")):
 		return MFA_UNENROLLED
 	return MFA_UNLOCKED if Protocol.as_bool(mfa.get("unlocked")) else MFA_LOCKED
@@ -159,7 +200,10 @@ static func remaining(ends_at: String, now: float) -> Dictionary:
 
 ## 목록 줄의 지금 가격. 즉시 구매가는 `price`, 입찰은 입찰이 있으면 현재가 없으면 시작가다
 static func shown_price(listing: Dictionary) -> int:
-	if Protocol.as_string(listing.get("mode")) == MODE_AUCTION:
+	var mode := Protocol.as_string(listing.get("mode"))
+	if mode == MODE_UNIT or mode == MODE_UNIT_GROUP:
+		return Protocol.as_int(listing.get("unit_price"))
+	if mode == MODE_AUCTION:
 		var current: Variant = listing.get("current_bid")
 		if current != null:
 			return Protocol.as_int(current)
@@ -199,8 +243,14 @@ static func reject_message(payload: Dictionary, translator: TranslatorService) -
 	if params.has("retry_after"):
 		params["minutes"] = maxi(ceili(Protocol.as_float(params.get("retry_after")) / MINUTE), 1)
 	var key := Protocol.as_string(message.get("key"))
+	# 개당 가격 묶음의 가격 변경은 새 합계(`total`)를 싣는다. 같은 문구를 쓰게 `price` 로도 준다
+	if params.has("total") and not params.has("price"):
+		params["price"] = params.get("total")
 	if code == Protocol.NOT_ELIGIBLE and not Protocol.as_string(params.get("reason")).is_empty():
 		return {"key": "ui.market.eligible." + Protocol.as_string(params.get("reason")), "params": params}
+	# 개당 가격으로 올릴 수 없는 물건: 이유(`not_stackable`, `has_quality`)별 문구
+	if code == Protocol.WRONG_MODE and not Protocol.as_string(params.get("reason")).is_empty():
+		return {"key": "market.reject.wrong_mode." + Protocol.as_string(params.get("reason")), "params": params}
 	if not key.is_empty() and translator != null and translator.has_key(key):
 		return {"key": key, "params": params}
 	if Protocol.MARKET_REJECTION_CODES.has(code):

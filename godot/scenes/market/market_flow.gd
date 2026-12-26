@@ -216,19 +216,22 @@ func on_rejected(seq: int, payload: Dictionary) -> void:
 		Protocol.PRICE_CHANGED:
 			_reconfirm_price(intent, params)
 			refresh_requested.emit()
-		Protocol.NOT_OPEN, Protocol.ENDED, Protocol.WRONG_MODE, Protocol.ITEM_MOVED:
+		Protocol.NOT_OPEN, Protocol.ENDED, Protocol.WRONG_MODE, Protocol.ITEM_MOVED, Protocol.INSUFFICIENT_SUPPLY:
 			refresh_requested.emit()
 
 
 ## 확인받았던 가격이 바뀌었다. 새 가격으로 다시 확인받는다.
 func _reconfirm_price(intent: Dictionary, params: Dictionary) -> void:
-	if intent.is_empty() or not params.has("price"):
+	if intent.is_empty() or not (params.has("price") or params.has("total")):
 		return
 	var fresh := intent.duplicate(true)
-	var price := Protocol.as_int(params.get("price"))
+	# 개당 가격 묶음은 새 합계(`total`)를, 그 밖은 새 가격(`price`)을 싣는다
+	var price := Protocol.as_int(params.get("total") if params.has("total") else params.get("price"))
 	var send_params := Protocol.as_dict(fresh.get("params"))
 	if send_params.has("expected_price"):
 		send_params["expected_price"] = price
+	if send_params.has("expected_total"):
+		send_params["expected_total"] = price
 	var text_params := Protocol.as_dict(fresh.get("text_params"))
 	text_params["price"] = price
 	fresh["text_params"] = text_params

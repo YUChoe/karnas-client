@@ -13,6 +13,8 @@ signal state_changed()
 signal results_changed()
 signal listing_changed()
 signal mine_changed()
+## 시세(`market_price`)를 받았다. 값은 템플릿 id
+signal price_changed(template_id: String)
 ## 쓰기 verb 가 성공했다. `payload.verb` 로 무엇이 일어났는지 안다
 signal result_received(payload: Dictionary)
 ## 서버가 창을 닫으라고 알렸다. 값은 `moved`, `combat`, `dialogue`, `disabled`
@@ -26,6 +28,10 @@ var results: Dictionary = {}
 var listing: Dictionary = {}
 ## `market_mine` 본문
 var mine: Dictionary = {}
+## 템플릿 id → `market_price` 본문(2차 시세)
+var prices: Dictionary = {}
+## 템플릿 id → 마지막으로 받은 개당 가격 사다리 상세(`market_listing` 의 `ladder`, `available`)
+var ladders: Dictionary = {}
 
 
 func reset() -> void:
@@ -33,6 +39,8 @@ func reset() -> void:
 	results = {}
 	listing = {}
 	mine = {}
+	prices = {}
+	ladders = {}
 	state_changed.emit()
 	results_changed.emit()
 	listing_changed.emit()
@@ -51,7 +59,23 @@ func apply_results(payload: Dictionary) -> void:
 
 func apply_listing(payload: Dictionary) -> void:
 	listing = payload.duplicate(true)
+	if payload.has("ladder"):
+		ladders[Protocol.as_string(payload.get("template_id"))] = listing
 	listing_changed.emit()
+
+
+func apply_price(payload: Dictionary) -> void:
+	prices[Protocol.as_string(payload.get("template_id"))] = payload.duplicate(true)
+	price_changed.emit(Protocol.as_string(payload.get("template_id")))
+
+
+## 즐겨찾기 템플릿 id 목록(켠 순서)
+func favorites() -> Array:
+	return Protocol.as_array(state.get("favorites"))
+
+
+func is_favorite(template_id: String) -> bool:
+	return favorites().has(template_id)
 
 
 func apply_mine(payload: Dictionary) -> void:

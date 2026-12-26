@@ -111,17 +111,24 @@ func _listing_row(listing: Dictionary, now: float) -> Control:
 	var panel := _line()
 	var name := ItemQuality.display_name(listing, _translator)
 	var quantity := Protocol.as_int(listing.get("quantity"), 1)
-	var line := _row_box(panel, listing, name if quantity <= 1 else "%s ×%d" % [name, quantity])
+	var is_unit := Protocol.as_string(listing.get("mode")) == MarketRules.MODE_UNIT
+	var line := _row_box(panel, listing, name if quantity <= 1 or is_unit else "%s ×%d" % [name, quantity])
 	var status := Protocol.as_string(listing.get("status"))
 	var is_open := status == "open"
 	var state_text := _translator.t("ui.market.mine.status." + status)
 	if Protocol.as_string(listing.get("mode")) == MarketRules.MODE_AUCTION and is_open:
 		state_text = _translator.t("ui.market.row.bids", {"n": Protocol.as_int(listing.get("bid_count"))})
+	elif is_unit:
+		# 개당 가격 등록: 남은 수와 처음 올린 수
+		state_text = _translator.t("ui.market.mine.units_left", {"left": Protocol.as_int(listing.get("remaining")),
+			"total": quantity}) if is_open else "%s ×%d" % [state_text, quantity]
 	line.add_child(MarketView.cell(state_text, COL_STATE, MarketView.MUTED))
 	line.add_child(MarketView.cell(_time_text(Protocol.as_string(listing.get("ends_at")), now) if is_open else "",
 		COL_TIME))
-	line.add_child(MarketView.cell(str(MarketRules.shown_price(listing)), COL_PRICE, MarketView.GOLD,
-		HORIZONTAL_ALIGNMENT_RIGHT))
+	var price_text := str(MarketRules.shown_price(listing))
+	if is_unit:
+		price_text = _translator.t("ui.market.row.unit_each", {"n": price_text})
+	line.add_child(MarketView.cell(price_text, COL_PRICE, MarketView.GOLD, HORIZONTAL_ALIGNMENT_RIGHT))
 	if is_open:
 		var cancel := MarketView.button(_translator.t("ui.market.mine.cancel"),
 			func() -> void: cancel_requested.emit(listing))
@@ -153,8 +160,8 @@ func _bid_row(bid: Dictionary, now: float) -> Control:
 func _claim_row(claim: Dictionary) -> Control:
 	var panel := _line()
 	var quantity := Protocol.as_int(claim.get("quantity"), 1)
-	var name := _translator.pick(claim.get("name"))
-	var row_item := {"name": claim.get("name"), "template_id": claim.get("template_id")}
+	var row_item := {"name": claim.get("name"), "template_id": claim.get("template_id"), "quality": claim.get("quality")}
+	var name := ItemQuality.display_name(row_item, _translator)
 	var line := _row_box(panel, row_item, name if quantity <= 1 else "%s ×%d" % [name, quantity])
 	var take := MarketView.button(_translator.t("ui.market.mine.claim"),
 		func() -> void: claim_requested.emit(claim))

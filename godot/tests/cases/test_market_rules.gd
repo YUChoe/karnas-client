@@ -166,3 +166,10 @@ func test_등록_params_는_방식별로_다르다() -> void:
 	var bid := MarketIntents.post("o2", "딸기", "auction", 10, 5, 48, estimate, "코인")
 	assert_eq(bid.get("params"),
 		{"object_id": "o2", "mode": "auction", "quantity": 5, "start_price": 10, "duration_h": 48})
+
+
+func test_인증_요구가_꺼지면_켜지_않은_계정도_풀림으로_본다() -> void:
+	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, false, true, null, [], [], false)), MarketRules.MFA_UNLOCKED)
+	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, true, true, null, [], [], false)), MarketRules.MFA_UNLOCKED)
+	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, false, true, null, [], [], true)), MarketRules.MFA_UNENROLLED)
+	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, false)), MarketRules.MFA_UNENROLLED, "필드가 없으면 참")
