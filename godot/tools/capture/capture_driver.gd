@@ -78,7 +78,7 @@ func _ready() -> void:
 		_changed = true
 	for changed: Signal in [_state.inventory_changed, _state.dialogue_changed, _state.combat_changed, _state.room_changed]:
 		changed.connect(reset)
-	_state.event_received.connect(_on_event)
+	_state.event_received.connect(_on_event); _input.call("log_approach", _state, func() -> float: return _clock)
 	print("CAP start %d steps" % _steps.size())
 
 
@@ -160,7 +160,7 @@ func _start() -> void:
 			var resolved := _entity_id(target, false)
 			if resolved.is_empty() and not target.is_empty():
 				resolved = _item_id(target, Protocol.as_bool(_step.get("equipped")), false)
-			_send(str(value), resolved if not resolved.is_empty() else target, Protocol.as_dict(_step.get("params")))
+			_send(str(value), resolved if not resolved.is_empty() else target, Protocol.as_dict(_input.call("ints", _step.get("params"))))
 		"choose": _send("dialogue_choice", "", {"choice": Protocol.as_int(value)})
 		"buy":
 			var choice := _buy_choice(str(value))
@@ -200,7 +200,7 @@ func _start() -> void:
 		"shot": _shot(str(value))
 		"reconnect", "fake": _input.call("drop" if _kind == "reconnect" else "fake", get_tree().root, value)
 		"key": _input.call("key", str(value))
-		"click": _click(_entity_id(str(value)))
+		"click": _click(Protocol.as_string(_state.player.get("id")) if str(value) == "@me" else _entity_id(str(value)))
 		"descend": _walk.call("reset", Protocol.as_bool(_step.get("continue")))
 		"advance": _walk.call("start_advance", Protocol.as_int(value), Protocol.as_float(_step.get("calm"), 1.5))
 		"step_on": _walk.call("start_step_on", _entity_id(str(value)))

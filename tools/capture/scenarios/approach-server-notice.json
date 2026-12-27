@@ -1,0 +1,29 @@
+{
+  "description": "켠 서버(radius cell)에 붙은 화면에서 접근이 끝난 까닭과 거리 거절 문구(한·영). 실제로 만들기 어려운 까닭(대상 놓침, 곁에 설 자리 없음)은 가짜 프레임(fake)으로 넣는다",
+  "locale": "ko",
+  "timeout": 120,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "radius": "cell",
+  "setup": {
+    "accounts": [{"username": "capapnote", "password": "capapnotepass", "display_name": "알림손",
+                  "room": [-1, 0], "cell": [1, 5], "look": {"body": "body_1"},
+                  "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done",
+                              "rewards_granted": 1}]}]
+  },
+  "steps": [
+    {"login": {"username": "capapnote", "password": "capapnotepass"}},
+    {"wait_for": "baked", "timeout": 60},
+    {"fake": {"type": "approach", "seq": 900, "verb": "talk", "target": "기사단 모병관", "state": "ended", "reason": "target_lost",
+              "message": {"key": "approach.lost", "params": {"target": {"en": "Knight Recruiter", "ko": "기사단 모병관"}}}}},
+    {"fake": {"type": "approach", "seq": 901, "verb": "talk", "target": "기사단 모병관", "state": "ended", "reason": "timeout",
+              "message": {"key": "approach.timeout", "params": {"target": {"en": "Knight Recruiter", "ko": "기사단 모병관"}}}}},
+    {"fake": {"type": "action_rejected", "seq": 902, "verb": "talk", "reason_code": "OUT_OF_RANGE",
+              "message": {"key": "range.no_room", "params": {"target": {"en": "Knight Recruiter", "ko": "기사단 모병관"}, "distance": 4, "radius": 1}}}},
+    {"fake": {"type": "action_rejected", "seq": 903, "verb": "talk", "reason_code": "OUT_OF_RANGE",
+              "message": {"key": "range.unreachable", "params": {"target": {"en": "Knight Recruiter", "ko": "기사단 모병관"}, "distance": 4, "radius": 1}}}},
+    {"shot": "server-12-notices-ko", "settle": 0.3},
+    {"locale": "en"},
+    {"shot": "server-13-notices-en", "settle": 0.3}
+  ]
+}

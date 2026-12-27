@@ -1,0 +1,32 @@
+{
+  "fresh_server": true,
+  "description": "규칙을 끈 서버(radius room): 먼 몬스터 공격과 NPC 말 걸기가 지금처럼 걷지 않고 바로 된다(approach 가 오지 않는다)",
+  "locale": "ko",
+  "timeout": 180,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "radius": "room",
+  "setup": {
+    "accounts": [{"username": "capapoff", "password": "capapoffpass", "display_name": "끈손",
+                  "room": [-1, 0], "cell": [1, 5], "look": {"body": "body_1"},
+                  "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done",
+                              "rewards_granted": 1}],
+                  "items": [{"template": "tutorial_club"}]}],
+    "spawn": [{"room": [-1, 0], "template": "template_small_rat", "cell": [7, 2]}]
+  },
+  "steps": [
+    {"login": {"username": "capapoff", "password": "capapoffpass"}},
+    {"wait_for": "baked", "timeout": 60},
+    {"equip": "곤봉"},
+    {"click": "기사단 모병관"},
+    {"verb": "talk", "settle": 0.05},
+    {"wait_for": "dialogue", "timeout": 10},
+    {"shot": "server-14-off-talk-at-once"},
+    {"end_dialogue": true},
+    {"click": "작은 쥐"},
+    {"verb": "attack", "settle": 0.05},
+    {"wait_for": "combat", "timeout": 10, "settle": 0.1},
+    {"shot": "server-15-off-attack-at-once"},
+    {"fight": "작은 쥐", "timeout": 120}
+  ]
+}
