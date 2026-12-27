@@ -146,6 +146,8 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.market.apply_closed(payload)
 		Protocol.MARKET_PRICE:
 			state.market.apply_price(payload)
+		Protocol.APPROACH:
+			state.approach.apply(payload)
 		Protocol.ACTION_REJECTED:
 			action_rejected.emit(payload)
 		Protocol.CONTENT_MANIFEST:

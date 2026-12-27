@@ -25,6 +25,8 @@ const BUTTON_SCENE := preload("res://scenes/main/entity_button.tscn")
 var _translator: TranslatorService = null
 var _title_key := ""
 var _count := 0
+## 서버가 걸어가게 하는 접근의 대상(`approach`). 그 행에 표시를 붙인다
+var _approaching_id := ""
 
 
 func bind(title_key: String, translator: TranslatorService) -> void:
@@ -53,6 +55,7 @@ func set_entities(entities: Array) -> void:
 		var button: EntityButton = BUTTON_SCENE.instantiate()
 		_buttons.add_child(button)
 		button.setup(entity, _translator)
+		button.set_approaching(button.entity_id == _approaching_id)
 		button.selected.connect(_on_button_selected)
 		button.activated.connect(func(id: String) -> void: entity_activated.emit(id))
 
@@ -71,6 +74,15 @@ func set_selected(entity_id: String) -> void:
 		if child is EntityButton:
 			var button := child as EntityButton
 			button.set_selected(button.entity_id == entity_id)
+
+
+## 접근 대상 행에만 표시를 붙인다. 빈 id 면 모두 뗀다. 목록을 다시 만들어도 남는다.
+func set_approaching(entity_id: String) -> void:
+	_approaching_id = entity_id
+	for child: Node in _buttons.get_children():
+		if child is EntityButton:
+			var button := child as EntityButton
+			button.set_approaching(button.entity_id == entity_id)
 
 
 ## 그 엔티티 행 바로 아래에 node 를 둔다(목록 패널의 인라인 팝오버). 행이 없으면 거짓.

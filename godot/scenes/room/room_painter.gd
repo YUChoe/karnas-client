@@ -85,6 +85,8 @@ const OUTLINE := Color(0, 0, 0, 0.55)
 const SHADOW := Color(0, 0, 0, 0.35)
 const SELECT_RING := Color("fff176")
 const SELF_RING := Color("f2c14e")
+## 서버가 걸어가게 하는 접근의 대상(`approach`). 선택 고리 바깥에 겹쳐 그린다
+const APPROACH_RING := Color("ff9f43")
 const HOVER := Color(1, 1, 1, 0.45)
 const PATH := Color(0.95, 0.85, 0.45, 0.8)
 const REFUSED := Color("ef5350")
@@ -224,6 +226,12 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 ## 발밑 고리. 선택이면 노란색, 자신이면 금색.
 static func draw_ring(canvas: CanvasItem, foot: Vector2, colour: Color) -> void:
 	canvas.draw_polyline(_closed(ellipse(foot, 30.0, 14.0)), colour, 3.0, true)
+
+
+## 접근 대상 표시. 선택 고리보다 큰 고리 두 겹이라 선택과 함께 보인다.
+static func draw_approach(canvas: CanvasItem, foot: Vector2) -> void:
+	canvas.draw_polyline(_closed(ellipse(foot, 38.0, 18.0)), APPROACH_RING, 3.0, true)
+	canvas.draw_polyline(_closed(ellipse(foot, 44.0, 21.0)), Color(APPROACH_RING, 0.45), 2.0, true)
 
 
 ## 생물 자리표시자. 도형은 사람형(작은 사람형 포함) 또는 네발 짐승이다.

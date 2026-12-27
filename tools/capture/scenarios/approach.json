@@ -1,0 +1,30 @@
+{
+  "fresh_server": true,
+  "description": "방 안 거리 규칙 C2: 서버 접근(approach) 중 표시(아이소 대상 고리·목표 칸, 목록 패널 행)와 끝난 까닭 알림. 지금 서버는 approach 를 보내지 않으므로 가짜 프레임(fake)으로 찍는다",
+  "locale": "ko",
+  "timeout": 240,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "setup": {
+    "accounts": [{"username": "capapproach", "password": "capapproachpass", "display_name": "길손",
+                  "room": [-1, -2], "cell": [3, 3], "look": {"body": "body_1"},
+                  "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done",
+                              "rewards_granted": 1}]}],
+    "spawn": [{"room": [-1, -2], "template": "template_small_rat", "cell": [5, 5]}]
+  },
+  "steps": [
+    {"login": {"username": "capapproach", "password": "capapproachpass"}},
+    {"wait_for": "baked", "timeout": 60},
+    {"fake": {"type": "approach", "seq": 1, "verb": "attack", "target": "Small Rat", "state": "started", "goal": [4, 5]}},
+    {"shot": "approach-1-iso", "settle": 0.3},
+    {"panel": true},
+    {"shot": "approach-2-list", "settle": 0.3},
+    {"locale": "en"},
+    {"shot": "approach-3-list-en", "settle": 0.3},
+    {"locale": "ko"},
+    {"panel": false},
+    {"fake": {"type": "approach", "seq": 1, "verb": "attack", "target": "Small Rat", "state": "ended", "reason": "target_lost",
+              "message": {"key": "approach.lost", "params": {"target": {"en": "Small Rat", "ko": "작은 쥐"}}}}},
+    {"shot": "approach-4-lost", "settle": 0.3}
+  ]
+}
