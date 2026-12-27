@@ -919,6 +919,10 @@
         "en": "OK",
         "ko": "확인"
     },
+    "ui.dialogue.voice_line": {
+        "en": "[{name}] {text}",
+        "ko": "[{name}] {text}"
+    },
     "ui.list.title": {
         "en": "In this room",
         "ko": "이 방에 있는 것"
@@ -1626,6 +1630,18 @@
     "ui.skill.bare": {
         "en": "Bare hands",
         "ko": "맨손"
+    },
+    "ui.skill.conversation": {
+        "en": "Conversation",
+        "ko": "대화"
+    },
+    "ui.skill.intuition": {
+        "en": "Intuition",
+        "ko": "직감"
+    },
+    "ui.skill.endurance": {
+        "en": "Endurance",
+        "ko": "지구력"
     },
     "ui.skill.tier.0": {
         "en": "Unskilled",

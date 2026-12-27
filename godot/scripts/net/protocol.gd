@@ -34,8 +34,10 @@ const FEATURE_JOURNAL := "journal"
 const FEATURE_DIALOGUE_LOG := "dialogue_log"
 ## 게임 안 경매장. 서버가 알리고 클라이언트가 `login.features` 로 선언해야 경매인 NPC 에 `auction_house` 가 온다
 const FEATURE_MARKET := "market"
+## 대화에 끼어드는 능력치·스킬의 목소리 줄(`dialogue.lines[].voice`). 선언한 세션에만 그 줄이 온다
+const FEATURE_DIALOGUE_VOICE := "dialogue_voice"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
-const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS, FEATURE_MARKET]
+const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE]
 
 const CLIENT_TYPES: Array[String] = [
 	REGISTER, LOGIN, LOGOUT, ACTION, CHAT, PING, CLIENT_INFO, CONTENT_FETCH,

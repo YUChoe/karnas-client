@@ -18,6 +18,8 @@ enum State { IDLE, OPEN, WAITING, CLOSED }
 const WHO_NPC := "npc"
 const WHO_ME := "me"
 const WHO_SYSTEM := "system"
+## 대사에 끼어든 능력치·스킬의 목소리 줄(`lines[].voice`). NPC 의 말이 아니다
+const WHO_VOICE := "voice"
 ## 외형 바꾸기 입력 종류(재단사). 글자 입력이 아니다
 const KIND_LOOK := "look"
 
@@ -25,7 +27,8 @@ var state: State = State.IDLE
 var dialogue_id := ""
 ## 화자 이름(언어별 dict)
 var speaker: Variant = null
-## {"who": WHO_*, "text": Variant}. text 는 키 payload, 언어별 dict, 문자열 중 하나다
+## {"who": WHO_*, "text": Variant}. text 는 키 payload, 언어별 dict, 문자열 중 하나다.
+## WHO_VOICE 줄은 서버 `voice`(`{kind, id}`)를 "voice" 로 함께 갖는다
 var lines: Array[Dictionary] = []
 ## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text"}
 var choices: Array[Dictionary] = []
@@ -58,7 +61,11 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 		lines.clear()
 	speaker = Protocol.as_dict(dialogue.get("speaker")).get("name")
 	for value: Variant in Protocol.as_array(dialogue.get("lines")):
-		lines.append({"who": WHO_NPC, "text": value})
+		var voice := DialogueVoice.of(value)
+		if voice.is_empty():
+			lines.append({"who": WHO_NPC, "text": value})
+		else:
+			lines.append({"who": WHO_VOICE, "text": value, "voice": voice})
 	choices.clear()
 	for value: Variant in Protocol.as_array(dialogue.get("choices")):
 		choices.append(Protocol.as_dict(value))
