@@ -4,14 +4,38 @@ extends RefCounted
 ## (다른 체크아웃의 프로젝트에 파일 경로로 붙여도 같이 읽히게 class_name 을 두지 않는다).
 
 
-## 키를 한 번 눌렀다 뗀다. 이름은 `OS.find_keycode_from_string` 이 읽는 것(1, Enter, Escape, Down, L)
+## 키를 한 번 눌렀다 뗀다. 이름은 `OS.find_keycode_from_string` 이 읽는 것(1, Enter, Escape, Down, L).
+## `WheelDown`·`WheelUp` 은 대화 대사 칸 위의 마우스 휠, `DragUp`·`DragDown` 은 그 위의 터치 끌기(손가락 방향)다
 static func key(name: String) -> void:
+	if name.begins_with("Wheel") or name.begins_with("Drag"):
+		_pointer(name)
+		return
 	for pressed: bool in [true, false]:
 		var event := InputEventKey.new()
 		event.keycode = OS.find_keycode_from_string(name)
 		event.physical_keycode = event.keycode
 		event.pressed = pressed
 		Input.parse_input_event(event)
+
+
+static func _pointer(name: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var lines := tree.root.find_child("DialogueLines", true, false) as Control
+	var at := lines.get_global_rect().get_center()
+	if name.begins_with("Wheel"):
+		for pressed: bool in [true, false]:
+			var wheel := InputEventMouseButton.new()
+			wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN if name == "WheelDown" else MOUSE_BUTTON_WHEEL_UP
+			wheel.pressed = pressed
+			wheel.factor = 1.0
+			wheel.position = at
+			wheel.global_position = at
+			Input.parse_input_event(wheel)
+		return
+	var drag := InputEventScreenDrag.new()
+	drag.position = at
+	drag.relative = Vector2(0, -60 if name == "DragUp" else 60)
+	Input.parse_input_event(drag)
 
 
 ## 아이소 화면의 발 위치를 마우스로 누른다(`RoomView._gui_input` 그대로)

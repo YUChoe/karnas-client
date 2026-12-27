@@ -123,7 +123,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
-| `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다 |
+| `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다. `WheelDown`·`WheelUp` 은 대화 대사 칸 위의 마우스 휠, `DragUp`·`DragDown` 은 그 위의 터치 끌기다 |
 | `{"fake": {"type": "approach", "seq": 1, "state": "started", "target": "Small Rat", "goal": [3, 4]}}` | 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다. 아직 서버가 보내지 않는 메시지의 화면을 찍을 때만 쓴다. `target` 이 방 엔티티 이름이면 id 로 바꾼다 |
 | `{"market": {"op": "tab", "tab": "sell"}}` | 경매장 창 조작(item 235). `op`: `watch`, `tab`, `select`, `press_key`, `code`(TOTP 비밀이 든 환경 변수 이름과 `offset`), `spin`, `mode`, `log`, `browser_stub`, `code_submit`, `buy_units`, `star`, `filter`. 자세한 표는 `godot/tools/capture/capture_market.gd`. 가짜 메시지는 쓰지 않고 단추를 눌러 서버에 보낸다. 인증 코드는 기록에 남지 않는다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
