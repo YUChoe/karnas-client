@@ -82,7 +82,7 @@ alt 는 이 도구가 바꾸지 않는다.
 |---|---|
 | `time_of_day` | `day`·`night`. 없으면 파일 맨 위 값 |
 | `locales` | 이 장면만 찍을 언어(예 `["en"]`). 없으면 파일 맨 위 값 |
-| `player` | 클라이언트로 찍는 캐릭터. `name`(두 언어 같은 표시 이름), `room` 또는 `near_npc`, `cell`(방 안 칸, 걸을 수 없거나 차 있으면 가까운 빈 칸), `look`(맨 위 `looks` 의 이름 또는 외형 객체), `stats`, `items`, `equip`(로그인 뒤 장착할 아이템 영어 이름) |
+| `player` | 클라이언트로 찍는 캐릭터. `name`(두 언어 같은 표시 이름), `username`(계정 이름. 없으면 `lshot<장면>u<번호>`. 상태 창처럼 계정 이름이 보이는 장면에 쓴다), `room` 또는 `near_npc`, `cell`(방 안 칸, 걸을 수 없거나 차 있으면 가까운 빈 칸), `look`(맨 위 `looks` 의 이름 또는 외형 객체), `stats`, `items`, `equip`(로그인 뒤 장착할 아이템 영어 이름) |
 | `others` | 봇. `player` 와 같은 키에 `mode`: `idle`(머문다) 또는 `fight`(`target` 몬스터를 먼저 공격해 전투를 연다. 그 id 가 `steps` 의 `@TARGET@` 에 들어간다) |
 | `monsters` | 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸 고정, `roam: false` 면 배회하지 않음 |
 | `steps` | 캡처 드라이버 단계(`tools/capture/README.md`). `{"shot": "x"}` 는 언어마다 `x-ko.png`·`x-en.png` 로 늘어난다 |

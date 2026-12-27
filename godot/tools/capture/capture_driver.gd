@@ -455,7 +455,7 @@ func _screen(name: String) -> Control:
 func _visible(name: String, under: Node = null) -> Control:
 	var root: Node = under if under != null else get_tree().root
 	return _find(root, func(n: Node) -> bool:
-		return n.name == name and n is Control and (n as Control).is_visible_in_tree()) as Control
+		return (n.name == name or (n is Button and (n as Button).text == name)) and n is Control and (n as Control).is_visible_in_tree()) as Control
 
 
 func _find(node: Node, check: Callable) -> Node:

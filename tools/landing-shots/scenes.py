@@ -43,7 +43,7 @@ class Cast:
         self.scene = scene
         specs = [scene["player"], *scene.get("others", [])]
         self.locales = scene.get("locales", conf["locales"])
-        self.people = [dict(spec, username=f"lshot{index}u{i}", password=secrets.token_hex(8))
+        self.people = [dict(spec, username=spec.get("username", f"lshot{index}u{i}"), password=secrets.token_hex(8))
                        for i, spec in enumerate(specs)]
 
     def _look(self, spec: dict[str, Any]) -> dict[str, str] | None:
