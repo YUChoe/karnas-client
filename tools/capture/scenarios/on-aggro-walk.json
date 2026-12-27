@@ -1,0 +1,42 @@
+{
+  "fresh_server": true,
+  "description": "방 안 거리 규칙을 켠 서버: 먼 NPC 에게 걸어가는 중에 선공 몬스터가 눈치채 전투가 열린다. 접근 표시가 남지 않고 전투 화면으로 넘어가며, 전투가 끝난 뒤 걷기·말 걸기가 된다",
+  "locale": "ko",
+  "timeout": 360,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "radius": "cell",
+  "setup": {
+    "accounts": [{"username": "caponaggro", "password": "caponaggropass", "display_name": "길손",
+                  "room": [-1, 0], "cell": [1, 5], "look": {"body": "body_1"},
+                  "stats": {"strength": 18, "dexterity": 18, "constitution": 18},
+                  "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done",
+                              "rewards_granted": 1}],
+                  "items": [{"template": "guard_heavy_sword"}, {"template": "chain_shirt"}]}],
+    "spawn": [{"room": [-1, 0], "template": "template_goblin_spearman", "cell": [4, 3], "aggro": true}]
+  },
+  "steps": [
+    {"login": {"username": "caponaggro", "password": "caponaggropass"}},
+    {"wait_for": "baked", "timeout": 60},
+    {"equip": "Heavy Sword"},
+    {"equip": "Chain Shirt"},
+    {"wait": 4.0},
+    {"shot": "on-01-before-walk"},
+    {"click": "기사단 모병관"},
+    {"verb": "talk", "settle": 0.05},
+    {"shot": "on-02-approach-started"},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.1},
+    {"wait": 1.5},
+    {"shot": "on-03-aggro-combat"},
+    {"fight": "고블린 창잡이", "timeout": 180},
+    {"wait_for": "combat_over", "timeout": 20},
+    {"wait": 4.0},
+    {"shot": "on-04-after-combat-room"},
+    {"action": "move_to", "params": {"cell": [3, 5]}},
+    {"wait": 2.0},
+    {"click": "기사단 모병관"},
+    {"verb": "talk", "settle": 0.05},
+    {"wait_for": "dialogue", "timeout": 15},
+    {"shot": "on-05-after-combat-talk"}
+  ]
+}
