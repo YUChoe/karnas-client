@@ -35,6 +35,7 @@ var _offer: OfferScreen = null
 var _dungeon_bar: DungeonBar = null
 var _dungeon_reward: DungeonReward = null
 var _combat: CombatScreen = null
+var _approach: ApproachEntry = null
 var _status: StatusScreen = null
 var _market: MarketScreen = null
 var _reading: ReadingScreen = null
@@ -132,6 +133,8 @@ func _build_screens() -> void:
 	_main.bind(_store, _translator, _action_sender, _config.profile, _config)
 	_main.settings_requested.connect(_show_settings)
 	_main.notice_requested.connect(_report)
+	# 서버 접근(`approach`)의 표시·알림·Esc 취소(combat-range C2)
+	_approach = ApproachEntry.build(_main, _store, _action_sender, _report)
 	# 소지품은 화면이 아니라 탐험 화면 가운데 영역 위 모달이다
 	_inventory = InventoryEntry.build(_main, _store, _translator, _on_screen_action, _report)
 	_journal = JournalEntry.build(self, _main, _store, _translator, _on_screen_action)
@@ -190,7 +193,7 @@ func _build_screens() -> void:
 	_router.add(_login)
 	_router.add(_register, _show_login)
 	_router.add(_main, Callable(),
-		func() -> bool: return _look.handle_escape() or _market.handle_escape() or _status.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape())
+		func() -> bool: return _look.handle_escape() or _market.handle_escape() or _status.handle_escape() or _inventory.handle_escape() or _journal.handle_escape() or _offer.handle_escape() 			or _dungeon_reward.handle_escape() or _main.handle_escape() or _approach.handle_escape())
 	_router.add(_reading, _show_main)
 	_router.add(_combat, Callable(), _combat.handle_escape)
 	_router.add(_settings, _on_settings_closed)

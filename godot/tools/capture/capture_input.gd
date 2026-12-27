@@ -27,18 +27,20 @@ static func click(view: RoomView, foot: Vector2, double: bool, right: bool) -> v
 
 
 ## 네트워크가 끊긴 것처럼 소켓만 닫는다. 연결이 스스로 다시 붙고 로그인 화면이 뜬다(`reconnect` 단계)
-static func drop(root: Node) -> void:
+static func drop(root: Node, _value: Variant = null) -> void:
 	(root.find_child("Connection", true, false) as Connection)._socket.close()
 
 
-## 서버가 보낸 것처럼 메시지 하나를 디스패처에 넣는다(`inject` 단계). 서버에는 아무것도 보내지 않는다
-static func inject(root: Node, message: Dictionary, fail: Callable) -> void:
-	var dispatcher: Variant = root.get_tree().current_scene.get("_dispatcher")
-	if not dispatcher is Dispatcher:
-		fail.call("디스패처를 찾지 못했다")
-		return
-	var target: Dispatcher = dispatcher
-	target.handle_frame(JSON.stringify(message))
+## 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다(`fake` 단계). 아직 서버가 보내지 않는 메시지의 화면을
+## 찍을 때 쓴다. `target` 이 방 엔티티 이름(영어·한국어)이면 그 id 로 바꾼다
+static func fake(root: Node, value: Variant) -> void:
+	var frame := Protocol.as_dict(value).duplicate(true)
+	var state := root.get_node("GameState") as GameStateStore
+	for entity: Variant in state.entities.values():
+		var name := Protocol.as_dict(Protocol.as_dict(entity).get("name"))
+		if frame.get("target") in [name.get("en"), name.get("ko")]:
+			frame["target"] = Protocol.as_string(Protocol.as_dict(entity).get("id"))
+	(root.find_child("Connection", true, false) as Connection).dispatcher.handle_frame(JSON.stringify(frame))
 
 
 ## 실행 기록에 남길 단계. 로그인·가입의 비밀번호는 가린다

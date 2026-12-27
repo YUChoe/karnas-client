@@ -1315,6 +1315,10 @@
         "en": "resting",
         "ko": "쉬는 중"
     },
+    "ui.entity.approaching": {
+        "en": "approaching",
+        "ko": "다가가는 중"
+    },
     "ui.status.base": {
         "en": "Base value, without equipment",
         "ko": "장비를 뺀 기본값"

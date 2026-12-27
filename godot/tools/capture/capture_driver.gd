@@ -15,8 +15,9 @@ const TURN_GAP := 0.8
 const BAKED_QUIET := 0.6
 const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
-	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status", "descend", "advance", "step_on", "market", "inject",
+	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
+	"descend", "advance", "step_on", "market", "fake",
 ]
 
 var _state: GameStateStore = null
@@ -197,8 +198,7 @@ func _start() -> void:
 			if _state.combat.is_empty() or Protocol.as_bool(_state.combat.get("is_over")):
 				_send("attack", _target_id)
 		"shot": _shot(str(value))
-		"reconnect": _input.call("drop", get_tree().root)
-		"inject": _input.call("inject", get_tree().root, Protocol.as_dict(value), _fail)
+		"reconnect", "fake": _input.call("drop" if _kind == "reconnect" else "fake", get_tree().root, value)
 		"key": _input.call("key", str(value))
 		"click": _click(_entity_id(str(value)))
 		"descend": _walk.call("reset", Protocol.as_bool(_step.get("continue")))

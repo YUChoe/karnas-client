@@ -28,6 +28,8 @@ var connection: Connection = null
 
 ## seq → {"label": String, "elapsed": float}
 var _pending: Dictionary = {}
+## 접근(`approach(started)`)이 대기를 푼 seq. 도착 뒤 같은 seq 로 오는 거절을 보낸 화면에 넘긴다
+var _approaching: Dictionary = {}
 
 
 func set_dispatcher(dispatcher: Dispatcher) -> void:
@@ -83,6 +85,7 @@ func clear_pending() -> void:
 		request_timed_out.emit(
 			Protocol.as_int(seq), Protocol.as_string(entry.get("label")))
 	_pending.clear()
+	_approaching.clear()
 
 
 func _process(delta: float) -> void:
@@ -106,10 +109,26 @@ func _process(delta: float) -> void:
 
 
 func _on_response_received(seq: int, message_type: String, payload: Dictionary) -> void:
+	if message_type == Protocol.APPROACH:
+		_track_approach(seq, payload)
 	if not _pending.has(seq):
+		# 접근이 끝나 원래 동작을 다시 처리한 결과. 대기는 `started` 가 이미 풀었다
+		if message_type != Protocol.APPROACH and _approaching.has(seq):
+			_approaching.erase(seq)
+			if message_type == Protocol.ACTION_REJECTED:
+				request_rejected.emit(seq, payload)
 		return
 	var entry: Dictionary = Protocol.as_dict(_pending[seq])
 	_pending.erase(seq)
 	if message_type == Protocol.ACTION_REJECTED:
 		request_rejected.emit(seq, payload)
 	request_settled.emit(seq, Protocol.as_string(entry.get("label")), message_type)
+
+
+## 접근을 시작하면 그 seq 를 기억한다. 도착하지 않고 끝나면 이어서 올 응답이 없으므로 잊는다.
+func _track_approach(seq: int, payload: Dictionary) -> void:
+	var state := Protocol.as_string(payload.get("state"))
+	if state == ApproachState.STARTED:
+		_approaching[seq] = true
+	elif state == ApproachState.ENDED and Protocol.as_string(payload.get("reason")) != ApproachState.ARRIVED:
+		_approaching.erase(seq)

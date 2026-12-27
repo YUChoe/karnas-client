@@ -68,6 +68,20 @@ static func ring_of(actor: Dictionary) -> Variant:
 	return PLAYER_RING
 
 
+## 발밑 고리들. 나는 금색, 선택은 노란색, 그 밖의 플레이어는 `ring_of`. 서버 접근의 대상(`approach_id`)은
+## 그 바깥에 접근 고리를 더한다
+static func draw_rings(canvas: CanvasItem, actor: Dictionary, foot: Vector2, selected_id: String, approach_id: String) -> void:
+	var id := Protocol.as_string(actor.get("id"))
+	if Protocol.as_bool(actor.get("is_me")):
+		RoomPainter.draw_ring(canvas, foot, RoomPainter.SELF_RING)
+	if id == selected_id:
+		RoomPainter.draw_ring(canvas, foot, RoomPainter.SELECT_RING)
+	elif ring_of(actor) is Color:
+		RoomPainter.draw_ring(canvas, foot, ring_of(actor))
+	if not approach_id.is_empty() and id == approach_id:
+		RoomPainter.draw_approach(canvas, foot)
+
+
 ## 엔티티를 그린다. 외형이 있으면 3D 굽기 그림(굽기 전·자산 없음이면 외형 도형), 미리 구운 NPC 그림이 있으면 그 칸,
 ## 아니면 `RoomPainter.draw_actor`
 ## looks: 외형 그리기(`Look3DSprites`). 없으면 도형을 바로 그린다. walks: 걷기·방향(`WalkAnimator`)

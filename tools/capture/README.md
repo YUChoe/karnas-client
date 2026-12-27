@@ -113,7 +113,6 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠), `login`(로그인 화면이 보이고 연결된 지 1초) |
 | `{"reconnect": true}` | 네트워크가 끊긴 것처럼 소켓만 닫는다. 연결이 스스로 다시 붙고 로그인 화면이 뜬다. 뒤에 `{"wait_for": "login"}`, `login` 을 둔다 |
 | `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
-| `{"inject": {"type": "dialogue", ...}}` | 서버가 보낸 것처럼 메시지 하나를 디스패처에 넣는다. 서버에는 보내지 않는다(콘텐츠에 없는 대사를 찍을 때) |
 | `{"wait_event": "combat.victory"}` | 직전 단계가 시작된 뒤 받은 이벤트 키가 이것으로 시작할 때까지(직전 단계 동안 이미 왔으면 바로 넘어간다) |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격. 그 적이 쓰러지면 살아 있는 다른 적을, 끝난 직후(2초 안) 다른 적이 덤비면 이어 싸운다 |
@@ -125,6 +124,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
 | `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다 |
+| `{"fake": {"type": "approach", "seq": 1, "state": "started", "target": "Small Rat", "goal": [3, 4]}}` | 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다. 아직 서버가 보내지 않는 메시지의 화면을 찍을 때만 쓴다. `target` 이 방 엔티티 이름이면 id 로 바꾼다 |
 | `{"market": {"op": "tab", "tab": "sell"}}` | 경매장 창 조작(item 235). `op`: `watch`, `tab`, `select`, `press_key`, `code`(TOTP 비밀이 든 환경 변수 이름과 `offset`), `spin`, `mode`, `log`, `browser_stub`, `code_submit`, `buy_units`, `star`, `filter`. 자세한 표는 `godot/tools/capture/capture_market.gd`. 가짜 메시지는 쓰지 않고 단추를 눌러 서버에 보낸다. 인증 코드는 기록에 남지 않는다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
