@@ -86,5 +86,37 @@
     "movement.room_not_found": {
         "en": "❌ That room does not exist.",
         "ko": "❌ 존재하지 않는 방입니다."
+    },
+    "range.unreachable": {
+        "en": "There is no way to reach {target}.",
+        "ko": "{target}에게 갈 길이 없습니다."
+    },
+    "range.no_room": {
+        "en": "There is no room beside {target}.",
+        "ko": "{target} 곁에 설 자리가 없습니다."
+    },
+    "range.too_far": {
+        "en": "You are too far from {target}. Move closer.",
+        "ko": "{target}에게서 너무 멉니다. 가까이 다가가세요."
+    },
+    "range.too_far.attack": {
+        "en": "{target} is too far away to attack.",
+        "ko": "{target|을} 공격하기에는 너무 멉니다."
+    },
+    "range.too_far.talk": {
+        "en": "{target} is too far away to talk to.",
+        "ko": "{target}에게 말을 걸기에는 너무 멉니다."
+    },
+    "approach.lost": {
+        "en": "You have lost track of {target}.",
+        "ko": "{target|을} 놓쳤습니다."
+    },
+    "approach.blocked": {
+        "en": "Your way to {target} is blocked.",
+        "ko": "{target}에게 가는 길이 막혔습니다."
+    },
+    "approach.timeout": {
+        "en": "You could not reach {target}.",
+        "ko": "{target}에게 다가가지 못했습니다."
     }
 }
