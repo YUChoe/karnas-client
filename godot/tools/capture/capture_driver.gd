@@ -202,7 +202,7 @@ func _start() -> void:
 		"key": _input.call("key", str(value))
 		"click": _click(Protocol.as_string(_state.player.get("id")) if str(value) == "@me" else _entity_id(str(value)))
 		"descend": _walk.call("reset", Protocol.as_bool(_step.get("continue")))
-		"advance": _walk.call("start_advance", Protocol.as_int(value), Protocol.as_float(_step.get("calm"), 1.5))
+		"advance": _walk.call("start_advance", Protocol.as_int(value), Protocol.as_float(_step.get("calm"), 1.5), Protocol.as_bool(_step.get("until_combat")))
 		"step_on": _walk.call("start_step_on", _entity_id(str(value)))
 		"market": (load(_input.resource_path.get_base_dir().path_join("capture_market.gd")) as GDScript).call("run", get_tree().root, _translator, Protocol.as_dict(value), _fail)
 		"list_click":

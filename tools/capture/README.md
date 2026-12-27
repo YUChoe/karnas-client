@@ -92,7 +92,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 
 `setup.monsters[]`: `{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}` 그 방에서 영어 이름이 같은
 
-`setup.spawn[]`: `{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. 예: `scenarios/npc-templates-all.json`
+`setup.spawn[]`: `{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리·리스폰 시간을 넣어 선공 몬스터로 세운다(기본은 선공 없음, 리스폰 0). 예: `scenarios/npc-templates-all.json`
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
 
 `steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다. 엔티티 이름은 `"A|B"` 로 쓰면 방에 있는 첫 이름이다)
@@ -118,7 +118,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격. 그 적이 쓰러지면 살아 있는 다른 적을, 끝난 직후(2초 안) 다른 적이 덤비면 이어 싸운다 |
 | `{"descend": "Crested Kobold Chieftain"}` | 던전 인스턴스에서 온 길이 아닌 출구로 방을 옮겨 그 우두머리가 있는 방까지 가고, 길을 막는 전투와 우두머리를 쓰러뜨려 `dungeon.cleared` 를 받고 2초 잠잠할 때까지(`capture_walk.gd`) |
-| `{"advance": 1, "calm": 6}` | `descend` 와 같은 걷기로 던전 방을 n 개 더 들어가 전투 없이 `calm` 초(기본 1.5) 잠잠할 때까지(방마다 찍을 때). 고른 출구는 다음 `advance`·`{"descend": ..., "continue": true}` 로 이어진다 |
+| `{"advance": 1, "calm": 6}` | `descend` 와 같은 걷기로 던전 방을 n 개 더 들어가 전투 없이 `calm` 초(기본 1.5) 잠잠할 때까지(방마다 찍을 때). 고른 출구는 다음 `advance`·`{"descend": ..., "continue": true}` 로 이어진다 `"until_combat": true` 면 전투가 열리는 순간 멈춘다(싸우지 않는다. 방에 들어서자마자 열린 전투를 찍을 때) |
 | `{"step_on": "Kobold Snare"}` | 이 방의 그 사물 칸으로 걸어 들어갔다가(올무가 발동한다) 처음 칸으로 돌아와 1초 잠잠할 때까지. 길을 막는 전투는 쓰러뜨린다 |
 | `{"click": "Small Rat"}`, `{"click": "Small Rat", "double": true}`, `{"click": "...", "right": true}` | 아이소 화면의 그 엔티티를 마우스로 누른다(더블클릭, 우클릭) |
 | `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |

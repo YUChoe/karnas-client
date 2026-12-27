@@ -19,7 +19,7 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 - `skills`: 무기 숙련 `[단계, 연습치]`(nethack-items 서버의 `player_skills`)
 - `look`: 외형을 정한 캐릭터로 만든다(`player_looks`). 빠진 키는 카탈로그 기본값, 없는 키·값은 실패
 - `monsters`: 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸을 고정한다. `roam: false` 면 배회하지 않는다
-- `spawn`: `[{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}]` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다
+- `spawn`: `[{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}]` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리(`aggro_range`)를 넣어 선공 몬스터로 세운다(기본은 0, 선공 없음)
 - `checkpoints`: 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`, 서버 item 182)로 qa 계정을 만들고 그 상태로 맞춘다.
   비밀번호는 서버의 `scripts.qa.ops.QA_PASSWORD`(`qa-local-pass`). 체크포인트가 없는 서버(PR #161 전)면 실패한다
 """
@@ -145,10 +145,13 @@ def spawn_monster(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[st
     con.execute(
         "INSERT INTO monsters (id, name_en, name_ko, description_en, description_ko, monster_type, behavior, stats, "
         "drop_items, x, y, respawn_time, is_alive, aggro_range, roaming_range, properties, faction_id, cell_x, cell_y) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, 0, 1, 0, 0, ?, ?, ?, ?)",
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, 1, ?, 0, ?, ?, ?, ?)",
         (str(uuid.uuid4()), name.get("en", ""), name.get("ko", ""), description.get("en", ""), description.get("ko", ""),
          str(tpl.get("monster_type", "PASSIVE")).lower(), "stationary", json.dumps(tpl.get("stats", {})),
-         x, y, json.dumps(properties, ensure_ascii=False), tpl.get("faction_id"), cell[0], cell[1]),
+         # 선공 몬스터는 템플릿의 리스폰 시간도 쓴다. 0 이면 쓰러뜨린 곳에 바로 다시 서서 곧장 다시 덤빈다
+         x, y, int(tpl.get("respawn_time", 300)) if spec.get("aggro") else 0,
+         int(tpl.get("aggro_range", 0)) if spec.get("aggro") else 0,
+         json.dumps(properties, ensure_ascii=False), tpl.get("faction_id"), cell[0], cell[1]),
     )
 
 

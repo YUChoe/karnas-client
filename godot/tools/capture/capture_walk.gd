@@ -26,6 +26,8 @@ var _turn := 0.0
 var _rooms_left := 0
 ## advance 가 끝나기 전에 전투 없이 잠잠해야 하는 초. 방에 든 뒤 선공 틱이 늦게 올 수 있다
 var _calm := 1.5
+## advance 가 전투가 열리는 순간 멈추는가(방에 들어서자마자 열린 전투를 찍을 때)
+var _until_combat := false
 ## step_on: 0 사물 칸으로 가는 중, 1 처음 칸으로 돌아가는 중
 var _stage := 0
 var _goal: Variant = null
@@ -88,14 +90,17 @@ func poll(boss_id: String, cleared: bool, delta: float, pending: bool, quiet: fl
 	return false
 
 
-func start_advance(rooms: int, calm: float) -> void:
+func start_advance(rooms: int, calm: float, until_combat: bool = false) -> void:
 	_rooms_left = rooms
 	_calm = calm
+	_until_combat = until_combat
 	_wait = 0.0
 
 
-## n 방을 더 들어가 전투 없이 `_calm` 초 잠잠하면 참
+## n 방을 더 들어가 전투 없이 `_calm` 초 잠잠하면 참. `until_combat` 이면 전투가 열리는 순간 참(싸우지 않는다)
 func poll_advance(delta: float, pending: bool, quiet: float) -> bool:
+	if _until_combat and in_combat():
+		return true
 	if _fight(delta, pending):
 		return false
 	var first := _room.is_empty()

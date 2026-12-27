@@ -1,0 +1,40 @@
+{
+  "fresh_server": true,
+  "description": "방 안 거리 규칙을 켠 서버: 곁 칸이 하나뿐인 잡화상 넬의 그 칸에 두 번째 계정(capbotnell)이 서 있으면 말 걸기가 range.no_room 으로 거절된다. 그 계정이 버린 죽은 쥐 칸으로 옮겨 선 뒤, 내가 주우러 걷는 사이 그 계정이 먼저 주우면 approach.lost. 두 번째 계정은 도구 밖에서 서버 저장소 하니스 클라이언트로 붙인다(README 의 combat-duo 와 같은 방식)",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "radius": "cell",
+  "setup": {
+    "accounts": [
+      {"username": "caponnell", "password": "caponnellpass", "display_name": "넬손님",
+       "room": [-8, -3], "cell": [6, 1], "look": {"body": "body_1"},
+       "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done", "rewards_granted": 1}]},
+      {"username": "capbotnell", "password": "capbotnellpass", "display_name": "자리지기",
+       "near_npc": "general_store_nell", "cell": [4, 4], "look": {"body": "body_1"},
+       "quests": [{"id": "tutorial_basic_equipment", "status": "completed", "stage": "done", "rewards_granted": 1}],
+       "items": [{"template": "dead_rat", "quantity": 1}]}
+    ]
+  },
+  "steps": [
+    {"login": {"username": "caponnell", "password": "caponnellpass"}},
+    {"wait_for": "baked", "timeout": 60},
+    {"wait": 6.0},
+    {"shot": "on-11-nell-blocked-before"},
+    {"click": "잡화상 넬"},
+    {"verb": "talk", "settle": 0.3},
+    {"shot": "on-12-no-room-ko"},
+    {"locale": "en"},
+    {"click": "Nell the Shopkeeper"},
+    {"verb": "talk", "settle": 0.3},
+    {"shot": "on-13-no-room-en"},
+    {"locale": "ko"},
+    {"wait": 15.0},
+    {"action": "get", "target": "죽은 쥐", "settle": 0.05},
+    {"wait": 1.5},
+    {"shot": "on-14-target-lost-ko"},
+    {"locale": "en"},
+    {"shot": "on-15-target-lost-en", "settle": 0.3}
+  ]
+}
