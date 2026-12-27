@@ -52,6 +52,7 @@
     "ui.market.browse.do_search": {"en": "Search", "ko": "검색"},
     "ui.market.browse.reset": {"en": "Reset", "ko": "초기화"},
     "ui.market.browse.results": {"en": "{total} results", "ko": "검색 결과 {total}건"},
+    "ui.market.browse.listings": {"en": "{total} listings", "ko": "등록 {total}건"},
     "ui.market.browse.empty": {"en": "Nothing is listed.", "ko": "등록된 물건이 없습니다."},
     "ui.market.browse.page": {"en": "{page} / {pages}", "ko": "{page} / {pages}"},
     "ui.market.browse.prev": {"en": "Prev", "ko": "이전"},

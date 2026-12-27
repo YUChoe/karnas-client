@@ -296,18 +296,23 @@ func _render_results() -> void:
 	if _translator == null:
 		return
 	var listings := Protocol.as_array(_store.results.get("listings"))
-	var total := Protocol.as_int(_store.results.get("total"))
-	_count.text = _translator.t("ui.market.browse.results", {"total": total})
-	_empty.text = _translator.t("ui.market.browse.empty")
-	_empty.visible = listings.is_empty()
 	var page := Protocol.as_int(_store.results.get("page"), 1)
 	var pages := MarketRules.page_count(_store.results)
-	_page_label.text = _translator.t("ui.market.browse.page", {"page": page, "pages": pages})
-	_prev.disabled = page <= 1
-	_next.disabled = page >= pages
 	_rows.clear()
 	for entry: Dictionary in MarketUnits.group_rows(listings):
 		_rows[Protocol.as_string(entry.get("id"))] = entry
+	# `total` 은 서버의 등록 수다. 개당 가격 등록을 종류마다 한 줄로 묶어 줄 수와 다를 수 있다.
+	# 한 쪽이면 보이는 줄 수를 적고, 여러 쪽이면 쪽을 넘는 묶음을 알 수 없어 등록 수라고 적는다
+	if pages <= 1:
+		_count.text = _translator.t("ui.market.browse.results", {"total": _rows.size()})
+	else:
+		_count.text = _translator.t("ui.market.browse.listings",
+			{"total": Protocol.as_int(_store.results.get("total"))})
+	_empty.text = _translator.t("ui.market.browse.empty")
+	_empty.visible = listings.is_empty()
+	_page_label.text = _translator.t("ui.market.browse.page", {"page": page, "pages": pages})
+	_prev.disabled = page <= 1
+	_next.disabled = page >= pages
 	if not _rows.has(_selected):
 		_selected = ""
 	_render_rows()
