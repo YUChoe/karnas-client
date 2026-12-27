@@ -78,6 +78,7 @@ func bind(
 	_state.self_walk_stopped.connect(_walker.clear)
 	# 장비를 바꾸면 내 외형 도형의 가린 부위가 바뀐다
 	_state.inventory_changed.connect(refresh_entities)
+	_state.approach.changed.connect(queue_redraw)
 	_walker.requested.connect(_on_walker_requested)
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -321,12 +322,7 @@ func _draw() -> void:
 	RoomPainter.draw_back_walls(self, _layout)
 
 	for actor: Dictionary in _actors:
-		if Protocol.as_bool(actor.get("is_me")):
-			RoomPainter.draw_ring(self, _foot(actor), RoomPainter.SELF_RING)
-		if Protocol.as_string(actor.get("id")) == _selected_id:
-			RoomPainter.draw_ring(self, _foot(actor), RoomPainter.SELECT_RING)
-		elif RoomActors.ring_of(actor) is Color:
-			RoomPainter.draw_ring(self, _foot(actor), RoomActors.ring_of(actor))
+		RoomActors.draw_rings(self, actor, _foot(actor), _selected_id, _state.approach.target)
 
 	_draw_sprites()
 	RoomPainter.draw_front_walls(self, _layout)
@@ -443,14 +439,14 @@ func _notification(what: int) -> void:
 
 
 ## 누른 자리. 엔티티를 먼저 보고, 없으면 출구·통로 칸, 그다음 빈 칸이다.
-## 걷는 중에 자신을 누르면 그 자리에 선다(자기 칸 `move_to` 는 정지).
+## 걷는 중(서버 접근 포함)에 자신을 누르면 그 자리에 선다(자기 칸 `move_to` 는 정지·접근 취소).
 func _press(point: Vector2) -> void:
 	var hit := entity_at(point)
 	var me := _self_actor()
 	if not hit.is_empty():
 		if me.is_empty() or hit != Protocol.as_string(me.get("id")):
 			(entity_activated if _double_press else entity_selected).emit(hit)
-		elif _walker.destination != null:
+		elif _walker.destination != null or _state.approach.is_active():
 			_walker.request(me.get("cell"))
 		return
 	var cell := IsoGrid.local_to_cell(_view_transform().affine_inverse() * point)

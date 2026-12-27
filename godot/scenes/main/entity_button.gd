@@ -29,6 +29,8 @@ const ICON_CURRENCY := "💰"
 const ICON_FALLBACK := "❔"
 
 var entity_id := ""
+## 서버가 걸어가게 하는 접근의 대상인가(`approach`)
+var approaching := false
 ## 더블클릭으로 기본 동작을 보냈다. 이어지는 `pressed` 를 건너뛴다
 var _skip_press := false
 
@@ -69,6 +71,14 @@ func set_selected(value: bool) -> void:
 	button_pressed = value
 
 
+## 접근 대상 표시. 바뀔 때만 다시 그린다.
+func set_approaching(value: bool) -> void:
+	if approaching == value:
+		return
+	approaching = value
+	refresh()
+
+
 ## 엔티티를 담는다. 트리에 넣은 뒤 부른다.
 func setup(entity: Dictionary, translator: TranslatorService) -> void:
 	_entity = entity
@@ -90,6 +100,9 @@ func refresh() -> void:
 	# 다른 플레이어의 칭호·이름 색 스킨(서버 wallet R8.2). 숨기기를 켜면 기본 모습이다
 	label = Appearance.display_name(_entity, label, _translator)
 	var colour: Variant = Appearance.name_colour(_entity)
+	# 접근 대상 행은 아이소의 접근 고리와 같은 색이다
+	if approaching:
+		colour = RoomPainter.APPROACH_RING
 	if colour is Color:
 		add_theme_color_override("font_color", colour)
 	else:
@@ -106,6 +119,9 @@ func refresh() -> void:
 	# 플레이어만 쉰다. `entity_update` 의 `resting` 이 사본에 병합된다
 	if Protocol.as_bool(_entity.get("resting")):
 		label = "%s · %s" % [label, _translator.t("ui.entity.resting")]
+
+	if approaching:
+		label = "%s · %s" % [label, _translator.t("ui.entity.approaching")]
 
 	text = "%s %s" % [_icon(), label]
 

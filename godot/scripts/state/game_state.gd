@@ -94,6 +94,8 @@ var event_log: Array = []
 var wallet := WalletStore.new()
 ## 게임 안 경매장(`market_*`). 서버가 `market` 기능을 알릴 때만 화면이 쓴다
 var market := MarketStore.new()
+## 서버가 걷게 하는 접근(`approach`). 칸 반경을 켠 서버만 보낸다
+var approach := ApproachState.new()
 
 ## 마지막 `quest_log.quests`. 서버 순서 그대로다
 var quests: Array = []
@@ -123,6 +125,7 @@ func reset_session() -> void:
 	dialogue = {}
 	wallet.reset()
 	market.reset()
+	approach.clear()
 	quests = []
 	quest_log_received = false
 	dialogue_log.reset()
@@ -188,7 +191,11 @@ func apply_player_state(payload: Dictionary) -> void:
 
 
 func apply_room_info(payload: Dictionary) -> void:
+	var previous := Protocol.as_string(room.get("id"))
 	room = Protocol.as_dict(payload.get("room"))
+	# 방이 바뀌면 접근도 끝났다. 같은 방의 재동기화(`look`)는 접근을 지우지 않는다
+	if Protocol.as_string(room.get("id")) != previous:
+		approach.clear()
 	time_of_day = Protocol.as_string(payload.get("time_of_day"))
 	nearby_rooms = Protocol.as_array(payload.get("nearby_rooms"))
 	nearby_radius = payload.get("nearby_radius")

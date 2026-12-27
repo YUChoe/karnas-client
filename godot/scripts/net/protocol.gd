@@ -83,6 +83,8 @@ const MARKET_RESULT := "market_result"
 ## 2차 기능(`capabilities` 에 `price`). 템플릿별 최근 거래 시세
 const MARKET_PRICE := "market_price"
 const MARKET_CLOSED := "market_closed"
+## 방 안 거리 규칙(칸 반경을 켠 서버). 곁에 없는 대상의 동작을 서버가 걸어가서 한다. 시작과 끝을 알린다
+const APPROACH := "approach"
 
 const SERVER_TYPES: Array[String] = [
 	WELCOME, REGISTER_RESULT, LOGIN_RESULT, LOGOUT_RESULT, PONG,
@@ -95,7 +97,7 @@ const SERVER_TYPES: Array[String] = [
 	WALLET_STATE, SKIN_STATE, STORE_CATALOG,
 	QUEST_LOG, DIALOGUE_LOG,
 	MARKET_STATE, MARKET_RESULTS, MARKET_LISTING, MARKET_MINE, MARKET_RESULT, MARKET_PRICE,
-	MARKET_CLOSED,
+	MARKET_CLOSED, APPROACH,
 ]
 
 ## 게이트웨이가 자체 생성하는 프레임.
