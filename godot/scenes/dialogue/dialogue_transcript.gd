@@ -27,6 +27,8 @@ var state: State = State.IDLE
 var dialogue_id := ""
 ## 화자 이름(언어별 dict)
 var speaker: Variant = null
+## 마지막으로 끝난 기록의 화자. 새 `dialogue_id` 가 바로 오면 `speaker` 는 새 화자로 바뀐다
+var finished_speaker: Variant = null
 ## {"who": WHO_*, "text": Variant}. text 는 키 payload, 언어별 dict, 문자열 중 하나다.
 ## WHO_VOICE 줄은 서버 `voice`(`{kind, id}`)를 "voice" 로 함께 갖는다
 var lines: Array[Dictionary] = []
@@ -49,6 +51,7 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 	var finished: Array[Dictionary] = []
 	if is_open() and (dialogue.is_empty() or id != dialogue_id):
 		finished = lines.duplicate()
+		finished_speaker = speaker
 		state = State.CLOSED
 		choices.clear()
 		input = {}
