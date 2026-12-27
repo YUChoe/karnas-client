@@ -43,6 +43,30 @@ static func fake(root: Node, value: Variant) -> void:
 	(root.find_child("Connection", true, false) as Connection).dispatcher.handle_frame(JSON.stringify(frame))
 
 
+## 서버 접근(`approach`)의 시작·끝을 실행 기록에 남긴다. clock: 드라이버의 경과 초
+static func log_approach(state: GameStateStore, clock: Callable) -> void:
+	state.approach.changed.connect(func() -> void:
+		print("CAP %.1f approach seq %d %s" % [clock.call(), state.approach.seq, state.approach.goal]))
+	state.approach.ended.connect(func(seq: int, reason: String, _m: Dictionary) -> void:
+		print("CAP %.1f approach ended %d %s" % [clock.call(), seq, reason]))
+
+
+## JSON 이 소수로 읽은 정수(칸 `[2.0, 2.0]` 등)를 정수로 되돌린다. 서버는 `move_to` 칸에 정수만 받는다
+static func ints(value: Variant) -> Variant:
+	if value is float and is_equal_approx(value, roundf(value)):
+		return int(value)
+	if value is Array:
+		var list: Array = value
+		return list.map(ints)
+	if value is Dictionary:
+		var dict: Dictionary = value
+		var out := {}
+		for key: Variant in dict:
+			out[key] = ints(dict[key])
+		return out
+	return value
+
+
 ## 실행 기록에 남길 단계. 로그인·가입의 비밀번호는 가린다
 static func masked(step: Dictionary) -> Dictionary:
 	var out := step.duplicate(true)

@@ -69,6 +69,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 - `settle`: 단계 뒤 상태가 잠잠해질 때까지 기다리는 초(기본 1). 단계마다 `"settle"` 로 바꿀 수 있다
 - `timeout`: 전체 제한 초. 단계마다 `"timeout"`(기본 30초)
 - `time_of_day`: `day` 또는 `night` 면 서버 낮밤을 고정한다(local_up `--time-of-day`). 없으면 벽시계 낮밤
+- `radius`: `cell` 이면 방 안 거리 규칙(자동 접근·걸음 눈치챔)을 켠 서버, `room` 이면 끈 서버(local_up `--radius`). 없으면 서버 설정 그대로
 
 `setup.accounts[]`(서버 기동 전에 시험 DB 에 넣는다)
 

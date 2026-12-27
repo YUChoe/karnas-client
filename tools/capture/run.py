@@ -315,7 +315,7 @@ def plan_groups(scenarios: list[tuple[Path, dict]]) -> list[list[tuple[Path, dic
         if scenario.get("fresh_server") or setup.get("monsters") or setup.get("spawn") or named:
             groups.append([(path, scenario)])
             continue
-        key = (scenario.get("time_of_day"), bool(scenario.get("web")))
+        key = (scenario.get("time_of_day"), bool(scenario.get("web")), scenario.get("radius"))
         if key not in shared:
             shared[key] = []
             groups.append(shared[key])
@@ -374,6 +374,8 @@ def run_group(tree: Path, group: list[tuple[Path, dict]], tmp: Path, out_of: dic
     server = gateway = None
     try:
         extra = ("--time-of-day", first["time_of_day"]) if first.get("time_of_day") else ()
+        if first.get("radius"):
+            extra += ("--radius", first["radius"])  # 방 안 거리 규칙. cell 이면 규칙을 켠 서버
         server, ready = start_server(tree, server_python(tree, args.python), tmp, merged_setup(group),
                                      args.web or bool(first.get("web")), args.keep, extra)
         log(f"서버 준비 {time.monotonic() - started:.1f}초 (게임 {ready['game_port']}, 장면 {len(group)}개)")
