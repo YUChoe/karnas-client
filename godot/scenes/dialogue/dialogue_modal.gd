@@ -36,6 +36,13 @@ const CHOICE_PADDING_Y := 3.0
 ## 상점 목록 줄의 아이템 아이콘 한 변. 선택지 줄 높이에 맞춘다
 const CHOICE_ICON := 24
 const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", "focus"]
+## 대사 칸 스크롤: 지키던 자리, 새 응답 놓기, 맨 아래
+enum Scroll { KEEP, RESPONSE, BOTTOM }
+## PageUp·PageDown 한 번에 칸 높이의 몇 배를 넘기는가
+const PAGE_STEP := 0.9
+## 아래에 글이 더 있다는 표시의 색과 오른쪽 여백(스크롤 막대를 비킨다)
+const MORE_COLOUR := Color(0.83, 0.66, 0.29)
+const MORE_MARGIN := 14.0
 
 @onready var _speaker: Label = %SpeakerLabel
 @onready var _vitals: Label = %VitalsLabel
@@ -59,6 +66,10 @@ var _choice_seq := 0
 var _confirming_end := false
 ## 상태 이름 → 선택지 버튼 스타일
 var _choice_styles: Dictionary = {}
+var _scroll := DialogueScroll.new()
+var _view: DialogueScroll.LabelView = null
+## 대사 칸 아래에 글이 더 있을 때의 표시
+var _more: Label = null
 
 
 func _ready() -> void:
@@ -78,6 +89,7 @@ func _ready() -> void:
 	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
 	_lines.get_parent_control().resized.connect(_fit_choices)
 	visibility_changed.connect(_fit_choices.call_deferred)
+	_setup_scroll()
 
 
 func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSender) -> void:
@@ -109,7 +121,7 @@ func choose(number: int) -> void:
 	_choice_seq = _sender.send_action(VERB_CHOICE, "", {"choice": index}) if _sender != null else 0
 	if _sender != null and _choice_seq == 0:
 		_transcript.reject(null)
-	_render()
+	_render(Scroll.BOTTOM)
 
 
 ## 입력칸의 글을 보낸다. 보낼 수 없으면(비었거나 응답 대기 중) 아무것도 하지 않는다.
@@ -122,7 +134,7 @@ func submit_input() -> void:
 	_choice_seq = _sender.send_action(VERB_INPUT, "", {"text": value}) if _sender != null else 0
 	if _sender != null and _choice_seq == 0:
 		_transcript.reject(null)
-	_render()
+	_render(Scroll.BOTTOM)
 
 
 ## Esc. 처음엔 끝내기 버튼을 확인 상태로 두고, 한 번 더 누르면 끝낸다.
@@ -154,7 +166,7 @@ func _on_dialogue_changed() -> void:
 	if not open:
 		_confirming_end = false
 	_choice_seq = 0
-	_render()
+	_render(Scroll.RESPONSE)
 	if open != visible:
 		visible = open
 		open_changed.emit(open)
@@ -168,7 +180,7 @@ func _on_request_rejected(seq: int, payload: Dictionary) -> void:
 	_choice_seq = 0
 	var notice := RejectionPolicy.notice_message(payload)
 	if _transcript.reject(notice if not notice.is_empty() else null):
-		_render()
+		_render(Scroll.BOTTOM)
 
 
 func _on_request_timed_out(seq: int, _label: String) -> void:
@@ -176,7 +188,7 @@ func _on_request_timed_out(seq: int, _label: String) -> void:
 		return
 	_choice_seq = 0
 	if _transcript.reject({"key": "ui.notice.request_timeout", "params": {"label": VERB_CHOICE}}):
-		_render()
+		_render(Scroll.BOTTOM)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -186,9 +198,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if number > 0:
 		choose(number)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey:
+		var key: InputEventKey = event
+		if key.pressed and (key.keycode == KEY_PAGEUP or key.keycode == KEY_PAGEDOWN):
+			scroll_page(1 if key.keycode == KEY_PAGEDOWN else -1)
+			get_viewport().set_input_as_handled()
 
 
-func _render() -> void:
+## `scroll`: 다 그린 뒤 대사 칸을 어디에 둘지(새 응답, 맨 아래, 지키던 자리)
+func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	if _translator == null:
 		return
 	_speaker.text = _translator.pick(_transcript.speaker)
@@ -204,6 +222,7 @@ func _render() -> void:
 		_lines.add_text(Protocol.as_string(segment.get("text")))
 		if colour is Color:
 			_lines.pop()
+	_settle_scroll.call_deferred(scroll)
 
 	# 높이를 맞출 때 지울 버튼이 세어지지 않게 먼저 뗀다
 	for child: Node in _choices.get_children():
@@ -262,6 +281,82 @@ func _fit_choices() -> void:
 	var limit := maxf(0.0, shared - _lines.custom_minimum_size.y)
 	_choice_scroll.custom_minimum_size.y = minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
 
+
+## 대사 칸을 한 쪽 넘긴다(PageUp -1, PageDown 1)
+func scroll_page(direction: int) -> void:
+	var bar := _lines.get_v_scroll_bar()
+	bar.value += bar.page * PAGE_STEP * direction
+	_scroll.remember(_view)
+	_update_more()
+
+
+func _setup_scroll() -> void:
+	# 새 응답의 자리는 `DialogueScroll` 이 정한다. 끝을 따라가지 않는다
+	_lines.scroll_following = false
+	_view = DialogueScroll.LabelView.new(_lines)
+	_more = Label.new()
+	_more.name = "MoreBelow"
+	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_more.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	_more.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_more.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_more.offset_right = -MORE_MARGIN
+	_more.add_theme_color_override("font_color", MORE_COLOUR)
+	var back := StyleBoxFlat.new()
+	back.bg_color = DialogueVoice.BACKGROUND
+	back.set_content_margin_all(2.0)
+	back.content_margin_left = 6.0
+	back.content_margin_right = 6.0
+	_more.add_theme_stylebox_override("normal", back)
+	_more.visible = false
+	_lines.add_child(_more)
+	var bar := _lines.get_v_scroll_bar()
+	# 높이를 재면 막대 범위가 바뀌어 changed 가 다시 온다. 다음 차례로 미뤄 되부르지 않는다
+	bar.value_changed.connect(func(_value: float) -> void: _update_more.call_deferred())
+	bar.changed.connect(_update_more.call_deferred)
+	bar.scrolling.connect(func() -> void: _scroll.remember(_view))
+	_lines.gui_input.connect(_on_lines_input)
+	# 선택지 칸이 자라거나 창 크기가 바뀌면 지키던 자리로 다시 둔다
+	_lines.resized.connect(func() -> void: _settle_scroll.call_deferred(Scroll.KEEP))
+
+
+## 다 그린 뒤(줄바꿈이 끝난 높이로) 대사 칸 자리를 정한다
+func _settle_scroll(scroll: Scroll) -> void:
+	# RichTextLabel 은 다음 프레임에 줄을 잰다
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	match scroll:
+		Scroll.RESPONSE:
+			_scroll.place_response(_view, _transcript.response_start)
+		Scroll.BOTTOM:
+			_scroll.to_bottom(_view)
+		_:
+			_scroll.reapply(_view)
+	_update_more()
+
+
+## 휠·터치 끌기·팬 제스처. 휠과 팬은 RichTextLabel 이 넘기고, 터치 끌기는 여기서 넘긴다
+func _on_lines_input(event: InputEvent) -> void:
+	if event is InputEventScreenDrag:
+		var drag: InputEventScreenDrag = event
+		_lines.get_v_scroll_bar().value -= drag.relative.y
+		_lines.accept_event()
+	elif not (event is InputEventMouseButton or event is InputEventPanGesture or event is InputEventKey):
+		return
+	_remember_scroll.call_deferred()
+
+
+func _remember_scroll() -> void:
+	_scroll.remember(_view)
+	_update_more()
+
+
+func _update_more() -> void:
+	if _more == null or _translator == null:
+		return
+	_more.text = _translator.t("ui.dialogue.more_below")
+	_more.visible = DialogueScroll.more_below(_view)
 
 ## 서버가 입력을 요청한 동안만 입력칸을 보인다. 응답을 기다리는 동안은 막는다.
 func _render_input() -> void:

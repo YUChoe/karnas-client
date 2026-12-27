@@ -32,6 +32,8 @@ var finished_speaker: Variant = null
 ## {"who": WHO_*, "text": Variant}. text 는 키 payload, 언어별 dict, 문자열 중 하나다.
 ## WHO_VOICE 줄은 서버 `voice`(`{kind, id}`)를 "voice" 로 함께 갖는다
 var lines: Array[Dictionary] = []
+## 마지막 서버 응답의 첫 줄 번호(`lines`). 바로 앞이 내가 고른 말이면 그 줄
+var response_start := 0
 ## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text"}
 var choices: Array[Dictionary] = []
 ## 서버가 요청한 글자 입력 `{"kind", "max_length"}`(item 115). 요청이 없으면 빈 dict
@@ -63,6 +65,10 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 		dialogue_id = id
 		lines.clear()
 	speaker = Protocol.as_dict(dialogue.get("speaker")).get("name")
+	# 이번 응답의 첫 줄. 바로 앞이 내가 고른 말이면 그 줄부터다(대사 칸 스크롤이 쓴다)
+	response_start = lines.size()
+	if response_start > 0 and Protocol.as_string(lines[response_start - 1].get("who")) == WHO_ME:
+		response_start -= 1
 	for value: Variant in Protocol.as_array(dialogue.get("lines")):
 		var voice := DialogueVoice.of(value)
 		if voice.is_empty():

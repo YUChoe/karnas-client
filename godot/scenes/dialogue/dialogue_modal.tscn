@@ -67,7 +67,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 3
-scroll_following = true
 selection_enabled = true
 
 [node name="InputRow" type="HBoxContainer" parent="Frame/Margin/Box"]

@@ -919,6 +919,10 @@
         "en": "OK",
         "ko": "확인"
     },
+    "ui.dialogue.more_below": {
+        "en": "▾ More below",
+        "ko": "▾ 아래에 더 있습니다"
+    },
     "ui.dialogue.voice_line": {
         "en": "[{name}] {text}",
         "ko": "[{name}] {text}"
