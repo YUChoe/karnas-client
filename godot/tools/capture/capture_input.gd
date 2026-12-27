@@ -31,6 +31,16 @@ static func drop(root: Node) -> void:
 	(root.find_child("Connection", true, false) as Connection)._socket.close()
 
 
+## 서버가 보낸 것처럼 메시지 하나를 디스패처에 넣는다(`inject` 단계). 서버에는 아무것도 보내지 않는다
+static func inject(root: Node, message: Dictionary, fail: Callable) -> void:
+	var dispatcher: Variant = root.get_tree().current_scene.get("_dispatcher")
+	if not dispatcher is Dispatcher:
+		fail.call("디스패처를 찾지 못했다")
+		return
+	var target: Dispatcher = dispatcher
+	target.handle_frame(JSON.stringify(message))
+
+
 ## 실행 기록에 남길 단계. 로그인·가입의 비밀번호는 가린다
 static func masked(step: Dictionary) -> Dictionary:
 	var out := step.duplicate(true)

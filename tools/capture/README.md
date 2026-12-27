@@ -113,6 +113,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"wait_for": "dialogue"}` | `dialogue`, `no_dialogue`, `dialogue_input`, `combat`, `combat_over`, `my_turn`, `baked`(화면의 3D 외형 굽기가 모두 끝나 0.6초 잠잠), `login`(로그인 화면이 보이고 연결된 지 1초) |
 | `{"reconnect": true}` | 네트워크가 끊긴 것처럼 소켓만 닫는다. 연결이 스스로 다시 붙고 로그인 화면이 뜬다. 뒤에 `{"wait_for": "login"}`, `login` 을 둔다 |
 | `{"locale": "en"}` | 언어만 바꾼다(같은 화면을 다른 언어로 찍을 때) |
+| `{"inject": {"type": "dialogue", ...}}` | 서버가 보낸 것처럼 메시지 하나를 디스패처에 넣는다. 서버에는 보내지 않는다(콘텐츠에 없는 대사를 찍을 때) |
 | `{"wait_event": "combat.victory"}` | 직전 단계가 시작된 뒤 받은 이벤트 키가 이것으로 시작할 때까지(직전 단계 동안 이미 왔으면 바로 넘어간다) |
 | `{"seek": "Small Rat", "path": ["south", "south"]}` | 경로를 한 칸씩 가며 그 엔티티가 보이면 멈춘다. 경로가 끝나면 그 방에서 기다린다 |
 | `{"fight": "Small Rat"}` | 전투가 끝날 때까지 내 차례마다 공격. 그 적이 쓰러지면 살아 있는 다른 적을, 끝난 직후(2초 안) 다른 적이 덤비면 이어 싸운다 |

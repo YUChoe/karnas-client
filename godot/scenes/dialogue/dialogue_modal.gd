@@ -196,10 +196,14 @@ func _render() -> void:
 	_render_end()
 
 	_lines.clear()
-	var texts: Array[String] = []
-	for line: Dictionary in _transcript.lines:
-		texts.append(line_text(line, _transcript.speaker, _translator))
-	_lines.add_text("\n".join(texts))
+	for segment: Dictionary in line_segments(_transcript.lines, _transcript.speaker, _translator):
+		var colour: Variant = segment.get("colour")
+		if colour is Color:
+			_lines.push_color(colour)
+		# add_text 는 서식 태그를 해석하지 않는다. 서버 문장이 그대로 글자로 들어간다
+		_lines.add_text(Protocol.as_string(segment.get("text")))
+		if colour is Color:
+			_lines.pop()
 
 	# 높이를 맞출 때 지울 버튼이 세어지지 않게 먼저 뗀다
 	for child: Node in _choices.get_children():
@@ -292,6 +296,27 @@ func _render_vitals() -> void:
 	})
 
 
+## 대사 칸에 넣을 글 조각 `{"text", "colour"}`. 목소리 줄만 색(Color)을 갖고 나머지는 null 이다.
+## 목소리 줄이 없으면 모든 줄을 줄바꿈으로 이은 조각 하나다(목소리 줄 전과 같은 글).
+static func line_segments(
+	lines: Array[Dictionary], speaker: Variant, translator: TranslatorService
+) -> Array[Dictionary]:
+	var segments: Array[Dictionary] = []
+	for i: int in lines.size():
+		var line := lines[i]
+		var text := line_text(line, speaker, translator)
+		if i > 0:
+			text = "\n" + text
+		var colour: Variant = null
+		if Protocol.as_string(line.get("who")) == DialogueTranscript.WHO_VOICE:
+			colour = DialogueVoice.colour_of(Protocol.as_dict(line.get("voice")))
+		if not (colour is Color) and not segments.is_empty() and not (segments[-1].get("colour") is Color):
+			segments[-1]["text"] = Protocol.as_string(segments[-1].get("text")) + text
+		else:
+			segments.append({"text": text, "colour": colour})
+	return segments
+
+
 ## 기록 한 줄. 모달과 로그가 같은 모양을 쓴다.
 static func line_text(
 	line: Dictionary, speaker: Variant, translator: TranslatorService
@@ -304,4 +329,6 @@ static func line_text(
 		DialogueTranscript.WHO_NPC:
 			return translator.t("ui.log.speaker_line", {
 				"speaker": translator.pick(speaker), "text": text})
+		DialogueTranscript.WHO_VOICE:
+			return DialogueVoice.line_text(Protocol.as_dict(line.get("voice")), text, translator)
 	return text
