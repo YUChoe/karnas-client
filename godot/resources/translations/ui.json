@@ -1287,6 +1287,14 @@
         "en": "{value:.0f}/{max:.0f}",
         "ko": "{value:.0f}/{max:.0f}"
     },
+    "ui.hud.tag.wounded": {
+        "en": "Wounded",
+        "ko": "상처가 깊다."
+    },
+    "ui.hud.tag.winded": {
+        "en": "Winded",
+        "ko": "숨이 차다."
+    },
     "ui.condition.wounded": {
         "en": "Your wounds run deep.",
         "ko": "상처가 깊다."

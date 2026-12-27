@@ -3,9 +3,10 @@ extends HBoxContainer
 
 ## 던전 표시줄(spec.server.instance-dungeon R9.4, design 6.1·10장, item 173 C3).
 ##
-## 던전 인스턴스 방(`room_info.room.instance`)에 있는 동안 탐험 화면 HUD 가운데에 던전 이름과
+## 던전 인스턴스 방(`room_info.room.instance`)에 있는 동안 탐험 화면 HUD 아래 줄 가운데에 던전 이름과
 ## 방 순서("코볼드 굴 · 방 2/5"), 남은 시간, 나가기 버튼을 보인다. 세계 미니맵은 `Minimap` 이
-## 스스로 숨긴다. 옛 서버(필드 없음)와 세계 방에서는 숨어 있고 HUD 빈칸(`HudSpacer`)이 돌아온다.
+## 스스로 숨긴다. 옛 서버(필드 없음)와 세계 방에서는 숨어 있고 줄도 자리를 차지하지 않는다.
+## HUD 와 한 줄에 두면 영어 HUD 가 1232 폭을 넘어 화면 양옆이 잘린다.
 ##
 ## 남은 시간은 받은 `expires_in` 에서 로컬로 센다. 방을 옮길 때(`room.instance`)와
 ## `player_state.player.dungeon` 이 올 때 다시 맞춘다.
@@ -28,8 +29,6 @@ const CONFIRM_SIZE := Vector2i(440, 120)
 var _translator: TranslatorService = null
 var _sender: ActionSender = null
 var _state: GameStateStore = null
-## 표시줄이 보이는 동안 숨기는 HUD 빈칸
-var _spacer: Control = null
 ## 지금 방의 `room.instance`. 비어 있으면 던전 인스턴스 밖이다
 var _instance: Dictionary = {}
 ## 남은 시간이 0 이 되는 `Time.get_ticks_msec()` 시각
@@ -64,31 +63,25 @@ func _init() -> void:
 	_leave.pressed.connect(request_leave)
 	_confirm.confirmed.connect(_send_confirmed)
 	_tick.timeout.connect(_render_clock)
-	visibility_changed.connect(_on_visibility_changed)
 
 
-## HUD 의 빈칸 뒤에 붙이고 묶는다. 조립 지점(`boot.gd`)이 한 줄로 부른다.
+## HUD 바로 아래 줄로 붙이고 묶는다. 조립 지점(`boot.gd`)이 한 줄로 부른다.
 static func attach(
 	main: MainScreen, state: GameStateStore, translator: TranslatorService, sender: ActionSender
 ) -> DungeonBar:
 	var bar := DungeonBar.new()
-	var spacer: Control = main.get_node("%Hud/HudSpacer")
-	spacer.add_sibling(bar)
-	bar.bind(state, translator, sender, spacer)
+	main.get_node("%Hud").add_sibling(bar)
+	bar.bind(state, translator, sender)
 	main.leave_requested.connect(bar.request_leave)
 	# 확인 창이 뜨면 열린 팝오버(새벽빛 기둥 메뉴 등)를 닫는다. 막이 열릴 때와 같은 길이다
 	bar.confirm_shown.connect(main.on_overlay_changed.bind(true))
 	return bar
 
 
-func bind(
-	state: GameStateStore, translator: TranslatorService, sender: ActionSender,
-	spacer: Control = null
-) -> void:
+func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSender) -> void:
 	_state = state
 	_translator = translator
 	_sender = sender
-	_spacer = spacer
 	_state.room_changed.connect(_on_room_changed)
 	_state.player_changed.connect(_on_player_changed)
 	_state.event_received.connect(_on_event)
@@ -209,9 +202,3 @@ func _render_clock() -> void:
 	if _translator != null:
 		_clock.text = _translator.t("ui.dungeon.eject_in" if _closing else "ui.dungeon.time_left",
 			{"time": DungeonView.clock_text(seconds_left())})
-
-
-## 표시줄이 보이면 HUD 빈칸을 숨겨 표시줄이 가운데를 차지하게 한다.
-func _on_visibility_changed() -> void:
-	if _spacer != null:
-		_spacer.visible = not visible

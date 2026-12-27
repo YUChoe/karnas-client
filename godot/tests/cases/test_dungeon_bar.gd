@@ -116,19 +116,17 @@ static func _leave_confirm_rejection() -> Dictionary:
 
 # 표시줄
 
-func test_세계_방과_옛_서버에서는_표시줄이_없고_빈칸이_그대로다() -> void:
+func test_세계_방과_옛_서버에서는_표시줄이_없다() -> void:
 	_world_room()
 	assert_false(_bar.visible)
-	assert_true(_node("%Hud/HudSpacer").visible)
 	assert_true(_node("%Minimap").visible)
-	assert_eq(_bar.get_parent(), _main.get_node("%Hud"), "HUD 안")
-	assert_eq(_bar.get_index(), _main.get_node("%Hud/HudSpacer").get_index() + 1, "빈칸 바로 뒤")
+	assert_eq(_bar.get_parent(), _main, "탐험 화면의 줄")
+	assert_eq(_bar.get_index(), _main.get_node("%Hud").get_index() + 1, "HUD 바로 아래 줄")
 
 
 func test_던전_방이면_이름과_방_순서와_남은_시간과_나가기를_보이고_미니맵을_숨긴다() -> void:
 	_dungeon_room([], 2, 2710)
 	assert_true(_bar.visible)
-	assert_false(_node("%Hud/HudSpacer").visible, "표시줄이 가운데를 차지한다")
 	assert_false(_node("%Minimap").visible, "세계 미니맵·좌표·지도 버튼")
 	assert_eq(_text("DungeonPlace"), "코볼드 굴 · 방 2/5")
 	assert_eq(_text("DungeonClock"), "남은 시간 45:10")

@@ -16,6 +16,9 @@ const KEY_WOUNDED := "ui.condition.wounded"
 const KEY_WINDED := "ui.condition.winded"
 const KEY_HP_RECOVERED := "ui.condition.hp_recovered"
 const KEY_RECOVERED := "ui.condition.recovered"
+## HUD 꼬리표. 영어 로그 문장은 둘이 함께면 HUD 가 1232 폭을 넘어 짧은 낱말로 따로 둔다(test_hud_width.gd)
+const TAG_WOUNDED := "ui.hud.tag.wounded"
+const TAG_WINDED := "ui.hud.tag.winded"
 
 ## 구간. 최대치를 모르면 판정하지 않는다
 const BAND_UNKNOWN := -1
@@ -35,9 +38,9 @@ static func stamina_band(player: Dictionary) -> int:
 static func tag_keys(player: Dictionary) -> Array[String]:
 	var keys: Array[String] = []
 	if hp_band(player) == BAND_LOW:
-		keys.append(KEY_WOUNDED)
+		keys.append(TAG_WOUNDED)
 	if stamina_band(player) == BAND_LOW:
-		keys.append(KEY_WINDED)
+		keys.append(TAG_WINDED)
 	return keys
 
 
