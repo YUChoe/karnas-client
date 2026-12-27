@@ -117,7 +117,7 @@ func test_문턱에서_오가면_그때마다_남긴다() -> void:
 
 func test_꼬리표는_문턱_아래인_것만() -> void:
 	assert_eq(Condition.tag_keys(_player(15, 10.0)),
-		[Condition.KEY_WOUNDED, Condition.KEY_WINDED] as Array[String])
+		[Condition.TAG_WOUNDED, Condition.TAG_WINDED] as Array[String])
 	assert_eq(Condition.tag_keys(_player(16, 10.1)), [] as Array[String])
 
 
