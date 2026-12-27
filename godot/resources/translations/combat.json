@@ -194,5 +194,9 @@
     "skill.tier_up": {
         "en": "Your {skill} skill is now {tier}.",
         "ko": "{skill} 숙련이 {tier|으로} 올랐습니다."
+    },
+    "combat.start.aggro": {
+        "en": "{name} spots you and attacks!",
+        "ko": "{name|이} 당신을 알아채고 덤벼듭니다!"
     }
 }
