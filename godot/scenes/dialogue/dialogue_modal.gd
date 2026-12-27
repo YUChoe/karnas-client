@@ -149,7 +149,7 @@ func _send_end() -> void:
 func _on_dialogue_changed() -> void:
 	var finished := _transcript.apply(_state.dialogue)
 	if not finished.is_empty():
-		transcript_closed.emit(finished, _transcript.speaker)
+		transcript_closed.emit(finished, _transcript.finished_speaker)
 	var open := _transcript.is_open()
 	if not open:
 		_confirming_end = false
