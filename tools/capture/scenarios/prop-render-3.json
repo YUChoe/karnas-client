@@ -1,0 +1,67 @@
+{
+  "description": "itch.io CC0 팩을 구운 새 사물 셋째 묶음(tools/prop-render)을 실제 방 화면에서 본다. 폐허 (-2,-2) 돌벽 방과 그 서쪽 (-3,-2)의 레이아웃을 시험 DB 에서만 바꾼다. 벽에 붙는 것(간판·횃불·벽난로·게시판)은 뒤쪽 북·서 벽 곁에 둔다",
+  "locale": "ko",
+  "time_of_day": "day",
+  "timeout": 240,
+  "window": [1280, 720],
+  "setup": {
+    "accounts": [
+      {
+        "username": "capprop03",
+        "password": "cappropp03",
+        "display_name": "사물손님셋",
+        "look": {"body": "body_2", "skin": "skin_3", "hair": "hair_shoulder", "hair_c": "hc_copper",
+                 "beard": "beard_none", "torso": "torso_jerkin", "torso_c": "cl_wine", "legs": "legs_trousers",
+                 "legs_c": "cl_charcoal", "feet": "feet_boots", "feet_c": "fc_dark_brown"},
+        "room": [-2, -2],
+        "cell": [4, 4]
+      }
+    ],
+    "layouts": [
+      {
+        "room": [-2, -2],
+        "layout": {
+          "version": 1, "size": [9, 9], "floor": "stone", "walls": {"style": "stone", "front": "low"},
+          "exits": {"north": [4, 8], "east": [8, 4], "south": [4, 0], "west": [0, 4]},
+          "blocked": [], "passage": null, "entry": [4, 4],
+          "props": [
+            {"id": "fireplace_1", "sprite": "prop/fireplace_s", "cell": [2, 8], "blocks": true},
+            {"id": "torch_1", "sprite": "prop/wall_torch_s", "cell": [6, 8], "blocks": false},
+            {"id": "board_1", "sprite": "prop/notice_board_e", "cell": [1, 6], "blocks": true},
+            {"id": "sign_1", "sprite": "prop/inn_sign_e", "cell": [0, 2], "blocks": false},
+            {"id": "rack_1", "sprite": "prop/weapon_stand_s", "cell": [5, 6], "blocks": true}
+          ]
+        }
+      },
+      {
+        "room": [-3, -2],
+        "layout": {
+          "version": 1, "size": [9, 9], "floor": "grassland", "walls": {"style": "none", "front": "none"},
+          "exits": {"north": [4, 8], "east": [8, 4], "south": [4, 0], "west": [0, 4]},
+          "blocked": [], "passage": null, "entry": [4, 4],
+          "props": [
+            {"id": "well_1", "sprite": "prop/well_s", "cell": [3, 6], "blocks": true},
+            {"id": "scarecrow_1", "sprite": "prop/scarecrow_s", "cell": [6, 6], "blocks": true},
+            {"id": "scarecrow_2", "sprite": "prop/scarecrow_e", "cell": [6, 2], "blocks": true},
+            {"id": "bucket_1", "sprite": "prop/bucket_s", "cell": [2, 6], "blocks": true}
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {"login": {"username": "capprop03", "password": "cappropp03"}},
+    {"wait_for": "baked"},
+    {"shot": "prop-render-3a-ko"},
+    {"locale": "en"},
+    {"wait": 1.0},
+    {"shot": "prop-render-3a-en"},
+    {"locale": "ko"},
+    {"move": "west"},
+    {"wait_for": "baked"},
+    {"shot": "prop-render-3b-ko"},
+    {"locale": "en"},
+    {"wait": 1.0},
+    {"shot": "prop-render-3b-en"}
+  ]
+}

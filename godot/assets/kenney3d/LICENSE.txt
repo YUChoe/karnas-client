@@ -1,0 +1,15 @@
+Kenney Fantasy Town Kit 2.0, Survival Kit 2.0, Mini Dungeon 2.0, Graveyard Kit 5.0 and Nature Kit 2.1
+Created/distributed by Kenney (www.kenney.nl), CC0 1.0 Universal
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The images in this folder are renders of models from these kits (Blender, tools/prop-render/build.py),
+192x384, four directions. The kit colour map was toned down to match the Isometric Miniature packs.
+
+License line in each kit's License.txt:
+
+	License: (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	This content is free to use in personal, educational and commercial projects.
+
+	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)

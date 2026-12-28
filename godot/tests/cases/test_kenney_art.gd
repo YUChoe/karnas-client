@@ -3,7 +3,7 @@ extends TestCase
 ## Kenney 그림 등록표(`KenneyArt`)와 벽 조각 세트(`WallSets`). 그림 그리기는 캡처로 본다.
 
 const TOP := 8
-const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon"]
+const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry"]
 
 
 static func layout(style: String, floor_key: String = "building", front: String = "low",
@@ -57,6 +57,32 @@ func test_등록표의_모든_그림_파일이_있고_미니어처는_네_방향
 		for letter: String in letters:
 			var path := "%s%s_%s.png" % [KenneyArt.pack_dir(parts[0]), parts[1], letter]
 			assert_true(FileAccess.file_exists(path), path)
+
+
+## 3D 모델을 구운 팩(`tools/prop-render`)은 그림자 받이 바닥의 옅은 알파가 그림 끝에 남지 않아야 한다.
+## 남으면 방 화면에서 그림 둘레에 옅은 네모가 보인다
+const RENDERED_PACKS: Array[String] = ["kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry"]
+
+
+func test_구운_그림의_네_가장자리_알파는_0_이다() -> void:
+	for ref: String in _refs():
+		var parts := ref.split("/")
+		if not RENDERED_PACKS.has(parts[0]):
+			continue
+		for letter: String in ["N", "E", "S", "W"]:
+			var path := "%s%s_%s.png" % [KenneyArt.pack_dir(parts[0]), parts[1], letter]
+			var texture := load(path) as Texture2D
+			var image := texture.get_image()
+			if image.is_compressed():
+				image.decompress()
+			var w := image.get_width()
+			var h := image.get_height()
+			var worst := 0.0
+			for x: int in range(w):
+				worst = maxf(worst, maxf(image.get_pixel(x, 0).a, image.get_pixel(x, h - 1).a))
+			for y: int in range(h):
+				worst = maxf(worst, maxf(image.get_pixel(0, y).a, image.get_pixel(w - 1, y).a))
+			assert_eq(worst, 0.0, path)
 
 
 func test_사물_키는_sprite_키_형식이다() -> void:
