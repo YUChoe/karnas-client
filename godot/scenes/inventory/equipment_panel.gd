@@ -124,14 +124,17 @@ func _apply_cell_alpha() -> void:
 func _cell(slot: String, edge: Vector2) -> Button:
 	var button := ItemCell.make(edge)
 	_cells[slot] = button
+	button.set_meta("pad_focus_only", true)
 	var item_id := Protocol.as_string(_equipped.get(slot))
 	var item := Protocol.as_dict(_items_by_id.get(item_id))
 	if item_id.is_empty() or item.is_empty():
 		button.tooltip_text = _slot_name(slot)
 		button.add_child(ItemCell.caption(_slot_name(slot)))
 		button.toggle_mode = false
+		button.set_meta("pad_key", "slot:" + slot)
 		return button
 
+	button.set_meta("pad_key", "item:" + item_id)
 	ItemCell.fill(button, item, _translator)
 	button.tooltip_text = "%s\n%s" % [_slot_name(slot),
 		ItemCell.tooltip(item, 1, float(item.get("weight", 0.0)), _translator)]

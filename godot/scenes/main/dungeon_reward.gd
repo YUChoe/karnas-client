@@ -129,6 +129,9 @@ static func attach(
 		node.connect("open_changed", func(open: bool) -> void:
 			if open:
 				panel.close())
+	# 게임패드(3단계): 처음 포커스는 [닫기]
+	FocusKeeper.attach(panel, func() -> Control: return panel._close,
+		func() -> String: return panel._translator.t("ui.pad.hint.window") if panel._translator != null else "")
 	return panel
 
 

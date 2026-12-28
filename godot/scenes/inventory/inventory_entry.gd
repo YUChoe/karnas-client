@@ -31,6 +31,7 @@ static func wire(
 	translator: TranslatorService, on_action: Callable, on_notice: Callable
 ) -> void:
 	modal.bind(state, translator)
+	InventoryPad.attach(modal)  # 게임패드(3단계)
 	modal.action_requested.connect(on_action)
 	modal.notice_requested.connect(on_notice)
 	modal.open_changed.connect(main.on_overlay_changed)

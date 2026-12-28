@@ -247,6 +247,8 @@ func _item_cell(entry: Dictionary) -> Button:
 	ItemCell.add_count(button, count)
 	button.tooltip_text = ItemCell.tooltip(item, count, float(entry.get("weight", 0.0)), _translator)
 	var item_id := Protocol.as_string(item.get("id"))
+	button.set_meta("pad_key", InventoryPad.ITEM + item_id)
+	button.set_meta("pad_focus_only", true)
 	button.set_pressed_no_signal(item_id == _selected_id)
 	button.pressed.connect(_select_item.bind(item_id))
 	return button
@@ -291,6 +293,8 @@ func _refresh_detail() -> void:
 	for verb: String in verbs:
 		var button := Button.new()
 		button.text = _translator.t("ui.verb.%s" % verb)
+		button.set_meta("pad_key", InventoryPad.VERB + verb)
+		button.set_meta("pad_no_auto", verb == ActionRules.DROP)
 		button.pressed.connect(_on_verb_pressed.bind(verb))
 		_verbs.add_child(button)
 
@@ -402,3 +406,58 @@ func _on_filter_pressed(filter: String) -> void:
 
 func _on_locale_changed(_locale: String) -> void:
 	apply_texts()
+
+
+# 게임패드(`InventoryPad`)가 쓰는 것 --------------------------------------------
+
+func translator() -> TranslatorService:
+	return _translator
+
+
+func selected_id() -> String:
+	return _selected_id
+
+
+func container_open() -> bool:
+	return _container.is_open()
+
+
+func equipped_id(slot: String) -> String:
+	return Protocol.as_string(_state.equipped.get(slot)) if _state != null else ""
+
+
+func close_button() -> Button:
+	return _close
+
+
+## 지금 그려진 동작 버튼(지울 것은 뺀다).
+func verb_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	for child: Node in _verbs.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			out.append(child as Button)
+	return out
+
+
+## X. 장착할 수 있으면 장착, 장착한 것이면 벗기. 동작 버튼과 같은 길로 보낸다.
+func pad_toggle_equip(item_id: String) -> void:
+	_selected_id = item_id
+	var item := _selected_item()
+	if item.is_empty():
+		return
+	var verbs := ActionRules.for_inventory_item(item, _action_context())
+	for verb: String in [ActionRules.UNEQUIP, ActionRules.EQUIP]:
+		if verbs.has(verb):
+			_on_verb_pressed(verb)
+			return
+
+
+## Y. 열린 상자의 것을 모두 꺼낸다. 줄마다 [꺼내기]를 누른 것과 같다.
+func pad_take_all() -> void:
+	for item_id: String in _container.item_ids():
+		_on_take_requested(item_id)
+
+
+func pad_next_filter(step: int) -> void:
+	var names := _filter_names()
+	_on_filter_pressed(names[posmod(names.find(_filter) + step, names.size())])

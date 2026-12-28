@@ -114,10 +114,6 @@ func _input(event: InputEvent) -> void:
 		return  # `PadDialogs` 가 맡는다
 	if room_mode():
 		_room_input(event)
-	elif event.is_action_pressed(KeyBindings.TOGGLE_INVENTORY) and _inventory_open.is_valid() \
-			and _inventory_open.call() and not _is_blocked():
-		_main.inventory_requested.emit()
-		get_viewport().set_input_as_handled()
 	elif event.is_pressed() and not event.is_action_pressed(KeyBindings.CLOSE) and _snap_focus():
 		# 포커스가 없던 창에 처음 누른 패드 입력은 포커스를 주는 데만 쓴다
 		get_viewport().set_input_as_handled()
