@@ -207,6 +207,7 @@ func apply_room_info(payload: Dictionary) -> void:
 		var id := Protocol.as_string(entity.get("id"))
 		if not id.is_empty():
 			entities[id] = entity
+	MonsterPacks.annotate(entities)
 
 	room_changed.emit()
 	entities_changed.emit()
@@ -221,6 +222,7 @@ func apply_entity_enter(payload: Dictionary) -> void:
 		return
 	var known := entities.has(id)
 	entities[id] = entity
+	MonsterPacks.annotate(entities)
 	entities_changed.emit()
 
 	# 이미 있던 것은 다시 들어온 것이 아니다. 방을 다시 받은 뒤의 중복 알림을
@@ -238,6 +240,7 @@ func apply_entity_leave(payload: Dictionary) -> void:
 		return
 	var entity: Dictionary = Protocol.as_dict(entities[id])
 	entities.erase(id)
+	MonsterPacks.annotate(entities)
 	var direction := Protocol.as_string(payload.get("direction"))
 	# 화면이 사본에서 빠진 엔티티를 출구까지 걸려 그리려면 갱신보다 먼저 알아야 한다
 	if not direction.is_empty():
@@ -266,6 +269,7 @@ func apply_entity_update(payload: Dictionary) -> void:
 	for key: Variant in changes:
 		entity[key] = changes[key]
 	entities[id] = entity
+	MonsterPacks.annotate(entities)
 	entities_changed.emit()
 
 
@@ -408,6 +412,8 @@ func apply_event(payload: Dictionary) -> void:
 			Protocol.as_array(inventory.get("items")), Protocol.as_array(player.get("skills")))
 		# 던전 실패는 사유별 문구로 그린다(서버는 사유와 상관없이 한 문장이다)
 		entry["message"] = DungeonView.event_message(Protocol.as_dict(entry.get("message")))
+		# 무리를 잡은 승리는 쓰러뜨린 수를 말한다(monsters, 없는 서버는 그대로)
+		entry["message"] = MonsterPacks.victory_message(Protocol.as_dict(entry.get("message")))
 	_append_capped(event_log, entry)
 	event_received.emit(entry)
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))

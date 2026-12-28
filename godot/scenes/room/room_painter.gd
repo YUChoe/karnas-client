@@ -35,6 +35,8 @@ const SHAPE_SCALES := {
 	EntitySprites.SHAPE_KOBOLD_CHIEF: 0.86,
 	EntitySprites.SHAPE_SMALL_BEAST: 1.3,
 	EntitySprites.SHAPE_BEAST: 1.7,
+	EntitySprites.SHAPE_FERAL_DOG: 1.5,
+	EntitySprites.SHAPE_WILD_BOAR: 1.8,
 }
 ## 기본 도형의 크기(너비, 높이). 이름표 높이와 누름 영역이 쓴다. 없으면 사람 크기
 ## 도형 고유 색. 묶음 색보다 먼저 쓴다. 적대는 무기 표식으로 보인다
@@ -49,6 +51,8 @@ const SHAPE_COLOURS := {
 	EntitySprites.SHAPE_KOBOLD_SLINGER: Color("b5653a"),
 	EntitySprites.SHAPE_KOBOLD_TRAPPER: Color("b5653a"),
 	EntitySprites.SHAPE_KOBOLD_CHIEF: Color("9c4a2c"),
+	EntitySprites.SHAPE_FERAL_DOG: Color("9a8462"),
+	EntitySprites.SHAPE_WILD_BOAR: Color("5e4636"),
 }
 const WEAPON_BLADE := Color("dfe3e8")
 const WEAPON_HILT := Color("6d4c41")
@@ -66,6 +70,8 @@ const SHAPE_SIZES := {
 	EntitySprites.SHAPE_KOBOLD_CHIEF: Vector2(21, 48),
 	EntitySprites.SHAPE_SMALL_BEAST: Vector2(39, 26),
 	EntitySprites.SHAPE_BEAST: Vector2(50, 34),
+	EntitySprites.SHAPE_FERAL_DOG: Vector2(45, 36),
+	EntitySprites.SHAPE_WILD_BOAR: Vector2(52, 32),
 }
 
 ## `unknown` 과 모르는 바닥 키의 임시 중립 바닥(owner 결정: 따로 강조하지 않는다)
@@ -243,7 +249,8 @@ static func draw_actor(
 	shape: String = EntitySprites.SHAPE_PERSON, armed: bool = false
 ) -> void:
 	var scale: float = SHAPE_SCALES.get(shape, 1.0)
-	var beast := shape == EntitySprites.SHAPE_BEAST or shape == EntitySprites.SHAPE_SMALL_BEAST
+	var beast := (shape == EntitySprites.SHAPE_BEAST or shape == EntitySprites.SHAPE_SMALL_BEAST
+		or BeastPainter.has_shape(shape))
 	var shadow := Vector2(13, 5) if beast else Vector2(18, 7)
 	canvas.draw_colored_polygon(ellipse(foot, shadow.x * scale, shadow.y * scale), SHADOW)
 	foot.y -= lift
@@ -254,6 +261,8 @@ static func draw_actor(
 	colour = base * tint
 	if KoboldPainter.has_shape(shape):
 		KoboldPainter.draw(canvas, foot, colour, resting, scale, shape, armed)
+	elif BeastPainter.has_shape(shape):
+		BeastPainter.draw(canvas, foot, colour, resting, scale, shape)
 	elif beast:
 		_draw_beast(canvas, foot, colour, resting, scale)
 	elif GoblinPainter.has_shape(shape):

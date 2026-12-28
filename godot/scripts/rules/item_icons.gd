@@ -27,10 +27,18 @@ const KIND_ICONS := {
 	KIND_WEAPON: 50, KIND_ARMOR: 81, KIND_FOOD: 196, KIND_MATERIAL: 229, KIND_MISC: 102,
 }
 
-## 이 프로젝트가 그린 시트 밖 아이콘. 서버 `icon` 보다 앞선다
+## 시체 컨테이너의 해골·뼈 아이콘
+const CORPSE_ICON := 1
+
+## 이 프로젝트가 그린 시트 밖 아이콘. 서버 `icon` 보다 앞선다(시체 셋은 시트 칸이지만 같은 까닭으로 둔다)
 const OWN := {
 	# 죽은 쥐(item 184). 서버 정의는 시트에 쥐가 없어 237(가죽)을 대신 싣는다
 	"object/dead_rat": IconSheet.DEAD_RAT,
+	# 바깥 소굴 몹의 들 수 있는 시체(mob-lairs 6.4). 그림이 따로 없어 시체 컨테이너(`object/corpse`)의 해골·뼈를
+	# 쓴다. 서버 정의가 다른 `icon` 을 실어도 시체로 보이게 여기 둔다. 바닥에도 이 아이콘을 그린다(`ObjectArt.LOOSE` 밖)
+	"object/dead_feral_dog": CORPSE_ICON,
+	"object/dead_kobold": CORPSE_ICON,
+	"object/dead_wild_boar": CORPSE_ICON,
 }
 
 const CELLS := {
@@ -101,7 +109,7 @@ const CELLS := {
 	"object/seamless_shard": 231,
 	"object/silver_coin": 160,
 	# 시체(서버 game/death/corpse.py). 해골과 뼈
-	"object/corpse": 1,
+	"object/corpse": CORPSE_ICON,
 	"object/smoked_herring": 203,
 	"object/smooth_stone": 230,
 	"object/soldiers_ring": 97,

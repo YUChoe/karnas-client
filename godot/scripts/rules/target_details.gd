@@ -72,6 +72,6 @@ static func name_text(entity: Dictionary, translator: TranslatorService) -> Stri
 	# 서버 8 개체는 조립 이름(`display_name`)에 등급·강화값·수량이 들어 있다
 	if ItemQuality.has_assembled(entity):
 		return ItemQuality.display_name(entity, translator)
-	var label := translator.pick(entity.get("name"))
+	var label := MonsterPacks.suffixed(translator.pick(entity.get("name")), entity)
 	var stack := Protocol.as_int(entity.get("stack_count"), 1)
 	return "%s ×%d" % [label, stack] if stack > 1 else label
