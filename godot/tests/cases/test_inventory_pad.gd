@@ -156,3 +156,56 @@ func test_LB_RB_는_분류를_넘긴다() -> void:
 	_pad.handle(_button(JOY_BUTTON_LEFT_SHOULDER))
 	assert_eq(_modal._filter, InventoryScreen.FILTER_ALL)
 	PadInput.using_pad = false
+
+
+func test_창을_연_직후_A_는_칸_동작으로_이어지지_않는다() -> void:
+	_pad.keeper.tick()
+	_pad.keeper.focus_to(_pad.keeper.find_key(InventoryPad.ITEM + POTION_ID))
+	assert_true(_pad.keeper.guarded(), "창을 연 A 는 FocusKeeper 가 먹는다")
+	_pad.handle(_button(JOY_BUTTON_A))
+	_pad._process(0.0)
+	assert_eq(_pad._pending, "", "고르기로 이어지지 않는다")
+	assert_eq(_actions, [])
+	PadInput.using_pad = false
+
+
+func test_버리기는_옮겨_가서_누를_때만_된다() -> void:
+	_pad.keeper.tick()
+	_press_cell(SWORD_ID)
+	var drop := _pad.keeper.find_key(InventoryPad.VERB + ActionRules.DROP)
+	assert_true(drop != null and bool(drop.get_meta("pad_no_auto")), "버리기 칸은 저절로 잡지 않는다")
+	assert_ne(_focus_key(), InventoryPad.VERB + ActionRules.DROP)
+	assert_eq(_actions, [], "칸의 A 로는 버리지 않는다")
+	_pad.keeper.focus_to(drop)
+	_now += FocusKeeper.GUARD_MS
+	assert_false(_pad.handle(_button(JOY_BUTTON_A)), "동작의 A 는 버튼이 받는다")
+	(drop as Button).pressed.emit()
+	assert_eq(_actions[0][0], ActionRules.DROP)
+	assert_eq(_actions[0][1], SWORD_ID)
+	PadInput.using_pad = false
+
+
+func test_칸이_사라지면_이웃_칸으로_가고_A_를_잠시_막는다() -> void:
+	_pad.keeper.tick()
+	_pad.keeper.focus_to(_pad.keeper.find_key(InventoryPad.ITEM + POTION_ID))
+	_now += FocusKeeper.GUARD_MS
+	_state.apply_inventory({"total_weight": 2.0, "max_weight": 20.0, "silver": 0, "items": [
+		_item(CLUB_ID, "club", "곤봉", "right_hand", true, {}),
+		_item(SWORD_ID, "short_sword", "짧은 검", "right_hand", false, {}),
+	], "equipped": {"right_hand": CLUB_ID}})
+	_pad.keeper.tick()
+	assert_true(_focus_key().begins_with(InventoryPad.ITEM), "이웃 아이템 칸")
+	assert_ne(_focus_key(), InventoryPad.ITEM + POTION_ID)
+	assert_true(_pad.keeper.guarded(), "응답을 기다리며 연달아 누른 A 가 이웃 물건에 닿지 않는다")
+	PadInput.using_pad = false
+
+func test_두_칸_창에서_LB_RB_는_쪽을_바꾼다() -> void:
+	_state.entities[BOX_ID] = {"id": BOX_ID, "kind": "object", "name": {"ko": "상자", "en": "Chest"}}
+	_state.container_contents_received.emit(BOX_ID, [{"id": "i1", "name": {"ko": "뼈", "en": "Bone"}}])
+	_pad.keeper.tick()
+	assert_true(_pad.handle(_button(JOY_BUTTON_RIGHT_SHOULDER)))
+	assert_true(_focus_key().begins_with(InventoryPad.ITEM), "RB 는 내 소지품 쪽")
+	assert_true(_pad.handle(_button(JOY_BUTTON_LEFT_SHOULDER)))
+	assert_eq(_focus_key(), InventoryPad.TAKE + "i1", "LB 는 상자 쪽")
+	assert_eq(_modal._filter, InventoryScreen.FILTER_ALL, "분류는 넘기지 않는다")
+	PadInput.using_pad = false
