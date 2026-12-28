@@ -32,6 +32,7 @@ static func wire(
 	sender: ActionSender, others: Array[Control], on_notice: Callable
 ) -> void:
 	modal.bind(state, translator, sender)
+	MarketPad.attach(modal, translator)  # 게임패드(5단계)
 	modal.notice_requested.connect(on_notice)
 	var popover: ActionPopover = main.get_node("%ActionPopover")
 	popover.market_requested.connect(func(npc_id: String) -> void:

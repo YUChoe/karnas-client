@@ -96,7 +96,8 @@ func _show(new_mode: Mode, title: String, text: String, ok_text: String, cancel_
 	_ok.text = ok_text
 	_cancel.text = cancel_text
 	visible = true
-	_ok.grab_focus()
+	# 패드는 [취소]에 처음 포커스를 둔다(재화가 나가는 확인을 A 한 번으로 하지 않게, 게임패드 5단계)
+	(_cancel if PadInput.using_pad else _ok).grab_focus()
 
 
 func _on_ok() -> void:

@@ -92,6 +92,20 @@ func refresh() -> void:
 		_emit_detail()
 
 
+## 게임패드(5단계): 쪽 넘기기, 검색 칸, 거르기 첫 칸.
+func pad_page(delta: int) -> void:
+	if not (_prev.disabled if delta < 0 else _next.disabled):
+		_go_page(delta)
+
+
+func pad_search() -> Control:
+	return _search
+
+
+func pad_filters() -> Control:
+	return _category_pick
+
+
 func selected_id() -> String:
 	return _selected
 
@@ -333,10 +347,13 @@ func _row(entry: Dictionary, now: float) -> Control:
 	var holder := HBoxContainer.new()
 	holder.add_theme_constant_override("separation", 2)
 	if _star_shown():
-		holder.add_child(_star(Protocol.as_string(entry.get("template_id"))))
+		var star := _star(Protocol.as_string(entry.get("template_id")))
+		MarketPad.key(star, MarketPad.STAR + id)
+		holder.add_child(star)
 	var row := MarketView.row_button(ROW_HEIGHT)
 	row.set_pressed_no_signal(id == _selected)
 	row.pressed.connect(_select.bind(id))
+	MarketPad.key(row, MarketPad.ROW + id)
 	holder.add_child(row)
 	var line := MarketView.row_content(row)
 	line.add_child(MarketView.icon_box(entry, ICON_EDGE, _translator))

@@ -250,6 +250,8 @@ func _ask_swap(skin_id: String, params: Dictionary) -> void:
 
 func _show_confirm(text: String) -> void:
 	_confirm.title = _t("ui.shop.confirm_title")
+	_confirm.ok_button_text = _t("ui.shop.confirm_ok")
+	_confirm.cancel_button_text = _t("ui.shop.confirm_cancel")
 	_confirm.dialog_text = text
 	_confirm.popup_centered()
 

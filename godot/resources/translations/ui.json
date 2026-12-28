@@ -459,6 +459,18 @@
         "en": "A press · right stick scroll · B close",
         "ko": "A 누르기 · 오른쪽 스틱 굴리기 · B 닫기"
     },
+    "ui.pad.hint.market_browse": {
+        "en": "LB/RB tab · A details · LT/RT page · X filters · Y search · B back",
+        "ko": "LB/RB 탭 · A 상세 · LT/RT 쪽 · X 거르기 · Y 검색 · B 뒤로"
+    },
+    "ui.pad.hint.market_sell": {
+        "en": "LB/RB tab · A choose · ←→ amount · B close",
+        "ko": "LB/RB 탭 · A 고르기 · ←→ 값 · B 닫기"
+    },
+    "ui.pad.hint.market_mine": {
+        "en": "LB/RB tab · A press · B close",
+        "ko": "LB/RB 탭 · A 누르기 · B 닫기"
+    },
     "ui.pad.hint.wheel": {
         "en": "Point with a stick · let go to use",
         "ko": "스틱으로 가리키고 놓으면 실행"

@@ -173,3 +173,9 @@ func test_인증_요구가_꺼지면_켜지_않은_계정도_풀림으로_본다
 	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, true, true, null, [], [], false)), MarketRules.MFA_UNLOCKED)
 	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, false, true, null, [], [], true)), MarketRules.MFA_UNENROLLED)
 	assert_eq(MarketRules.mfa_mode(MarketFixtures.state(false, false)), MarketRules.MFA_UNENROLLED, "필드가 없으면 참")
+
+
+func test_서버_기간이_JSON_소수여도_정수_기간을_받는다() -> void:
+	var config: Dictionary = JSON.parse_string("{\"min_price\": 2, \"durations_h\": [5, 10]}")
+	assert_eq(MarketRules.post_problem("auction", 10, 5, config), "", "5.0 과 5 는 같은 기간")
+	assert_eq(MarketRules.post_problem("auction", 10, 7, config), "ui.market.sell.err_duration")

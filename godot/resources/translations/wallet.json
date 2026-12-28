@@ -99,6 +99,14 @@
         "en": "Confirm",
         "ko": "확인"
     },
+    "ui.shop.confirm_ok": {
+        "en": "Confirm",
+        "ko": "확인"
+    },
+    "ui.shop.confirm_cancel": {
+        "en": "Cancel",
+        "ko": "취소"
+    },
     "ui.shop.confirm_buy": {
         "en": "Buy {name} for {price} {currency} ({money})?",
         "ko": "{name|을} {price} {currency} ({money}) 에 살까요?"
