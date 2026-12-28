@@ -10,7 +10,7 @@
     (계정 한 개, 외형 look {} 로 만들기 화면을 건너뛴다, 로그인 → 사진 ko → 언어만 en → 사진 en)
  2. 이미 임포트한 고정 클라이언트 체크아웃(기본 C:/Users/USER/karnas-dev/client-mvp, 저장소 밖)에서
     tools/capture/run.py 를 돌린다. 없으면 이 저장소의 origin/mvp 로 한 번 만들고 임포트한다(몇 분).
-    있으면 깨끗할 때만 origin/mvp 로 맞춘다(`--no-update` 로 끈다)
+    있으면 깨끗할 때만 origin/mvp 로 맞춘다(`--no-update` 로 끈다). HEAD 가 가져오기를 마친 커밋과 다르면 가져오기를 한 번 돌린다
  3. 서버·게이트웨이·시험 DB·계정은 capture/run.py 가 임시로 만들고 지운다. 운영 서버·DB 는 건드리지 않는다
 
 서버 체크아웃에 적용 계획(scripts/rehearse/plan.json 의 daily_room)이 들어 있어야 시험 DB 에 방 모양이 들어간다.
@@ -32,6 +32,7 @@ DEFAULT_FIXED = "C:/Users/USER/karnas-dev/client-mvp"
 DEFAULT_OUT = Path(os.environ.get("LOCALAPPDATA", tempfile.gettempdir())) / "karnas" / "daily-room-shots"
 GODOT = os.environ.get("GODOT_BIN", "C:/Users/USER/Documents/Godot_v4.7.1-stable_win64/Godot_v4.7.1-stable_win64_console.exe")
 PASSWORD = "capdailypass01"
+IMPORTED_MARK = "daily-room-imported"  # 고정 체크아웃의 godot/.godot 안. 가져오기를 마친 커밋
 
 
 def log(message: str) -> None:
@@ -45,25 +46,38 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
     return done.stdout.strip()
 
 
+def godot_import(path: Path) -> None:
+    """Godot 가져오기를 한 번 돌리고, 마친 커밋을 godot/.godot 에 적는다(그림이 바뀐 커밋으로 옮긴 뒤 첫 캡처가 틀리지 않게)"""
+    started = time.monotonic()
+    subprocess.run([GODOT, "--headless", "--path", str(path / "godot"), "--import"], capture_output=True,
+                   timeout=900, check=False)
+    if not (path / "godot" / ".godot" / "global_script_class_cache.cfg").exists():
+        raise SystemExit(f"Godot 임포트 실패: {path}/godot (GODOT_BIN 을 확인한다)")
+    (path / "godot" / ".godot" / IMPORTED_MARK).write_text(git(path, "rev-parse", "HEAD") + "\n", encoding="utf-8")
+    log(f"임포트 {time.monotonic() - started:.0f}초")
+
+
 def fixed_checkout(path: Path, update: bool) -> Path:
-    """임포트가 끝난 고정 체크아웃. 없을 때만 만들고, 깨끗하면 origin/mvp 로 맞춘다"""
+    """임포트가 끝난 고정 체크아웃. 없을 때만 만들고, 깨끗하면 origin/mvp 로 맞춘다.
+    가져오기를 마친 커밋(godot/.godot/daily-room-imported)과 HEAD 가 다르면 가져오기를 한 번 돌린다"""
     if not (path / "godot" / "project.godot").exists():
         log(f"고정 클라이언트 체크아웃이 없다. {path} 에 origin/mvp 로 만들고 임포트한다(처음 한 번)")
         git(REPO, "fetch", "-q", "origin")
         path.parent.mkdir(parents=True, exist_ok=True)
         git(REPO, "worktree", "add", "--detach", "-q", str(path), "origin/mvp")
-        started = time.monotonic()
-        subprocess.run([GODOT, "--headless", "--path", str(path / "godot"), "--import"], capture_output=True,
-                       timeout=900, check=False)
-        if not (path / "godot" / ".godot" / "global_script_class_cache.cfg").exists():
-            raise SystemExit(f"Godot 임포트 실패: {path}/godot (GODOT_BIN 을 확인한다)")
-        log(f"임포트 {time.monotonic() - started:.0f}초")
-    elif update:
+        godot_import(path)
+        return path
+    if update:
         git(path, "fetch", "-q", "origin", check=False)
         clean = not git(path, "status", "--porcelain", "--untracked-files=no")
         if clean and git(path, "rev-parse", "HEAD") != git(path, "rev-parse", "origin/mvp"):
             git(path, "checkout", "-q", "--detach", "origin/mvp")
             log(f"고정 체크아웃을 origin/mvp {git(path, 'rev-parse', '--short', 'HEAD')} 로 맞췄다")
+    mark = path / "godot" / ".godot" / IMPORTED_MARK
+    done = mark.read_text(encoding="utf-8").strip() if mark.is_file() else ""
+    if done != git(path, "rev-parse", "HEAD"):
+        log(f"가져오기를 마친 커밋({done[:7] or '기록 없음'})과 HEAD 가 달라 Godot 가져오기를 돌린다")
+        godot_import(path)
     return path
 
 
