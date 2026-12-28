@@ -15,7 +15,7 @@ OpenGameArt 의 CC0 3D 팩에서 .blend 안의 물체 하나씩을 `tools/prop-r
 
 ## Summary
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| Medieval Props Pack (bench, bed, brazier, trough, campfire) | System G6 (Qoma) | CC0 1.0 | https://opengameart.org/content/medieval-props-pack |
-| Cauldron | JeremyWoods | CC0 1.0 | https://opengameart.org/content/cauldron |
+| Asset | Author | License | Source | Changes |
+|---|---|---|---|---|
+| Medieval Props Pack (bench, bed, brazier, trough, campfire) | System G6 (Qoma) | CC0 1.0 | https://opengameart.org/content/medieval-props-pack | Rendered from the 3D models into four-direction isometric sprites; the pack's textures applied as base colours |
+| Cauldron | JeremyWoods | CC0 1.0 | https://opengameart.org/content/cauldron | Rendered from the 3D models into four-direction isometric sprites; the pack's textures applied as base colours |

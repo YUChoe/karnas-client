@@ -184,6 +184,7 @@ func _build_screens() -> void:
 	_locale_selector.locale_selected.connect(_on_locale_selected)
 
 	_look = LookEntry.build(self, _main, _status, _store, _translator, _action_sender, _show_main)
+	AboutEntry.build(self, _translator, _login, _settings)
 
 	_store.container_contents_received.connect(_on_container_contents)
 	_store.readable_content_received.connect(_on_readable_content)

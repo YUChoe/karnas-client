@@ -1,0 +1,587 @@
+{
+ "format": 1,
+ "entries": [
+  {
+   "kind": "art",
+   "asset": "Avramania Free Collection (well, scarecrow, weapon rack and weapons)",
+   "author": "Avramania",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://avramania.itch.io/free-collection",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered",
+   "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here",
+   "copyright": [],
+   "texts": [
+    "assets/avramania/LICENSE.txt"
+   ],
+   "credits": "assets/avramania/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Isometric Miniature Dungeon 2.3 (cave walls and floor derived from stone pieces)",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://kenney.nl/assets/isometric-miniature-dungeon",
+   "changes": "Stone walls and floor recoloured and reshaped into rock",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/den/LICENSE.txt"
+   ],
+   "credits": "assets/den/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Kobold den props (table, bone pile, claw marks, light shaft, snare, mushroom pillar)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/den/LICENSE.txt"
+   ],
+   "credits": "assets/den/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Medieval Tavern Kit 1.0 (notice board, hanging sign, wall torch, fireplace)",
+   "author": "The Fool's Foundry",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://the-fools-foundry.itch.io/medieval-tavern-kit",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation lowered (notice board, sign, fireplace)",
+   "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here",
+   "copyright": [],
+   "texts": [
+    "assets/foolsfoundry/LICENSE.txt"
+   ],
+   "credits": "assets/foolsfoundry/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Dead rat floor sprite and inventory icon",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "assets/items/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "KayKit Dungeon Remastered 1.0 (banner_red, bed_floor)",
+   "author": "Kay Lousberg (www.kaylousberg.com)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation and brightness lowered, fine texture added",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kaykit/LICENSE.txt"
+   ],
+   "credits": "assets/kaykit/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Isometric Miniature Library 2.1",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://kenney.nl/assets/isometric-miniature-library",
+   "changes": "Resized from 256x512 to 192x384",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney/LICENSE.txt"
+   ],
+   "credits": "assets/kenney/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Isometric Miniature Farm",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://kenney.nl/assets/isometric-miniature-farm",
+   "changes": "Resized from 256x512 to 192x384",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney/LICENSE.txt"
+   ],
+   "credits": "assets/kenney/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Isometric Miniature Dungeon 2.3",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://kenney.nl/assets/isometric-miniature-dungeon",
+   "changes": "Resized from 256x512 to 192x384",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney/LICENSE.txt"
+   ],
+   "credits": "assets/kenney/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Isometric Landscape",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://kenney.nl/assets/isometric-tiles-landscape",
+   "changes": "Top faces of four tiles, resized to 192x96",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney/LICENSE.txt"
+   ],
+   "credits": "assets/kenney/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Fantasy Town Kit 2.0 (cart, wheel)",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/fantasy-town-kit",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney3d/LICENSE.txt"
+   ],
+   "credits": "assets/kenney3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Survival Kit 2.0 (bedroll, signpost, workbench-anvil)",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/survival-kit",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney3d/LICENSE.txt"
+   ],
+   "credits": "assets/kenney3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Mini Dungeon 2.0 (pot)",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/mini-dungeon",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney3d/LICENSE.txt"
+   ],
+   "credits": "assets/kenney3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Graveyard Kit 5.0 (coffin-old, altar-stone)",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/graveyard-kit",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney3d/LICENSE.txt"
+   ],
+   "credits": "assets/kenney3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Nature Kit 2.1 (stump_roundDetailed, stone_tallB)",
+   "author": "Kenney (www.kenney.nl)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/nature-kit",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney3d/LICENSE.txt"
+   ],
+   "credits": "assets/kenney3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "NPC sprite sheets baked from the look3d characters (derived from Quaternius free Standard packs, baked 2026-12-19)",
+   "author": "Quaternius (models), Karnas (baking)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://quaternius.itch.io/universal-base-characters",
+   "changes": "Rendered from the edited 3D characters into sprite sheets",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/look3d/LICENSE.txt"
+   ],
+   "credits": "assets/npc_sheets/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "isometric trees (tree id 83, bush id 19)",
+   "author": "rubberduck; bush by EugeneKiver",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/isometric-trees-0",
+   "changes": "Resized; brightness, contrast and saturation adjusted",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga/LICENSE.txt"
+   ],
+   "credits": "assets/oga/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "grassland tileset",
+   "author": "rubberduck",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/grassland-tileset-1",
+   "changes": "Resized; brightness, contrast and saturation adjusted",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga/LICENSE.txt"
+   ],
+   "credits": "assets/oga/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "stylized grassland tileset",
+   "author": "rubberduck",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/stylized-grassland-tileset",
+   "changes": "Resized; brightness, contrast and saturation adjusted",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga/LICENSE.txt"
+   ],
+   "credits": "assets/oga/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "free isometric cave-extras",
+   "author": "rubberduck",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/free-isometric-cave-extras",
+   "changes": "Resized; brightness, contrast and saturation adjusted; crystal hue shifted from green to pale blue",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga/LICENSE.txt"
+   ],
+   "credits": "assets/oga/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Medieval Props Pack (bench, bed, brazier, trough, campfire)",
+   "author": "System G6 (Qoma)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/medieval-props-pack",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; the pack's textures applied as base colours",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga3d/LICENSE.txt"
+   ],
+   "credits": "assets/oga3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Cauldron",
+   "author": "JeremyWoods",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/cauldron",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; the pack's textures applied as base colours",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga3d/LICENSE.txt"
+   ],
+   "credits": "assets/oga3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Wooden Bucket 01",
+   "author": "James Ray Cock (Poly Haven)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://polyhaven.com/a/wooden_bucket_01",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation slightly raised",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/polyhaven/LICENSE.txt"
+   ],
+   "credits": "assets/polyhaven/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Stone Fire Pit",
+   "author": "Sebastian Platen (Poly Haven)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://polyhaven.com/a/stone_fire_pit",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation slightly raised",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/polyhaven/LICENSE.txt"
+   ],
+   "credits": "assets/polyhaven/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "App icon (the 'K' is an outlined Berkshire Swash glyph, see Fonts)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "resources/icon/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Title logo (The Karnas Chronicles / Divided Dominion)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "resources/logo/CREDITS.md"
+  },
+  {
+   "kind": "model",
+   "asset": "Universal Base Characters (Standard, downloaded 2026-12-12)",
+   "author": "Quaternius",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://quaternius.itch.io/universal-base-characters",
+   "changes": "Selected parts; rig matched, finger bones removed, meshes reduced, 512px greyscale textures with colour masks",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/look3d/LICENSE.txt"
+   ],
+   "credits": "assets/look3d/CREDITS.md"
+  },
+  {
+   "kind": "model",
+   "asset": "Modular Character Outfits - Fantasy (Standard, downloaded 2026-12-12)",
+   "author": "Quaternius",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://quaternius.itch.io/modular-character-outfits-fantasy",
+   "changes": "Selected outfit parts; rig matched, meshes reduced, 512px greyscale textures with colour masks",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/look3d/LICENSE.txt"
+   ],
+   "credits": "assets/look3d/CREDITS.md"
+  },
+  {
+   "kind": "model",
+   "asset": "Universal Animation Library (Standard, downloaded 2026-12-12)",
+   "author": "Quaternius",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://quaternius.itch.io/universal-animation-library",
+   "changes": "Six animations kept; finger bones removed",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/look3d/LICENSE.txt"
+   ],
+   "credits": "assets/look3d/CREDITS.md"
+  },
+  {
+   "kind": "icon",
+   "asset": "Shikashi's Fantasy Icons Pack v2",
+   "author": "Shikashi (Matt Firth)",
+   "license": "Commercial use and remixing allowed by the author (pack-readme.txt)",
+   "license_url": "",
+   "source": "https://shikashiassets.itch.io/shikashis-fantasy-icons-pack",
+   "changes": "None to the sheet; the game cuts 32x32 cells from it",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/icons/shikashi/LICENSE.txt",
+    "assets/icons/shikashi/pack-readme.txt"
+   ],
+   "credits": "assets/icons/shikashi/CREDITS.md"
+  },
+  {
+   "kind": "icon",
+   "asset": "game-icons.net designs (basis of some Shikashi icons)",
+   "author": "Lorc, Delapouite and other contributors",
+   "license": "CC BY 3.0",
+   "license_url": "https://creativecommons.org/licenses/by/3.0/",
+   "source": "https://game-icons.net",
+   "changes": "Redrawn as 32x32 pixel icons by Shikashi; no further changes",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/icons/shikashi/LICENSE.txt"
+   ],
+   "credits": "assets/icons/shikashi/CREDITS.md"
+  },
+  {
+   "kind": "font",
+   "asset": "Noto Sans KR (font)",
+   "author": "Adobe",
+   "license": "SIL OFL 1.1",
+   "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+   "source": "https://fonts.google.com/noto/specimen/Noto+Sans+KR",
+   "changes": "Weight 400 instance, subset to the characters the game needs",
+   "ai": "",
+   "copyright": [
+    "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'"
+   ],
+   "texts": [
+    "resources/fonts/OFL-NotoSansKR.txt"
+   ],
+   "credits": "resources/fonts/README.md"
+  },
+  {
+   "kind": "font",
+   "asset": "Noto Emoji (font)",
+   "author": "Google LLC",
+   "license": "SIL OFL 1.1",
+   "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+   "source": "https://fonts.google.com/noto/specimen/Noto+Emoji",
+   "changes": "Weight 400 instance, subset to the emoji the game uses",
+   "ai": "",
+   "copyright": [
+    "Copyright 2013 Google LLC"
+   ],
+   "texts": [
+    "resources/fonts/OFL-NotoEmoji.txt"
+   ],
+   "credits": "resources/fonts/README.md"
+  },
+  {
+   "kind": "font",
+   "asset": "Noto Sans Symbols 2 (font)",
+   "author": "The Noto Project Authors",
+   "license": "SIL OFL 1.1",
+   "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+   "source": "https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2",
+   "changes": "Subset to the symbols the game uses",
+   "ai": "",
+   "copyright": [
+    "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)"
+   ],
+   "texts": [
+    "resources/fonts/OFL-NotoSansSymbols2.txt"
+   ],
+   "credits": "resources/fonts/README.md"
+  },
+  {
+   "kind": "font",
+   "asset": "Noto Sans Symbols (font)",
+   "author": "The Noto Project Authors",
+   "license": "SIL OFL 1.1",
+   "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+   "source": "https://fonts.google.com/noto/specimen/Noto+Sans+Symbols",
+   "changes": "Weight 400 instance, subset to the symbols the game uses",
+   "ai": "",
+   "copyright": [
+    "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)"
+   ],
+   "texts": [
+    "resources/fonts/OFL-NotoSansSymbols.txt"
+   ],
+   "credits": "resources/fonts/README.md"
+  },
+  {
+   "kind": "font",
+   "asset": "Anton (font)",
+   "author": "The Anton Project Authors",
+   "license": "SIL OFL 1.1",
+   "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+   "source": "https://fonts.google.com/specimen/Anton",
+   "changes": "Subset to the letters of the title logo",
+   "ai": "",
+   "copyright": [
+    "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)"
+   ],
+   "texts": [
+    "resources/fonts/OFL-Anton.txt"
+   ],
+   "credits": "resources/fonts/README.md"
+  },
+  {
+   "kind": "font",
+   "asset": "Berkshire Swash (font, outlined in the app icon)",
+   "author": "Brian J. Bonislawsky DBA Astigmatic (AOETI)",
+   "license": "SIL OFL 1.1",
+   "license_url": "https://openfontlicense.org/open-font-license-official-text/",
+   "source": "https://fonts.google.com/specimen/Berkshire+Swash",
+   "changes": "One glyph converted to outlines for the app icon; the font file is not included",
+   "ai": "",
+   "copyright": [
+    "Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names \"Berkshire Swash\""
+   ],
+   "texts": [
+    "resources/fonts/OFL-BerkshireSwash.txt"
+   ],
+   "credits": "resources/fonts/README.md"
+  }
+ ],
+ "texts": {
+  "assets/avramania/LICENSE.txt": "Avramania Asset Library - Free Collection\nMade by Avramania - https://www.avramania.com/\nCC0 1.0 Universal\nhttps://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of models from this collection (Blender, tools/prop-render/build.py),\n192x384, four directions.\n\nFrom License.txt in the download:\n\nLICENCE: Creative Commons Zero 1.0 Universal (CC0 1.0), public domain\n\nTo the extent possible under law, Avramania has waived all copyright and\nrelated rights to the models, drawings and textures in this download.\n\nIn plain words: copy them, change them, and use them in anything you make,\nincluding games you sell. You don't need to ask, and you don't need to\ncredit us.\n\nOne request, not a condition: please don't re-upload this collection as it is\nfor other people to download. Send them to the store page instead, where\nit is free anyway.\n\nAI disclosure on the store page: \"AI Assisted, Graphics\". The sub-packs used here\n(Village_Builder, Farm_Harvest, Weapons_Shields) say in their ReadMe: \"Every model here was\nbuilt by Python scripts in Blender, written with the help of an AI coding assistant. None was\ngenerated by an AI 3D or image tool.\"\n",
+  "assets/den/LICENSE.txt": "Cave wall and floor pieces (caveWall*, caveFloor) are derived from\nKenney Isometric Miniature Dungeon 2.3 (www.kenney.nl), CC0 1.0 Universal.\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe stone wall pieces were recoloured and reshaped into rock by tools/den-art.py\n(the source images are godot/assets/kenney/dungeon/, resized copies of the originals).\n\nThe props (alvaTable, bonePile, clawMarks, dawnShaft, koboldSnare, koboldSnareSprung,\nmushroomPillar) are drawn by code in tools/den-art.py for this project and contain\nno third-party image data.\n",
+  "assets/foolsfoundry/LICENSE.txt": "The Fool's Foundry, Medieval Tavern Kit 1.0\nCC0 1.0 Universal\nhttps://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of models from this kit (Blender, tools/prop-render/build.py),\n192x384, four directions.\n\nThe download contains the full CC0 1.0 Universal legal code (LICENSE.txt). Its README.txt says:\n\"CC0 1.0 Universal: public domain dedication. Use the pieces in anything, commercial or not, with or\nwithout credit. Credit to The Fool's Foundry is welcome but not required.\"\n\nAI disclosure on the store page: \"AI Assisted, Code, Graphics, Text\". README.txt: \"Every piece is built\nby code we wrote with an AI coding assistant, run in Blender. No image generator or 3D model generator\nwas used.\"\n",
+  "assets/icons/shikashi/LICENSE.txt": "Shikashi's Fantasy Icons Pack v2 (icons.png is the pack's \"#1 - Transparent Icons.png\", unmodified)\nCreated by Shikashi (Matt Firth). The author allows use and remixing in commercial games and projects.\nThe author's own statement is in pack-readme.txt.\n\nMany designs in the pack are based on icons at game-icons.net, licensed under\nCreative Commons Attribution 3.0 Unported: https://creativecommons.org/licenses/by/3.0/\nAttribution: game-icons.net and its icon authors (Lorc, Delapouite and other contributors), https://game-icons.net\nChanges: none to the sheet; the client cuts 32x32 cells from it at run time (scripts/ui/icon_sheet.gd).\n",
+  "assets/icons/shikashi/pack-readme.txt": "V.2: 19th April 2020 Update\n\nBest of luck with your game or project!\n\n~~~\n\nThis is an icon pack with 209 unique icons and 36 recolours, with 245 icons in total. The spritesheet and 32x32 icon size were designed with RPG Maker MV in mind, but these icons can be used for any project that can use 32x32 sprites. There are several icon backgrounds to choose from, along with the original transparent option.\n\nYou can use and remix these icons for commercial games and projects. Many of these icons were based on the designs over at game-icons.net which are CC BY 3.0.\n\n\nHere are all of the icons in the pack listed, in order:    \n\n11 STATUS EFFECTS. Skull and bones, poison, sleeping eye, silenced, cursed, dizzy, charmed, sleeping, paralysis, burned, sweat-drop.  \n\n5 BODY ICONS. Heart, lungs, stomach, brain, strong arm. \n\n7 BUFFS & DEBUFFS. x3 buff arrows, x3 debuff arrows, repeat arrow.  \n\n16 SPECIAL MOVES. Dripping blade, saber slash, lightning attack, headshot, raining arrows, healing, heal injury, battle gear, guard, ring of fire, disintegrate, fist hit, gust of air, tremor, psychic waves, sunrays.  \n\n9 NON COMBAT ACTIONS. Square speech bubble, round speech bubble, campfire, camping tent, blacksmith/forging, mining, woodcutting, spellbook, steal.  \n\n28 WEAPONS. Wooden waster, longsword, enchanted sword, katana, gladius, saber, dagger, broad dagger, sai, crossed/dual swords, war axe, battle axe, flail, spiked club, whip, fist, buckler shield, wooden shield, checkered shield, bow & arrow, crossbow, slingshot, boomerang, wizard staff, x4 magic gem staffs.  \n\n26 CLOTHING & ARMOUR. Robin hood hat, barbute helm, leather helm, cross helm, iron armour, steel armour, leather armour, layered plate armour, blue tunic, green tunic, trousers, shorts, heart boxers, dress, cloak, belt, leather gauntlet, metal gauntlet, leather boots, steeltoe boots, ring, diamond ring, gold necklace, prayer beads, tribal necklace, leather pouch.  \n\n16 HEALING ITEMS.  X4 Normal potions, x4 upgraded potions, x4 rare potions, x3 special brew potions, bandage. \n\n64 GENERAL ITEMS. Knapsack, axe, pickaxe, shovel, hammer, grappling hook, hookshot, telescope, magnifying glass, lantern, torch, candle, bomb, rope, bear trap, hourglass. Runestone, mirror, shackles, lyre, violin, ocarina, flute, panpipes, hunting/war horn, brass key, silver keyring, treasure chest, mortar and pestle, herb1, herb2, herb. Mushrooms, flower bulb, root tip, plant-pot seedling, plant-pot growing, plant-pot fully grown, money purse, crown coin, bronze coin stack, silver coin stack, gold coin stack, large gold coin stack, receive money, pay money, gems, rupee. x8 books, open book, letter, tied scroll, open scroll, old map, dice, card, bottle of wine. \n\n31 FOOD. Apple, banana, pear, lemon, strawberry, grapes, carrot, sweetcorn, garlic, tomato, eggplant/aubergine, red chili, mushroom, loaf of bread, baguette, whole chicken. Chicken leg, sirloin steak, ham, morsel, cooked fish, eggs, big egg, cheese, milk, honey, salt, spices, candy, cake, drink.  \n\n15 FISHING ITEMS. Fishing rod, fishing hook, worm bait, lake trout, brown trout, eel, tropical fish, clownfish, jellyfish, octopus, turtle, fish-bone, old boot, fossil, sunken chest.  \n\n11 RESOURCES. Wood, stone, ore, gold, gems, cotton, yarn, cloth, pelts, monster claw, feathers. \n\n6 ORBS. x6 Orbs of different colours.\n\n39 NEW ICONS. x4 empty flask variants, x4 full flask variants, cauldron on fire, cauldron, horse, wooden beam, wicker basket, x12 powder variants, hand casting magic, x6 magic scrolls, sunrise, sun, sunset, moon, snowflake, hot temperature, cold temperature.\n",
+  "assets/kaykit/LICENSE.txt": "KayKit : Dungeon Remastered (1.0)\nCreated/distributed by Kay Lousberg (www.kaylousberg.com)\nCC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of models from this pack (Blender, tools/prop-render/build.py),\n192x384, four directions, with saturation and brightness lowered.\n\nLicense lines in the pack's LICENSE.txt:\n\n\tLicense: (Creative Commons Zero, CC0)\n\thttp://creativecommons.org/publicdomain/zero/1.0/\n\n\tThis content is free to use in personal, educational and commercial projects.\n\n\tSupport me by crediting Kay Lousberg, www.kaylousberg.com (this is not mandatory)\n",
+  "assets/kenney/LICENSE.txt": "Kenney Isometric Miniature Library 2.1, Isometric Miniature Farm and Isometric Miniature Dungeon 2.3\nCreated/distributed by Kenney (www.kenney.nl), CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in library/, farm/ and dungeon/ are resized copies (192x384) of the originals (256x512).\nTool: tools/kenney-resize.py\n\nThe images in landscape/ are the top faces of Isometric Landscape tiles (132x99, top face 132x66)\nresized to 192x96: grass = landscapeTiles_075, dirt = 083, sand = 059, water = 066.\nTool: tools/outdoor-resize.py\n\nOriginal License.txt of Isometric Landscape:\n\n###############################################################################\n\n\n\tIsometric Landscape\n\tby Kenney Vleugels for Kenney (www.kenney.nl)\n\n\t\t\t------------------------------\n\n\tLicense (Creative Commons Zero, CC0)\n\thttp://creativecommons.org/publicdomain/zero/1.0/\n\n\tYou may use these graphics in personal and commercial projects.\n\tCredit (Kenney or www.kenney.nl) would be nice but is not mandatory.\n\n\t\t\t------------------------------\n\n\tDonate:   http://donate.kenney.nl/\n\tRequest:  http://request.kenney.nl/\n\n\n###############################################################################\n",
+  "assets/kenney3d/LICENSE.txt": "Kenney Fantasy Town Kit 2.0, Survival Kit 2.0, Mini Dungeon 2.0, Graveyard Kit 5.0 and Nature Kit 2.1\nCreated/distributed by Kenney (www.kenney.nl), CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of models from these kits (Blender, tools/prop-render/build.py),\n192x384, four directions. The kit colour map was toned down to match the Isometric Miniature packs.\n\nLicense line in each kit's License.txt:\n\n\tLicense: (Creative Commons Zero, CC0)\n\thttp://creativecommons.org/publicdomain/zero/1.0/\n\n\tThis content is free to use in personal, educational and commercial projects.\n\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\n",
+  "assets/look3d/LICENSE.txt": "Quaternius - Universal Base Characters, Modular Character Outfits - Fantasy, Universal Animation Library\n(free Standard versions, downloaded from quaternius.itch.io on 2026-12-12)\n\nThe license files inside the downloaded packs (License_Standard.txt, License_Standard.txt, License.txt) read:\n\n-------------------------------------------------------\nLicense:\nCC0 1.0 Universal (CC0 1.0)\nPublic Domain Dedication\nhttps://creativecommons.org/publicdomain/zero/1.0/\n\n------------------------------------------------------\nModels by @Quaternius\n\nThe files in this folder are modified copies made by tools/blender/ in the karnas client repository\n(retargeted skeleton, finger bones removed, decimated meshes, 512px grayscale textures and colour masks).\n\nNote: the Quaternius website license page (https://quaternius.com/license.html) shows the\n\"Quaternius Asset License (QAL) v1.0\" since 2026-08-28. The packs used here were downloaded on 2026-12-12\nand the license files inside them are CC0 1.0 Universal.\n",
+  "assets/oga/LICENSE.txt": "OpenGameArt packs by rubberduck (https://opengameart.org/users/rubberduck)\n\ngrassland/            grassland tileset             CC0 1.0 Universal\nstylized_grassland/   stylized grassland tileset    CC0 1.0 Universal\ncave_extras/          free isometric cave-extras    CC0 1.0 Universal\ntrees/                isometric trees               CC0 1.0 Universal for the trees used here\n                                                    (id 19 and id 83, see license.txt below)\n\nCC0 1.0 Universal: http://creativecommons.org/publicdomain/zero/1.0/\nThe pages above state CC0 for the first three packs. The trees pack page states\nCC-BY-SA 3.0 because trees 70-75 are derived from a CC-BY-SA model; its license\nfile dedicates the other trees to CC0. Trees 70-75 are not used.\n\nThe images here are cropped, resized and colour-adjusted copies of the originals.\nTool: tools/outdoor-resize.py\n\nOriginal license.txt of isometric_trees_pack.zip:\n\nCC-BY-SA 3.0\n\ntrees 0 - 14:\n\thttps://www.blendswap.com/blends/view/78148\n\tCC0, by RedFrost\n\ntrees 15 - 20:\n\n\thttps://www.blendswap.com/blends/view/59269\n\tCC0, by EugeneKiver\n\ntrees 21 - 29:\n\n\thttps://opengameart.org/content/freebies-mundo-commissions\n\tCC0, by yughues\n\ntrees 30 - 69 and trees 76 - 84:\n\tCC0, own creation\n\ntrees 70 - 75:\n\tfrom https://opengameart.org/content/grassland-tileset by, Clint Bellanger (CC-BY-SA 3.0) (models only)\n\toriginal from https://opengameart.org/content/3-dead-trees, p0ss\n\nall textures are own or from one of these that are CC0\n",
+  "assets/oga3d/LICENSE.txt": "OpenGameArt 3D packs, CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\n- Medieval Props Pack by System G6, https://opengameart.org/content/medieval-props-pack\n  Page licence: CC0. README.txt in the archive:\n  \"Copyright/Attribution Notice: You don't need to credit me, but if you like you can mention me as System G6 or Qoma.\"\n- Cauldron by JeremyWoods, https://opengameart.org/content/cauldron\n  Page licence: CC0. The archive has no licence file.\n\nThe images in this folder are renders of single objects from these packs (Blender, tools/prop-render/build.py),\n192x384, four directions.\n",
+  "assets/polyhaven/LICENSE.txt": "Poly Haven models: Wooden Bucket 01, Stone Fire Pit\nCC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of these models (Blender, tools/prop-render/build.py),\n192x384, four directions.\n\nFrom https://polyhaven.com/license :\n\"Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions\nthat do not support the Public Domain.\"\n",
+  "resources/fonts/OFL-NotoSansKR.txt": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "resources/fonts/OFL-NotoEmoji.txt": "Copyright 2013 Google LLC\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "resources/fonts/OFL-NotoSansSymbols2.txt": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "resources/fonts/OFL-NotoSansSymbols.txt": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "resources/fonts/OFL-Anton.txt": "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n",
+  "resources/fonts/OFL-BerkshireSwash.txt": "Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names \"Berkshire Swash\"\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"
+ }
+}

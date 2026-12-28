@@ -8,6 +8,6 @@ NPC 를 플레이어와 같은 3D 굽기(`assets/look3d`)로 미리 구운 PNG �
 
 ## Summary
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| NPC sprite sheets baked from the look3d characters (derived from Quaternius free Standard packs, baked 2026-12-19) | Quaternius (models), Karnas (baking) | CC0 1.0 | https://quaternius.itch.io/universal-base-characters |
+| Asset | Author | License | Source | License file | Changes |
+|---|---|---|---|---|---|
+| NPC sprite sheets baked from the look3d characters (derived from Quaternius free Standard packs, baked 2026-12-19) | Quaternius (models), Karnas (baking) | CC0 1.0 | https://quaternius.itch.io/universal-base-characters | ../look3d/LICENSE.txt | Rendered from the edited 3D characters into sprite sheets |

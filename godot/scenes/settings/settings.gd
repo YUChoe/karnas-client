@@ -13,6 +13,8 @@ extends VBoxContainer
 signal closed
 signal logout_requested
 signal quit_requested
+## 정보 창(쓴 아셋의 출처와 라이선스)
+signal about_requested
 ## 미니맵 현재 칸 맥박 선택. 설정 파일에 저장한 뒤 알린다. `bind` 때 처음 값도 알린다
 signal minimap_pulse_changed(enabled: bool)
 
@@ -21,6 +23,7 @@ signal minimap_pulse_changed(enabled: bool)
 @onready var _locale: LocaleSelector = %LocaleSelector
 @onready var _pulse: CheckButton = %MinimapPulseCheck
 @onready var _transition: CheckButton = %RoomTransitionCheck
+@onready var _about: Button = %AboutButton
 @onready var _logout: Button = %LogoutButton
 @onready var _quit: Button = %QuitButton
 @onready var _close: Button = %CloseButton
@@ -33,6 +36,7 @@ func _ready() -> void:
 	_logout.pressed.connect(func() -> void: logout_requested.emit())
 	_quit.pressed.connect(func() -> void: quit_requested.emit())
 	_close.pressed.connect(func() -> void: closed.emit())
+	_about.pressed.connect(func() -> void: about_requested.emit())
 	_pulse.toggled.connect(_on_pulse_toggled)
 	_transition.toggled.connect(_on_transition_toggled)
 
@@ -55,6 +59,7 @@ func apply_texts() -> void:
 	if _translator == null:
 		return
 	_title.text = _translator.t("ui.settings.title")
+	_about.text = _translator.t("ui.about.title")
 	_logout.text = _translator.t("ui.main.sign_out")
 	_quit.text = _translator.t("ui.settings.quit")
 	_pulse.text = _translator.t("ui.settings.minimap_pulse")

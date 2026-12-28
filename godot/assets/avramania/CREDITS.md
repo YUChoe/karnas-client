@@ -18,6 +18,6 @@ Farm_Harvest, Weapons_Shields)의 것이다. 곧 AI 는 모델을 만드는 코�
 
 ## Summary
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| Avramania Free Collection (well, scarecrow, weapon rack and weapons; AI Assisted: code) | Avramania | CC0 1.0 | https://avramania.itch.io/free-collection |
+| Asset | Author | License | Source | Changes | AI |
+|---|---|---|---|---|---|
+| Avramania Free Collection (well, scarecrow, weapon rack and weapons) | Avramania | CC0 1.0 | https://avramania.itch.io/free-collection | Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered | Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here |

@@ -11,6 +11,7 @@
 
 빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`).
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| Isometric Miniature Dungeon 2.3 (cave walls and floor derived from stone pieces) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/isometric-miniature-dungeon |
+| Asset | Author | License | Source | Changes |
+|---|---|---|---|---|
+| Isometric Miniature Dungeon 2.3 (cave walls and floor derived from stone pieces) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/isometric-miniature-dungeon | Stone walls and floor recoloured and reshaped into rock |
+| Kobold den props (table, bone pile, claw marks, light shaft, snare, mushroom pillar) | noizze games | Own work | https://github.com/YUChoe/karnas-client | |

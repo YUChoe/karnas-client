@@ -30,11 +30,11 @@
 빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`). 저작자는 각 OFL
 파일의 저작권 줄이다.
 
-| Asset | Author | License | Source | License file |
-|---|---|---|---|---|
-| Noto Sans KR (font) | Adobe | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+KR | OFL-NotoSansKR.txt |
-| Noto Emoji (font) | Google LLC | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Emoji | OFL-NotoEmoji.txt |
-| Noto Sans Symbols 2 (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2 | OFL-NotoSansSymbols2.txt |
-| Noto Sans Symbols (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols | OFL-NotoSansSymbols.txt |
-| Anton (font) | The Anton Project Authors | SIL OFL 1.1 | https://fonts.google.com/specimen/Anton | OFL-Anton.txt |
-| Berkshire Swash (font, outlined in the app icon) | Brian J. Bonislawsky DBA Astigmatic (AOETI) | SIL OFL 1.1 | https://fonts.google.com/specimen/Berkshire+Swash | OFL-BerkshireSwash.txt |
+| Asset | Author | License | Source | License file | Changes |
+|---|---|---|---|---|---|
+| Noto Sans KR (font) | Adobe | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+KR | OFL-NotoSansKR.txt | Weight 400 instance, subset to the characters the game needs |
+| Noto Emoji (font) | Google LLC | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Emoji | OFL-NotoEmoji.txt | Weight 400 instance, subset to the emoji the game uses |
+| Noto Sans Symbols 2 (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols+2 | OFL-NotoSansSymbols2.txt | Subset to the symbols the game uses |
+| Noto Sans Symbols (font) | The Noto Project Authors | SIL OFL 1.1 | https://fonts.google.com/noto/specimen/Noto+Sans+Symbols | OFL-NotoSansSymbols.txt | Weight 400 instance, subset to the symbols the game uses |
+| Anton (font) | The Anton Project Authors | SIL OFL 1.1 | https://fonts.google.com/specimen/Anton | OFL-Anton.txt | Subset to the letters of the title logo |
+| Berkshire Swash (font, outlined in the app icon) | Brian J. Bonislawsky DBA Astigmatic (AOETI) | SIL OFL 1.1 | https://fonts.google.com/specimen/Berkshire+Swash | OFL-BerkshireSwash.txt | One glyph converted to outlines for the app icon; the font file is not included |
