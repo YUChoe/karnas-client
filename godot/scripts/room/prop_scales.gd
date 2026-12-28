@@ -150,6 +150,13 @@ const PROPS := {
 	"prop/claw_marks": ["ground", 1.0],
 	# 들 수 있는 바닥 물건(item 184, `tools/item-art.py`). 기준 크기로 그려 배율 1 이다
 	"prop/dead_rat": ["ground", 1.0],
+	# 3D 모델 팩을 구운 그림(`tools/prop-render`). 미니어처와 같은 세계 크기로 구워 미니어처처럼 키운다
+	"prop/bucket": ["low", 2.0],
+	"prop/fire_pit": ["ground", 1.5],
+	"prop/handcart": ["low", 2.0],
+	"prop/cart_wheel": ["low", 1.5],
+	"prop/bedroll": ["ground", 1.5],
+	"prop/jar": ["waist", 2.0],
 }
 
 

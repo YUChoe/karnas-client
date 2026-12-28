@@ -4,7 +4,8 @@ extends RefCounted
 ## 아이소 방 그림 등록표. Kenney 아이소 미니어처 팩(서재·농장·Dungeon, CC0)과 야외 팩
 ## (Kenney Isometric Landscape, OpenGameArt rubberduck 의 CC0 자연물), 코볼드 굴 그림(`den`,
 ## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
-## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것)이다.
+## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것), 3D 모델 팩(Kenney 3D 키트, Poly Haven,
+## CC0)을 `tools/prop-render` 가 미니어처와 같은 각도·빛으로 네 방향 구운 그림(`kenney3d`, `polyhaven`)이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -30,6 +31,8 @@ const PACK_DIRS := {
 	"cave": "res://assets/oga/cave_extras/",
 	"den": "res://assets/den/",
 	"items": "res://assets/items/",
+	"kenney3d": "res://assets/kenney3d/",
+	"polyhaven": "res://assets/polyhaven/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5
@@ -165,6 +168,13 @@ const PROPS := {
 	"prop/tree": {"ref": "trees/tree", "mirror": true},
 	"prop/bush": {"ref": "trees/bush", "mirror": true},
 	"prop/grass_tuft": {"ref": "stylized/grass_tuft", "mirror": true},
+	# 3D 모델 팩을 미니어처 각도·빛으로 구운 그림(`tools/prop-render`). 네 방향이다
+	"prop/bucket": {"ref": "polyhaven/bucket"},
+	"prop/fire_pit": {"ref": "polyhaven/firePit"},
+	"prop/handcart": {"ref": "kenney3d/cart"},
+	"prop/cart_wheel": {"ref": "kenney3d/cartWheel"},
+	"prop/bedroll": {"ref": "kenney3d/bedroll"},
+	"prop/jar": {"ref": "kenney3d/jar"},
 }
 
 ## `floor` 값 → 바닥 타일. 없는 값은 코드로 그린다. tint 는 타일에 곱하는 색이다.

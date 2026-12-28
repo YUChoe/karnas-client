@@ -182,6 +182,34 @@ stone_pillar, wooden_posts, wooden_frame, table_large, table_decorated, table_de
 display_case_open, display_case_books, bookcase_glass, bookcase_destroyed.
 방향은 `_n|_e|_s|_w` 접미사이고, 없으면 `s`.
 
+## 3D 모델 팩을 구운 그림(tools/prop-render)
+
+미니어처 팩에 없는 사물을 3D 모델(CC0)에서 미니어처와 같은 각도·크기·빛으로 네 방향 구워 넣는다.
+결과는 `godot/assets/kenney3d/`(Kenney 3D 키트), `godot/assets/polyhaven/`(Poly Haven)이고 출처·라이선스는 각 폴더의
+`CREDITS.md`, `LICENSE.txt` 다. 받은 팩은 저장소 밖에 두고 `--src` 로 준다(OpenGameArt 의 Kenney 키트 zip 을
+`kenney/<키트>/x/` 에 푼 것, Poly Haven 1k glTF 를 `polyhaven/<모델>/` 에 받은 것).
+
+```bash
+python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart] [--preview <png>]
+```
+
+- 카메라: 정사영, 고도 30도, 방위 45도. 1 Blender 단위 칸이 256x128 마름모, 칸 중심 (128, 448), 256x512 로 구워
+  192x384 로 줄인다(미니어처와 같은 규격). 미니어처 세계는 칸 한 변이 약 2.5m 라 실제 크기(m) 모델은 0.4 배로 굽는다.
+- 빛: 오른쪽 앞의 해 하나와 옅은 하늘빛, 그림자 받이 바닥. Cycles 48 샘플, 노이즈 제거.
+- 방향: 미니어처 의자와 나란히 놓고 맞췄다(`render.py` `DIR_TURN`). S 는 앞면이 화면 왼쪽 아래를 본다.
+- Kenney 3D 키트(2.0 판)는 주황 나무·연보라 쇠 색표라 `recolour.py` 로 갈색·회색으로 바꾸고 잔 무늬를 얹는다.
+  그래도 미니어처보다 면이 매끈하다. Poly Haven 은 사진 질감이라 미니어처와 가깝고 채도만 조금 올린다.
+- 같은 물건 비교: 미니어처 barrel 과 Poly Haven Wine Barrel 01 을 0.4 배로 구운 것은 크기·그림자·각도가 같다.
+
+| 키 | 그림 | 원본 | 보이는 모습 | 종류, 배율 |
+|---|---|---|---|---|
+| bucket | polyhaven/bucket | Poly Haven Wooden Bucket 01 | 쇠테 두른 작은 나무 들통, 쇠 손잡이 | low 2.0 |
+| fire_pit | polyhaven/firePit | Poly Haven Stone Fire Pit | 돌을 둥글게 두른 불 꺼진 화덕 자리, 바닥에 재 | ground 1.5 |
+| handcart | kenney3d/cart | Kenney Fantasy Town Kit cart | 바퀴 둘에 손잡이 달린 빈 나무 짐수레 | low 2.0 |
+| cart_wheel | kenney3d/cartWheel | Kenney Fantasy Town Kit wheel | 쇠테 두른 나무 수레바퀴 하나(세워 둠) | low 1.5 |
+| bedroll | kenney3d/bedroll | Kenney Survival Kit bedroll | 바닥에 편 갈색 천 잠자리와 베개 | ground 1.5 |
+| jar | kenney3d/jar | Kenney Mini Dungeon pot | 손잡이 둘 달린 흙빛 항아리, 회색 띠 | waist 2.0 |
+
 ## 크기 배율(item 176)
 
 사물 그림의 크기는 `godot/scripts/room/prop_scales.gd`(`PropScales`) 한 곳에서 정한다. `RoomPainter.draw_prop` 이

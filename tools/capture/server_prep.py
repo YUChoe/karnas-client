@@ -22,6 +22,7 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 - `spawn`: `[{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}]` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리(`aggro_range`)를 넣어 선공 몬스터로 세운다(기본은 0, 선공 없음)
 - `checkpoints`: 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`, 서버 item 182)로 qa 계정을 만들고 그 상태로 맞춘다.
   비밀번호는 서버의 `scripts.qa.ops.QA_PASSWORD`(`qa-local-pass`). 체크포인트가 없는 서버(PR #161 전)면 실패한다
+- `layouts`: `[{"room": [x, y], "layout": {...}}]` 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방에서 찍을 때)
 """
 
 import asyncio
@@ -155,12 +156,22 @@ def spawn_monster(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[st
     )
 
 
+def set_layout(con: sqlite3.Connection, spec: dict[str, Any]) -> None:
+    """방 레이아웃(`rooms.layout`, 서버 migration_v3)을 바꾼다. 새 사물 그림을 실제 방 화면에 찍을 때 쓴다."""
+    x, y = spec["room"]
+    done = con.execute("UPDATE rooms SET layout = ? WHERE x = ? AND y = ?",
+                       (json.dumps(spec["layout"], ensure_ascii=False), x, y))
+    if done.rowcount != 1:
+        raise SystemExit(f"방 {x},{y} 이 없다")
+
+
 def main() -> int:
     db_path = Path(sys.argv[1])
     setup = json.loads(Path(os.environ["CAPTURE_SETUP"]).read_text(encoding="utf-8"))
     accounts = setup.get("accounts", [])
     monsters = setup.get("monsters", [])
     spawns = setup.get("spawn", [])
+    layouts = setup.get("layouts", [])
     checkpoints = setup.get("checkpoints", [])
     if checkpoints:
         from scripts.qa.ops import create_and_apply  # 서버 저장소(item 182)
@@ -168,7 +179,7 @@ def main() -> int:
         pairs = [(c["account"], c["checkpoint"]) for c in checkpoints]
         done_cp = asyncio.run(create_and_apply(db_path, pairs, "capture"))
         print(f"[capture] 체크포인트 {[(d['username'], d['checkpoint']) for d in done_cp]}")
-    if not accounts and not monsters and not spawns:
+    if not accounts and not monsters and not spawns and not layouts:
         return 0
     if accounts:
         asyncio.run(create_accounts(db_path, accounts))
@@ -182,6 +193,8 @@ def main() -> int:
             spawn_monster(con, loader, spec)
         for spec in monsters:
             pin_monster(con, spec)
+        for spec in layouts:
+            set_layout(con, spec)
         con.commit()
     finally:
         con.close()
