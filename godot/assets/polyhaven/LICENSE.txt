@@ -1,0 +1,10 @@
+Poly Haven models: Wooden Bucket 01, Stone Fire Pit
+CC0 1.0 Universal
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The images in this folder are renders of these models (Blender, tools/prop-render/build.py),
+192x384, four directions.
+
+From https://polyhaven.com/license :
+"Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions
+that do not support the Public Domain."

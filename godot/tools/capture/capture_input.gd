@@ -56,7 +56,8 @@ static func drop(root: Node, _value: Variant = null) -> void:
 
 
 ## 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다(`fake` 단계). 아직 서버가 보내지 않는 메시지의 화면을
-## 찍을 때 쓴다. `target` 이 방 엔티티 이름(영어·한국어)이면 그 id 로 바꾼다
+## 찍을 때 쓴다. `target` 이 방 엔티티 이름(영어·한국어)이면 그 id 로 바꾼다. 프레임 안 어디든 `"@me"` 는 내 id,
+## `"@Small Rat"`·`"@Small Rat#2"` 는 그 이름의 방 엔티티 가운데 id 순으로 첫째·둘째의 id 다(가짜 `combat_state` 용)
 static func fake(root: Node, value: Variant) -> void:
 	var frame := Protocol.as_dict(value).duplicate(true)
 	var state := root.get_node("GameState") as GameStateStore
@@ -64,7 +65,34 @@ static func fake(root: Node, value: Variant) -> void:
 		var name := Protocol.as_dict(Protocol.as_dict(entity).get("name"))
 		if frame.get("target") in [name.get("en"), name.get("ko")]:
 			frame["target"] = Protocol.as_string(Protocol.as_dict(entity).get("id"))
+	frame = Protocol.as_dict(_resolve_ids(frame, state))
 	(root.find_child("Connection", true, false) as Connection).dispatcher.handle_frame(JSON.stringify(frame))
+
+
+static func _resolve_ids(value: Variant, state: GameStateStore) -> Variant:
+	if value is Array:
+		var list: Array = value
+		return list.map(func(item: Variant) -> Variant: return _resolve_ids(item, state))
+	if value is Dictionary:
+		var dict: Dictionary = value
+		var out := {}
+		for key: Variant in dict:
+			out[key] = _resolve_ids(dict[key], state)
+		return out
+	if not (value is String) or not Protocol.as_string(value).begins_with("@"):
+		return value
+	var text := Protocol.as_string(value).substr(1)
+	if text == "me":
+		return Protocol.as_string(state.player.get("id"))
+	var parts := text.split("#")
+	var nth := int(parts[1]) if parts.size() > 1 else 1
+	var ids: Array[String] = []
+	for entity: Variant in state.entities.values():
+		var name := Protocol.as_dict(Protocol.as_dict(entity).get("name"))
+		if parts[0] in [name.get("en"), name.get("ko")]:
+			ids.append(Protocol.as_string(Protocol.as_dict(entity).get("id")))
+	ids.sort()
+	return ids[nth - 1] if nth >= 1 and nth <= ids.size() else text
 
 
 ## 서버 접근(`approach`)의 시작·끝을 실행 기록에 남긴다. clock: 드라이버의 경과 초

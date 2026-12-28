@@ -25,15 +25,17 @@ layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("3_stage")
 
-[node name="TurnStrip" type="HBoxContainer" parent="Stage"]
+[node name="TurnStrip" type="HFlowContainer" parent="Stage"]
 unique_name_in_owner = true
-layout_mode = 0
+layout_mode = 1
+anchor_right = 1.0
 offset_left = 8.0
-offset_top = 8.0
-offset_right = 600.0
+offset_top = 9.0
+offset_right = -140.0
 offset_bottom = 38.0
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
 script = ExtResource("8_strip")
 
 [node name="BandPanel" type="PanelContainer" parent="Stage"]
@@ -160,9 +162,16 @@ mouse_filter = 1
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EnemyRows" type="VBoxContainer" parent="Bottom/EnemyPanel/EnemyBox"]
+[node name="EnemyScroll" type="ScrollContainer" parent="Bottom/EnemyPanel/EnemyBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="EnemyRows" type="VBoxContainer" parent="Bottom/EnemyPanel/EnemyBox/EnemyScroll"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 1
 theme_override_constants/separation = 2
 script = ExtResource("4_roster")
@@ -191,9 +200,16 @@ mouse_filter = 1
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AllyRows" type="VBoxContainer" parent="Bottom/PartyPanel/PartyBox"]
+[node name="AllyScroll" type="ScrollContainer" parent="Bottom/PartyPanel/PartyBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+horizontal_scroll_mode = 0
+
+[node name="AllyRows" type="VBoxContainer" parent="Bottom/PartyPanel/PartyBox/AllyScroll"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_filter = 1
 theme_override_constants/separation = 2
 script = ExtResource("4_roster")

@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+"""3D 모델 팩에서 방 사물 그림을 굽는다(Blender 헤드리스).
+
+    python tools/prop-render/build.py --src <받은 팩 폴더> [--only <이름>,...] [--preview <png>]
+    BLENDER_BIN=<blender 실행 파일> python tools/prop-render/build.py ...   # PATH 에 blender 가 없을 때
+<src> 아래에 팩별로 압축을 푼 폴더가 있어야 한다(아래 `ITEMS` 의 경로).
+- kenney/<키트>/x/...  : OpenGameArt 의 Kenney 3D 키트 zip 을 푼 것
+- polyhaven/<모델>/... : Poly Haven 1k glTF
+- kaykit/<저장소>/...  : KayKit 공식 GitHub 저장소에서 받은 glb
+- oga/<페이지>/x/...   : OpenGameArt 팩을 푼 것(.blend 안의 물체 하나를 꺼내 굽는다)
+
+결과는 godot/assets/<폴더>/<이름>_<N|E|S|W>.png(192x384, 미니어처와 같은 규격)다.
+Kenney 3D 키트는 색표를 미니어처 색으로 바꾸고(`recolour.py`) 잔 무늬를 얹는다. 색표가 없는 Nature Kit 는
+같은 규칙으로 재질 색을 바꾼다(`tone`). OGA 의 옛 .blend 는 재질에 텍스처가 이어져 있지 않아 팩의 텍스처를 입힌다.
+같은 Blender 판·입력이면 같은 그림이 나온다.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageEnhance
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+ASSETS = ROOT / "godot" / "assets"
+BLENDER = os.environ.get("BLENDER_BIN", "blender")
+TARGET = (192, 384)
+
+# 이름 → 원본, 굽는 배율(1 단위 = 칸 한 변, 미니어처 세계는 칸 한 변 약 2.5m), 손질
+# kenney: 키트, 모델 / polyhaven: 모델(실제 크기 m 라 0.4 가 미니어처 크기)
+# saturation: 구운 뒤 채도 배율(Poly Haven 사진 질감은 미니어처보다 색이 옅다)
+ITEMS = {
+    "bucket": {"dir": "polyhaven", "model": "wooden_bucket_01", "scale": 0.4, "saturation": 1.25},
+    "firePit": {"dir": "polyhaven", "model": "stone_fire_pit", "scale": 0.4, "saturation": 1.15},
+    "jar": {"dir": "kenney3d", "kit": "mini-dungeon", "model": "pot", "scale": 0.6, "grain": 0.4},
+    "cart": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "cart", "scale": 0.55, "grain": 0.4},
+    "cartWheel": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "wheel", "scale": 0.7, "grain": 0.4},
+    "bedroll": {"dir": "kenney3d", "kit": "survival-kit", "model": "bedroll", "scale": 1.1, "grain": 0.4,
+                "saturation": 0.6},
+    "fingerpost": {"dir": "kenney3d", "kit": "survival-kit", "model": "signpost", "scale": 1.2, "grain": 0.4},
+    "coffin": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "coffin", "scale": 0.55, "grain": 0.4},
+    "altarBlock": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "altar-stone", "scale": 0.6, "grain": 0.4},
+    "smithAnvil": {"dir": "kenney3d", "kit": "survival-kit", "model": "workbench-anvil", "scale": 1.0, "grain": 0.4},
+    "stump": {"dir": "kenney3d", "kit": "nature-kit", "model": "stump_roundDetailed", "scale": 0.9, "grain": 0.4,
+              "tone": True},
+    "rockSpire": {"dir": "kenney3d", "kit": "nature-kit", "model": "stone_tallB", "scale": 0.5, "grain": 0.4,
+                  "tone": True, "saturation": 0.3, "brightness": 0.72},
+    "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.27,
+                      "grain": 0.3, "saturation": 0.6, "brightness": 0.85, "turn": -90, "wall": {"back": "y", "up": 0.15, "gap": 0.06}},
+    "strawMat": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "bed_floor", "scale": 0.28,
+                 "grain": 0.3, "saturation": 0.6, "brightness": 0.85},
+    # OGA System G6 팩: .blend 물체, 실제 크기의 약 2.7배로 만들어져 0.15 가 미니어처 크기
+    "longBench": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "bench_wood", "scale": 0.15},
+    "cot": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "bed_wood", "scale": 0.15},
+    "brazier": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "brazier_stone", "scale": 0.15},
+    "trough": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "trough_wood", "scale": 0.15},
+    "campfire": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "campfire", "scale": 0.15},
+    "cauldron": {"dir": "oga3d", "blend": "cauldron", "object": "cauldron", "scale": 0.2},
+    # itch.io CC0 팩(glb·glTF, 실제 크기 m). Avramania 는 AI 코딩 도우미로 짠 스크립트 모델(아래 하위 팩은 생성 메시 없음),
+    # The Fool's Foundry 도 AI 코딩 도우미로 짠 코드 모델이다(CREDITS.md 에 페이지 문구 그대로)
+    "well": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_well_01.glb", "scale": 0.4},
+    "scarecrow": {"dir": "avramania", "file": "Farm_Harvest/glTF/mdvl_farm_scarecrow_01.glb", "scale": 0.4,
+                  "saturation": 0.7},
+    "weaponRack": {"dir": "avramania", "file": "Weapons_Shields/glTF/mdvl_weapons_rack_01.glb", "scale": 0.4,
+                   "parts": [["Weapons_Shields/glTF/mdvl_weapons_spear_01.glb", [-0.42, 0.0, 0.35]],
+                             ["Weapons_Shields/glTF/mdvl_weapons_armingsword_01.glb", [-0.14, 0.0, 0.35]],
+                             ["Weapons_Shields/glTF/mdvl_weapons_shortsword_01.glb", [0.12, 0.0, 0.35]],
+                             ["Weapons_Shields/glTF/mdvl_weapons_spear_01.glb", [0.40, 0.0, 0.35]]]},
+    "noticeBoard": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Notice_Board.gltf", "scale": 0.4,
+                    "saturation": 0.75},
+    "hangingSign": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Sign_Hanging.gltf", "scale": 1.0,
+                    "saturation": 0.75, "turn": 180, "wall": {"back": "-x", "up": 0.35}},
+    "wallTorch": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Torch_Wall.gltf", "scale": 2.0, "turn": -90,
+                  "wall": {"back": "y", "up": 0.45}},
+    "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
+                  "turn": -90, "wall": {"back": "y", "gap": 0.12}},
+}
+ITCH_ROOTS = {
+    "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
+    "foolsfoundry": "itch/fools-foundry-tavern-kit/x/FF_Tavern_Kit_1.0",
+}
+# OGA 팩의 .blend 와 텍스처 폴더. 텍스처는 tex_<물체>.png 이거나 아래 이름이다
+OGA_BLENDS = {
+    "medieval-props-pack": ("medieval_props_pack/medieval_props_pack.blend", "medieval_props_pack/textures"),
+    "cauldron": ("cauldron/cauldron.blend", "cauldron"),
+}
+OGA_TEXTURES = {"cauldron": "cauldron.png"}
+
+
+def source_of(item, src, tmp):
+    """(모델 경로, .blend 물체 이름, 입힐 텍스처)"""
+    if item["dir"] in ITCH_ROOTS:
+        return src / ITCH_ROOTS[item["dir"]] / item["file"], None, None
+    if item["dir"] == "polyhaven":
+        return src / "polyhaven" / item["model"] / (item["model"] + ".gltf"), None, None
+    if item["dir"] == "kaykit":
+        return src / "kaykit" / item["repo"] / (item["model"] + ".glb"), None, None
+    if item["dir"] == "oga3d":
+        blend, textures = OGA_BLENDS[item["blend"]]
+        base = src / "oga" / item["blend"] / "x"
+        tex = OGA_TEXTURES.get(item["object"], "tex_%s.png" % item["object"])
+        return base / blend, item["object"], base / textures / tex
+    if item["kit"] == "nature-kit":
+        return src / "kenney" / "nature-kit" / "x" / "Models" / "GLTF format" / (item["model"] + ".glb"), None, None
+    kit = src / "kenney" / item["kit"] / "x" / "Models" / "GLB format"
+    out = tmp / item["kit"]
+    if not out.exists():
+        (out / "Textures").mkdir(parents=True)
+        for png in (kit / "Textures").glob("*.png"):
+            subprocess.run([sys.executable, str(HERE / "recolour.py"), str(png), str(out / "Textures" / png.name)],
+                           check=True)
+    glb = out / (item["model"] + ".glb")
+    shutil.copy(kit / glb.name, glb)
+    return glb, None, None
+
+
+def finish(raw, dest, item):
+    image = Image.open(raw).convert("RGBA")
+    alpha = image.getchannel("A")
+    rgb = image.convert("RGB")
+    if item.get("saturation"):
+        rgb = ImageEnhance.Color(rgb).enhance(item["saturation"])
+    if item.get("brightness"):
+        rgb = ImageEnhance.Brightness(rgb).enhance(item["brightness"])
+    image = rgb.convert("RGBA")
+    image.putalpha(alpha)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    image = clean_edges(image.resize(TARGET, Image.LANCZOS))
+    if edge_alpha(image):
+        raise SystemExit("%s: 가장자리 알파가 0 이 아니다" % dest)
+    solid = image.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
+    if solid and min(solid[0], solid[1], TARGET[0] - solid[2], TARGET[1] - solid[3]) < EDGE_FADE:
+        raise SystemExit("%s: 물체가 그림 가장자리에 닿아 흐려진다(배율을 줄인다) %s" % (dest, solid))
+    image.save(dest, optimize=True)
+
+
+# 그림자 받이 바닥이 하늘빛을 받아 그림 끝까지 옅은 알파(최대 13)를 남긴다. 그 옅은 막을 걷고,
+# 가장자리로 갈수록 알파를 0 으로 줄여 방 화면에 네모가 보이지 않게 한다. 그림자(알파 수십 이상)는 남는다
+HAZE = 6
+EDGE_FADE = 8
+
+
+def clean_edges(image):
+    w, h = image.size
+    alpha = image.getchannel("A")
+    px = alpha.load()
+    for y in range(h):
+        dy = min(y, h - 1 - y)
+        for x in range(w):
+            a = px[x, y]
+            if not a:
+                continue
+            a = max(0, a - HAZE) * 255 // (255 - HAZE)
+            d = min(dy, x, w - 1 - x)
+            if d < EDGE_FADE:
+                a = a * d // EDGE_FADE
+            px[x, y] = a
+    image.putalpha(alpha)
+    return image
+
+
+def edge_alpha(image):
+    """네 가장자리 픽셀 알파의 최댓값."""
+    a = image.getchannel("A")
+    w, h = a.size
+    ring = [a.getpixel((x, y)) for x in range(w) for y in (0, h - 1)]
+    ring += [a.getpixel((x, y)) for y in range(h) for x in (0, w - 1)]
+    return max(ring)
+
+
+def preview(names, path):
+    """미니어처 Dungeon 돌 바닥 위에 네 방향을 한 줄씩 놓는다."""
+    floor = Image.open(ASSETS / "kenney" / "dungeon" / "stone_S.png").convert("RGBA")
+    sheet = Image.new("RGBA", (TARGET[0] * 4, 230 * len(names)), (58, 58, 68, 255))
+    for row, name in enumerate(names):
+        folder = ASSETS / ITEMS[name]["dir"]
+        for col, letter in enumerate("NESW"):
+            cell = floor.copy()
+            cell.alpha_composite(Image.open(folder / ("%s_%s.png" % (name, letter))).convert("RGBA"))
+            sheet.alpha_composite(cell.crop((0, 154, 192, 384)), (col * TARGET[0], row * 230))
+    sheet.save(path)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--src", required=True, type=Path)
+    parser.add_argument("--only", default="")
+    parser.add_argument("--preview", type=Path)
+    args = parser.parse_args()
+    names = [n for n in args.only.split(",") if n] or list(ITEMS)
+    with tempfile.TemporaryDirectory() as tmp_name:
+        tmp = Path(tmp_name)
+        jobs = []
+        for name in names:
+            item = ITEMS[name]
+            model, obj, tex = source_of(item, args.src, tmp)
+            jobs.append({"glb": str(model), "object": obj, "texture": str(tex) if tex else None,
+                         "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
+                         "tone": item.get("tone", False), "turn": item.get("turn", 0),
+                         "wall": item.get("wall")})
+            if item.get("parts"):
+                base = args.src / ITCH_ROOTS[item["dir"]]
+                jobs[-1]["parts"] = [{"glb": str(base / f), "loc": loc, "rot": [8, 0, 0]} for f, loc in item["parts"]]
+        (tmp / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
+        log = tmp / "render.log"
+        with open(log, "w", encoding="utf-8") as f:
+            done = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", str(HERE / "render.py"), "--",
+                                   str(tmp / "jobs.json")], stdout=f, stderr=subprocess.STDOUT)
+        if done.returncode != 0:
+            print(log.read_text(encoding="utf-8", errors="replace")[-3000:])
+            return 1
+        for name in names:
+            for letter in "NESW":
+                finish(tmp / ("%s_%s.png" % (name, letter)),
+                       ASSETS / ITEMS[name]["dir"] / ("%s_%s.png" % (name, letter)), ITEMS[name])
+            print("그림", ITEMS[name]["dir"], name)
+    if args.preview:
+        preview(names, args.preview)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

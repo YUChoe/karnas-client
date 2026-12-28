@@ -1,0 +1,181 @@
+{
+  "description": "벽에 붙여 굽는 네 사물(벽 횃불·여관 간판·걸개 깃발·벽난로)을 북쪽 벽(_s)과 서쪽 벽(_e) 칸에 두고 실제 방 화면에서 붙어 보이는지 본다. (-2,-2) 방의 레이아웃만 시험 DB 에서 바꾼다",
+  "locale": "ko",
+  "time_of_day": "day",
+  "timeout": 240,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "accounts": [
+      {
+        "username": "capprop04",
+        "password": "cappropp04",
+        "display_name": "사물손님셋",
+        "look": {
+          "body": "body_2",
+          "skin": "skin_3",
+          "hair": "hair_shoulder",
+          "hair_c": "hc_copper",
+          "beard": "beard_none",
+          "torso": "torso_jerkin",
+          "torso_c": "cl_wine",
+          "legs": "legs_trousers",
+          "legs_c": "cl_charcoal",
+          "feet": "feet_boots",
+          "feet_c": "fc_dark_brown"
+        },
+        "room": [
+          -2,
+          -2
+        ],
+        "cell": [
+          3,
+          6
+        ]
+      }
+    ],
+    "layouts": [
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "layout": {
+          "version": 1,
+          "size": [
+            9,
+            9
+          ],
+          "floor": "stone",
+          "walls": {
+            "style": "stone",
+            "front": "low"
+          },
+          "exits": {
+            "north": [
+              4,
+              8
+            ],
+            "east": [
+              8,
+              4
+            ],
+            "south": [
+              4,
+              0
+            ],
+            "west": [
+              0,
+              4
+            ]
+          },
+          "blocked": [],
+          "passage": null,
+          "entry": [
+            4,
+            4
+          ],
+          "props": [
+            {
+              "id": "wall_torch_n",
+              "sprite": "prop/wall_torch_s",
+              "cell": [
+                1,
+                8
+              ],
+              "blocks": false
+            },
+            {
+              "id": "wall_torch_w",
+              "sprite": "prop/wall_torch_e",
+              "cell": [
+                0,
+                7
+              ],
+              "blocks": false
+            },
+            {
+              "id": "inn_sign_n",
+              "sprite": "prop/inn_sign_s",
+              "cell": [
+                3,
+                8
+              ],
+              "blocks": false
+            },
+            {
+              "id": "inn_sign_w",
+              "sprite": "prop/inn_sign_e",
+              "cell": [
+                0,
+                5
+              ],
+              "blocks": false
+            },
+            {
+              "id": "hanging_banner_n",
+              "sprite": "prop/hanging_banner_s",
+              "cell": [
+                5,
+                8
+              ],
+              "blocks": false
+            },
+            {
+              "id": "hanging_banner_w",
+              "sprite": "prop/hanging_banner_e",
+              "cell": [
+                0,
+                2
+              ],
+              "blocks": false
+            },
+            {
+              "id": "fireplace_n",
+              "sprite": "prop/fireplace_s",
+              "cell": [
+                7,
+                8
+              ],
+              "blocks": true
+            },
+            {
+              "id": "fireplace_w",
+              "sprite": "prop/fireplace_e",
+              "cell": [
+                0,
+                1
+              ],
+              "blocks": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "capprop04",
+        "password": "cappropp04"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "shot": "prop-render-4-ko"
+    },
+    {
+      "locale": "en"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "prop-render-4-en"
+    }
+  ]
+}

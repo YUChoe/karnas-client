@@ -95,6 +95,9 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 `setup.spawn[]`: `{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리·리스폰 시간을 넣어 선공 몬스터로 세운다(기본은 선공 없음, 리스폰 0). 예: `scenarios/npc-templates-all.json`
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
 
+`setup.layouts[]`: `{"room": [x, y], "layout": {...}}` 시험 DB 에서 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방
+화면에서 찍을 때). 이 장면은 혼자 새 서버를 쓴다. 예: `scenarios/prop-render.json`
+
 `steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다. 엔티티 이름은 `"A|B"` 로 쓰면 방에 있는 첫 이름이다)
 
 | 단계 | 하는 일 |
@@ -125,7 +128,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
 | `{"key": "1"}` | 키를 한 번 눌렀다 뗀다(`1`, `Enter`, `Escape`, `Down`, `L` 등 `OS.find_keycode_from_string` 이름). 전투 화면 조작에 쓴다. `WheelDown`·`WheelUp` 은 대화 대사 칸 위의 마우스 휠, `DragUp`·`DragDown` 은 그 위의 터치 끌기다 |
-| `{"fake": {"type": "approach", "seq": 1, "state": "started", "target": "Small Rat", "goal": [3, 4]}}` | 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다. 아직 서버가 보내지 않는 메시지의 화면을 찍을 때만 쓴다. `target` 이 방 엔티티 이름이면 id 로 바꾼다 |
+| `{"fake": {"type": "approach", "seq": 1, "state": "started", "target": "Small Rat", "goal": [3, 4]}}` | 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다. 아직 서버가 보내지 않는 메시지의 화면을 찍을 때만 쓴다. `target` 이 방 엔티티 이름이면 id 로 바꾼다. 프레임 안 어디든 `"@me"` 는 내 id, `"@Small Rat#2"` 는 그 이름의 방 엔티티 가운데 id 순 둘째의 id 다(가짜 `combat_state`, 예: `scenarios/combat-multi.json`) |
 | `{"market": {"op": "tab", "tab": "sell"}}` | 경매장 창 조작(item 235). `op`: `watch`, `tab`, `select`, `press_key`, `code`(TOTP 비밀이 든 환경 변수 이름과 `offset`), `spin`, `mode`, `log`, `browser_stub`, `code_submit`, `buy_units`, `star`, `filter`. 자세한 표는 `godot/tools/capture/capture_market.gd`. 가짜 메시지는 쓰지 않고 단추를 눌러 서버에 보낸다. 인증 코드는 기록에 남지 않는다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
