@@ -10,7 +10,7 @@ const SCENE := preload("res://scenes/about/about.tscn")
 
 
 static func build(root: Node, translator: TranslatorService, login: LoginScreen,
-		settings: SettingsScreen) -> AboutScreen:
+		settings: SettingsScreen, state: GameStateStore = null) -> AboutScreen:
 	var modal: AboutScreen = SCENE.instantiate()
 	root.add_child(modal)
 	modal.bind(translator)
@@ -19,6 +19,19 @@ static func build(root: Node, translator: TranslatorService, login: LoginScreen,
 	login.about_requested.connect(modal.open)
 	settings.about_requested.connect(modal.open)
 	# 게임패드(4단계): 처음 포커스는 [닫기]. 방향으로 링크·버튼, 오른쪽 스틱으로 굴리기
-	FocusKeeper.attach(modal.get_node("%Frame") as Control, func() -> Control: return modal.get_node("%AboutClose") as Control,
+	var keeper := FocusKeeper.attach(modal.get_node("%Frame") as Control,
+		func() -> Control: return modal.get_node("%AboutClose") as Control,
 		func() -> String: return translator.t("ui.pad.hint.about"))
+	# 패드로 연 정보 창은 전투가 시작되거나 대화가 열리면 닫는다. 화면 위에 남아 전투를 가리고 A 가 양쪽에 가지 않게.
+	# 마우스·키보드로 연 창은 지금처럼 둔다
+	if state != null:
+		var close_if_pad := func() -> void:
+			if modal.visible and keeper.opened_by_pad:
+				modal.close()
+		state.combat_changed.connect(func() -> void:
+			if CombatEntry.in_combat(state.combat):
+				close_if_pad.call())
+		state.dialogue_changed.connect(func() -> void:
+			if not state.dialogue.is_empty():
+				close_if_pad.call())
 	return modal

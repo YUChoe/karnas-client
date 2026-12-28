@@ -8,6 +8,7 @@ extends Control
 ## 로그아웃은 A 한 번으로 되지 않는다(`pad_confirm`, 확인 창의 처음 포커스는 [취소]).
 ## 굴에서 나가기는 표시줄 버튼과 같은 길이라 서버가 묻는 확인 창이 그대로 뜬다.
 ## B·Menu 로 닫는다. 여는 길이 패드뿐이므로 마우스·키보드 화면은 바뀌지 않는다.
+## 전투가 시작되거나 대화가 열리거나 탐험 화면이 가려지면(로그인 화면으로 등) 닫는다. 띄운 확인 창도 함께 닫힌다.
 
 const KEY := "menu:"
 const STATUS := "status"
@@ -39,8 +40,8 @@ var _buttons: Dictionary[String, Button] = {}
 
 
 ## 조립 지점(`boot.gd`)이 한 줄로 부른다. 연 것은 `MainPad` 에 넘긴다.
-static func attach(root: Node, main: MainScreen, translator: TranslatorService, status: StatusScreen,
-		journal: JournalScreen, dungeon: DungeonBar, settings: SettingsScreen) -> PadMenu:
+static func attach(root: Node, main: MainScreen, state: GameStateStore, translator: TranslatorService,
+		status: StatusScreen, journal: JournalScreen, dungeon: DungeonBar, settings: SettingsScreen) -> PadMenu:
 	var menu := PadMenu.new()
 	menu.name = "PadMenu"
 	menu._main = main
@@ -50,6 +51,12 @@ static func attach(root: Node, main: MainScreen, translator: TranslatorService, 
 	menu._dungeon = dungeon
 	menu._settings = settings
 	root.add_child(menu)
+	state.combat_changed.connect(func() -> void:
+		if CombatEntry.in_combat(state.combat):
+			menu.close())
+	state.dialogue_changed.connect(func() -> void:
+		if not state.dialogue.is_empty():
+			menu.close())
 	return menu
 
 
@@ -111,6 +118,14 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	if keeper != null:
+		keeper.dismiss()
+
+
+## 탐험 화면이 가려지면(전투 화면, 끊겨 로그인 화면) 닫는다.
+func _process(_delta: float) -> void:
+	if visible and not _main.is_visible_in_tree():
+		close()
 
 
 ## 항목 하나를 누른다. 메뉴를 닫고 그 창을 연다.

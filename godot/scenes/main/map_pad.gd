@@ -19,6 +19,8 @@ const FONT_SIZE := 13
 var _window: Window = null
 var _canvas: MapCanvas = null
 var _detail := ""
+## 이번에 지도를 열 때 패드를 쓰고 있었는가. 전투·대화가 시작되면 패드로 연 지도만 닫는다(`MainPad`)
+var opened_by_pad := false
 
 
 static func attach(window: Window, canvas: MapCanvas) -> MapPad:
@@ -29,6 +31,9 @@ static func attach(window: Window, canvas: MapCanvas) -> MapPad:
 	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pad.set_anchors_preset(Control.PRESET_FULL_RECT)
 	canvas.add_child(pad)
+	window.visibility_changed.connect(func() -> void:
+		if window.visible:
+			pad.opened_by_pad = PadInput.using_pad)
 	return pad
 
 

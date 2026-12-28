@@ -16,7 +16,7 @@ extends Control
 ## - `on` 으로 창마다 버튼(액션)에 일을 묶는다(기록 탭 넘기기, 읽기 쪽 넘기기 등)
 ## - 오른쪽 스틱 위아래로 포커스가 든 스크롤 칸을, 없으면 창의 첫 스크롤 칸을 굴린다(글만 있는 곳, 5.3)
 ## - `pad_confirm` 메타(번역 키)가 있는 버튼(로그아웃 등)은 패드 A 로 바로 누르지 않고 확인 창을 띄운다.
-##   처음 포커스는 [취소]다(`PadDialogs`). 마우스·키보드로 누르면 지금처럼 바로 된다
+##   처음 포커스는 [취소]다(`PadDialogs`). 마우스·키보드로 누르면 지금처럼 바로 된다. 창이 닫히거나 가려지면 확인 창도 닫는다
 
 const GUARD_MS := 300
 const GOLD := Color(0.95, 0.78, 0.32)
@@ -35,6 +35,8 @@ var hint: Callable = Callable()
 var translator: TranslatorService = null
 ## 액션 → 할 일. `on` 이 채운다
 var actions: Dictionary = {}
+## 이번에 창을 연 것이 패드였는가. 전투가 시작될 때 패드로 연 창만 닫는 데 쓴다
+var opened_by_pad := false
 
 ## 붙인 모든 FocusKeeper(약한 참조). 겹친 창끼리 포커스를 다투지 않게 본다
 static var _all: Array[WeakRef] = []
@@ -61,6 +63,13 @@ static func attach(window: Control, first_control: Callable, hint_text: Callable
 	keeper.hint = hint_text
 	keeper._window = window
 	window.add_child(keeper)
+	window.visibility_changed.connect(func() -> void:
+		if not shown(window):
+			keeper.dismiss()
+			# 패드로 펼친 고르기 목록(엔진 창)도 접는다. 화면이 바뀐 뒤 혼자 남지 않게
+			for node: Node in window.find_children("*", "OptionButton", true, false) if PadInput.using_pad else []:
+				var option: OptionButton = node
+				option.get_popup().hide())
 	var alive: Array[WeakRef] = []
 	for ref: WeakRef in _all:
 		if ref.get_ref() != null:
@@ -193,6 +202,7 @@ func tick() -> void:
 		_return_to = current_focus()
 		_last_key = ""
 		_had_focus = false
+		opened_by_pad = PadInput.using_pad
 		if PadInput.using_pad:
 			_refocus()
 	elif not open and _was_open:
@@ -203,6 +213,7 @@ func tick() -> void:
 		_return_to = null
 	_was_open = open
 	if not open:
+		dismiss()
 		return
 	_apply_focus_modes()
 	if PadInput.using_pad and PadDialogs.top(viewport) == null:
@@ -268,6 +279,13 @@ func ask(button: Button) -> ConfirmationDialog:
 	if _confirm.is_inside_tree():
 		_confirm.popup_centered()
 	return _confirm
+
+
+## 띄운 확인 창을 닫는다(누르지 않는다). 창이 닫히거나 가려질 때 부른다.
+func dismiss() -> void:
+	if _confirm != null and _confirm.visible:
+		_confirm.hide()
+	_confirm_for = null
 
 
 ## 마지막 자리를 기억한다.

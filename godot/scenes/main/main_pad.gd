@@ -29,7 +29,7 @@ var _modal: DialogueModal = null
 var _minimap: Minimap = null
 var _area: MainArea = null
 var _wipe: RoomWipe = null
-var _world: Window = null
+var _world: WorldMapWindow = null
 var _hint := PadHint.new()
 ## 화면 전체 모달(외형, 경매장 등)이 열려 있는가
 var _blocked: Callable = Callable()
@@ -152,6 +152,7 @@ func _room_input(event: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	screen_check()
 	_check_hp()
+	close_covered_map()
 	if not PadInput.using_pad or not room_mode():
 		walker.update(null, [], false, _passable)
 		_hint.clear()
@@ -373,6 +374,15 @@ func _on_joy_connection(_device: int, connected: bool) -> void:
 	if not connected:
 		PadInput.using_pad = false
 	_main.notice_requested.emit("ui.pad.connected" if connected else "ui.pad.disconnected", {})
+
+
+## 패드로 연 큰 지도는 전투가 시작되거나 대화가 열리거나 탐험 화면이 가려지면 닫는다. 엔진 창이라 화면이 바뀌어도
+## 혼자 남아 전투를 가리고 패드 입력을 가져간다(`PadDialogs`). 마우스·키보드로 연 지도는 지금처럼 둔다. 테스트가 부른다.
+func close_covered_map() -> void:
+	if not _world.visible or _world.pad == null or not _world.pad.opened_by_pad:
+		return
+	if not _main.is_visible_in_tree() or _modal.is_open() or CombatEntry.in_combat(_state.combat):
+		_world.hide()
 
 
 ## 내 HP 가 줄었으면 짧게 떤다(패드를 쓰고 있을 때만).

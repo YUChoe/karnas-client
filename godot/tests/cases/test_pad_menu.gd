@@ -6,6 +6,9 @@ extends TestCase
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
 const SETTINGS_SCENE := preload("res://scenes/settings/settings.tscn")
 const READING_SCENE := preload("res://scenes/reading/reading.tscn")
+const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
+## 가짜 전투 시작 메시지(combat_state)
+const COMBAT_START := {"combat_id": "c-test", "is_over": false, "round": 1, "combatants": []}
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
@@ -51,7 +54,7 @@ func before_each() -> void:
 	_notify_ready(_settings)
 	_settings.bind(_translator, ClientConfig.new())
 	_dungeon = DungeonBar.attach(_main, _state, _translator, _sender)
-	_menu = PadMenu.attach(_root, _main, _translator, _status, _journal, _dungeon, _settings)
+	_menu = PadMenu.attach(_root, _main, _state, _translator, _status, _journal, _dungeon, _settings)
 	_menu.notification(Node.NOTIFICATION_READY)
 
 
@@ -183,3 +186,94 @@ func test_큰_지도는_LT_RT_확대_A_상세_Y_내_위치_스틱_옮기기다()
 	window.pad.handle(_button(JOY_BUTTON_Y))
 	assert_eq(canvas.cell_at(canvas.size / 2.0), Vector2i(0, 0), "Y 내 위치로")
 	PadInput.using_pad = false
+
+
+func _dialogue() -> Dictionary:
+	return {"dialogue_id": "d-test", "speaker": {"id": "3914fbe8-0000-4000-8000-000000000101",
+		"name": {"en": "Marcus", "ko": "마르쿠스"}}, "lines": [{"en": "Hello.", "ko": "안녕."}],
+		"choices": [], "is_active": true, "input": null}
+
+
+func test_전투가_시작되면_메뉴와_로그아웃_확인_창이_닫힌다() -> void:
+	var asked: Array[String] = []
+	_settings.logout_requested.connect(func() -> void: asked.append("logout"))
+	_menu.open()
+	var dialog := _menu.keeper.ask(_menu.button(PadMenu.LOGOUT))
+	_state.apply_combat_state(COMBAT_START)
+	assert_false(_menu.visible, "전투를 가리지 않는다")
+	assert_false(dialog.visible)
+	dialog.confirmed.emit()
+	assert_eq(asked, [] as Array[String], "남은 확인 창의 A 로 로그아웃되지 않는다")
+	PadInput.using_pad = false
+
+
+func test_대화가_열리면_메뉴가_닫힌다() -> void:
+	_menu.open()
+	_state.apply_dialogue(_dialogue())
+	assert_false(_menu.visible)
+	PadInput.using_pad = false
+
+
+func test_설정이_가려지면_게임_종료_확인_창은_누르지_않고_닫힌다() -> void:
+	var quit: Array[String] = []
+	_settings.quit_requested.connect(func() -> void: quit.append("quit"))
+	var keeper := _keeper(_settings)
+	keeper.tick()
+	var dialog := keeper.ask(_settings.get_node("%QuitButton") as Button)
+	_settings.visible = false  # 라우터가 전투 화면으로 바꾼다
+	keeper.tick()
+	dialog.confirmed.emit()
+	assert_eq(quit, [] as Array[String])
+	_settings.visible = true
+	PadInput.using_pad = false
+
+
+func _about() -> AboutScreen:
+	var login: LoginScreen = LOGIN_SCENE.instantiate()
+	_root.add_child(login)
+	_notify_ready(login)
+	var about := AboutEntry.build(_root, _translator, login, _settings, _state)
+	_notify_ready(about)
+	return about
+
+
+func test_패드로_연_정보_창은_전투가_시작되면_닫힌다() -> void:
+	var about := _about()
+	about.open()
+	_keeper(about.get_node("%Frame")).tick()
+	_state.apply_combat_state(COMBAT_START)
+	assert_false(about.visible, "전투를 가리고 A 가 양쪽에 가지 않게")
+	PadInput.using_pad = false
+
+
+func test_마우스로_연_정보_창은_전투가_시작되어도_지금처럼_둔다() -> void:
+	PadInput.using_pad = false
+	var about := _about()
+	about.open()
+	_keeper(about.get_node("%Frame")).tick()
+	_state.apply_combat_state(COMBAT_START)
+	assert_true(about.visible)
+
+
+func _map_pad() -> MainPad:
+	var pad := MainPad.new()
+	pad.bind(_main, _state, _translator, ScreenRouter.new(), Callable(), Callable())
+	_root.add_child(pad)
+	return pad
+
+
+func test_패드로_연_큰_지도는_전투가_시작되면_닫히고_마우스로_연_것은_남는다() -> void:
+	var pad := _map_pad()
+	var window := _main.get_node("%Minimap").get_node("%WorldMapWindow") as WorldMapWindow
+	window.visible = true
+	window.visibility_changed.emit()  # 트리 밖이라 엔진이 보내지 않는다
+	assert_true(window.pad.opened_by_pad)
+	_state.apply_combat_state(COMBAT_START)
+	pad.close_covered_map()
+	assert_false(window.visible, "패드로 연 지도")
+	PadInput.using_pad = false
+	window.visible = true
+	window.visibility_changed.emit()
+	pad.close_covered_map()
+	assert_true(window.visible, "마우스로 연 지도는 그대로")
+	window.visible = false
