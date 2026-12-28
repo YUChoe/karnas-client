@@ -13,11 +13,17 @@ extends Control
 ## - `pad_no_auto` 메타가 참인 컨트롤(버리기 등)로는 저절로 옮기지 않는다. 사람이 방향으로 가서 누를 때만 된다
 ## - 수량 상자(SpinBox)에 포커스가 있으면 방향 패드 왼쪽·오른쪽으로 값을 바꾼다
 ## - 포커스 테두리와 아래 안내 줄은 패드를 쓸 때만 그린다(이 컨트롤이 창 위에 겹쳐 그린다)
+## - `on` 으로 창마다 버튼(액션)에 일을 묶는다(기록 탭 넘기기, 읽기 쪽 넘기기 등)
+## - 오른쪽 스틱 위아래로 포커스가 든 스크롤 칸을, 없으면 창의 첫 스크롤 칸을 굴린다(글만 있는 곳, 5.3)
+## - `pad_confirm` 메타(번역 키)가 있는 버튼(로그아웃 등)은 패드 A 로 바로 누르지 않고 확인 창을 띄운다.
+##   처음 포커스는 [취소]다(`PadDialogs`). 마우스·키보드로 누르면 지금처럼 바로 된다
 
 const GUARD_MS := 300
 const GOLD := Color(0.95, 0.78, 0.32)
 const BACK := Color(0.08, 0.06, 0.05, 0.9)
 const FONT_SIZE := 14
+## 오른쪽 스틱을 끝까지 밀었을 때 초당 굴리는 픽셀
+const SCROLL_SPEED := 900.0
 
 ## 지금 시각(ms). 테스트가 바꾼다
 var now_ms: Callable = Callable(Time, "get_ticks_msec")
@@ -25,15 +31,26 @@ var now_ms: Callable = Callable(Time, "get_ticks_msec")
 var first: Callable = Callable()
 ## 아래 안내 줄 문구. 비면 그리지 않는다. 창마다 정한다
 var hint: Callable = Callable()
+## `pad_confirm` 확인 창 문구를 옮긴다. 없으면 키를 그대로 쓴다
+var translator: TranslatorService = null
+## 액션 → 할 일. `on` 이 채운다
+var actions: Dictionary = {}
+
+## 붙인 모든 FocusKeeper(약한 참조). 겹친 창끼리 포커스를 다투지 않게 본다
+static var _all: Array[WeakRef] = []
 
 var _window: Control = null
 var _was_open := false
 var _return_to: Control = null
 var _last_key := ""
 var _last_center := Vector2.ZERO
+## 열린 뒤 포커스를 둔 적이 있는가. `pad_key` 가 없는 컨트롤을 되찾을 때 마지막 자리를 쓴다
+var _had_focus := false
 var _guard_until := 0
 ## 트리 밖(단위 시험)에서 쓰는 포커스. 트리 안에서는 뷰포트의 포커스를 본다
 var _current: Control = null
+var _confirm: ConfirmationDialog = null
+var _confirm_for: Button = null
 
 
 ## 창에 붙인다. 창의 자식이 되고 창 위에 겹쳐 그린다.
@@ -44,7 +61,26 @@ static func attach(window: Control, first_control: Callable, hint_text: Callable
 	keeper.hint = hint_text
 	keeper._window = window
 	window.add_child(keeper)
+	var alive: Array[WeakRef] = []
+	for ref: WeakRef in _all:
+		if ref.get_ref() != null:
+			alive.append(ref)
+	alive.append(weakref(keeper))
+	_all = alive
 	return keeper
+
+
+## 포커스가 다른 FocusKeeper 의 열린 창 안에 있는가. 위에 겹쳐 뜬 창(설정 위의 정보 창)에서 뺏어 오지 않는다.
+func _owned_by_other(focus: Control) -> bool:
+	for ref: WeakRef in _all:
+		var found: Variant = ref.get_ref()
+		if not (found is FocusKeeper):
+			continue
+		var other: FocusKeeper = found
+		if other != self and other._window != null and shown(other._window) \
+				and other._window.is_ancestor_of(focus) and shown(focus):
+			return true
+	return false
 
 
 func _ready() -> void:
@@ -95,8 +131,56 @@ func window() -> Control:
 	return _window
 
 
-func _process(_delta: float) -> void:
+## 버튼(액션)에 일을 묶는다. 창이 보이고 패드로 누르면 부르고 입력을 삼킨다.
+func on(action: String, callable: Callable) -> FocusKeeper:
+	actions[action] = callable
+	return self
+
+
+## 패드 입력 하나를 `on` 으로 묶은 일에 넘긴다. 맡았으면 참이다. 테스트가 직접 부른다.
+func handle_action(event: InputEvent) -> bool:
+	for action: String in actions:
+		if event.is_action_pressed(action):
+			var callable: Callable = actions[action]
+			callable.call()
+			return true
+	return false
+
+
+func _process(delta: float) -> void:
 	tick()
+	if PadInput.using_pad and shown(_window) and _window.is_inside_tree():
+		scroll_by(PadInput.scroll_axis() * SCROLL_SPEED * delta)
+
+
+## 굴릴 스크롤 칸을 `pixels` 만큼 굴린다. 굴렸으면 참이다.
+func scroll_by(pixels: float) -> bool:
+	if is_zero_approx(pixels):
+		return false
+	var scroll := scroll_target()
+	if scroll == null:
+		for found: Node in _window.find_children("*", "RichTextLabel", true, false):
+			var rich: RichTextLabel = found
+			if rich.scroll_active and shown(rich):
+				rich.get_v_scroll_bar().value += pixels
+				return true
+		return false
+	scroll.scroll_vertical += roundi(pixels)
+	return true
+
+
+## 포커스가 든 스크롤 칸, 없으면 창 안의 보이는 첫 스크롤 칸.
+func scroll_target() -> ScrollContainer:
+	var node: Node = current_focus()
+	while node != null and node != _window:
+		if node is ScrollContainer:
+			return node as ScrollContainer
+		node = node.get_parent()
+	for found: Node in _window.find_children("*", "ScrollContainer", true, false):
+		var scroll: ScrollContainer = found
+		if shown(scroll):
+			return scroll
+	return null
 
 
 ## 한 프레임. 열림·닫힘, 포커스 되찾기, 패드 전용 칸, 테두리. 테스트가 직접 부른다.
@@ -108,6 +192,7 @@ func tick() -> void:
 	if open and not _was_open:
 		_return_to = current_focus()
 		_last_key = ""
+		_had_focus = false
 		if PadInput.using_pad:
 			_refocus()
 	elif not open and _was_open:
@@ -124,7 +209,7 @@ func tick() -> void:
 		var focus := current_focus()
 		if focus != null and _window.is_ancestor_of(focus) and shown(focus):
 			_remember(focus)
-		else:
+		elif focus == null or not _owned_by_other(focus):
 			_refocus()
 	queue_redraw()
 
@@ -132,10 +217,20 @@ func tick() -> void:
 func _input(event: InputEvent) -> void:
 	if _window == null or not _window.is_visible_in_tree() or not PadInput.is_pad_event(event):
 		return
+	if PadDialogs.top(get_viewport()) != null:
+		return  # 떠 있는 확인 창은 `PadDialogs` 가 맡는다
 	if event.is_action("ui_accept") and guarded():
 		get_viewport().set_input_as_handled()
 		return
+	if handle_action(event):
+		get_viewport().set_input_as_handled()
+		return
 	var focus := get_viewport().gui_get_focus_owner()
+	if event.is_action("ui_accept") and focus is Button and focus.has_meta("pad_confirm") and _window.is_ancestor_of(focus):
+		if event.is_pressed():
+			ask(focus as Button)
+		get_viewport().set_input_as_handled()
+		return
 	var spin := _spin_of(focus)
 	if spin != null and event.is_action("ui_accept"):
 		get_viewport().set_input_as_handled()  # 수량 칸을 글자 편집으로 열지 않는다
@@ -154,10 +249,32 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## 되돌리기 어려운 버튼(`pad_confirm`)을 패드로 눌렀다. 확인 창을 띄우고 [확인]이면 그 버튼을 누른다.
+func ask(button: Button) -> ConfirmationDialog:
+	if _confirm == null:
+		_confirm = ConfirmationDialog.new()
+		_confirm.name = "PadConfirm"
+		_confirm.confirmed.connect(func() -> void:
+			if is_instance_valid(_confirm_for) and not _confirm_for.disabled:
+				_confirm_for.pressed.emit())
+		add_child(_confirm)
+	var key := str(button.get_meta("pad_confirm"))
+	_confirm_for = button
+	_confirm.dialog_text = translator.t(key) if translator != null else key
+	_confirm.title = button.text
+	if translator != null:
+		_confirm.ok_button_text = button.text
+		_confirm.cancel_button_text = translator.t("ui.pad.cancel")
+	if _confirm.is_inside_tree():
+		_confirm.popup_centered()
+	return _confirm
+
+
 ## 마지막 자리를 기억한다.
 func _remember(control: Control) -> void:
 	_last_key = str(control.get_meta("pad_key", ""))
 	_last_center = control.get_global_rect().get_center()
+	_had_focus = true
 
 
 ## 사라진 포커스를 되찾는다.
@@ -167,12 +284,30 @@ func _refocus() -> void:
 		target = find_key(_last_key, true)
 		if target == null:
 			target = nearest(_last_key.get_slice(":", 0) + ":", _last_center, true)
+	elif _had_focus:
+		target = _nearest_focusable(_last_center)
 	if target == null and first.is_valid():
 		var picked: Variant = first.call()
 		if picked is Control:
 			target = picked
 	if target != null:
 		focus_to(target)
+
+
+## `point` 에 가장 가까운, 포커스를 받는 보이는 컨트롤(`pad_key` 가 없는 창에서 다시 그린 뒤).
+func _nearest_focusable(point: Vector2) -> Control:
+	var best: Control = null
+	var best_gap := INF
+	for node: Node in _window.find_children("*", "Control", true, false):
+		var control: Control = node
+		if control.focus_mode == Control.FOCUS_NONE or not shown(control) or control.is_queued_for_deletion() \
+				or control.get_meta("pad_no_auto", false) or control.has_meta("pad_confirm"):
+			continue
+		var gap := control.get_global_rect().get_center().distance_to(point)
+		if gap < best_gap:
+			best_gap = gap
+			best = control
+	return best
 
 
 ## `pad_key` 가 그것인 보이는 컨트롤.
@@ -261,13 +396,16 @@ func _draw() -> void:
 		draw_rect(rect, GOLD, false, 2.0)
 		draw_colored_polygon(PackedVector2Array([rect.position + Vector2(-10, rect.size.y / 2 - 6),
 			rect.position + Vector2(-3, rect.size.y / 2), rect.position + Vector2(-10, rect.size.y / 2 + 6)]), GOLD)
-	var text: String = str(hint.call()) if hint.is_valid() else ""
+	var text: String = PadGlyphs.text(str(hint.call())) if hint.is_valid() else ""
 	if text.is_empty():
 		return
 	var font := get_theme_default_font()
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 20.0
 	var area := _window.get_global_rect()
-	var box := Rect2(area.get_center().x - width / 2.0, area.end.y + 2.0, width, 24.0)
+	var top := area.end.y + 2.0
+	if top + 26.0 > get_viewport_rect().size.y:
+		top = area.end.y - 30.0  # 화면을 다 덮는 창은 안쪽 아래에 그린다
+	var box := Rect2(area.get_center().x - width / 2.0, top, width, 24.0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = BACK
 	style.border_color = GOLD

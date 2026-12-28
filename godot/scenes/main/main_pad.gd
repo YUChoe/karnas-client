@@ -9,7 +9,7 @@ extends Node
 ## 포커스를 주고 나머지는 엔진 포커스 이동(`ui_*`)에 맡긴다.
 ##
 ## 저절로 고르기와 안내는 패드를 쓰고 있을 때만 한다(`PadInput.using_pad`). 마우스·키보드
-## 화면과 동작은 그대로다. LT·RT·Menu 는 1단계에서 아무 일도 하지 않는다.
+## 화면과 동작은 그대로다. Menu 는 메뉴 창(PadMenu, 4단계)을 연다. 맞거나 막힌 칸에 부딪히면 짧게 떤다.
 
 ## 저절로 대상이 바뀐 직후 A 를 받지 않는 시간(ms). 바뀐 줄 모르고 누른 A 가 새 대상에게 가지 않게 한다
 const HOLD_MS := 400
@@ -49,16 +49,20 @@ var _hold_until := 0
 ## 다른 화면(전투 등)에서 돌아온 직후. 스틱을 한 번 놓을 때까지 걷지 않고 `RETURN_MS` 동안 A 를 받지 않는다
 var _need_neutral := false
 var _on_main := false
+var _menu: PadMenu = null
+## 진동을 줄지 보려고 지난 프레임의 내 HP 를 둔다
+var _last_hp := -1
 
 
 ## 조립 지점(`boot.gd`)이 한 줄로 부른다.
 static func attach(
 	host: Node, main: MainScreen, state: GameStateStore, translator: TranslatorService,
-	router: ScreenRouter, blocked: Callable, inventory_open: Callable
+	router: ScreenRouter, blocked: Callable, inventory_open: Callable, menu: PadMenu = null
 ) -> MainPad:
 	var pad := MainPad.new()
 	pad.name = "MainPad"
 	pad.bind(main, state, translator, router, blocked, inventory_open)
+	pad._menu = menu
 	host.add_child(pad)
 	# 떠 있는 엔진 창(지도, 확인 창)의 패드 조작은 화면과 상관없이 하나가 맡는다
 	host.add_child(PadDialogs.new())
@@ -103,7 +107,7 @@ func hint() -> PadHint:
 func room_mode() -> bool:
 	return _main.is_visible_in_tree() and _router.current() == _main and _room_view.visible \
 		and _room_view.keys_enabled and not _popover.visible and not _world.visible and PadDialogs.top(get_viewport()) == null \
-		and not _is_blocked() and not KeyBindings.is_typing(get_viewport())
+		and not _is_blocked() and not KeyBindings.is_typing(get_viewport()) and not (_menu != null and _menu.visible)
 
 
 func _input(event: InputEvent) -> void:
@@ -140,11 +144,14 @@ func _room_input(event: InputEvent) -> void:
 		_main.inventory_requested.emit()
 	elif event.is_action_pressed(PadInput.MAP):
 		_minimap.open_world_map()
+	elif event.is_action_pressed(PadInput.MENU) and _menu != null:
+		_menu.open()
 	get_viewport().set_input_as_handled()
 
 
 func _process(_delta: float) -> void:
 	screen_check()
+	_check_hp()
 	if not PadInput.using_pad or not room_mode():
 		walker.update(null, [], false, _passable)
 		_hint.clear()
@@ -187,6 +194,7 @@ func tick(steps: Array[Vector2i], cell_direction: Vector2i = Vector2i.ZERO) -> v
 	elif result.has("refuse"):
 		var blocked_cell: Vector2i = result.get("refuse")
 		_room_view.refuse(blocked_cell)
+		PadInput.rumble(0.35, 0.1)
 	_update_target(not steps.is_empty())
 	_update_hint()
 
@@ -365,6 +373,14 @@ func _on_joy_connection(_device: int, connected: bool) -> void:
 	if not connected:
 		PadInput.using_pad = false
 	_main.notice_requested.emit("ui.pad.connected" if connected else "ui.pad.disconnected", {})
+
+
+## 내 HP 가 줄었으면 짧게 떤다(패드를 쓰고 있을 때만).
+func _check_hp() -> void:
+	var hp := Protocol.as_int(_state.player.get("hp"), -1)
+	if hp >= 0 and _last_hp >= 0 and hp < _last_hp:
+		PadInput.rumble(0.7, 0.2)
+	_last_hp = hp
 
 
 func _now() -> int:

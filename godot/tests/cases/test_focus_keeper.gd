@@ -129,3 +129,78 @@ func test_버리기_같은_칸으로는_저절로_옮기지_않는다() -> void:
 	_keeper.tick()
 	assert_eq(_focused_key(), "row:0", "가장 가까운 row:1 은 건너뛴다")
 	PadInput.using_pad = false
+
+
+func test_on_으로_묶은_버튼은_그_일을_한다() -> void:
+	var log: Array[String] = []
+	_keeper.on(PadInput.NEXT, func() -> void: log.append("next"))
+	var event := InputEventJoypadButton.new()
+	event.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	event.pressed = true
+	assert_true(_keeper.handle_action(event))
+	assert_eq(log, ["next"] as Array[String])
+	event.button_index = JOY_BUTTON_LEFT_SHOULDER
+	assert_false(_keeper.handle_action(event), "묶지 않은 버튼은 넘긴다")
+	PadInput.using_pad = false
+
+
+func test_오른쪽_스틱은_스크롤_칸을_굴린다() -> void:
+	var scroll := ScrollContainer.new()
+	_window.add_child(scroll)
+	_open()
+	assert_eq(_keeper.scroll_target(), scroll)
+	assert_false(_keeper.scroll_by(0.0))
+	assert_true(_keeper.scroll_by(40.0))
+	PadInput.using_pad = false
+
+
+func test_되돌리기_어려운_버튼은_확인_창의_확인으로만_누른다() -> void:
+	var risky := _button("risky:0", Vector2(0, 200))
+	risky.set_meta("pad_confirm", "ui.pad.confirm.quit")
+	_window.add_child(risky)
+	var log: Array[String] = []
+	risky.pressed.connect(func() -> void: log.append("pressed"))
+	var dialog := _keeper.ask(risky)
+	assert_eq(log, [] as Array[String], "A 한 번으로는 누르지 않는다")
+	dialog.confirmed.emit()
+	assert_eq(log, ["pressed"] as Array[String])
+	_open()
+	_keeper.focus_to(_list.get_child(0) as Control)
+	var gone := _list.get_child(0)
+	_list.remove_child(gone)
+	gone.free()
+	_keeper.tick()
+	assert_ne(_focused_key(), "risky:0", "사라진 칸 대신 확인을 묻는 버튼으로 저절로 가지 않는다")
+	PadInput.using_pad = false
+
+
+func test_위에_겹친_창의_포커스를_뺏지_않는다() -> void:
+	_open()
+	var over := Control.new()
+	_host.add_child(over)
+	var inner := _button("over:0", Vector2(0, 0))
+	over.add_child(inner)
+	var other := FocusKeeper.attach(over, func() -> Control: return inner)
+	other.focus_to(inner)
+	_keeper._current = inner
+	_keeper.tick()
+	assert_eq(_keeper.current_focus(), inner, "정보 창처럼 위에 뜬 창의 포커스는 그대로")
+	PadInput.using_pad = false
+
+
+func test_키가_없는_컨트롤은_다시_그린_뒤_가까운_자리로_간다() -> void:
+	var plain := Button.new()
+	plain.position = Vector2(0, 300)
+	plain.size = Vector2(100, 30)
+	_window.add_child(plain)
+	_open()
+	_keeper.focus_to(plain)
+	_window.remove_child(plain)
+	plain.free()
+	var again := Button.new()
+	again.position = Vector2(0, 300)
+	again.size = Vector2(100, 30)
+	_window.add_child(again)
+	_keeper.tick()
+	assert_eq(_keeper.current_focus(), again)
+	PadInput.using_pad = false

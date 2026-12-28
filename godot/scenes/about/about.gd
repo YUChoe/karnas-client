@@ -52,6 +52,9 @@ func _ready() -> void:
 	_fit()
 	_close.pressed.connect(close)
 	_list_button.pressed.connect(show_list)
+	# 마우스·키보드는 포커스 없이 쓰고 패드는 단추와 링크로 포커스를 옮긴다(FocusKeeper, 게임패드 4단계)
+	_close.set_meta("pad_focus_only", true)
+	_list_button.set_meta("pad_focus_only", true)
 	_scroll.gui_input.connect(_on_scroll_input.bind(_scroll))
 	_text_scroll.gui_input.connect(_on_scroll_input.bind(_text_scroll))
 
@@ -145,17 +148,16 @@ func _input(event: InputEvent) -> void:
 	if not visible:
 		return
 	if PadInput.is_pad_event(event):
-		# 패드: B 는 Esc 와 같고, 방향 패드 위아래는 굴리기, LB·RB 는 한 쪽씩. 아래 화면으로 넘기지 않는다
+		# 패드: B 는 Esc 와 같고 LB·RB 는 한 쪽씩. 방향은 엔진 포커스 이동(링크·버튼), 오른쪽 스틱은 굴리기(FocusKeeper)
 		if event.is_action_pressed(KeyBindings.CLOSE):
 			handle_escape()
-		elif event.is_action_pressed(PadInput.CELL_NORTH):
-			_scroll_by_key(KEY_UP)
-		elif event.is_action_pressed(PadInput.CELL_SOUTH):
-			_scroll_by_key(KEY_DOWN)
 		elif event.is_action_pressed(PadInput.PREV):
 			_scroll_by_key(KEY_PAGEUP)
 		elif event.is_action_pressed(PadInput.NEXT):
 			_scroll_by_key(KEY_PAGEDOWN)
+		elif event.is_action("ui_accept") or event.is_action("ui_up") or event.is_action("ui_down") \
+				or event.is_action("ui_left") or event.is_action("ui_right"):
+			return
 		get_viewport().set_input_as_handled()
 		return
 	if not (event is InputEventKey):
@@ -307,6 +309,7 @@ func _link(url: String) -> Control:
 	link.text = url
 	link.tooltip_text = url
 	link.focus_mode = Control.FOCUS_NONE
+	link.set_meta("pad_focus_only", true)
 	link.add_theme_font_size_override("font_size", 14)
 	link.name = "Link " + url.validate_node_name()
 	link.pressed.connect(func() -> void: url_opener.call(url))
@@ -319,6 +322,7 @@ func _button(text: String, action: Callable, node_name: String) -> Button:
 	button.name = node_name
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE
+	button.set_meta("pad_focus_only", true)
 	button.pressed.connect(action)
 	return button
 

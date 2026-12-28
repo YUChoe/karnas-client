@@ -65,7 +65,7 @@ func _draw() -> void:
 	var width := PAD_X
 	for item: Variant in _items:
 		var pair: Array = item
-		width += _pill_width(font, str(pair[0])) + GAP + font.get_string_size(str(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + PAD_X * 2.0
+		width += _pill_width(font, PadGlyphs.label(str(pair[0]))) + GAP + font.get_string_size(str(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + PAD_X * 2.0
 	var anchor: Vector2 = _anchor
 	var left := clampf(anchor.x - width / 2.0, 4.0, maxf(4.0, size.x - width - 4.0))
 	var top := clampf(anchor.y, 4.0, maxf(4.0, size.y - ROW_H - 4.0))
@@ -89,10 +89,11 @@ func _pill_width(font: Font, label: String) -> float:
 
 
 ## 알약 하나. 오른쪽 끝 x 를 돌려준다.
-func _draw_pill(font: Font, x: float, y: float, label: String) -> float:
+func _draw_pill(font: Font, x: float, y: float, button: String) -> float:
+	var label := PadGlyphs.label(button)
 	var width := _pill_width(font, label)
 	var pill := StyleBoxFlat.new()
-	pill.bg_color = COLOURS.get(label, Color(0.36, 0.36, 0.4))
+	pill.bg_color = COLOURS.get(PadGlyphs.physical(button), Color(0.36, 0.36, 0.4))
 	pill.set_corner_radius_all(int(PILL / 2.0))
 	draw_style_box(pill, Rect2(x, y, width, PILL))
 	var text_w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1).x

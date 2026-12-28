@@ -85,7 +85,7 @@ func handle(event: InputEvent) -> bool:
 		var at_command := flow.stage == CombatFlow.Stage.COMMAND
 		var command: String = CombatKeys.ORDER[flow.command_index] if at_command else ""
 		if command == CombatKeys.FLEE or command == CombatKeys.END_TURN:
-			_combat._commands.set_hint(_combat._translator.t("ui.combat.pad_flee_hint"))
+			_combat._commands.set_hint(PadGlyphs.text(_combat._translator.t("ui.combat.pad_flee_hint")))
 			return true
 		_combat._apply(flow.confirm())
 	elif event.is_action_pressed(PadInput.MORE):
@@ -125,6 +125,7 @@ func tick() -> void:
 	if flow.stage == CombatFlow.Stage.COMMAND and _stage != CombatFlow.Stage.COMMAND \
 			and (_stage == CombatFlow.Stage.WAIT or _stage == CombatFlow.Stage.LOCKED):
 		_guard_until = maxi(_guard_until, _now() + GUARD_MS)
+		PadInput.rumble(0.4, 0.12)  # 내 차례가 왔다
 	_stage = flow.stage
 	var playing := _combat.end_notice().is_playing()
 	if playing and _notice_since < 0:
@@ -158,7 +159,7 @@ func _tick_menu() -> void:
 		_combat._render()
 		return
 	var percent := int(100.0 * held / HOLD_END_MS)
-	_combat._commands.set_hint(_combat._translator.t("ui.combat.pad_hold_end", {"percent": percent}))
+	_combat._commands.set_hint(PadGlyphs.text(_combat._translator.t("ui.combat.pad_hold_end", {"percent": percent})))
 
 
 func _move(step: int) -> void:

@@ -8,6 +8,7 @@ extends RefCounted
 ## `WheelDown`·`WheelUp` 은 대화 대사 칸 위의 마우스 휠, `DragUp`·`DragDown` 은 그 위의 터치 끌기(손가락 방향)다
 ## `Pad:A`(a, b, x, y, lb, rb, back, start, up, down, left, right)는 패드 버튼, `Stick:x,y:ms` 는 왼쪽 스틱을
 ## 화면 좌표(아래가 +y)로 ms 동안 기울였다가 놓는다. 스틱 단계는 바로 넘어가므로 뒤에 `wait` 를 둔다
+## `Pad:lt`·`Pad:rt` 는 트리거를 끝까지 당겼다 놓고, `RStick:y:ms` 는 오른쪽 스틱을 위아래로 ms 동안 민다
 static func key(name: String) -> void:
 	if name.begins_with("Wheel") or name.begins_with("Drag"):
 		_pointer(name)
@@ -43,12 +44,22 @@ static func key(name: String) -> void:
 					if cell != null:
 						keeper.focus_to(cell)
 						return
+			var named := keeper.window().find_child(name.trim_prefix("PadFocus:"), true, false) as Control
+			if named != null and named.is_visible_in_tree():  # 이름이 그것인 컨트롤(설정의 LogoutButton 등)
+				keeper.focus_to(named)
+				return
 		return
 	if name.begins_with("PadTarget:"):  # 그 이름의 엔티티가 고른 대상이 될 때까지 RB 를 누른다
 		_pad_target(name.trim_prefix("PadTarget:"))
 		return
 	if name.begins_with("PadFight:"):  # 전투가 끝날 때까지(최대 초) 내 차례마다 X·A 를 누른다
 		_pad_fight(name.trim_prefix("PadFight:").to_float())
+		return
+	if name.begins_with("RStick:"):  # RStick:0.8:600 — 오른쪽 스틱 위아래(아래가 +)
+		var right := name.split(":")
+		_axis(JOY_AXIS_RIGHT_Y, right[1].to_float())
+		(Engine.get_main_loop() as SceneTree).create_timer(right[2].to_float() / 1000.0).timeout.connect(
+			func() -> void: _axis(JOY_AXIS_RIGHT_Y, 0.0))
 		return
 	if name.begins_with("Stick:"):
 		var parts := name.trim_prefix("Stick:").split(":")
@@ -166,6 +177,12 @@ static func log_approach(state: GameStateStore, clock: Callable) -> void:
 
 ## 패드 버튼을 한 번 눌렀다 뗀다. a, b, x, y, lb, rb, back, start, up, down, left, right
 static func pad(value: Variant) -> void:
+	if str(value).to_lower() in ["lt", "rt"]:
+		var trigger := JOY_AXIS_TRIGGER_LEFT if str(value).to_lower() == "lt" else JOY_AXIS_TRIGGER_RIGHT
+		_axis(trigger, 1.0)
+		Input.flush_buffered_events()
+		_axis(trigger, 0.0)
+		return
 	_button(str(value), true)
 	_button(str(value), false)
 

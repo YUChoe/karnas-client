@@ -52,23 +52,28 @@ func render(flow: CombatFlow, groups: Array[Dictionary], translator: TranslatorS
 			return
 		CombatFlow.Stage.ITEMS:
 			show_items(translator.t("ui.combat.items"), _item_rows(groups, translator), flow.item_index,
-				translator.t("ui.combat.pad_hint.item" if pad else "ui.combat.hint.item"))
+				_pad_text(translator.t("ui.combat.pad_hint.item" if pad else "ui.combat.hint.item"), pad))
 			return
 		CombatFlow.Stage.TARGET:
 			if flow.verb == CombatKeys.USE_ITEM:
 				show_items(translator.t("ui.combat.items"), _item_rows(groups, translator), flow.item_index,
-					translator.t("ui.combat.pad_hint.target" if pad else "ui.combat.hint.target"))
+					_pad_text(translator.t("ui.combat.pad_hint.target" if pad else "ui.combat.hint.target"), pad))
 				return
 	var rows: Array[Dictionary] = []
 	for verb: String in CombatKeys.ORDER:
 		rows.append({"text": translator.t("ui.combat.%s" % verb),
-			"key": str(PAD_KEYS[verb]) if pad else str(CombatKeys.key_of(verb)),
+			"key": PadGlyphs.text(str(PAD_KEYS[verb])) if pad else str(CombatKeys.key_of(verb)),
 			"disabled": verb == CombatKeys.USE_ITEM and not flow.has_items()})
 	var locked := flow.stage == CombatFlow.Stage.LOCKED
 	var hint_key := "ui.combat.hint.target" if flow.stage == CombatFlow.Stage.TARGET else "ui.combat.hint.command"
 	if pad:
 		hint_key = hint_key.replace(".hint.", ".pad_hint.")
-	show_commands(title, rows, -1 if locked else flow.command_index, "" if locked else translator.t(hint_key))
+	show_commands(title, rows, -1 if locked else flow.command_index, "" if locked else _pad_text(translator.t(hint_key), pad))
+
+
+## 패드 안내 문구의 버튼 이름을 고른 그림 종류에 맞춘다.
+static func _pad_text(text: String, pad: bool) -> String:
+	return PadGlyphs.text(text) if pad else text
 
 
 func _item_rows(groups: Array[Dictionary], translator: TranslatorService) -> Array[Dictionary]:

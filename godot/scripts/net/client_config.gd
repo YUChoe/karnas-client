@@ -33,6 +33,7 @@ const SECTION_NETWORK := "network"
 const SECTION_UI := "ui"
 
 const SECTION_AUTH := "auth"
+const SECTION_PAD := "pad"
 
 const PROFILE_DEV := "dev"
 const PROFILE_PRODUCTION := "production"
@@ -74,6 +75,11 @@ var minimap_pulse := true
 var room_transition := true
 ## 다른 플레이어의 치장(스킨)을 그리지 않는다(서버 wallet tasks W2.5)
 var hide_skins := false
+## 게임패드 설정(게임패드 design 7절 첫 판). PadSettings 가 PadInput·PadGlyphs 에 건다
+var pad_swap := false
+var pad_glyphs := "auto"
+var pad_deadzone := 0.3
+var pad_rumble := true
 
 
 ## 지금 도는 빌드의 종류.
@@ -131,6 +137,10 @@ static func load_or_create() -> ClientConfig:
 		config.room_transition = Protocol.as_bool(
 			file.get_value(SECTION_UI, "room_transition", true))
 		config.hide_skins = Protocol.as_bool(file.get_value(SECTION_UI, "hide_skins", false))
+		config.pad_swap = Protocol.as_bool(file.get_value(SECTION_PAD, "swap", false))
+		config.pad_glyphs = Protocol.as_string(file.get_value(SECTION_PAD, "glyphs", "auto"), "auto")
+		config.pad_deadzone = Protocol.as_float(file.get_value(SECTION_PAD, "deadzone", 0.3), 0.3)
+		config.pad_rumble = Protocol.as_bool(file.get_value(SECTION_PAD, "rumble", true))
 
 	# 같은 종류의 빌드가 쓴 설정만 따른다. 상용 실행 파일이 편집기 실행의
 	# 잔재를 물려받으면 배포한 클라이언트가 localhost 를 본다
@@ -198,6 +208,10 @@ func save() -> void:
 	file.set_value(SECTION_UI, "room_transition", room_transition)
 	file.set_value(SECTION_UI, "hide_skins", hide_skins)
 	file.set_value(SECTION_AUTH, "auto_login", auto_login)
+	file.set_value(SECTION_PAD, "swap", pad_swap)
+	file.set_value(SECTION_PAD, "glyphs", pad_glyphs)
+	file.set_value(SECTION_PAD, "deadzone", pad_deadzone)
+	file.set_value(SECTION_PAD, "rumble", pad_rumble)
 
 	var status := file.save(CONFIG_PATH)
 	if status != OK:

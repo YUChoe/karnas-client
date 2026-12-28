@@ -18,4 +18,7 @@ static func build(root: Node, translator: TranslatorService, login: LoginScreen,
 	print("정보 창 목록: 아셋 %d개" % modal.entry_count())
 	login.about_requested.connect(modal.open)
 	settings.about_requested.connect(modal.open)
+	# 게임패드(4단계): 처음 포커스는 [닫기]. 방향으로 링크·버튼, 오른쪽 스틱으로 굴리기
+	FocusKeeper.attach(modal.get_node("%Frame") as Control, func() -> Control: return modal.get_node("%AboutClose") as Control,
+		func() -> String: return translator.t("ui.pad.hint.about"))
 	return modal

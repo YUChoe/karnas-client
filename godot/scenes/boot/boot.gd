@@ -185,9 +185,10 @@ func _build_screens() -> void:
 
 	_look = LookEntry.build(self, _main, _status, _store, _translator, _action_sender, _show_main)
 	AboutEntry.build(self, _translator, _login, _settings)
-	# 탐험 화면의 게임패드 걷기·고르기(게임패드 1단계). 화면 전체 모달이 열려 있으면 쉰다
+	# 탐험 화면의 게임패드 걷기·고르기(게임패드 1단계). 화면 전체 모달이 열려 있으면 쉰다. Menu 는 메뉴 창(4단계)
 	MainPad.attach(self, _main, _store, _translator, _router,
-		func() -> bool: return _look.visible or _market.visible, _inventory.is_open)
+		func() -> bool: return _look.visible or _market.visible, _inventory.is_open,
+		PadMenu.attach(self, _main, _translator, _status, _journal, _dungeon_bar, _settings))
 
 	_store.container_contents_received.connect(_on_container_contents)
 	_store.readable_content_received.connect(_on_readable_content)
