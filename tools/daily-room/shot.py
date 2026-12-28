@@ -47,13 +47,23 @@ def git(repo: Path, *args: str, check: bool = True) -> str:
 
 
 def godot_import(path: Path) -> None:
-    """Godot 가져오기를 한 번 돌리고, 마친 커밋을 godot/.godot 에 적는다(그림이 바뀐 커밋으로 옮긴 뒤 첫 캡처가 틀리지 않게)"""
+    """Godot 가져오기를 한 번 돌리고, 마친 커밋을 godot/.godot 에 적는다(그림이 바뀐 커밋으로 옮긴 뒤 첫 캡처가 틀리지 않게).
+    성공은 종료 코드 0 으로 가린다(Godot 4.7.1 은 가져오기를 마치면 0 을 낸다). 캐시 파일은 전에 가져온 체크아웃에 늘 있어
+    이번 성공의 표시가 못 된다. 실패하면 기록을 지운 채 멈추므로 다음 실행이 다시 가져온다"""
+    mark = path / "godot" / ".godot" / IMPORTED_MARK
+    mark.unlink(missing_ok=True)
     started = time.monotonic()
-    subprocess.run([GODOT, "--headless", "--path", str(path / "godot"), "--import"], capture_output=True,
-                   timeout=900, check=False)
+    try:
+        done = subprocess.run([GODOT, "--headless", "--path", str(path / "godot"), "--import"], capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=900, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SystemExit(f"Godot 임포트 실패: {path}/godot ({exc}). GODOT_BIN 을 확인한다") from exc
+    if done.returncode != 0:
+        tail = (done.stderr or done.stdout or "").strip()[-500:]
+        raise SystemExit(f"Godot 임포트 실패(종료 코드 {done.returncode}): {path}/godot\n{tail}")
     if not (path / "godot" / ".godot" / "global_script_class_cache.cfg").exists():
-        raise SystemExit(f"Godot 임포트 실패: {path}/godot (GODOT_BIN 을 확인한다)")
-    (path / "godot" / ".godot" / IMPORTED_MARK).write_text(git(path, "rev-parse", "HEAD") + "\n", encoding="utf-8")
+        raise SystemExit(f"Godot 임포트 실패: {path}/godot 에 global_script_class_cache.cfg 가 없다(GODOT_BIN 을 확인한다)")
+    mark.write_text(git(path, "rev-parse", "HEAD") + "\n", encoding="utf-8")
     log(f"임포트 {time.monotonic() - started:.0f}초")
 
 
