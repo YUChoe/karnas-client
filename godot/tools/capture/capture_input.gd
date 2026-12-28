@@ -54,6 +54,14 @@ static func key(name: String) -> void:
 			if named != null and named.is_visible_in_tree():  # 이름이 그것인 컨트롤(설정의 LogoutButton 등)
 				keeper.focus_to(named)
 				return
+		# 그 글자인 보이는 단추(방 화면의 동작 목록 [경매장 열기], 경매장의 [올리기] 등). FocusKeeper 창 밖이면 그냥 잡는다
+		for found: Node in root.find_children("*", "Button", true, false):
+			var button: Button = found
+			if button.text == name.trim_prefix("PadFocus:") and button.is_visible_in_tree():
+				if button.focus_mode == Control.FOCUS_NONE:
+					button.focus_mode = Control.FOCUS_ALL
+				button.grab_focus()
+				return
 		return
 	if name.begins_with("PadTarget:"):  # 그 이름의 엔티티가 고른 대상이 될 때까지 RB 를 누른다
 		_pad_target(name.trim_prefix("PadTarget:"))

@@ -147,6 +147,7 @@ func _listing_row(listing: Dictionary, now: float) -> Control:
 			cancel.set_meta("locked", true)
 			cancel.tooltip_text = _translator.t("ui.market.mine.has_bids")
 		cancel.disabled = _flow.is_busy() or cancel.has_meta("locked")
+		MarketPad.key(cancel, MarketPad.MINE + Protocol.as_string(listing.get("id")), false)
 		_buttons.append(cancel)
 		line.add_child(cancel)
 	return panel
@@ -177,6 +178,7 @@ func _claim_row(group: Dictionary) -> Control:
 	var take := MarketView.button(_translator.t("ui.market.mine.claim"),
 		func() -> void: claim_requested.emit(group))
 	take.disabled = _flow.is_busy()
+	MarketPad.key(take, MarketPad.MINE + "claim" + Protocol.as_string(group.get("template_id")) + str(group.get("quality")), false)
 	_buttons.append(take)
 	line.add_child(take)
 	return panel

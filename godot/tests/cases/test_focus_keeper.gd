@@ -204,3 +204,19 @@ func test_키가_없는_컨트롤은_다시_그린_뒤_가까운_자리로_간�
 	_keeper.tick()
 	assert_eq(_keeper.current_focus(), again)
 	PadInput.using_pad = false
+
+func test_고르기_단추는_왼쪽_오른쪽으로_항목을_고른다() -> void:
+	var option := OptionButton.new()
+	_window.add_child(option)
+	option.add_item("5")
+	option.add_item("10")
+	option.select(-1)
+	var picked: Array[int] = []
+	option.item_selected.connect(func(index: int) -> void: picked.append(index))
+	FocusKeeper.step_option(option, 1)
+	assert_eq(option.selected, 0, "고르지 않았으면 첫 항목")
+	FocusKeeper.step_option(option, 1)
+	FocusKeeper.step_option(option, 1)
+	assert_eq(option.selected, 1, "끝에서 멈춘다")
+	assert_eq(picked, [0, 1] as Array[int], "마우스로 고른 것처럼 알린다")
+	PadInput.using_pad = false

@@ -171,6 +171,7 @@ func _render_auction(listing: Dictionary) -> void:
 	add_child(MarketView.wrapped(_translator.t("ui.market.detail.min_bid", {"n": minimum})))
 	_bid_spin.min_value = minimum
 	_bid_spin.value = minimum
+	MarketPad.key(_bid_spin.get_line_edit(), MarketPad.action_key(Protocol.as_string(_entry.get("id")), "bid"), false)
 	add_child(_bid_spin)
 	_add_action(_translator.t("ui.market.detail.bid"), func() -> void: bid_requested.emit(listing, int(_bid_spin.value)))
 
@@ -218,6 +219,7 @@ func _render_group() -> void:
 	row.add_child(MarketView.spacer())
 	_qty_spin.max_value = available
 	_qty_spin.value = clampf(_qty_spin.value, 1.0, float(available))
+	MarketPad.key(_qty_spin.get_line_edit(), MarketPad.action_key(Protocol.as_string(_entry.get("id")), "qty"), false)
 	row.add_child(_qty_spin)
 	add_child(row)
 	_summary = VBoxContainer.new()
@@ -261,6 +263,7 @@ func _on_buy_units() -> void:
 func _add_action(text: String, on_pressed: Callable) -> Button:
 	var button := MarketView.button(text, on_pressed)
 	button.disabled = _flow != null and _flow.is_busy()
+	MarketPad.key(button, MarketPad.action_key(Protocol.as_string(_entry.get("id")), str(_actions.size())), false)
 	_actions.append(button)
 	add_child(button)
 	return button

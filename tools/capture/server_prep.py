@@ -23,6 +23,9 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 - `checkpoints`: 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`, 서버 item 182)로 qa 계정을 만들고 그 상태로 맞춘다.
   비밀번호는 서버의 `scripts.qa.ops.QA_PASSWORD`(`qa-local-pass`). 체크포인트가 없는 서버(PR #161 전)면 실패한다
 - `layouts`: `[{"room": [x, y], "layout": {...}}]` 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방에서 찍을 때)
+- 경매장(게임패드 5단계): `market_units`(시험 재화 수, 시험 표시 lot 으로 지급), `mfa_secret_env`(base32 TOTP 비밀이 든 환경
+  변수 이름. 그 비밀로 2단계 인증을 켠 계정이 된다. 비밀은 기록에 남기지 않는다). 해금은 `flags` 의 `unlock.eol_stat_raise`,
+  경매인 방은 `near_npc: auctioneer_osric`. 시험 서버(local_up)는 `configs/market.test.json` 으로 경매장을 켠다
 - `objects`: `[{"room": [x, y], "template": "common_well", "cell": [x, y]}]` 고정 사물을 그 칸에 둔다. 같은 템플릿 행이 있으면 칸만
   바꾼다. 템플릿 정의가 없으면 `name`·`description`({"ko", "en"})으로 행을 만든다
 """
@@ -114,7 +117,39 @@ def apply_account(con: sqlite3.Connection, loader: TemplateLoader, acc: dict[str
     for skill_id, (tier, practice) in acc.get("skills", {}).items():
         con.execute("INSERT INTO player_skills (player_id, skill_id, tier, practice, source) VALUES (?, ?, ?, ?, ?)",
                     (pid, skill_id, int(tier), int(practice), "capture"))
-    return {"username": acc["username"], "room": room, "items": len(acc.get("items", []))}
+    if "mfa_secret_env" in acc:
+        enroll_mfa(con, pid, acc["mfa_secret_env"])
+    return {"username": acc["username"], "room": room, "items": len(acc.get("items", [])), "id": pid}
+
+
+def enroll_mfa(con: sqlite3.Connection, pid: str, env_name: str) -> None:
+    """환경 변수의 base32 TOTP 비밀로 2단계 인증을 켠 계정으로 만든다(웹 등록과 같은 암호문). 비밀은 출력하지 않는다."""
+    import base64
+
+    from src.mud_engine.web.auth.crypto import MfaCipher
+    from src.mud_engine.web.config import load_mfa_keys
+
+    secret = os.environ.get(env_name, "").strip().upper()
+    if not secret:
+        raise SystemExit(f"환경 변수 {env_name} 가 비었다")
+    key_id, keys = load_mfa_keys(os.environ)
+    raw = base64.b32decode(secret + "=" * (-len(secret) % 8))
+    used_key, blob = MfaCipher(keys, key_id).encrypt(raw, pid)
+    con.execute("INSERT OR REPLACE INTO account_mfa (player_id, status, secret_enc, key_id, last_step, activated_at)"
+                " VALUES (?, 'active', ?, ?, 0, CURRENT_TIMESTAMP)", (pid, blob, used_key))
+
+
+async def grant_units(db_path: Path, grants: list[tuple[str, int]]) -> None:
+    """시험 재화(시험 표시 lot)를 준다. 경매장 시험 재화 기간에만 경매에 쓸 수 있다."""
+    from src.mud_engine.game.wallet import admin_ops
+
+    db = DatabaseManager(f"sqlite:///{db_path.as_posix()}")
+    await db.initialize()
+    try:
+        for pid, units in grants:
+            await admin_ops.grant(db, pid, units, "capture", test_units=True)
+    finally:
+        await db.close()
 
 
 def pin_monster(con: sqlite3.Connection, spec: dict[str, Any]) -> None:
@@ -240,6 +275,11 @@ def main() -> int:
         con.commit()
     finally:
         con.close()
+    grants = [(d["id"], int(acc["market_units"])) for d, acc in zip(done, accounts) if acc.get("market_units")]
+    if grants:
+        asyncio.run(grant_units(db_path, grants))
+    for d in done:
+        d.pop("id", None)
     print(f"[capture] 준비 {json.dumps(done, ensure_ascii=False)}")
     return 0
 

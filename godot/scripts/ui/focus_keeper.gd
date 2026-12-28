@@ -262,6 +262,25 @@ func _input(event: InputEvent) -> void:
 		if event.is_pressed():
 			spin.value += spin.step * (1.0 if event.is_action("ui_right") else -1.0)
 		get_viewport().set_input_as_handled()
+		return
+	# 고르기 단추(OptionButton)는 왼쪽·오른쪽으로 다음 항목을 고른다. A 로 목록을 펼쳐도 된다
+	if focus is OptionButton and _window.is_ancestor_of(focus) and (event.is_action("ui_left") or event.is_action("ui_right")):
+		if event.is_pressed():
+			step_option(focus as OptionButton, 1 if event.is_action("ui_right") else -1)
+		get_viewport().set_input_as_handled()
+
+
+## 고르기 단추의 항목을 하나 옮기고 마우스로 고른 것처럼 알린다. 끝에서는 멈춘다. 테스트가 부른다.
+static func step_option(option: OptionButton, step: int) -> void:
+	if option.item_count == 0 or option.disabled:
+		return
+	var next := clampi(option.selected + step, 0, option.item_count - 1)
+	if option.selected < 0:
+		next = 0
+	if next == option.selected:
+		return
+	option.select(next)
+	option.item_selected.emit(next)
 
 
 ## 되돌리기 어려운 버튼(`pad_confirm`)을 패드로 눌렀다. 확인 창을 띄우고 [확인]이면 그 버튼을 누른다.

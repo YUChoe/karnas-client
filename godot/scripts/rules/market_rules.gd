@@ -169,7 +169,11 @@ static func sale_estimate(price: int, config: Dictionary) -> Dictionary:
 static func post_problem(mode: String, price: int, duration_h: int, config: Dictionary) -> String:
 	if price < maxi(Protocol.as_int(config.get("min_price")), 1):
 		return "ui.market.sell.err_price"
-	if mode == MODE_AUCTION and not Protocol.as_array(config.get("durations_h")).has(duration_h):
+	# 서버 값은 JSON 이라 소수(5.0)로 온다. Array.has 는 정수 5 와 소수 5.0 을 다르게 보므로 정수로 맞춰 본다
+	var allowed: Array[int] = []
+	for raw: Variant in Protocol.as_array(config.get("durations_h")):
+		allowed.append(Protocol.as_int(raw))
+	if mode == MODE_AUCTION and not allowed.has(duration_h):
 		return "ui.market.sell.err_duration"
 	return ""
 

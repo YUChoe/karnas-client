@@ -232,6 +232,7 @@ func _row(item: Dictionary) -> Button:
 	row.set_pressed_no_signal(id == _object_id)
 	row.disabled = not reason.is_empty()
 	row.pressed.connect(_pick.bind(id))
+	MarketPad.key(row, MarketPad.SELL + id)
 	var line := MarketView.row_content(row)
 	line.add_child(MarketView.icon_box(item, ICON_EDGE, _translator))
 	var count := Items.stack_count(item)
