@@ -90,6 +90,9 @@ func handle(dialog: AcceptDialog, event: InputEvent) -> bool:
 			dialog.hide()
 		return true
 	if not (dialog is ConfirmationDialog):
+		var map := (dialog as WorldMapWindow).pad if dialog is WorldMapWindow else null
+		if map != null:
+			map.handle(event)
 		return true
 	var confirm: ConfirmationDialog = dialog
 	if event.is_action(PadInput.CONFIRM):

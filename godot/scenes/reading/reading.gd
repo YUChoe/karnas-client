@@ -31,6 +31,10 @@ func _ready() -> void:
 	_close.pressed.connect(func() -> void: closed.emit())
 	_previous.pressed.connect(func() -> void: _turn(-1))
 	_next.pressed.connect(func() -> void: _turn(1))
+	# 게임패드(4단계): 처음 포커스는 [닫기], LT·RT 로 쪽을 넘기고 글은 오른쪽 스틱으로 굴린다
+	var keeper := FocusKeeper.attach(self, func() -> Control: return _close,
+		func() -> String: return _translator.t("ui.pad.hint.reading") if _translator != null else "")
+	keeper.on(PadInput.TRIGGER_LEFT, func() -> void: _turn(-1)).on(PadInput.TRIGGER_RIGHT, func() -> void: _turn(1))
 
 
 func bind(state: GameStateStore, translator: TranslatorService) -> void:

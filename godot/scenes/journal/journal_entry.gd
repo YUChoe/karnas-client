@@ -56,3 +56,38 @@ static func wire(
 	state.dialogue_changed.connect(func() -> void:
 		if not state.dialogue.is_empty():
 			modal.close())
+	# 게임패드(4단계): 처음 포커스는 지금 탭, LB·RB 로 탭을 넘긴다. 글은 오른쪽 스틱으로 굴린다
+	var keeper := FocusKeeper.attach(modal.get_node("%Frame") as Control,
+		func() -> Control: return JournalEntry.tab_buttons(modal)[JournalEntry.tab_index(modal)],
+		func() -> String: return translator.t("ui.pad.hint.journal"))
+	keeper.on(PadInput.NEXT, func() -> void: JournalEntry.pad_tab(modal, keeper, 1))
+	keeper.on(PadInput.PREV, func() -> void: JournalEntry.pad_tab(modal, keeper, -1))
+
+
+## 보이는 탭 버튼(진행 중, 끝난 일, 대화 순).
+static func tab_buttons(modal: JournalScreen) -> Array[Button]:
+	var out: Array[Button] = []
+	for node_name: String in ["%ActiveTab", "%DoneTab", "%DialogueTab"]:
+		var button := modal.get_node(node_name) as Button
+		if button.visible:
+			out.append(button)
+	return out
+
+
+## 지금 눌린 탭의 자리. 없으면 0.
+static func tab_index(modal: JournalScreen) -> int:
+	var tabs := tab_buttons(modal)
+	for i: int in tabs.size():
+		if tabs[i].button_pressed:
+			return i
+	return 0
+
+
+## LB·RB: 탭을 하나 넘기고 그 탭 버튼에 포커스를 둔다.
+static func pad_tab(modal: JournalScreen, keeper: FocusKeeper, step: int) -> void:
+	var tabs := tab_buttons(modal)
+	if tabs.is_empty():
+		return
+	var next := tabs[posmod(tab_index(modal) + step, tabs.size())]
+	next.pressed.emit()
+	keeper.focus_to(tabs[tab_index(modal)])

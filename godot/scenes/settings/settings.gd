@@ -52,6 +52,7 @@ func bind(translator: TranslatorService, config: ClientConfig) -> void:
 	_pulse.set_pressed_no_signal(config.minimap_pulse)
 	_transition.set_pressed_no_signal(config.room_transition)
 	minimap_pulse_changed.emit(config.minimap_pulse)
+	PadSettings.attach(self, translator, config)  # 게임패드 칸과 포커스(4단계)
 	apply_texts()
 
 

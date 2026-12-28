@@ -403,6 +403,82 @@
         "en": "Controller connected.",
         "ko": "컨트롤러가 연결되었습니다."
     },
+    "ui.pad.menu.title": {
+        "en": "Menu",
+        "ko": "메뉴"
+    },
+    "ui.pad.menu.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.pad.cancel": {
+        "en": "Cancel",
+        "ko": "취소"
+    },
+    "ui.pad.confirm.logout": {
+        "en": "Sign out now?",
+        "ko": "지금 로그아웃할까요?"
+    },
+    "ui.pad.confirm.quit": {
+        "en": "Quit the game now?",
+        "ko": "지금 게임을 끝낼까요?"
+    },
+    "ui.pad.hint.status": {
+        "en": "A press · right stick scroll · B close",
+        "ko": "A 누르기 · 오른쪽 스틱 굴리기 · B 닫기"
+    },
+    "ui.pad.hint.journal": {
+        "en": "LB/RB tab · right stick scroll · B close",
+        "ko": "LB/RB 탭 · 오른쪽 스틱 굴리기 · B 닫기"
+    },
+    "ui.pad.hint.reading": {
+        "en": "LT/RT turn page · right stick scroll · B close",
+        "ko": "LT/RT 쪽 넘기기 · 오른쪽 스틱 굴리기 · B 닫기"
+    },
+    "ui.pad.hint.about": {
+        "en": "A press · LB/RB page · right stick scroll · B close",
+        "ko": "A 누르기 · LB/RB 한 쪽씩 · 오른쪽 스틱 굴리기 · B 닫기"
+    },
+    "ui.pad.hint.map": {
+        "en": "Stick move · LT/RT zoom · A this place · Y where I am · B close",
+        "ko": "스틱 옮기기 · LT/RT 축소·확대 · A 이 칸 보기 · Y 내 위치 · B 닫기"
+    },
+    "ui.settings.pad.title": {
+        "en": "Controller",
+        "ko": "게임패드"
+    },
+    "ui.settings.pad.swap": {
+        "en": "Swap confirm and cancel (A and B)",
+        "ko": "확인·취소 바꾸기 (A 와 B)"
+    },
+    "ui.settings.pad.glyphs": {
+        "en": "Button prompts",
+        "ko": "버튼 그림"
+    },
+    "ui.settings.pad.glyphs.auto": {
+        "en": "Automatic",
+        "ko": "자동"
+    },
+    "ui.settings.pad.glyphs.xbox": {
+        "en": "Xbox",
+        "ko": "Xbox"
+    },
+    "ui.settings.pad.glyphs.playstation": {
+        "en": "PlayStation",
+        "ko": "PlayStation"
+    },
+    "ui.settings.pad.glyphs.switch": {
+        "en": "Nintendo Switch",
+        "ko": "닌텐도 스위치"
+    },
+    "ui.settings.pad.deadzone": {
+        "en": "Stick dead zone {value}",
+        "ko": "스틱 데드존 {value}"
+    },
+    "ui.settings.pad.rumble": {
+        "en": "Vibration",
+        "ko": "진동"
+    },
     "ui.combat.pad_hint.command": {
         "en": "D-pad choose · A confirm · LT+B flee · hold Menu to end turn",
         "ko": "방향 고르기 · A 확정 · LT+B 도주 · Menu 길게 턴 넘기기"

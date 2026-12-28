@@ -50,3 +50,13 @@ static func wire(
 	state.dialogue_changed.connect(func() -> void:
 		if not state.dialogue.is_empty():
 			modal.close())
+	# 게임패드(4단계): 처음 포커스는 누를 수 있는 첫 흡수 버튼, 없으면 [닫기]. 글은 오른쪽 스틱으로 굴린다
+	var stats := modal.get_node("%StatRows")
+	var close := modal.get_node("%StatusClose") as Control
+	var first := func() -> Control:
+		for child: Node in stats.get_children():
+			if child is Button and (child as Button).visible and not (child as Button).disabled:
+				return child as Control
+		return close
+	FocusKeeper.attach(modal.get_node("%Frame") as Control, first,
+		func() -> String: return translator.t("ui.pad.hint.status"))

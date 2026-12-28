@@ -119,6 +119,17 @@ func recenter() -> void:
 	queue_redraw()
 
 
+## 지도를 화면 좌표로 옮긴다(게임패드 스틱, `MapPad`).
+func pan_by(offset: Vector2) -> void:
+	_pan += offset
+	queue_redraw()
+
+
+## 그 점의 칸 설명(툴팁과 같은 글). 패드에는 마우스 올림이 없다.
+func detail_at(point: Vector2) -> String:
+	return _get_tooltip(point)
+
+
 ## 화면 좌표의 칸.
 func cell_at(point: Vector2) -> Vector2i:
 	var origin := _origin()

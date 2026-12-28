@@ -18,6 +18,8 @@ const ZOOM_STEP := 1.25
 @onready var _summary: Label = %MapSummary
 @onready var _legend: Label = %MapLegend
 
+## 게임패드 조작(4단계). PadDialogs 가 입력을 넘긴다
+var pad: MapPad = null
 var _translator: TranslatorService = null
 var _room_count := 0
 var _visited_count := 0
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_zoom_in.pressed.connect(func() -> void: _canvas.zoom_by(ZOOM_STEP))
 	_zoom_out.pressed.connect(func() -> void: _canvas.zoom_by(1.0 / ZOOM_STEP))
 	_center.pressed.connect(_canvas.recenter)
+	pad = MapPad.attach(self, _canvas)
 
 
 func bind(translator: TranslatorService) -> void:
