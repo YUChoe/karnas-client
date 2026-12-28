@@ -124,11 +124,22 @@ func is_expanded() -> bool:
 
 
 ## 더블클릭. 그 대상의 기본 동작(`ActionRules.default_verb`)을 버튼과 같은 길로 누른다.
-## 확인 창이 필요한 공격이면 묻는다.
-func activate() -> void:
-	var verb := ActionRules.default_verb(_verb_list)
+## 확인 창이 필요한 공격이면 묻는다. 패드 A 는 `verb` 로 다른 동사를 줄 수 있다(목록에 있을 때만).
+func activate(verb: String = "") -> void:
+	if verb.is_empty() or not _verb_list.has(verb):
+		verb = ActionRules.default_verb(_verb_list)
 	if not verb.is_empty() and not _entity.is_empty():
 		_on_verb_pressed(verb)
+
+
+## 첫 동사 버튼에 포커스를 준다(패드 X). 없으면 거짓이다.
+func focus_first_verb() -> bool:
+	for child: Node in _verbs.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			var button: Button = child
+			button.grab_focus()
+			return true
+	return false
 
 
 ## 서버가 적용 불가라고 답한 동사를 지운다. 오류로 표시하지 않는다.

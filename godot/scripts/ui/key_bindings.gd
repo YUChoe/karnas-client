@@ -34,6 +34,7 @@ static func ensure() -> void:
 	_add(TOGGLE_STATUS, [KEY_C])
 	for number: int in range(1, CHOICE_COUNT + 1):
 		_add(CHOICE_PREFIX + str(number), [KEY_0 + number, KEY_KP_0 + number])
+	PadInput.ensure()
 
 
 ## 누른 숫자키의 선택지 순번(1~9). 숫자키가 아니면 0.

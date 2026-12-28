@@ -305,7 +305,7 @@ func _on_entities_changed() -> void:
 		_apply_selection()
 		if _popover.visible:
 			var entity: Dictionary = Protocol.as_dict(_state.entities.get(_selected_id))
-			_popover.refresh_target(entity, _verbs_for(entity))
+			_popover.refresh_target(entity, verbs_for(entity))
 			_area.place_popover(_selected_id)
 
 
@@ -359,7 +359,7 @@ func _on_entity_selected(entity_id: String) -> void:
 
 	_selected_id = entity_id
 	_apply_selection()
-	_popover.show_target(entity, _verbs_for(entity))
+	_popover.show_target(entity, verbs_for(entity))
 	_area.place_popover(entity_id)
 
 
@@ -370,7 +370,7 @@ func _on_entity_activated(entity_id: String) -> void:
 		_popover.activate()
 
 
-func _verbs_for(entity: Dictionary) -> Array[String]:
+func verbs_for(entity: Dictionary) -> Array[String]:
 	var items := Protocol.as_array(_state.inventory.get("items"))
 	return ActionRules.for_room_entity(entity, {"has_inventory_items": not items.is_empty(),
 		"self_id": Protocol.as_string(_state.player.get("id")), "market_enabled": _state.market_enabled()})

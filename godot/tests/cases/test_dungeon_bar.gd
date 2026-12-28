@@ -252,8 +252,8 @@ func test_탐험_화면은_내_id_로_시체_동사를_고른다() -> void:
 	_receive({"type": "player_state", "player": {"id": "me"}})
 	_receive({"type": "room_info", "room": {"id": "r-altar", "x": -12, "y": 2, "exits": []},
 		"entities": [_corpse("someone")]})
-	assert_false(_main._verbs_for(_corpse("someone")).has("open"))
-	assert_true(_main._verbs_for(_corpse("me")).has("open"))
+	assert_false(_main.verbs_for(_corpse("someone")).has("open"))
+	assert_true(_main.verbs_for(_corpse("me")).has("open"))
 
 
 func test_회차_획득물은_정보_줄에_굴에서_얻은_것을_붙인다() -> void:
