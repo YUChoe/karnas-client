@@ -1,0 +1,230 @@
+{
+  "fresh_server": true,
+  "description": "패드 2단계: 쥐를 패드로 골라 A 로 공격해 이기기, 아이템, 턴 넘기기(Menu 길게), 도주(LT+B)",
+  "locale": "ko",
+  "timeout": 400,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "spawn": [
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "template": "template_small_rat",
+        "cell": [
+          4,
+          6
+        ]
+      },
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "template": "template_small_rat",
+        "cell": [
+          6,
+          6
+        ]
+      },
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "template": "template_small_rat",
+        "cell": [
+          2,
+          6
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "username": "cappadc01",
+        "password": "cappadcpass01",
+        "display_name": "패드시험",
+        "look": {},
+        "room": [
+          -2,
+          -2
+        ],
+        "cell": [
+          4,
+          4
+        ],
+        "items": [
+          {
+            "template": "club"
+          },
+          {
+            "template": "health_potion",
+            "quantity": 2
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "cappadc01",
+        "password": "cappadcpass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "equip": "Club"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "PadTarget:Small Rat",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.5
+    },
+    {
+      "shot": "c01-room-rat-target"
+    },
+    {
+      "key": "Pad:a"
+    },
+    {
+      "wait_for": "combat",
+      "timeout": 15,
+      "settle": 0.1
+    },
+    {
+      "wait_for": "my_turn",
+      "timeout": 20
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "c02-command-pad"
+    },
+    {
+      "key": "Pad:y",
+      "settle": 0.4
+    },
+    {
+      "shot": "c03-items"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.3
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.5
+    },
+    {
+      "shot": "c04-item-used"
+    },
+    {
+      "key": "PadFight:90"
+    },
+    {
+      "wait_for": "combat_over",
+      "timeout": 100,
+      "settle": 0.1
+    },
+    {
+      "shot": "c05-end-notice",
+      "settle": 0.05
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "shot": "c06-back-in-room"
+    },
+    {
+      "key": "PadTarget:Small Rat",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.5
+    },
+    {
+      "key": "Pad:a"
+    },
+    {
+      "wait_for": "combat",
+      "timeout": 15,
+      "settle": 0.1
+    },
+    {
+      "wait_for": "my_turn",
+      "timeout": 20
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "Hold:start:1300",
+      "settle": 0.0
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "shot": "c07-hold-menu"
+    },
+    {
+      "wait": 1.5
+    },
+    {
+      "wait_for": "my_turn",
+      "timeout": 30
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "Pad:up",
+      "settle": 0.3
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.3
+    },
+    {
+      "shot": "c08-a-on-flee-row"
+    },
+    {
+      "key": "LT+B"
+    },
+    {
+      "wait_event": "combat.flee",
+      "timeout": 10
+    },
+    {
+      "wait": 0.3
+    },
+    {
+      "shot": "c09-flee-attempt"
+    },
+    {
+      "key": "PadFight:90"
+    },
+    {
+      "wait_for": "combat_over",
+      "timeout": 100,
+      "settle": 0.1
+    },
+    {
+      "wait": 2.5
+    }
+  ]
+}

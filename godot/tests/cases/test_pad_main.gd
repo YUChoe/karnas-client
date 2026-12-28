@@ -209,6 +209,64 @@ func test_새_방이면_고르기를_새로_한다() -> void:
 	assert_eq(_pad.target(), MARCUS, "넘겨 고른 것을 버리고 저절로")
 
 
+func test_다른_화면에서_돌아오면_스틱을_놓을_때까지_걷지_않는다() -> void:
+	var combat := Control.new()
+	_router.add(combat)
+	_pad.screen_check()
+	_router.show_only(combat)
+	_pad.screen_check()
+	_router.show_only(_main)
+	_pad.screen_check(true)
+	var before := _actions().size()
+	_pad.tick(PadWalker.screen_steps(Vector2(0, -1)))
+	assert_eq(_actions().size(), before, "전투에서 밀고 있던 스틱")
+	_idle()
+	_pad.tick(PadWalker.screen_steps(Vector2(0, -1)))
+	assert_eq(_last_action().get("verb"), "move_to", "한 번 놓은 뒤에는 걷는다")
+	combat.free()
+
+
+func test_스틱을_놓고_돌아왔으면_바로_걷는다() -> void:
+	var combat := Control.new()
+	_router.add(combat)
+	_pad.screen_check(false)
+	_router.show_only(combat)
+	_pad.screen_check(false)
+	_router.show_only(_main)
+	_pad.screen_check(false)
+	_pad.tick(PadWalker.screen_steps(Vector2(0, -1)))
+	assert_eq(_last_action().get("verb"), "move_to")
+	combat.free()
+
+
+func test_다른_화면에서_돌아온_직후의_A_는_받지_않는다() -> void:
+	_idle()
+	_now += MainPad.HOLD_MS
+	var combat := Control.new()
+	_router.add(combat)
+	_pad.screen_check()
+	_router.show_only(combat)
+	_pad.screen_check()
+	_router.show_only(_main)
+	_pad.screen_check()
+	var before := _actions().size()
+	_pad.confirm()
+	assert_eq(_actions().size(), before, "전투 중 누르던 A")
+	_now += MainPad.RETURN_MS
+	_pad.confirm()
+	assert_eq(_last_action().get("verb"), "talk")
+	combat.free()
+
+
+func test_패드가_끊기면_알리고_키보드로_이어_한다() -> void:
+	var notices: Array[String] = []
+	_main.notice_requested.connect(func(key: String, _p: Dictionary) -> void: notices.append(key))
+	PadInput.using_pad = true
+	_pad._on_joy_connection(0, false)
+	assert_eq(notices, ["ui.pad.disconnected"] as Array[String])
+	assert_false(PadInput.using_pad, "안내와 저절로 고르기를 거둔다")
+
+
 func test_패드를_쓰지_않으면_화면이_그대로다() -> void:
 	PadInput.using_pad = false
 	_pad._process(0.0)

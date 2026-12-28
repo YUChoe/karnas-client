@@ -30,6 +30,8 @@ static func build(
 	combat.bind(state, translator)
 	combat.action_requested.connect(on_action)
 	combat.notice_requested.connect(report)
+	# 게임패드 조작(게임패드 2단계). 키보드와 같은 길을 부른다
+	CombatPad.attach(combat)
 	# 보낸 행동이 거절되거나 시간이 넘으면 잠금을 푼다. 성공하면 새 combat_state 가 푼다
 	sender.request_rejected.connect(func(_seq: int, _payload: Dictionary) -> void: combat.release_lock())
 	sender.request_timed_out.connect(func(_seq: int, _label: String) -> void: combat.release_lock())

@@ -1,0 +1,32 @@
+{
+  "fresh_server": true,
+  "description": "패드 2단계: 우호 NPC 공격 확인 창(취소·확인), 똑바른 방향으로 출구를 나가 새 방에서 되돌아가지 않기",
+  "locale": "ko",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "cappadf01", "password": "cappadfpass01", "display_name": "패드시험", "look": {},
+                          "room": [2, 0], "cell": [5, 4]}]},
+  "steps": [
+    {"login": {"username": "cappadf01", "password": "cappadfpass01"}},
+    {"wait_for": "baked"},
+    {"key": "PadTarget:Brother Marcus", "settle": 0.3},
+    {"wait": 3.5},
+    {"shot": "f02-marcus"},
+    {"key": "Pad:x", "settle": 0.4},
+    {"shot": "f03-popover-focus"},
+    {"key": "Pad:right", "settle": 0.2},
+    {"key": "Pad:right", "settle": 0.2},
+    {"shot": "f04-attack-focused"},
+    {"key": "Pad:a", "settle": 0.5},
+    {"shot": "f05-confirm-cancel-focus"},
+    {"key": "Pad:a", "settle": 0.5},
+    {"shot": "f06-cancelled"},
+    {"key": "Pad:a", "settle": 0.5},
+    {"key": "Pad:left", "settle": 0.3},
+    {"shot": "f07-confirm-ok-focus"},
+    {"key": "Pad:a"},
+    {"wait_for": "combat", "timeout": 15, "settle": 0.1},
+    {"wait": 1.5},
+    {"shot": "f08-combat-marcus"}
+  ]
+}

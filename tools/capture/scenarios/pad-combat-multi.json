@@ -1,0 +1,168 @@
+{
+  "fresh_server": true,
+  "description": "패드 2단계: 여러 적 사이 RB 대상 넘기기. 서버가 아직 여럿을 넣지 않으므로 가짜 combat_state 로 찍는다. 그림은 방에 세운 작은 쥐 셋(@Small Rat#n)의 것이므로 셋이 모두 살아 있을 때 찍는다",
+  "locale": "ko",
+  "timeout": 200,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "spawn": [
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "template": "template_small_rat",
+        "cell": [
+          4,
+          6
+        ]
+      },
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "template": "template_small_rat",
+        "cell": [
+          6,
+          6
+        ]
+      },
+      {
+        "room": [
+          -2,
+          -2
+        ],
+        "template": "template_small_rat",
+        "cell": [
+          2,
+          6
+        ]
+      }
+    ],
+    "accounts": [
+      {
+        "username": "cappadm01",
+        "password": "cappadmpass01",
+        "display_name": "패드시험",
+        "look": {},
+        "room": [
+          -2,
+          -2
+        ],
+        "cell": [
+          4,
+          4
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "cappadm01",
+        "password": "cappadmpass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "fake": {
+        "type": "combat_state",
+        "combat_id": "f3",
+        "round": 1,
+        "turn_number": 1,
+        "current_turn": "@me",
+        "is_my_turn": true,
+        "turn_order": [
+          "@me",
+          "@Small Rat#1",
+          "@Small Rat#2",
+          "@Small Rat#3"
+        ],
+        "is_over": false,
+        "allies": [
+          {
+            "id": "@me",
+            "name": {
+              "en": "Padtester",
+              "ko": "패드시험"
+            },
+            "combatant_type": "player",
+            "hp": 14,
+            "max_hp": 15,
+            "is_alive": true
+          }
+        ],
+        "enemies": [
+          {
+            "id": "@Small Rat#1",
+            "name": {
+              "en": "Small Rat",
+              "ko": "작은 쥐"
+            },
+            "combatant_type": "monster",
+            "hp": 6,
+            "max_hp": 6,
+            "is_alive": true
+          },
+          {
+            "id": "@Small Rat#2",
+            "name": {
+              "en": "Small Rat",
+              "ko": "작은 쥐"
+            },
+            "combatant_type": "monster",
+            "hp": 5,
+            "max_hp": 6,
+            "is_alive": true
+          },
+          {
+            "id": "@Small Rat#3",
+            "name": {
+              "en": "Small Rat",
+              "ko": "작은 쥐"
+            },
+            "combatant_type": "monster",
+            "hp": 6,
+            "max_hp": 6,
+            "is_alive": true
+          }
+        ]
+      },
+      "settle": 0.1
+    },
+    {
+      "wait": 2.5
+    },
+    {
+      "key": "Pad:x",
+      "settle": 0.3
+    },
+    {
+      "key": "Pad:rb",
+      "settle": 0.3
+    },
+    {
+      "shot": "c10-multi-rb"
+    },
+    {
+      "key": "Pad:rb",
+      "settle": 0.3
+    },
+    {
+      "shot": "c11-multi-rb2"
+    },
+    {
+      "key": "Pad:lb",
+      "settle": 0.3
+    },
+    {
+      "shot": "c12-multi-lb"
+    }
+  ]
+}

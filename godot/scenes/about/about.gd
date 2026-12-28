@@ -142,7 +142,23 @@ func entry_count() -> int:
 
 
 func _input(event: InputEvent) -> void:
-	if not visible or not (event is InputEventKey):
+	if not visible:
+		return
+	if PadInput.is_pad_event(event):
+		# 패드: B 는 Esc 와 같고, 방향 패드 위아래는 굴리기, LB·RB 는 한 쪽씩. 아래 화면으로 넘기지 않는다
+		if event.is_action_pressed(KeyBindings.CLOSE):
+			handle_escape()
+		elif event.is_action_pressed(PadInput.CELL_NORTH):
+			_scroll_by_key(KEY_UP)
+		elif event.is_action_pressed(PadInput.CELL_SOUTH):
+			_scroll_by_key(KEY_DOWN)
+		elif event.is_action_pressed(PadInput.PREV):
+			_scroll_by_key(KEY_PAGEUP)
+		elif event.is_action_pressed(PadInput.NEXT):
+			_scroll_by_key(KEY_PAGEDOWN)
+		get_viewport().set_input_as_handled()
+		return
+	if not (event is InputEventKey):
 		return
 	var key := event as InputEventKey
 	if key.pressed:

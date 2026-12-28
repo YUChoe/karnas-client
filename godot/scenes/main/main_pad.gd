@@ -13,6 +13,7 @@ extends Node
 
 ## 저절로 대상이 바뀐 직후 A 를 받지 않는 시간(ms). 바뀐 줄 모르고 누른 A 가 새 대상에게 가지 않게 한다
 const HOLD_MS := 400
+const RETURN_MS := 500
 
 ## 지금 시각(ms). 테스트가 바꾼다
 var now_ms: Callable = Callable(Time, "get_ticks_msec")
@@ -45,6 +46,9 @@ var _manual := false
 var _suppressed := false
 var _was_moving := true
 var _hold_until := 0
+## 다른 화면(전투 등)에서 돌아온 직후. 스틱을 한 번 놓을 때까지 걷지 않고 `RETURN_MS` 동안 A 를 받지 않는다
+var _need_neutral := false
+var _on_main := false
 
 
 ## 조립 지점(`boot.gd`)이 한 줄로 부른다.
@@ -56,6 +60,8 @@ static func attach(
 	pad.name = "MainPad"
 	pad.bind(main, state, translator, router, blocked, inventory_open)
 	host.add_child(pad)
+	# 떠 있는 엔진 창(지도, 확인 창)의 패드 조작은 화면과 상관없이 하나가 맡는다
+	host.add_child(PadDialogs.new())
 	return pad
 
 
@@ -81,23 +87,7 @@ func bind(
 
 func _ready() -> void:
 	get_viewport().gui_focus_changed.connect(_on_focus_changed)
-	# 떠 있는 엔진 창은 패드 입력을 자기가 받는다. 그 창에서 B·View 로 닫는다
-	for node: Node in get_tree().root.find_children("*", "AcceptDialog", true, false):
-		_watch_dialog(node)
-	get_tree().node_added.connect(_watch_dialog)
-
-
-func _watch_dialog(node: Node) -> void:
-	if node is AcceptDialog:
-		var dialog: AcceptDialog = node
-		if not dialog.window_input.is_connected(_on_dialog_input):
-			dialog.window_input.connect(_on_dialog_input.bind(dialog))
-
-
-func _on_dialog_input(event: InputEvent, dialog: AcceptDialog) -> void:
-	PadInput.note(event)
-	if PadInput.is_pad_event(event) and _close(dialog, event):
-		dialog.set_input_as_handled()
+	Input.joy_connection_changed.connect(_on_joy_connection)
 
 
 ## 패드가 고른 대상 id. 테스트와 캡처가 쓴다.
@@ -112,7 +102,7 @@ func hint() -> PadHint:
 ## 방 화면에서 패드가 걷고 고르는가. 대화·창·동작 목록·지도가 열려 있거나 글자를 치는 중이면 아니다.
 func room_mode() -> bool:
 	return _main.is_visible_in_tree() and _router.current() == _main and _room_view.visible \
-		and _room_view.keys_enabled and not _popover.visible and not _world.visible and _top_dialog() == null \
+		and _room_view.keys_enabled and not _popover.visible and not _world.visible and PadDialogs.top(get_viewport()) == null \
 		and not _is_blocked() and not KeyBindings.is_typing(get_viewport())
 
 
@@ -120,9 +110,9 @@ func _input(event: InputEvent) -> void:
 	PadInput.note(event)
 	if not PadInput.is_pad_event(event):
 		return
-	if _close_dialog(event):
-		get_viewport().set_input_as_handled()
-	elif room_mode():
+	if PadDialogs.top(get_viewport()) != null:
+		return  # `PadDialogs` 가 맡는다
+	if room_mode():
 		_room_input(event)
 	elif event.is_action_pressed(KeyBindings.TOGGLE_INVENTORY) and _inventory_open.is_valid() \
 			and _inventory_open.call() and not _is_blocked():
@@ -131,40 +121,6 @@ func _input(event: InputEvent) -> void:
 	elif event.is_pressed() and not event.is_action_pressed(KeyBindings.CLOSE) and _snap_focus():
 		# 포커스가 없던 창에 처음 누른 패드 입력은 포커스를 주는 데만 쓴다
 		get_viewport().set_input_as_handled()
-
-
-## 떠 있는 엔진 창(큰 지도, 확인 창)은 패드 입력을 받지 못한다(삽입 창에 패드 이벤트가 가지 않는다).
-## B·View 로 닫는다. 확인 창은 [취소]를 누른 것과 같다. A 로 확인하는 것은 창 공통 단계(3단계)에서 한다.
-## 창이 떠 있으면 다른 패드 입력은 삼킨다. 처리했으면 참이다.
-func _close_dialog(event: InputEvent) -> bool:
-	var top := _top_dialog()
-	if top == null:
-		return false
-	_close(top, event)
-	return true
-
-
-## B·View 면 닫는다(확인 창은 [취소]). 닫았으면 참이다.
-func _close(top: AcceptDialog, event: InputEvent) -> bool:
-	if not (event.is_action_pressed(KeyBindings.CLOSE) or event.is_action_pressed(PadInput.MAP)):
-		return false
-	if top is ConfirmationDialog:
-		var confirm: ConfirmationDialog = top
-		confirm.get_cancel_button().pressed.emit()
-	else:
-		top.hide()
-	return true
-
-
-## 맨 위에 떠 있는 엔진 창. 없으면 null.
-func _top_dialog() -> AcceptDialog:
-	var top: AcceptDialog = null
-	if get_viewport() == null:
-		return top
-	for window: Window in get_viewport().get_embedded_subwindows():
-		if window is AcceptDialog and window.visible:
-			top = window
-	return top
 
 
 func _room_input(event: InputEvent) -> void:
@@ -192,6 +148,7 @@ func _room_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	screen_check()
 	if not PadInput.using_pad or not room_mode():
 		walker.update(null, [], false, _passable)
 		_hint.clear()
@@ -201,11 +158,25 @@ func _process(_delta: float) -> void:
 	tick(PadWalker.screen_steps(PadInput.stick()), PadInput.cell_direction())
 
 
+## 탐험 화면으로 돌아왔는지 본다. 돌아왔으면 스틱 중립과 A 유예를 건다. 테스트가 직접 부른다.
+func screen_check(held: bool = _held()) -> void:
+	var on_main := _router.current() == _main
+	if on_main and not _on_main:
+		_need_neutral = held
+		_hold_until = maxi(_hold_until, _now() + RETURN_MS)
+	_on_main = on_main
+
+
 ## 한 프레임의 걷기와 고르기. 테스트가 직접 부른다.
 func tick(steps: Array[Vector2i], cell_direction: Vector2i = Vector2i.ZERO) -> void:
 	_refresh_layout()
 	if steps.is_empty() and cell_direction != Vector2i.ZERO:
 		steps = [cell_direction]
+	if _need_neutral:
+		if not steps.is_empty():
+			steps = []
+		else:
+			_need_neutral = false
 	var ready := walk_ready()
 	if ready and _entered_room != Protocol.as_string(_state.room.get("id")):
 		_entered_room = Protocol.as_string(_state.room.get("id"))
@@ -213,7 +184,7 @@ func tick(steps: Array[Vector2i], cell_direction: Vector2i = Vector2i.ZERO) -> v
 		_target = ""
 		_manual = false
 		_suppressed = false
-	var result := walker.update(_state.self_cell, steps, ready, _passable)
+	var result := walker.update(_state.self_cell, steps, ready, _passable, _occupied)
 	if result.has("send"):
 		var cell: Vector2i = result.get("send")
 		_room_view.step_to(cell)
@@ -286,7 +257,7 @@ func _update_target(stick_held: bool) -> void:
 
 func _set_target(id: String, auto: bool) -> void:
 	_target = id
-	_hold_until = _now() + HOLD_MS if auto and not id.is_empty() else 0
+	_hold_until = maxi(_hold_until, _now() + HOLD_MS) if auto and not id.is_empty() else 0
 	_select(id if _state.entities.has(id) else "")
 	_update_hint()
 
@@ -369,12 +340,35 @@ func _refresh_layout() -> void:
 		_layout = RoomLayout.parse(_state.room.get("layout"))
 
 
+## 다른 생물이 선 칸. 물건은 막지 않는다(`RoomView._occupied` 와 같은 규칙).
+func _occupied(cell: Vector2i) -> bool:
+	for entity_id: Variant in _state.entities:
+		var entity := Protocol.as_dict(_state.entities[entity_id])
+		if IsoGrid.parse_cell(entity.get("cell")) == cell and EntityGroups.zone_of(entity) != EntityGroups.OBJECTS:
+			return true
+	return false
+
+
 func _passable(cell: Vector2i) -> bool:
 	return _layout != null and IsoGrid.in_bounds(cell) and not _layout.is_blocked(cell)
 
 
 func _is_blocked() -> bool:
 	return _blocked.is_valid() and _blocked.call()
+
+
+## 스틱이나 방향 패드를 밀고 있는가.
+func _held() -> bool:
+	return PadInput.stick() != Vector2.ZERO or PadInput.cell_direction() != Vector2i.ZERO
+
+
+## 패드가 끊기면 알린다. 키보드·마우스는 그대로 된다. 전투 화면이면 `CombatPad` 가 알린다.
+func _on_joy_connection(_device: int, connected: bool) -> void:
+	if _router == null or _router.current() != _main:
+		return
+	if not connected:
+		PadInput.using_pad = false
+	_main.notice_requested.emit("ui.pad.connected" if connected else "ui.pad.disconnected", {})
 
 
 func _now() -> int:

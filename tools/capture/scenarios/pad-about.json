@@ -1,0 +1,30 @@
+{
+  "description": "패드 2단계 확인: 로그인 화면과 게임 안 설정에서 연 정보 창이 패드 B 로 닫히고, 그 위에서 누른 A·방향이 아래 화면으로 새지 않는다",
+  "locale": "ko",
+  "timeout": 200,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "cappada01", "password": "cappadapass01", "display_name": "패드시험", "look": {}}]},
+  "steps": [
+    {"wait_for": "login"},
+    {"wait": 2.0},
+    {"press": "AboutButton"},
+    {"shot": "a01-login-about"},
+    {"key": "Pad:a", "settle": 0.3},
+    {"key": "Pad:down", "settle": 0.3},
+    {"key": "Pad:rb", "settle": 0.3},
+    {"shot": "a02-login-about-scrolled"},
+    {"key": "Pad:b", "settle": 0.5},
+    {"shot": "a03-login-after-b"},
+    {"login": {"username": "cappada01", "password": "cappadapass01"}},
+    {"wait_for": "baked"},
+    {"press": "SettingsButton"},
+    {"press": "AboutButton"},
+    {"key": "Pad:a", "settle": 0.3},
+    {"key": "Pad:up", "settle": 0.3},
+    {"shot": "a04-settings-about"},
+    {"key": "Pad:b", "settle": 0.5},
+    {"shot": "a05-settings-after-b"},
+    {"key": "Pad:b", "settle": 0.5},
+    {"shot": "a06-back-in-game"}
+  ]
+}

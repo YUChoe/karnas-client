@@ -19,6 +19,10 @@ const NEXT := "karnas_pad_next"
 const PREV := "karnas_pad_prev"
 ## 큰 지도
 const MAP := "karnas_pad_map"
+## Menu(Options / +). 전투에서 누르고 있으면 차례 끝내기
+const MENU := "karnas_pad_menu"
+## LT. 전투에서 누른 채 B 면 도주
+const TRIGGER_LEFT := "karnas_pad_trigger_left"
 ## 왼쪽 스틱(화면 기준 걷기)
 const STICK_LEFT := "karnas_pad_stick_left"
 const STICK_RIGHT := "karnas_pad_stick_right"
@@ -47,6 +51,8 @@ static func ensure() -> void:
 	_add_button(NEXT, JOY_BUTTON_RIGHT_SHOULDER)
 	_add_button(PREV, JOY_BUTTON_LEFT_SHOULDER)
 	_add_button(MAP, JOY_BUTTON_BACK)
+	_add_button(MENU, JOY_BUTTON_START)
+	_add_axis(TRIGGER_LEFT, JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_add_button(CELL_NORTH, JOY_BUTTON_DPAD_UP)
 	_add_button(CELL_SOUTH, JOY_BUTTON_DPAD_DOWN)
 	_add_button(CELL_EAST, JOY_BUTTON_DPAD_RIGHT)

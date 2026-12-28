@@ -15,6 +15,25 @@ static func key(name: String) -> void:
 	if name.begins_with("Pad:"):
 		pad(name.trim_prefix("Pad:"))
 		return
+	if name.begins_with("Hold:"):  # Hold:start:1200 — 버튼을 ms 동안 누르고 있다가 뗀다
+		var held := name.split(":")
+		_button(held[1], true)
+		(Engine.get_main_loop() as SceneTree).create_timer(held[2].to_float() / 1000.0).timeout.connect(
+			func() -> void: _button(held[1], false))
+		return
+	if name == "LT+B":  # LT 를 누른 채 B
+		_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+		Input.flush_buffered_events()
+		pad("b")
+		Input.flush_buffered_events()
+		_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+		return
+	if name.begins_with("PadTarget:"):  # 그 이름의 엔티티가 고른 대상이 될 때까지 RB 를 누른다
+		_pad_target(name.trim_prefix("PadTarget:"))
+		return
+	if name.begins_with("PadFight:"):  # 전투가 끝날 때까지(최대 초) 내 차례마다 X·A 를 누른다
+		_pad_fight(name.trim_prefix("PadFight:").to_float())
+		return
 	if name.begins_with("Stick:"):
 		var parts := name.trim_prefix("Stick:").split(":")
 		var xy := parts[0].split(",")
@@ -131,16 +150,59 @@ static func log_approach(state: GameStateStore, clock: Callable) -> void:
 
 ## 패드 버튼을 한 번 눌렀다 뗀다. a, b, x, y, lb, rb, back, start, up, down, left, right
 static func pad(value: Variant) -> void:
-	var name := str(value)
+	_button(str(value), true)
+	_button(str(value), false)
+
+
+static func _button(name: String, pressed: bool) -> void:
 	var buttons := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
 		"lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER, "back": JOY_BUTTON_BACK,
 		"start": JOY_BUTTON_START, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN,
 		"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}
-	for pressed: bool in [true, false]:
-		var event := InputEventJoypadButton.new()
-		event.button_index = buttons.get(name.to_lower(), JOY_BUTTON_A)
-		event.pressed = pressed
-		Input.parse_input_event(event)
+	var event := InputEventJoypadButton.new()
+	event.button_index = buttons.get(name.to_lower(), JOY_BUTTON_A)
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+static func _axis(axis: JoyAxis, value: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+
+
+static func _pad_target(entity_name: String) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var pad_node := tree.root.find_child("MainPad", true, false) as MainPad
+	var state := tree.root.get_node("GameState") as GameStateStore
+	var left := [24]
+	var step := func(again: Callable) -> void:
+		var entity := Protocol.as_dict(state.entities.get(pad_node.target()))
+		var names := Protocol.as_dict(entity.get("name"))
+		if entity_name in [names.get("en"), names.get("ko")] or left[0] <= 0:
+			return
+		left[0] -= 1
+		pad("rb")
+		tree.create_timer(0.15).timeout.connect(again.bind(again))
+	step.call(step)
+
+
+static func _pad_fight(seconds: float) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var combat := tree.root.find_children("*", "CombatScreen", true, false)
+	if combat.is_empty():
+		return
+	var screen := combat[0] as CombatScreen
+	var end_ms := Time.get_ticks_msec() + int(seconds * 1000.0)
+	var step := func(again: Callable) -> void:
+		if Time.get_ticks_msec() > end_ms or not screen.is_visible_in_tree():
+			return
+		match screen.flow().stage:
+			CombatFlow.Stage.COMMAND: pad("x")
+			CombatFlow.Stage.TARGET: pad("a")
+		tree.create_timer(0.7).timeout.connect(again.bind(again))
+	tree.create_timer(0.7).timeout.connect(step.bind(step))
 
 
 ## 왼쪽 스틱을 기울인다. value 는 [x, y], 화면 좌표(아래가 +y). 빈 배열이면 놓는다

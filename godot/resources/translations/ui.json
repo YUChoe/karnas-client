@@ -379,6 +379,34 @@
         "en": "Leave ({direction})",
         "ko": "나가기 ({direction})"
     },
+    "ui.pad.disconnected": {
+        "en": "Controller disconnected. You can carry on with the keyboard and mouse.",
+        "ko": "컨트롤러 연결이 끊겼습니다. 키보드와 마우스로 이어 할 수 있습니다."
+    },
+    "ui.pad.connected": {
+        "en": "Controller connected.",
+        "ko": "컨트롤러가 연결되었습니다."
+    },
+    "ui.combat.pad_hint.command": {
+        "en": "D-pad choose · A confirm · LT+B flee · hold Menu to end turn",
+        "ko": "방향 고르기 · A 확정 · LT+B 도주 · Menu 길게 턴 넘기기"
+    },
+    "ui.combat.pad_hint.item": {
+        "en": "A choose · B back",
+        "ko": "A 고르기 · B 뒤로"
+    },
+    "ui.combat.pad_hint.target": {
+        "en": "D-pad or LB/RB target · A confirm · B back",
+        "ko": "방향·LB/RB 대상 · A 확정 · B 뒤로"
+    },
+    "ui.combat.pad_hold_end": {
+        "en": "Keep holding Menu to end your turn · {percent}%",
+        "ko": "Menu 를 계속 누르면 턴을 넘깁니다 · {percent}%"
+    },
+    "ui.combat.pad_flee_hint": {
+        "en": "Flee with LT+B, end turn by holding Menu",
+        "ko": "도주는 LT+B, 턴 넘기기는 Menu 길게"
+    },
     "ui.room.cell_unreachable": {
         "en": "You cannot get to that spot.",
         "ko": "그 칸으로는 갈 수 없습니다."
