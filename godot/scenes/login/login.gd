@@ -73,6 +73,12 @@ func bind(translator: TranslatorService) -> void:
 	_translator = translator
 	_translator.locale_changed.connect(_on_locale_changed)
 	apply_texts()
+	LoginPad.attach_login(self, translator)  # 게임패드 포커스(4단계)
+
+
+## 서버에 붙어 로그인할 수 있는가.
+func connected() -> bool:
+	return _connected
 
 
 func apply_texts() -> void:

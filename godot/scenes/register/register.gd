@@ -68,6 +68,7 @@ func bind(translator: TranslatorService) -> void:
 	_translator.locale_changed.connect(_on_locale_changed)
 	_locale = _translator.get_locale()
 	apply_texts()
+	LoginPad.attach_register(self, translator)  # 게임패드 포커스(4단계)
 
 
 func apply_texts() -> void:

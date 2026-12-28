@@ -29,6 +29,8 @@ var _notice_since := -1
 ## Menu 를 누르기 시작한 시각. 안 누르면 -1
 var _menu_since := -1
 var _pad_drawn := false
+## 전투 화면이 뜰 때 이미 누르고 있던 LT. 놓을 때까지 도주(LT+B)에 쓰지 않는다
+var _lt_stale := false
 
 
 static func attach(combat: CombatScreen) -> CombatPad:
@@ -74,7 +76,7 @@ func handle(event: InputEvent) -> bool:
 	if not event.is_pressed() or not (event is InputEventJoypadButton):
 		return not event.is_action(KeyBindings.CLOSE)
 	if event.is_action_pressed(KeyBindings.CLOSE):
-		if Input.is_action_pressed(PadInput.TRIGGER_LEFT):
+		if Input.is_action_pressed(PadInput.TRIGGER_LEFT) and not _lt_stale:
 			_combat._apply(flow.choose(CombatKeys.FLEE))
 			return true
 		return false  # 라우터의 Esc 길: 한 단계 뒤로
@@ -122,6 +124,10 @@ func tick() -> void:
 	if not _shown:
 		_shown = true
 		_guard_until = _now() + GUARD_MS
+		# 방 화면의 동작 바퀴를 열던 LT 를 누른 채 전투가 시작됐으면, 놓을 때까지 LT+B 도주에 쓰지 않는다
+		_lt_stale = Input.is_action_pressed(PadInput.TRIGGER_LEFT)
+	if _lt_stale and not Input.is_action_pressed(PadInput.TRIGGER_LEFT):
+		_lt_stale = false
 	if flow.stage == CombatFlow.Stage.COMMAND and _stage != CombatFlow.Stage.COMMAND \
 			and (_stage == CombatFlow.Stage.WAIT or _stage == CombatFlow.Stage.LOCKED):
 		_guard_until = maxi(_guard_until, _now() + GUARD_MS)

@@ -31,7 +31,9 @@ static func attach(settings: SettingsScreen, translator: TranslatorService, conf
 	settings.add_child(pad)
 	settings.move_child(pad, settings.get_node("%RoomTransitionCheck").get_index() + 1)
 	var options := settings.locale_selector().get_node("%LocaleOptions") as Control
-	pad.keeper = FocusKeeper.attach(settings, func() -> Control: return options,
+	# 끊긴 뒤에는 연결 상태 줄의 [다시 시도]·[취소]가 처음 포커스다(로그인 화면에서 [설정]으로 온다)
+	var retry := settings.connection_indicator().get_node("%CancelButton") as Control
+	pad.keeper = FocusKeeper.attach(settings, func() -> Control: return retry if retry.visible else options,
 		func() -> String: return translator.t("ui.pad.hint.window"))
 	pad.keeper.translator = translator
 	(settings.get_node("%LogoutButton") as Button).set_meta("pad_confirm", "ui.pad.confirm.logout")

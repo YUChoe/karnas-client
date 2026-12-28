@@ -4,7 +4,7 @@ extends Control
 ## 메뉴 창(게임패드 design 2.1 Menu, 12절 4단계). 방 화면에서 패드 Menu 로 연다(`MainPad`).
 ##
 ## 방 화면은 HUD 버튼에 패드 포커스를 두지 않는다(5.2). 그래서 HUD 가 여는 창을 여기서 연다:
-## 상태, 기록(진입점이 켜졌을 때), 큰 지도, 설정, 굴에서 나가기(던전 안), 로그아웃, 닫기.
+## 상태, 기록(진입점이 켜졌을 때), 큰 지도, 치장 상점, 설정, 굴에서 나가기(던전 안), 로그아웃, 닫기.
 ## 로그아웃은 A 한 번으로 되지 않는다(`pad_confirm`, 확인 창의 처음 포커스는 [취소]).
 ## 굴에서 나가기는 표시줄 버튼과 같은 길이라 서버가 묻는 확인 창이 그대로 뜬다.
 ## B·Menu 로 닫는다. 여는 길이 패드뿐이므로 마우스·키보드 화면은 바뀌지 않는다.
@@ -14,13 +14,14 @@ const KEY := "menu:"
 const STATUS := "status"
 const JOURNAL := "journal"
 const MAP := "map"
+const SHOP := "shop"
 const SETTINGS := "settings"
 const LEAVE := "leave"
 const LOGOUT := "logout"
 const CLOSE := "close"
 ## 항목 → 문구 키
 const TEXTS := {
-	STATUS: "ui.status.open", JOURNAL: "ui.journal.open", MAP: "ui.map.world_title",
+	STATUS: "ui.status.open", JOURNAL: "ui.journal.open", MAP: "ui.map.world_title", SHOP: "ui.shop.open",
 	SETTINGS: "ui.settings.title", LEAVE: "ui.dungeon.leave", LOGOUT: "ui.main.sign_out",
 	CLOSE: "ui.pad.menu.close",
 }
@@ -79,7 +80,7 @@ func _init() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_title)
 	box.add_child(_list)
-	for id: String in [STATUS, JOURNAL, MAP, SETTINGS, LEAVE, LOGOUT, CLOSE]:
+	for id: String in [STATUS, JOURNAL, MAP, SHOP, SETTINGS, LEAVE, LOGOUT, CLOSE]:
 		var button := Button.new()
 		button.name = id.capitalize()
 		button.set_meta("pad_key", KEY + id)
@@ -112,6 +113,7 @@ func button(id: String) -> Button:
 
 func open() -> void:
 	_buttons[JOURNAL].visible = _journal != null and (_main.get_node("%JournalButton") as Control).visible
+	_buttons[SHOP].visible = (_main.get_node("%ShopButton") as Control).visible
 	_buttons[LEAVE].visible = _dungeon != null and _dungeon.visible
 	visible = true
 
@@ -138,6 +140,8 @@ func choose(id: String) -> void:
 			_journal.open()
 		MAP:
 			(_main.get_node("%Minimap") as Minimap).open_world_map()
+		SHOP:
+			_main.shop_requested.emit()
 		SETTINGS:
 			_main.settings_requested.emit()
 		LEAVE:

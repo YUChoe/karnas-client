@@ -180,6 +180,7 @@ func _add_colour_row(key: String) -> void:
 		button.name = "LookSwatch_" + id
 		button.custom_minimum_size = Vector2(_swatch, _swatch)
 		button.focus_mode = Control.FOCUS_NONE
+		button.set_meta("pad_focus_only", true)  # 패드로는 색 칸에도 간다(4단계)
 		button.tooltip_text = _translator.t("look.value." + id)
 		button.pressed.connect(func() -> void: value_changed.emit(key, id))
 		buttons[id] = button
