@@ -12,6 +12,7 @@ const LINKED := {
 	"village_notice_board": "prop/notice_board",
 	"armory_rack": "prop/weapon_stand",
 	"mossy_stone_table": "prop/alva_table",
+	"small_box": "prop/wooden_crate",
 }
 
 
@@ -51,12 +52,24 @@ func test_첫_장_고정_사물은_방_사물_그림으로_그린다() -> void:
 
 
 func test_장식에_붙은_사물은_장식이_없으면_그림을_더하지_않는다() -> void:
-	for template: String in ["clearing_party_notice", "hunting_ledger"]:
-		assert_eq(ObjectArt.art_of(_object(template), Vector2i(5, 5), _layout()), {}, template)
-	var cart := _layout([{"id": "cart_1", "sprite": "prop/cart", "cell": [5, 6], "blocks": true}])
-	var art := ObjectArt.art_of(_object("clearing_party_notice"), Vector2i(5, 6), cart)
-	assert_true(Protocol.as_bool(art.get("covered")), "수레 칸으로 옮기면 수레가 보여 준다")
-	assert_eq(ObjectArt.art_of(_object("clearing_party_notice"), Vector2i(5, 5), cart), {}, "옆 칸이면 네모 그대로")
+	assert_eq(ObjectArt.art_of(_object("hunting_ledger"), Vector2i(2, 7), _layout()), {})
+	var shelf := _layout([{"id": "records_1", "sprite": "prop/records_pile_s", "cell": [2, 7], "blocks": true}])
+	var art := ObjectArt.art_of(_object("hunting_ledger"), Vector2i(2, 7), shelf)
+	assert_true(Protocol.as_bool(art.get("covered")), "같은 칸 기록 더미가 장부를 보여 준다")
+
+
+func test_소탕대_게시문은_종이_아이콘이다() -> void:
+	# 수레 칸이 막힌 칸이라 서버가 게시문을 수레 칸에 두지 못한다. 장식 대신 읽을거리 아이콘으로 보인다
+	assert_eq(ObjectArt.art_of(_object("clearing_party_notice"), Vector2i(5, 5), _layout()), {})
+	assert_eq(ItemIcons.number_of("object/clearing_party_notice"), ItemIcons.number_of("object/rumour_note"))
+	assert_true(ItemIcons.number_of("object/clearing_party_notice") > 0)
+
+
+func test_작은_상자는_템플릿이_없으면_그림_없이_네모다() -> void:
+	# 서버가 small_box 템플릿을 내기 전 행은 그림 열쇠가 기본값(default/object)이다
+	var old := {"id": "o3", "kind": "object", "sprite": "default/object", "is_fixed": true}
+	assert_eq(ObjectArt.art_of(old, Vector2i(2, 2), _layout()), {})
+	assert_eq(ItemIcons.number_of_item(old), 0)
 
 
 func test_누름_영역은_그림의_불투명한_부분이다() -> void:

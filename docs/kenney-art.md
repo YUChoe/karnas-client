@@ -145,10 +145,11 @@ python tools/den-art.py --preview <png>
 | object/armory_rack | prop/weapon_stand |
 | object/mossy_stone_table | prop/alva_table |
 | object/hunting_ledger | prop/records_pile, 같은 칸 장식이 있을 때만(`COVER_ONLY`) |
-| object/clearing_party_notice | prop/cart, 같은 칸 장식이 있을 때만(`COVER_ONLY`) |
+| object/small_box | prop/wooden_crate |
 
-`COVER_ONLY` 사물은 장식에 붙은 물건(선반의 장부, 수레 옆판의 게시문)이라 같은 칸에 장식이 없으면 자기 그림을 더하지 않고
-회색 네모로 둔다. 그림이 없어 네모로 두는 고정 사물은 `ObjectArt.NO_ART` 에 이유와 함께 적는다. `ItemIcons.KIND_NONE`
+`COVER_ONLY` 사물은 장식에 붙은 물건(선반의 장부)이라 같은 칸에 장식이 없으면 자기 그림을 더하지 않고 회색 네모로 둔다.
+소탕대 게시문(`object/clearing_party_notice`)은 수레 옆판에 붙은 종이지만 수레 칸이 막힌 칸이라 서버가 그 칸에 두지 못한다.
+그래서 장식으로 가리지 않고 이주 명령서·소문 쪽지와 같은 종이 아이콘(178)으로 그린다. 그림이 없어 네모로 두는 고정 사물은 `ObjectArt.NO_ART` 에 이유와 함께 적는다. `ItemIcons.KIND_NONE`
 인 키는 `PROPS` 나 `NO_ART` 중 한 곳에 있어야 한다(`test_fixed_object_art.gd`).
 
 그림으로 그리는 사물과 장식에 가려진 사물의 누름 영역·이름표 높이는 그림의 불투명한 사각형(`PropBounds`)이다. 누를 때는

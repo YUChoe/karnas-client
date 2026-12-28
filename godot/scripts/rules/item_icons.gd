@@ -94,6 +94,8 @@ const CELLS := {
 	"object/rope": 132,
 	"object/royal_chronicle_fragment": 178,
 	"object/rumour_note": 178,
+	# 소탕대 게시문(고정 읽을거리). 수레 옆판에 붙은 종이라 소문 쪽지와 같은 종이 아이콘이다
+	"object/clearing_party_notice": 178,
 	"object/rusty_dagger": 55,
 	"object/rusty_sword": 49,
 	"object/seamless_shard": 231,
@@ -138,7 +140,7 @@ const DEFAULT_KINDS := {
 	"object/village_notice_board": KIND_NONE,
 	"object/mossy_stone_table": KIND_NONE,
 	"object/hunting_ledger": KIND_NONE,
-	"object/clearing_party_notice": KIND_NONE,
+	"object/small_box": KIND_NONE,
 	# 코볼드 굴 고정 사물(item 173). 방 사물 그림으로 그린다(`ObjectArt`)
 	"object/alva_offering_table": KIND_NONE,
 	"object/cave_mushroom_pillar": KIND_NONE,

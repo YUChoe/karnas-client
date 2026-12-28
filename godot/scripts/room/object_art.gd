@@ -35,13 +35,14 @@ const PROPS := {
 	"object/armory_rack": "prop/weapon_stand",
 	# 돌상. 서버 레이아웃이 같은 칸에 돌상 장식을 두어 지금은 장식이 보여 준다(`covered`)
 	"object/mossy_stone_table": "prop/alva_table",
-	# 장식에 붙은 사물(`COVER_ONLY`). 장부는 선반의 기록 더미, 게시문은 엎은 수레 옆판에 있다
+	# 장식에 붙은 사물(`COVER_ONLY`). 장부는 선반의 기록 더미에 있다
 	"object/hunting_ledger": "prop/records_pile",
-	"object/clearing_party_notice": "prop/cart",
+	# 아이템을 담는 작은 나무 상자(컨테이너)
+	"object/small_box": "prop/wooden_crate",
 }
 ## 같은 칸에 레이아웃 장식이 있을 때만 그 장식으로 보이는 사물. 장식이 없는 칸이면 자기 그림을 그리지 않고
-## 지금 그리기(회색 네모)로 둔다. 장부 하나를 책 진열장으로, 게시문을 수레 하나로 그리면 방에 없는 장식이 생긴다
-const COVER_ONLY: Array[String] = ["object/hunting_ledger", "object/clearing_party_notice"]
+## 지금 그리기(회색 네모)로 둔다. 장부 하나를 책 진열장으로 그리면 방에 없는 장식이 생긴다
+const COVER_ONLY: Array[String] = ["object/hunting_ledger"]
 ## 그림이 없어 회색 네모로 두는 고정 사물(`ItemIcons.KIND_NONE`)과 그 이유. 새 고정 사물은 `PROPS` 나 여기 중
 ## 한 곳에 있어야 한다(`test_fixed_object_art`)
 const NO_ART := {
