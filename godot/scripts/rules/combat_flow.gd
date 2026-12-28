@@ -14,11 +14,18 @@ extends RefCounted
 ## 비운다. 예전에는 비우지 않아 다음 전투에서 옛 대상으로 `attack` 을 보냈고, `NOT_FOUND`
 ## 거절마다 방 재동기화가 붙어 attack·look 이 번갈아 나갔다(운영 12-03). 서버가 찾지
 ## 못한다고 답한 적(`forget`)은 그 전투에서 다시 고를 수 없다.
+##
+## 적이 여럿일 때: 대상을 고르는 중에 커서의 적이 쓰러지거나 빠지면 커서는 목록에서 그 다음 생존 적(끝이면
+## 처음)으로 옮긴다. 옮긴 뒤 `HOLD_MS` 동안은 확정(Enter·Space·같은 숫자 키)을 받지 않고 버린다. 그 사이
+## 화살표나 마우스·터치로 직접 고르면 바로 확정할 수 있다. 직전 대상이 쓰러진 뒤 다시 공격을 고르면 기본
+## 대상도 같은 규칙(그 다음 생존 적)이다.
 
 enum Stage { WAIT, COMMAND, ITEMS, TARGET, LOCKED }
 
 const NO_TARGET := "ui.combat.no_target"
 const NO_ITEM := "ui.combat.no_item"
+## 대상이 저절로 바뀐 뒤 확정을 받지 않는 시간(ms)
+const HOLD_MS := 400
 
 var stage := Stage.WAIT
 ## 고른 행동. TARGET·ITEMS 에서 의미가 있다
@@ -43,6 +50,14 @@ var _last_target := ""
 var _rejected: Array[String] = []
 ## 살아 있는 적(거절 여부 무관)
 var _alive: Array[String] = []
+## 적 전부(쓰러진 적 포함, 목록 순서). 쓰러진 대상의 다음 적을 찾는다
+var _order: Array[String] = []
+## 직전 대상이 쓰러졌을 때 다음 공격의 기본 대상(목록에서 그 다음 생존 적)
+var _fallback := ""
+## 이 시각(ms)까지는 확정을 받지 않는다. 대상이 저절로 바뀐 직후 막 누른 키로 다른 적을 치지 않게 한다
+var _hold_until := 0
+## 시험이 시각을 바꿔 넣는다
+var clock := Callable(Time, "get_ticks_msec")
 
 
 ## 새 `combat_state`. 잠금은 여기서 풀린다(서버가 행동 뒤 상태를 다시 보낸다).
@@ -52,12 +67,15 @@ func apply_state(snapshot: Dictionary, my_id: String) -> void:
 	var over := snapshot.is_empty() or Protocol.as_bool(snapshot.get("is_over"))
 	if over or combat_id != _combat_id:
 		_last_target = ""
+		_fallback = ""
 		_rejected.clear()
 		_combat_id = "" if over else combat_id
 
 	_alive.clear()
+	_order.clear()
 	for value: Variant in Protocol.as_array(snapshot.get("enemies")):
 		var enemy: Dictionary = Protocol.as_dict(value)
+		_order.append(Protocol.as_string(enemy.get("id")))
 		if Protocol.as_bool(enemy.get("is_alive"), true):
 			_alive.append(Protocol.as_string(enemy.get("id")))
 	_refresh_enemies()
@@ -114,7 +132,7 @@ func choose(chosen: String) -> Dictionary:
 				return {"notice": NO_TARGET}
 			verb = chosen
 			_targets = _enemies.duplicate()
-			target_index = maxi(0, _targets.find(_last_target))
+			target_index = maxi(0, _targets.find(_last_target if _targets.has(_last_target) else _fallback))
 			stage = Stage.TARGET
 		CombatKeys.USE_ITEM:
 			if _items.is_empty():
@@ -142,7 +160,7 @@ func confirm() -> Dictionary:
 			stage = Stage.TARGET
 		Stage.TARGET:
 			var target := current_target()
-			if target.is_empty():
+			if target.is_empty() or Protocol.as_int(clock.call()) < _hold_until:
 				return {}
 			if verb == CombatKeys.USE_ITEM:
 				return _send(verb, _item_id)
@@ -174,6 +192,7 @@ func move(step: int) -> void:
 		Stage.TARGET:
 			if not _targets.is_empty():
 				target_index = posmod(target_index + step, _targets.size())
+				_hold_until = 0
 
 
 ## 명령 목록 항목 클릭.
@@ -203,6 +222,7 @@ func hover_target(target_id: String) -> bool:
 	if stage != Stage.TARGET or not _targets.has(target_id):
 		return false
 	target_index = _targets.find(target_id)
+	_hold_until = 0
 	return true
 
 
@@ -257,11 +277,27 @@ func _refresh_enemies() -> void:
 	for id: String in _alive:
 		if not _rejected.has(id):
 			_enemies.append(id)
-	if not _enemies.has(_last_target):
+	if not _last_target.is_empty() and not _enemies.has(_last_target):
+		_fallback = _after(_last_target)
 		_last_target = ""
+	elif not _enemies.has(_fallback):
+		_fallback = _after(_fallback) if not _fallback.is_empty() else ""
 
 
-## 대상 목록을 다시 만든다. 공격할 적이 모두 없어지면 명령 고르기로 돌아간다.
+## 목록에서 `id` 다음(끝이면 처음부터)의 칠 수 있는 적. 없으면 빈 문자열이다.
+func _after(id: String) -> String:
+	var start := _order.find(id)
+	if start < 0:
+		return _enemies[0] if not _enemies.is_empty() else ""
+	for step: int in range(1, _order.size() + 1):
+		var candidate := _order[(start + step) % _order.size()]
+		if _enemies.has(candidate):
+			return candidate
+	return ""
+
+
+## 대상 목록을 다시 만든다. 공격할 적이 모두 없어지면 명령 고르기로 돌아간다. 커서의 적이 빠지면 목록에서
+## 그 다음 적으로 옮기고, 잠깐(`HOLD_MS`) 확정을 받지 않는다.
 func _retarget() -> void:
 	if verb != CombatKeys.ATTACK:
 		return
@@ -270,4 +306,8 @@ func _retarget() -> void:
 	if _targets.is_empty():
 		_enter(Stage.COMMAND)
 		return
-	target_index = maxi(0, _targets.find(current))
+	if _targets.has(current):
+		target_index = _targets.find(current)
+		return
+	target_index = maxi(0, _targets.find(_after(current)))
+	_hold_until = Protocol.as_int(clock.call()) + HOLD_MS

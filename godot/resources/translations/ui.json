@@ -863,6 +863,10 @@
         "en": "Battle with {name}",
         "ko": "{name|과} 전투"
     },
+    "ui.combat.band.start_many": {
+        "en": "Battle with {name} and {count} more",
+        "ko": "{name} 외 {count|과} 전투"
+    },
     "ui.combat.band.action": {
         "en": "{actor} · {weapon}",
         "ko": "{actor} · {weapon}"

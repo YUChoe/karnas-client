@@ -57,9 +57,20 @@ func show_rows(rows: Array[Dictionary], columns: bool) -> void:
 		remove_child(child)
 		child.queue_free()
 	row_ids.clear()
+	var focus: Control = null
 	for row: Dictionary in rows:
-		add_child(_row(row, columns))
+		var button := _row(row, columns)
+		add_child(button)
 		row_ids.append(Protocol.as_string(row.get("id")))
+		if Protocol.as_bool(row.get("cursor")) or (focus == null and Protocol.as_bool(row.get("current"))):
+			focus = button
+	# 행이 창보다 많으면 스크롤된다(한 전투에 적이 여럿일 때). 커서·차례 행이 보이게 한다
+	var scroll := get_parent() as ScrollContainer
+	if scroll != null and focus != null:
+		var shown := focus
+		(func() -> void:
+			if is_instance_valid(shown) and shown.is_inside_tree():
+				scroll.ensure_control_visible(shown)).call_deferred()
 
 
 func _row(row: Dictionary, columns: bool) -> Button:
