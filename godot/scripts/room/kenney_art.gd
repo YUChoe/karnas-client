@@ -6,7 +6,7 @@ extends RefCounted
 ## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
 ## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것), 3D 모델 팩(Kenney 3D 키트, Poly Haven, KayKit,
 ## OpenGameArt, CC0)을 `tools/prop-render` 가 미니어처와 같은 각도·빛으로 네 방향 구운 그림(`kenney3d`, `polyhaven`,
-## `kaykit`, `oga3d`)이다.
+## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -36,6 +36,8 @@ const PACK_DIRS := {
 	"polyhaven": "res://assets/polyhaven/",
 	"kaykit": "res://assets/kaykit/",
 	"oga3d": "res://assets/oga3d/",
+	"avramania": "res://assets/avramania/",
+	"foolsfoundry": "res://assets/foolsfoundry/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5
@@ -192,6 +194,13 @@ const PROPS := {
 	"prop/trough": {"ref": "oga3d/trough"},
 	"prop/campfire": {"ref": "oga3d/campfire"},
 	"prop/cauldron": {"ref": "oga3d/cauldron"},
+	"prop/well": {"ref": "avramania/well"},
+	"prop/scarecrow": {"ref": "avramania/scarecrow"},
+	"prop/weapon_stand": {"ref": "avramania/weaponRack"},
+	"prop/notice_board": {"ref": "foolsfoundry/noticeBoard"},
+	"prop/inn_sign": {"ref": "foolsfoundry/hangingSign"},
+	"prop/wall_torch": {"ref": "foolsfoundry/wallTorch"},
+	"prop/fireplace": {"ref": "foolsfoundry/fireplace"},
 }
 
 ## `floor` 값 → 바닥 타일. 없는 값은 코드로 그린다. tint 는 타일에 곱하는 색이다.

@@ -225,6 +225,15 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | trough | oga3d/trough | OGA Medieval Props Pack trough_wood | 통나무를 파낸 긴 여물통(비었음) | ground 1.6 |
 | campfire | oga3d/campfire | OGA Medieval Props Pack campfire | 돌로 두른 타오르는 모닥불(장작을 원뿔로 세움) | low 1.5 |
 | cauldron | oga3d/cauldron | OGA Cauldron (JeremyWoods) | 다리 셋 달린 검은 쇠솥(빈 솥) | low 2.0 |
+| well | avramania/well | itch Avramania Free Collection village_well_01 | 돌 둘레에 물이 보이는 우물, 짚 지붕과 도르래 | chest 1.0 |
+| scarecrow | avramania/scarecrow | Avramania farm_scarecrow_01 | 밀짚모자와 빨간 겉옷을 입힌 막대 허수아비 | chest 1.5 |
+| weapon_stand | avramania/weaponRack | Avramania weapons_rack_01 + spear_01 둘, armingsword_01, shortsword_01 | 나무 걸이에 창 둘과 칼 둘이 세워져 있음 | chest 1.0 |
+| notice_board | foolsfoundry/noticeBoard | itch The Fool's Foundry Tavern Kit Notice_Board | 지붕 달린 판에 종이 쪽지가 붙은 게시판. 앞면이 _s·_e 가 아니면 판 옆면만 보인다 | chest 1.0 |
+| inn_sign | foolsfoundry/hangingSign | Fool's Foundry Sign_Hanging | 쇠 받침대에 매단 술잔 그림 간판. 벽 곁에 둔다 | chest 1.5 |
+| wall_torch | foolsfoundry/wallTorch | Fool's Foundry Torch_Wall | 쇠 받침에 꽂은 불붙은 횃불. 벽 곁에 둔다 | waist 2.0 |
+| fireplace | foolsfoundry/fireplace | Fool's Foundry Fireplace | 돌 굴뚝 벽난로, 안에 불. 앞면(_e, _s)에서만 불이 보인다. 북·서 벽 곁에 둔다 | tall 1.4 |
+
+- itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
 - KayKit 은 원색이 진해 채도 0.6·밝기 0.85 로 낮춘다. Nature Kit 은 색표가 없어 재질 색을 `recolour.py` 규칙으로 바꾼다(`tone`).
 - OGA 팩은 .blend 안의 물체 하나를 덧붙여 굽는다(`--factory-startup` 이라 파일 안 스크립트는 돌지 않는다). 옛 재질에

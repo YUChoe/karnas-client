@@ -87,7 +87,7 @@ def lights(scene):
     plane.is_shadow_catcher = True
 
 
-def load(glb, scale, blend_object=None):
+def load(glb, scale, blend_object=None, parts=None):
     before = set(bpy.data.objects)
     if blend_object:
         # .blend 안의 물체 하나를 덧붙인다. 텍스처 경로(//...)는 원본 .blend 기준으로 고친다.
@@ -104,6 +104,17 @@ def load(glb, scale, blend_object=None):
                 image.reload()
     else:
         bpy.ops.import_scene.gltf(filepath=glb)
+    for part in parts or []:
+        # 덧붙일 모델(무기 걸이에 무기를 거는 식). 원본 단위(m)로 자리·회전(도)을 준다
+        mark = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=part["glb"])
+        holder = bpy.data.objects.new("part", None)
+        bpy.context.scene.collection.objects.link(holder)
+        for o in [o for o in bpy.data.objects if o not in mark and o is not holder]:
+            if o.parent is None:
+                o.parent = holder
+        holder.location = part.get("loc", (0, 0, 0))
+        holder.rotation_euler = [math.radians(a) for a in part.get("rot", (0, 0, 0))]
     objs = [o for o in bpy.data.objects if o not in before]
     root = bpy.data.objects.new("root", None)
     bpy.context.scene.collection.objects.link(root)
@@ -207,7 +218,7 @@ def main():
         scene = reset()
         camera(scene)
         lights(scene)
-        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"))
+        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"))
         if job.get("texture"):
             retexture(objs, job["texture"])
         if job.get("tone"):

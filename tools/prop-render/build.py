@@ -62,6 +62,26 @@ ITEMS = {
     "trough": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "trough_wood", "scale": 0.15},
     "campfire": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "campfire", "scale": 0.15},
     "cauldron": {"dir": "oga3d", "blend": "cauldron", "object": "cauldron", "scale": 0.2},
+    # itch.io CC0 팩(glb·glTF, 실제 크기 m). Avramania 는 AI 코딩 도우미로 짠 스크립트 모델(아래 하위 팩은 생성 메시 없음),
+    # The Fool's Foundry 도 AI 코딩 도우미로 짠 코드 모델이다(CREDITS.md 에 페이지 문구 그대로)
+    "well": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_well_01.glb", "scale": 0.4},
+    "scarecrow": {"dir": "avramania", "file": "Farm_Harvest/glTF/mdvl_farm_scarecrow_01.glb", "scale": 0.4,
+                  "saturation": 0.7},
+    "weaponRack": {"dir": "avramania", "file": "Weapons_Shields/glTF/mdvl_weapons_rack_01.glb", "scale": 0.4,
+                   "parts": [["Weapons_Shields/glTF/mdvl_weapons_spear_01.glb", [-0.42, 0.0, 0.35]],
+                             ["Weapons_Shields/glTF/mdvl_weapons_armingsword_01.glb", [-0.14, 0.0, 0.35]],
+                             ["Weapons_Shields/glTF/mdvl_weapons_shortsword_01.glb", [0.12, 0.0, 0.35]],
+                             ["Weapons_Shields/glTF/mdvl_weapons_spear_01.glb", [0.40, 0.0, 0.35]]]},
+    "noticeBoard": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Notice_Board.gltf", "scale": 0.4,
+                    "saturation": 0.75},
+    "hangingSign": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Sign_Hanging.gltf", "scale": 0.8,
+                    "saturation": 0.75},
+    "wallTorch": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Torch_Wall.gltf", "scale": 1.0},
+    "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8},
+}
+ITCH_ROOTS = {
+    "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
+    "foolsfoundry": "itch/fools-foundry-tavern-kit/x/FF_Tavern_Kit_1.0",
 }
 # OGA 팩의 .blend 와 텍스처 폴더. 텍스처는 tex_<물체>.png 이거나 아래 이름이다
 OGA_BLENDS = {
@@ -73,6 +93,8 @@ OGA_TEXTURES = {"cauldron": "cauldron.png"}
 
 def source_of(item, src, tmp):
     """(모델 경로, .blend 물체 이름, 입힐 텍스처)"""
+    if item["dir"] in ITCH_ROOTS:
+        return src / ITCH_ROOTS[item["dir"]] / item["file"], None, None
     if item["dir"] == "polyhaven":
         return src / "polyhaven" / item["model"] / (item["model"] + ".gltf"), None, None
     if item["dir"] == "kaykit":
@@ -139,6 +161,9 @@ def main():
             jobs.append({"glb": str(model), "object": obj, "texture": str(tex) if tex else None,
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
                          "tone": item.get("tone", False)})
+            if item.get("parts"):
+                base = args.src / ITCH_ROOTS[item["dir"]]
+                jobs[-1]["parts"] = [{"glb": str(base / f), "loc": loc, "rot": [8, 0, 0]} for f, loc in item["parts"]]
         (tmp / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
         log = tmp / "render.log"
         with open(log, "w", encoding="utf-8") as f:

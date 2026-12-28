@@ -171,6 +171,13 @@ const PROPS := {
 	"prop/trough": ["ground", 1.6],
 	"prop/campfire": ["low", 1.5],
 	"prop/cauldron": ["low", 2.0],
+	"prop/well": ["chest", 1.0],
+	"prop/scarecrow": ["chest", 1.5],
+	"prop/weapon_stand": ["chest", 1.0],
+	"prop/notice_board": ["chest", 1.0],
+	"prop/inn_sign": ["chest", 1.5],
+	"prop/wall_torch": ["waist", 2.0],
+	"prop/fireplace": ["tall", 1.4],
 }
 
 

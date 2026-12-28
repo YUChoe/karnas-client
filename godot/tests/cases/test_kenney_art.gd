@@ -3,7 +3,7 @@ extends TestCase
 ## Kenney 그림 등록표(`KenneyArt`)와 벽 조각 세트(`WallSets`). 그림 그리기는 캡처로 본다.
 
 const TOP := 8
-const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d"]
+const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry"]
 
 
 static func layout(style: String, floor_key: String = "building", front: String = "low",

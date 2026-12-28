@@ -1,0 +1,14 @@
+The Fool's Foundry, Medieval Tavern Kit 1.0
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The images in this folder are renders of models from this kit (Blender, tools/prop-render/build.py),
+192x384, four directions.
+
+The download contains the full CC0 1.0 Universal legal code (LICENSE.txt). Its README.txt says:
+"CC0 1.0 Universal: public domain dedication. Use the pieces in anything, commercial or not, with or
+without credit. Credit to The Fool's Foundry is welcome but not required."
+
+AI disclosure on the store page: "AI Assisted, Code, Graphics, Text". README.txt: "Every piece is built
+by code we wrote with an AI coding assistant, run in Blender. No image generator or 3D model generator
+was used."
