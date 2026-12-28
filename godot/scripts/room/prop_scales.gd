@@ -174,7 +174,8 @@ const PROPS := {
 	"prop/well": ["chest", 1.0],
 	"prop/scarecrow": ["chest", 1.5],
 	"prop/weapon_stand": ["chest", 1.0],
-	"prop/notice_board": ["chest", 1.0],
+	# 게시판은 서 있는 판이라 판 위가 사람 어깨쯤이다(배율 1 이면 허리 높이로 작게 보였다)
+	"prop/notice_board": ["chest", 1.5],
 	"prop/inn_sign": [KIND_EDGE, 1.0],
 	"prop/wall_torch": [KIND_EDGE, 1.0],
 	"prop/fireplace": [KIND_EDGE, 1.0],

@@ -139,6 +139,20 @@ python tools/den-art.py --preview <png>
 | object/cave_mushroom_pillar | prop/mushroom_pillar |
 | object/kobold_cache | prop/sack |
 | object/kobold_claw_marks | prop/claw_marks |
+| object/training_dummy | prop/scarecrow |
+| object/common_well | prop/well |
+| object/ration_board, bridge_rules_board, village_notice_board | prop/notice_board |
+| object/armory_rack | prop/weapon_stand |
+| object/mossy_stone_table | prop/alva_table |
+| object/hunting_ledger | prop/records_pile, 같은 칸 장식이 있을 때만(`COVER_ONLY`) |
+| object/clearing_party_notice | prop/cart, 같은 칸 장식이 있을 때만(`COVER_ONLY`) |
+
+`COVER_ONLY` 사물은 장식에 붙은 물건(선반의 장부, 수레 옆판의 게시문)이라 같은 칸에 장식이 없으면 자기 그림을 더하지 않고
+회색 네모로 둔다. 그림이 없어 네모로 두는 고정 사물은 `ObjectArt.NO_ART` 에 이유와 함께 적는다. `ItemIcons.KIND_NONE`
+인 키는 `PROPS` 나 `NO_ART` 중 한 곳에 있어야 한다(`test_fixed_object_art.gd`).
+
+그림으로 그리는 사물과 장식에 가려진 사물의 누름 영역·이름표 높이는 그림의 불투명한 사각형(`PropBounds`)이다. 누를 때는
+다른 엔티티를 먼저 보므로 키 큰 그림 뒤에 선 사람을 고를 수 있다.
 
 ## 들 수 있는 바닥 물건(item 184)
 
@@ -150,7 +164,7 @@ python tools/den-art.py --preview <png>
 | dead_rat | items/deadRat | 코드 그리기: 배를 위로 하고 누워 다리 넷을 뻗은 쥐, X 눈, 늘어진 꼬리. 한 방향(`mirror`) | ground 0.21 |
 
 `ObjectArt.LOOSE` 의 물건(`object/dead_rat` → `prop/dead_rat`)은 고정 사물과 달리 같은 칸 장식에 가려지지 않고, 한 칸에
-여럿이면 바닥 아이콘처럼 차례만큼 어긋나게 그린다(`RoomPainter.object_foot`). 이름표 높이와 누름 영역은 바닥 아이콘 크기 그대로다.
+여럿이면 바닥 아이콘처럼 차례만큼 어긋나게 그린다(`RoomPainter.object_foot`). 이름표 높이와 누름 영역은 그림 사각형(`PropBounds`)과 바닥 아이콘 상자를 합친 것이다.
 
 소지품 아이콘은 Shikashi 시트에 쥐가 없어 같은 규격(32x32, 1px 어두운 테두리, 평면 색)으로 그린 낱장 `items/deadRatIcon` 이다.
 시트 밖 아이콘은 `IconSheet.EXTRAS`(번호 1001 부터)이고 `ItemIcons.OWN` 이 서버 정의의 `icon`(죽은 쥐는 237 가죽을 대신 싣는다)보다
@@ -232,7 +246,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | well | avramania/well | itch Avramania Free Collection village_well_01 | 돌 둘레에 물이 보이는 우물, 짚 지붕과 도르래 | chest 1.0 |
 | scarecrow | avramania/scarecrow | Avramania farm_scarecrow_01 | 밀짚모자와 빨간 겉옷을 입힌 막대 허수아비 | chest 1.5 |
 | weapon_stand | avramania/weaponRack | Avramania weapons_rack_01 + spear_01 둘, armingsword_01, shortsword_01 | 나무 걸이에 창 둘과 칼 둘이 세워져 있음 | chest 1.0 |
-| notice_board | foolsfoundry/noticeBoard | itch The Fool's Foundry Tavern Kit Notice_Board | 지붕 달린 판에 종이 쪽지가 붙은 게시판. 앞면이 _s·_e 가 아니면 판 옆면만 보인다 | chest 1.0 |
+| notice_board | foolsfoundry/noticeBoard | itch The Fool's Foundry Tavern Kit Notice_Board | 지붕 달린 판에 종이 쪽지가 붙은 게시판. 앞면이 _s·_e 가 아니면 판 옆면만 보인다 | chest 1.5 |
 | inn_sign | foolsfoundry/hangingSign | Fool's Foundry Sign_Hanging | 쇠 받침대에 매단 술잔 그림 간판. 벽에 붙여 굽는다 | edge 1 |
 | wall_torch | foolsfoundry/wallTorch | Fool's Foundry Torch_Wall | 쇠 받침에 꽂은 불붙은 횃불. 벽에 붙여 굽는다 | edge 1 |
 | fireplace | foolsfoundry/fireplace | Fool's Foundry Fireplace | 돌 굴뚝 벽난로, 안에 불. 앞면(_e, _s)에서만 불이 보인다. 벽에 붙여 굽는다 | edge 1 |

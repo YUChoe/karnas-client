@@ -304,7 +304,7 @@ def plan_groups(scenarios: list[tuple[Path, dict]]) -> list[list[tuple[Path, dic
     """서버 하나를 함께 쓸 장면 묶음. 낮밤 고정·웹이 같으면 한 서버에 올린다.
 
     `"fresh_server": true` 인 장면, `setup` 에 몬스터를 고정·추가하는 장면(`monsters`, `spawn`), 방 레이아웃을 바꾸는 장면
-    (`layouts`), 대화 입력칸에 이름을
+    (`layouts`)·사물을 놓는 장면(`objects`), 대화 입력칸에 이름을
     넣는 장면(`input`. 서버는 표시 이름이 겹치면 거절하고 다른 장면의 계정이 이미 그 이름을 쓴다)은 앞 장면이 바꾼
     세계에 기대거나 뒤 장면의 세계를 바꾸므로 혼자 새 서버를 쓴다. 한 묶음 안에서 계정 이름이 겹치면 실패한다.
     """
@@ -313,7 +313,7 @@ def plan_groups(scenarios: list[tuple[Path, dict]]) -> list[list[tuple[Path, dic
     for path, scenario in scenarios:
         setup = scenario.get("setup", {})
         named = any("input" in step for step in scenario.get("steps", []))
-        if scenario.get("fresh_server") or setup.get("monsters") or setup.get("spawn") or setup.get("layouts") or named:
+        if scenario.get("fresh_server") or setup.get("monsters") or setup.get("spawn") or setup.get("layouts") or setup.get("objects") or named:
             groups.append([(path, scenario)])
             continue
         key = (scenario.get("time_of_day"), bool(scenario.get("web")), scenario.get("radius"))

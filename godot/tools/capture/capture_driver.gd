@@ -479,7 +479,7 @@ func _click(id: String) -> void:
 	var view := _find(get_tree().root, func(n: Node) -> bool: return n is RoomView) as RoomView
 	var foot: Variant = view.actor_position(id)
 	if not (foot is Vector2): _fail("아이소에 %s 이 그려지지 않았다" % id)
-	else: _input.call("click", view, foot, Protocol.as_bool(_step.get("double")), Protocol.as_bool(_step.get("right")))
+	else: _input.call("click", view, foot - Vector2(0, Protocol.as_float(_step.get("lift"))), Protocol.as_bool(_step.get("double")), Protocol.as_bool(_step.get("right")))
 
 
 func _shot(name: String) -> void:

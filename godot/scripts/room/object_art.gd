@@ -26,6 +26,27 @@ const PROPS := {
 	"object/goblin_bone_midden": "prop/bone_pile",
 	"object/goblin_red_cloth": "prop/straw_pallet",
 	"object/goblin_boss_seat": "prop/straw_pallet",
+	# 첫 장 고정 사물(map_fill·northwest_quarter). 게시판·우물·진열대는 3D 모델 팩 그림이다
+	"object/training_dummy": "prop/scarecrow",
+	"object/common_well": "prop/well",
+	"object/ration_board": "prop/notice_board",
+	"object/bridge_rules_board": "prop/notice_board",
+	"object/village_notice_board": "prop/notice_board",
+	"object/armory_rack": "prop/weapon_stand",
+	# 돌상. 서버 레이아웃이 같은 칸에 돌상 장식을 두어 지금은 장식이 보여 준다(`covered`)
+	"object/mossy_stone_table": "prop/alva_table",
+	# 장식에 붙은 사물(`COVER_ONLY`). 장부는 선반의 기록 더미, 게시문은 엎은 수레 옆판에 있다
+	"object/hunting_ledger": "prop/records_pile",
+	"object/clearing_party_notice": "prop/cart",
+}
+## 같은 칸에 레이아웃 장식이 있을 때만 그 장식으로 보이는 사물. 장식이 없는 칸이면 자기 그림을 그리지 않고
+## 지금 그리기(회색 네모)로 둔다. 장부 하나를 책 진열장으로, 게시문을 수레 하나로 그리면 방에 없는 장식이 생긴다
+const COVER_ONLY: Array[String] = ["object/hunting_ledger", "object/clearing_party_notice"]
+## 그림이 없어 회색 네모로 두는 고정 사물(`ItemIcons.KIND_NONE`)과 그 이유. 새 고정 사물은 `PROPS` 나 여기 중
+## 한 곳에 있어야 한다(`test_fixed_object_art`)
+const NO_ART := {
+	"object/worn_epitaph": "바닥에 놓인 돌판 그림이 없다. 방 글이 지금 화면의 작은 돌판을 말한다",
+	"object/straw_bedding": "바닥에 깐 짚 잠자리 그림이 없다. 깔개·요 그림은 짚으로 보이지 않는다",
 }
 ## 들 수 있는 바닥 물건 → 방 사물 그림. 표에 없는 물건은 소지품 아이콘을 바닥에 그린다
 const LOOSE := {
@@ -54,7 +75,7 @@ static func is_armed(entity: Dictionary) -> bool:
 
 
 ## 그릴 방 그림. {sprite, cell, blocks}(`RoomPainter.draw_prop` 의 사물), 같은 칸에 레이아웃 장식이
-## 있으면 {covered: true}, 표에 없으면 빈 사전. 들 수 있는 물건은 {sprite, cell, blocks, loose: true}
+## 있으면 {covered: true, cover: 그 장식}, 표에 없으면 빈 사전. `COVER_ONLY` 는 장식이 없으면 빈 사전이다. 들 수 있는 물건은 {sprite, cell, blocks, loose: true}
 ## 이고 장식에 가려지지 않는다.
 static func art_of(entity: Dictionary, cell: Variant, layout: RoomLayout) -> Dictionary:
 	var sprite := sprite_of(entity)
@@ -66,5 +87,7 @@ static func art_of(entity: Dictionary, cell: Variant, layout: RoomLayout) -> Dic
 		for prop: Dictionary in layout.props:
 			var layer := Protocol.as_string(KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite"))).get("layer"))
 			if prop.get("cell") == cell and layer != KenneyArt.LAYER_FLOOR and layer != KenneyArt.LAYER_WALL:
-				return {"covered": true}
+				return {"covered": true, "cover": prop}
+	if COVER_ONLY.has(ItemIcons.key_of(entity)):
+		return {}
 	return {"sprite": sprite, "cell": cell, "blocks": false}

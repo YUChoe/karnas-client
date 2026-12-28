@@ -98,6 +98,10 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 `setup.layouts[]`: `{"room": [x, y], "layout": {...}}` 시험 DB 에서 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방
 화면에서 찍을 때). 이 장면은 혼자 새 서버를 쓴다. 예: `scenarios/prop-render.json`
 
+`setup.objects[]`: `{"room": [x, y], "template": "common_well", "cell": [x, y]}` 고정 사물을 그 칸에 둔다. 같은 템플릿 행이 그 방에
+있으면 칸만 바꾸고, 없으면 템플릿으로 행을 더한다. 템플릿 정의가 없는 사물은 `name`·`description`(`{"ko", "en"}`)을 준다.
+이 장면도 혼자 새 서버를 쓴다
+
 `steps[]`(이름은 한국어·영어 이름이나 id 를 모두 받는다. 엔티티 이름은 `"A|B"` 로 쓰면 방에 있는 첫 이름이다)
 
 | 단계 | 하는 일 |
@@ -123,7 +127,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"descend": "Crested Kobold Chieftain"}` | 던전 인스턴스에서 온 길이 아닌 출구로 방을 옮겨 그 우두머리가 있는 방까지 가고, 길을 막는 전투와 우두머리를 쓰러뜨려 `dungeon.cleared` 를 받고 2초 잠잠할 때까지(`capture_walk.gd`) |
 | `{"advance": 1, "calm": 6}` | `descend` 와 같은 걷기로 던전 방을 n 개 더 들어가 전투 없이 `calm` 초(기본 1.5) 잠잠할 때까지(방마다 찍을 때). 고른 출구는 다음 `advance`·`{"descend": ..., "continue": true}` 로 이어진다 `"until_combat": true` 면 전투가 열리는 순간 멈춘다(싸우지 않는다. 방에 들어서자마자 열린 전투를 찍을 때) |
 | `{"step_on": "Kobold Snare"}` | 이 방의 그 사물 칸으로 걸어 들어갔다가(올무가 발동한다) 처음 칸으로 돌아와 1초 잠잠할 때까지. 길을 막는 전투는 쓰러뜨린다 |
-| `{"click": "Small Rat"}`, `{"click": "Small Rat", "double": true}`, `{"click": "...", "right": true}` | 아이소 화면의 그 엔티티를 마우스로 누른다(더블클릭, 우클릭) |
+| `{"click": "Small Rat"}`, `{"click": "Small Rat", "double": true}`, `{"click": "...", "right": true}` | 아이소 화면의 그 엔티티를 마우스로 누른다(더블클릭, 우클릭). `"lift": 60` 이면 발에서 그만큼 위(화면 px)를 누른다(키 큰 사물 그림의 누름 영역) |
 | `{"list_click": "Small Rat"}`, `{"list_click": "...", "double": true}` | 목록 패널의 그 행을 누른다(더블클릭) |
 | `{"panel": true}` | 목록 패널을 열고 닫는다 |
 | `{"verb": "examine"}` | 대상 팝오버의 그 동사 버튼을 누른다 |
