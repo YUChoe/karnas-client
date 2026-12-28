@@ -6,9 +6,21 @@ extends RefCounted
 
 ## 키를 한 번 눌렀다 뗀다. 이름은 `OS.find_keycode_from_string` 이 읽는 것(1, Enter, Escape, Down, L).
 ## `WheelDown`·`WheelUp` 은 대화 대사 칸 위의 마우스 휠, `DragUp`·`DragDown` 은 그 위의 터치 끌기(손가락 방향)다
+## `Pad:A`(a, b, x, y, lb, rb, back, start, up, down, left, right)는 패드 버튼, `Stick:x,y:ms` 는 왼쪽 스틱을
+## 화면 좌표(아래가 +y)로 ms 동안 기울였다가 놓는다. 스틱 단계는 바로 넘어가므로 뒤에 `wait` 를 둔다
 static func key(name: String) -> void:
 	if name.begins_with("Wheel") or name.begins_with("Drag"):
 		_pointer(name)
+		return
+	if name.begins_with("Pad:"):
+		pad(name.trim_prefix("Pad:"))
+		return
+	if name.begins_with("Stick:"):
+		var parts := name.trim_prefix("Stick:").split(":")
+		var xy := parts[0].split(",")
+		stick([xy[0].to_float(), xy[1].to_float()])
+		var ms := parts[1].to_float() if parts.size() > 1 else 900.0
+		(Engine.get_main_loop() as SceneTree).create_timer(ms / 1000.0).timeout.connect(func() -> void: stick([]))
 		return
 	for pressed: bool in [true, false]:
 		var event := InputEventKey.new()
@@ -101,6 +113,46 @@ static func log_approach(state: GameStateStore, clock: Callable) -> void:
 		print("CAP %.1f approach seq %d %s" % [clock.call(), state.approach.seq, state.approach.goal]))
 	state.approach.ended.connect(func(seq: int, reason: String, _m: Dictionary) -> void:
 		print("CAP %.1f approach ended %d %s" % [clock.call(), seq, reason]))
+	# 패드 걷기 간격을 잰다(`move_to` 를 보낸 시각과 서버가 알린 내 걸음 시각, ms)
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var sender := root.find_child("ActionSender", true, false) as ActionSender
+	if sender != null:
+		sender.action_sent.connect(func(_seq: int, verb: String, _t: String, params: Dictionary) -> void:
+			if verb == "move_to" or verb == "move":
+				print("CAP pad %d sent %s %s" % [Time.get_ticks_msec(), verb, params]))
+	state.entities_moved.connect(func(moves: Array, _tick_ms: int) -> void:
+		var me := Protocol.as_string(state.player.get("id"))
+		for move: Variant in moves:
+			if Protocol.as_string(Protocol.as_dict(move).get("entity_id")) == me:
+				print("CAP pad %d step %s" % [Time.get_ticks_msec(), Protocol.as_dict(move).get("to")]))
+	state.room_changed.connect(func() -> void:
+		print("CAP pad %d room %s self %s exits %s blocked %s" % [Time.get_ticks_msec(), state.room.get("id"), state.self_cell, Protocol.as_dict(state.room.get("layout")).get("exits"), Protocol.as_dict(state.room.get("layout")).get("blocked")]))
+
+
+## 패드 버튼을 한 번 눌렀다 뗀다. a, b, x, y, lb, rb, back, start, up, down, left, right
+static func pad(value: Variant) -> void:
+	var name := str(value)
+	var buttons := {"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y,
+		"lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER, "back": JOY_BUTTON_BACK,
+		"start": JOY_BUTTON_START, "up": JOY_BUTTON_DPAD_UP, "down": JOY_BUTTON_DPAD_DOWN,
+		"left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT}
+	for pressed: bool in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = buttons.get(name.to_lower(), JOY_BUTTON_A)
+		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
+## 왼쪽 스틱을 기울인다. value 는 [x, y], 화면 좌표(아래가 +y). 빈 배열이면 놓는다
+static func stick(value: Variant) -> void:
+	var pair := Protocol.as_array(value)
+	var at := Vector2.ZERO if pair.size() != 2 else Vector2(Protocol.as_float(pair[0]), Protocol.as_float(pair[1]))
+	for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+		var event := InputEventJoypadMotion.new()
+		event.axis = axis
+		event.axis_value = at.x if axis == JOY_AXIS_LEFT_X else at.y
+		Input.parse_input_event(event)
+
 
 
 ## JSON 이 소수로 읽은 정수(칸 `[2.0, 2.0]` 등)를 정수로 되돌린다. 서버는 `move_to` 칸에 정수만 받는다

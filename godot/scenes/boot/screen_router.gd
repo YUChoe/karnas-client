@@ -6,6 +6,7 @@ extends Node
 ## Esc 는 가장 위에 있는 것부터 닫는다. 화면이 안쪽 층(대화 모달, 팝오버, 목록
 ## 패널)을 먼저 닫고, 닫을 것이 없으면 그 화면의 "돌아가기" 를 부른다. 돌아가기가
 ## 없는 화면(로그인, 탐험, 전투)은 Esc 로 바뀌지 않는다. 문자 입력 중에는 받지 않는다.
+## 패드 B 도 같은 액션이라(`PadInput`) 키 전용 콜백이 아니라 `_unhandled_input` 으로 받는다.
 
 var _screens: Array[Control] = []
 ## 화면 → 돌아가기
@@ -52,7 +53,7 @@ func escape() -> bool:
 	return true
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(KeyBindings.CLOSE) or KeyBindings.is_typing(get_viewport()):
 		return
 	if escape():

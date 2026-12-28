@@ -228,13 +228,19 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if _layout == null or me.is_empty() or step == Vector2i.ZERO or not keys_enabled 			or not is_visible_in_tree() or KeyBindings.is_typing(get_viewport()):
 		return
 	var cell: Vector2i = me.get("cell")
-	var target: Vector2i = cell + step
+	step_to(cell + step)
+	get_viewport().set_input_as_handled()
+
+
+## 이웃 칸 한 걸음(키보드·패드 같은 길). 막힌 칸이면 표시만 한다.
+func step_to(target: Vector2i) -> void:
+	if _layout == null:
+		return
 	if _layout.is_blocked(target):
 		refuse(target)
 	elif IsoGrid.in_bounds(target):
 		_walker.request(target)
 	set_process(true)
-	get_viewport().set_input_as_handled()
 
 
 func _on_walker_requested(cell: Vector2i) -> void:

@@ -112,6 +112,21 @@ func is_open() -> bool:
 	return visible
 
 
+## 첫 선택지에(없으면 입력 칸, 그것도 없으면 [끝내기]) 포커스를 준다(패드). 줄 수 없으면 거짓이다.
+func focus_first_choice() -> bool:
+	if not visible:
+		return false
+	for child: Node in _choices.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			var button: Button = child
+			button.grab_focus()
+			_choice_scroll.ensure_control_visible(button)
+			return true
+	var target: Control = _input if _input_row.visible else _end
+	target.grab_focus()
+	return true
+
+
 ## 화면 순번(1부터)의 선택지를 고른다. 고를 수 없으면 아무것도 보내지 않는다.
 func choose(number: int) -> void:
 	var index := _transcript.choose(number)
