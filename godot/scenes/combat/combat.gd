@@ -320,8 +320,10 @@ func _on_combat_started(snapshot: Dictionary) -> void:
 	_last_verb = ""
 	var enemies := Protocol.as_array(snapshot.get("enemies"))
 	if not enemies.is_empty():
-		var first := Protocol.as_string(Protocol.as_dict(enemies[0]).get("id"))
-		_banner.flash(_translator.t("ui.combat.band.start", {"name": _name_of(first)}), BAND_START_SECONDS, true)
+		var first := _translator.pick(Protocol.as_dict(enemies[0]).get("name"))
+		var text := (_translator.t("ui.combat.band.start", {"name": first}) if enemies.size() == 1
+			else _translator.t("ui.combat.band.start_many", {"name": first, "count": enemies.size() - 1}))
+		_banner.flash(text, BAND_START_SECONDS, true)
 
 
 ## 직전 상태와 HP 가 달라진 참가자 위에 숫자를 띄운다. 이벤트(`target_id`)로 이미 띄운 피해는
@@ -462,8 +464,11 @@ func _on_combat_event(entry: Dictionary) -> void:
 		return
 	match key:
 		"combat.attack_swing":
+			# 같은 이름 몹은 참가자 id 로 "작은 쥐 A" 처럼 구별한다. id 가 없거나 모르면 서버 이름 그대로다
+			var actor := _name_of(Protocol.as_string(params.get("actor_id")))
 			_banner.flash(_translator.t("ui.combat.band.action", {
-				"actor": _translator.pick(params.get("actor")), "weapon": _translator.pick(params.get("weapon")),
+				"actor": actor if not actor.is_empty() else _translator.pick(params.get("actor")),
+				"weapon": _translator.pick(params.get("weapon")),
 			}), BAND_ACTION_SECONDS)
 		"combat.miss", "combat.miss.self":
 			var target := CombatFeedback.miss_target(_state.combat, _translator.pick(params.get("actor")),

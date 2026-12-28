@@ -1,8 +1,12 @@
 class_name CombatTurnStrip
-extends HBoxContainer
+extends HFlowContainer
 
 ## 무대 왼쪽 위 차례 띠(spec.client.combat-ui.design 5장). ATB 게이지 대신 라운드와 차례 순서를
 ## 칩으로 보인다. 적 칩은 붉은 글자, 쓰러진 참가자는 흐리게.
+##
+## 띠는 오른쪽 기록 버튼 앞에서 멈춘다. 참가자가 많아 한 줄을 넘으면 칩 글자를 줄이고(COMPACT_SIZE),
+## 그래도 넘으면 다음 줄로 넘긴다. 한 줄일 때 칩이 예전 HBox 띠(위 8, 높이 30, 가운데 정렬)와 같은 자리에
+## 오도록 띠의 위 여백을 9 로 둔다(`combat.tscn`).
 
 const STRIP_ENEMY := Color("e8a39c")
 const STRIP_TEXT := Color("b9a98c")
@@ -11,6 +15,7 @@ const STRIP_BORDER := Color("5c4a33")
 const STRIP_BORDER_NOW := Color("f2c14e")
 const FALLEN := Color(1, 1, 1, 0.45)
 const TIME_URGENT := Color("ff7a66")
+const COMPACT_SIZE := 13
 
 ## 플레이어 차례 남은 시간(item 170). 칩은 라운드 칩 바로 뒤에 두고 없으면 null 이다
 var _clock := CombatTurnClock.new()
@@ -42,6 +47,26 @@ func show_turns(combat: Dictionary, turn: String, round_number: int, names: Dict
 			chip.modulate = FALLEN
 		add_child(chip)
 	_show_clock()
+	_compact()
+
+
+## 칩이 한 줄을 넘으면 글자를 줄인다. 폭을 모르면(시험에서 트리 밖) 그대로 둔다.
+func _compact() -> void:
+	if size.x <= 0.0:
+		return
+	var separation := get_theme_constant("h_separation")
+	var total := -float(separation)
+	for child: Node in get_children():
+		total += (child as Control).get_combined_minimum_size().x + separation
+	if total <= size.x:
+		return
+	for child: Node in get_children():
+		(child as Control).add_theme_font_size_override("font_size", COMPACT_SIZE)
+
+
+## 칩 글자가 줄었는지. 시험이 쓴다.
+func is_compact() -> bool:
+	return get_child_count() > 0 and (get_child(0) as Control).has_theme_font_size_override("font_size")
 
 
 ## 새 `combat_state`(끝 상태면 차례를 비운 모습)로 남은 시간을 맞춘다. 칩은 `show_turns` 가 그린다.
@@ -80,6 +105,8 @@ func _show_time(seconds: int) -> void:
 		return
 	if _time_chip == null:
 		_time_chip = _chip("", STRIP_NOW, false, false)
+		if is_compact():
+			_time_chip.add_theme_font_size_override("font_size", COMPACT_SIZE)
 		add_child(_time_chip)
 		move_child(_time_chip, 1)
 	var urgent := CombatTurnClock.is_urgent(seconds)

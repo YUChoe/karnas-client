@@ -22,6 +22,19 @@ const ALLY_X := 0.74
 const SLANT := 48.0
 const TOP := 0.5
 const BOTTOM := 0.78
+## 한 편이 셋 이상이면 두 줄(바깥·안쪽)에 지그재그로 세운다. 위아래 이웃은 다른 줄이라 그림·이름표가 겹치지
+## 않는다. 가로 비율은 적 기준(우리 편은 1 에서 뺀다)이고, 안쪽 줄은 접힌 기록 창 왼쪽 끝 앞에서 멈춘다
+const CROWD_TOP := 0.43
+const CROWD_BOTTOM := 0.86
+const CROWD_OUTER_X := 0.07
+const CROWD_INNER_X := 0.24
+## 넷 이상이면 같은 줄 위아래 간격이 좁아 조금 작게 그린다
+const CROWD_SCALE := 1.6
+## 쓰러짐 연출(초): 앞쪽은 붉게 흔들리고, 뒤쪽은 쓰러진 그림이 밀려났다 제자리로 온다
+const FALL_SECONDS := 0.6
+const FALL_HIT := 0.4
+const FALL_RED := Color(1.0, 0.45, 0.4)
+const FALL_PUSH := 18.0
 ## 누를 수 있는 범위(발 기준, 배율 적용 전)
 const HIT_SIZE := Vector2(44, 56)
 const BACKDROP_TINT := Color(0.5, 0.48, 0.45)
@@ -51,6 +64,9 @@ var _pops: Array[Dictionary] = []
 var _looks := Look3DSprites.new()
 ## 3D 외형의 전투 동작: 참가자 id → {"role", "at": 시작 초}
 var _motions: Dictionary = {}
+## 참가자 id → 마지막으로 본 생존 여부. 살아 있다 쓰러지면 `_falls` 에 시작 초를 적는다
+var _seen_alive: Dictionary = {}
+var _falls: Dictionary = {}
 
 
 func _ready() -> void:
@@ -85,7 +101,11 @@ func _process(delta: float) -> void:
 		if Protocol.as_float(item.get("age")) < POP_SECONDS:
 			alive.append(item)
 	_pops = alive
-	if _pops.is_empty():
+	var now := Time.get_ticks_msec() / 1000.0
+	for id: Variant in _falls.keys():
+		if now - Protocol.as_float(_falls[id]) >= FALL_SECONDS:
+			_falls.erase(id)
+	if _pops.is_empty() and _falls.is_empty():
 		set_process(false)
 	queue_redraw()
 
@@ -104,7 +124,23 @@ func has_backdrop() -> bool:
 func show_actors(actors: Array[Dictionary], turn_id: String) -> void:
 	_actors = actors.duplicate(true)
 	_turn_id = turn_id
+	var now := Time.get_ticks_msec() / 1000.0
+	for actor: Dictionary in _actors:
+		var id := Protocol.as_string(actor.get("id"))
+		var alive := Protocol.as_bool(actor.get("alive"), true)
+		if not alive and Protocol.as_bool(_seen_alive.get(id)):
+			_falls[id] = now
+			set_process(true)
+		_seen_alive[id] = alive
 	_layout()
+
+
+## 쓰러짐 연출 중인 참가자. 시험이 쓴다.
+func falling() -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in _falls.keys():
+		out.append(Protocol.as_string(id))
+	return out
 
 
 ## 전투 이벤트의 동작을 그 참가자에 건다(공격·맞음·쓰러짐, 서버 params 의 `actor_id`·`target_id`).
@@ -178,19 +214,41 @@ func _layout() -> void:
 			enemies.append(i)
 		else:
 			allies.append(i)
-	_place(enemies, ENEMY_X, -1.0)
-	_place(allies, ALLY_X, 1.0)
+	_place(enemies, true)
+	_place(allies, false)
 	queue_redraw()
 
 
-## 한 편을 세로로 고르게 둔다. `outward` 는 아래로 갈수록 비키는 방향이다.
-func _place(indices: Array[int], x_ratio: float, outward: float) -> void:
-	var count := indices.size()
+## 한 편의 발 위치와 배율을 정한다.
+func _place(indices: Array[int], enemy: bool) -> void:
+	var feet := slots(indices.size(), enemy, size)
+	var scale := scale_of(indices.size())
+	for n: int in indices.size():
+		_actors[indices[n]]["foot"] = feet[n]
+		_actors[indices[n]]["scale"] = scale
+
+
+## 한 편 `count` 명의 발 위치(목록 순서, 무대 크기 `area` 기준). 둘까지는 세로로 고르게 두고 아래로 갈수록
+## 바깥으로 비킨다. 셋부터는 바깥·안쪽 두 줄에 위에서 아래로 지그재그(첫째가 바깥)로 둔다. 쓰러진 참가자도
+## 자리를 지켜 남은 참가자가 움직이지 않는다(클릭하려던 자리에 다른 몹이 오지 않게).
+static func slots(count: int, enemy: bool, area: Vector2) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var outward := -1.0 if enemy else 1.0
 	for n: int in count:
 		var t := 0.5 if count == 1 else float(n) / float(count - 1)
-		var y := lerpf(TOP, BOTTOM, t) * size.y
-		var x := x_ratio * size.x + outward * SLANT * (t - 0.5) * 2.0
-		_actors[indices[n]]["foot"] = Vector2(x, y)
+		if count <= 2:
+			var x_ratio := ENEMY_X if enemy else ALLY_X
+			out.append(Vector2(x_ratio * area.x + outward * SLANT * (t - 0.5) * 2.0, lerpf(TOP, BOTTOM, t) * area.y))
+			continue
+		var column := CROWD_OUTER_X if n % 2 == 0 else CROWD_INNER_X
+		var x := column if enemy else 1.0 - column
+		out.append(Vector2(x * area.x, lerpf(CROWD_TOP, CROWD_BOTTOM, t) * area.y))
+	return out
+
+
+## 한 편 `count` 명을 그릴 배율.
+static func scale_of(count: int) -> float:
+	return CROWD_SCALE if count >= 4 else SCALE
 
 
 func _draw() -> void:
@@ -224,10 +282,12 @@ func _draw_pops() -> void:
 		stacked[id] = order + 1
 		var t := Protocol.as_float(item.get("age")) / POP_SECONDS
 		var entity: Dictionary = {}
+		var scale := SCALE
 		for actor: Dictionary in _actors:
 			if Protocol.as_string(actor.get("id")) == id:
 				entity = Protocol.as_dict(actor.get("entity"))
-		var height := _height_of(entity) * SCALE
+				scale = Protocol.as_float(actor.get("scale"), SCALE)
+		var height := _height_of(entity) * scale
 		var anchor: Vector2 = foot
 		var pos := anchor + Vector2(-100.0, -height - 34.0 - POP_RISE * t - 30.0 * order)
 		var colour: Color = item.get("colour", Color.WHITE)
@@ -253,6 +313,7 @@ func _sorted_actors() -> Array[Dictionary]:
 func _draw_actor(actor: Dictionary) -> void:
 	var id := Protocol.as_string(actor.get("id"))
 	var foot: Vector2 = actor.get("foot", Vector2.ZERO)
+	var scale := Protocol.as_float(actor.get("scale"), SCALE)
 	var entity: Dictionary = Protocol.as_dict(actor.get("entity"))
 	var alive := Protocol.as_bool(actor.get("alive"), true)
 	var targeted := id == _cursor_id and _targets.has(id)
@@ -262,26 +323,38 @@ func _draw_actor(actor: Dictionary) -> void:
 	if targeted:
 		draw_polyline(_ring(foot, 36.0, 13.0), TARGET_RING, 3.0, true)
 
+	# 쓰러짐 연출: 앞쪽은 서 있는 그림을 붉게 흔들고, 뒤쪽은 쓰러진 그림을 밀려난 곳에서 제자리로 당긴다
+	var fall := fall_of(id)
+	var hurt := fall >= 0.0 and fall < FALL_HIT
+	var body_alive := alive or hurt
+	var outward := -1.0 if Protocol.as_bool(actor.get("enemy")) else 1.0
+	var at := foot
+	if hurt:
+		at.x += sin(fall * 60.0) * 3.0
+	elif fall >= 0.0:
+		at.x += outward * FALL_PUSH * pow(1.0 - (fall - FALL_HIT) / (1.0 - FALL_HIT), 2.0)
+	var fade := FALL_RED if hurt else (Color.WHITE if alive else FALLEN_TINT)
+
 	var sprite := EntitySprites.resolve(entity)
 	var zone := EntityGroups.zone_of(entity)
 	var is_me := Protocol.as_bool(actor.get("is_me"))
-	var tint := Appearance.tint(entity) if alive else FALLEN_TINT
+	var tint := Appearance.tint(entity) * (FALL_RED if hurt else Color.WHITE) if body_alive else FALLEN_TINT
 	var texture := EntitySprites.texture_of(sprite)
 	# 플레이어는 외형 도형이다. 쓰러지면 옅게 그린다(색조는 옷 부위에만, `LookLayers`)
 	var figure := LookLayers.of_entity(entity) if zone == EntityGroups.PLAYERS and texture == null else {}
-	draw_set_transform(foot, 0.0, Vector2(SCALE, SCALE))
+	draw_set_transform(at, 0.0, Vector2(scale, scale))
 	if texture != null and EntitySprites.is_sheet(entity):
 		# 미리 구운 NPC 그림: 우리 편은 남서, 적은 남동. 쓰러지면 옅게 그린다
 		var clock := Time.get_ticks_msec() / 1000.0
 		var diagonal := Look3DStudio.SOUTH_EAST if Protocol.as_bool(actor.get("enemy")) else Look3DStudio.SOUTH_WEST
 		NpcSheet.draw(self, Vector2.ZERO, texture, Look3DBaker.COMBAT, diagonal,
-			NpcSheet.frame_of(clock, float(posmod(hash(id), 1000)) / 1000.0), Color.WHITE if alive else FALLEN_TINT)
+			NpcSheet.frame_of(clock, float(posmod(hash(id), 1000)) / 1000.0), fade)
 		_looks.note_drawn()
 	elif not figure.is_empty():
 		var pose := pose_of(actor, Protocol.as_dict(_motions.get(id)), Time.get_ticks_msec() / 1000.0)
-		_looks.draw(self, Vector2.ZERO, figure, pose, 0.0, Color.WHITE if alive else FALLEN_TINT, true, SCALE)
+		_looks.draw(self, Vector2.ZERO, figure, pose, 0.0, fade, true, scale)
 	else:
-		RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not alive, 0.0,
+		RoomPainter.draw_actor(self, Vector2.ZERO, RoomPainter.zone_colour(zone, is_me), not body_alive, 0.0,
 			texture, tint, EntitySprites.shape_of(entity), EntitySprites.is_armed(entity))
 	draw_set_transform(Vector2.ZERO)
 
@@ -293,7 +366,7 @@ func _draw_actor(actor: Dictionary) -> void:
 func _draw_label(actor: Dictionary) -> void:
 	var font := get_theme_default_font()
 	var entity: Dictionary = Protocol.as_dict(actor.get("entity"))
-	var height := _height_of(entity) * SCALE
+	var height := _height_of(entity) * Protocol.as_float(actor.get("scale"), SCALE)
 	var foot: Vector2 = actor.get("foot", Vector2.ZERO)
 	var text := Protocol.as_string(actor.get("name"))
 	var width := 200.0
@@ -309,17 +382,30 @@ func _ring(centre: Vector2, rx: float, ry: float) -> PackedVector2Array:
 	return points
 
 
-## 그 점에 선 참가자. 앞(아래)에 선 쪽이 먼저다. 없으면 빈 문자열이다.
+## 그 점에 선 참가자. 앞(아래)에 선 쪽이 먼저이고, 겹치면 살아 있는 쪽이 먼저다. 없으면 빈 문자열이다.
 func actor_at(point: Vector2) -> String:
 	var sorted := _sorted_actors()
 	sorted.reverse()
+	var fallen := ""
 	for actor: Dictionary in sorted:
 		var foot: Vector2 = actor.get("foot", Vector2.ZERO)
-		var half := HIT_SIZE * SCALE * 0.5
+		var half := HIT_SIZE * Protocol.as_float(actor.get("scale"), SCALE) * 0.5
 		var rect := Rect2(foot - Vector2(half.x, half.y * 2.0), Vector2(half.x * 2.0, half.y * 2.0 + 10.0))
-		if rect.has_point(point):
+		if not rect.has_point(point):
+			continue
+		if Protocol.as_bool(actor.get("alive"), true):
 			return Protocol.as_string(actor.get("id"))
-	return ""
+		if fallen.is_empty():
+			fallen = Protocol.as_string(actor.get("id"))
+	return fallen
+
+
+## 쓰러짐 연출의 진행(0~1). 연출 중이 아니면 -1 이다.
+func fall_of(combatant_id: String) -> float:
+	if not _falls.has(combatant_id):
+		return -1.0
+	var t := (Time.get_ticks_msec() / 1000.0 - Protocol.as_float(_falls[combatant_id])) / FALL_SECONDS
+	return t if t < 1.0 else -1.0
 
 
 func _gui_input(event: InputEvent) -> void:
