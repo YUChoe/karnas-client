@@ -19,7 +19,7 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 - `skills`: 무기 숙련 `[단계, 연습치]`(nethack-items 서버의 `player_skills`)
 - `look`: 외형을 정한 캐릭터로 만든다(`player_looks`). 빠진 키는 카탈로그 기본값, 없는 키·값은 실패
 - `monsters`: 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸을 고정한다. `roam: false` 면 배회하지 않는다
-- `spawn`: `[{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}]` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리(`aggro_range`)를 넣어 선공 몬스터로 세운다(기본은 0, 선공 없음)
+- `spawn`: `[{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}]` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리(`aggro_range`)를 넣어 선공 몬스터로 세운다(기본은 0, 선공 없음). `"pack": "<id>"`(와 우두머리 하나의 `"pack_leader": true`)면 그 무리 표식을 단다(서버 PR 266 이상)
 - `checkpoints`: 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`, 서버 item 182)로 qa 계정을 만들고 그 상태로 맞춘다.
   비밀번호는 서버의 `scripts.qa.ops.QA_PASSWORD`(`qa-local-pass`). 체크포인트가 없는 서버(PR #161 전)면 실패한다
 - `layouts`: `[{"room": [x, y], "layout": {...}}]` 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방에서 찍을 때)
@@ -145,6 +145,11 @@ def spawn_monster(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[st
     name, description = tpl.get("name", {}), tpl.get("description", {})
     cell = spec.get("cell") or [None, None]
     properties = {"template_id": template_id, "is_template": False, "unarmed_attack": tpl.get("unarmed_attack", {})}
+    # 몹 무리(서버 PR 266 이상): 같은 `pack` 값이 한 무리, `pack_leader` 가 우두머리
+    if spec.get("pack"):
+        properties["pack_id"] = str(spec["pack"])
+        if spec.get("pack_leader"):
+            properties["pack_leader"] = True
     con.execute(
         "INSERT INTO monsters (id, name_en, name_ko, description_en, description_ko, monster_type, behavior, stats, "
         "drop_items, x, y, respawn_time, is_alive, aggro_range, roaming_range, properties, faction_id, cell_x, cell_y) "

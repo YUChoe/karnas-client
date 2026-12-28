@@ -22,6 +22,7 @@ static func build(
 	var name := ""
 	if translator != null:
 		name = Appearance.display_name(entity, translator.pick(entity.get("name")), translator)
+		name = MonsterPacks.suffixed(name, entity)
 	var sprite := EntitySprites.resolve(entity)
 	var is_me := Protocol.as_bool(entity.get("is_me"))
 	var texture := EntitySprites.texture_of(sprite)

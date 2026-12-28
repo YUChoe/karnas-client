@@ -151,8 +151,9 @@ func clear_hits() -> void:
 func outcome(last_verb: String) -> String:
 	if _events.has("combat.defeat"):
 		return DEFEAT
-	if _events.has("combat.victory"):
-		return VICTORY
+	for key: String in _events:
+		if MonsterPacks.is_victory_key(key):
+			return VICTORY
 	if last_verb == CombatKeys.FLEE:
 		return FLED
 	return ENDED

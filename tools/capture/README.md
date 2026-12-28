@@ -92,7 +92,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 
 `setup.monsters[]`: `{"room": [x, y], "name": "Veteran Guard", "cell": [x, y], "roam": false}` 그 방에서 영어 이름이 같은
 
-`setup.spawn[]`: `{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리·리스폰 시간을 넣어 선공 몬스터로 세운다(기본은 선공 없음, 리스폰 0). 예: `scenarios/npc-templates-all.json`
+`setup.spawn[]`: `{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리·리스폰 시간을 넣어 선공 몬스터로 세운다(기본은 선공 없음, 리스폰 0). `"pack": "<id>"`(우두머리 하나에 `"pack_leader": true`)면 몹 무리 표식을 단다(서버 PR 266 이상, 예: `scenarios/lair-packs.json`). 예: `scenarios/npc-templates-all.json`
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다.
 
 `setup.layouts[]`: `{"room": [x, y], "layout": {...}}` 시험 DB 에서 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방

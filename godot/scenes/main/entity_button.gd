@@ -99,6 +99,8 @@ func refresh() -> void:
 		label = entity_id
 	# 다른 플레이어의 칭호·이름 색 스킨(서버 wallet R8.2). 숨기기를 켜면 기본 모습이다
 	label = Appearance.display_name(_entity, label, _translator)
+	# 무리 우두머리는 살아 있는 구성원 수(MonsterPacks)
+	label = MonsterPacks.suffixed(label, _entity)
 	var colour: Variant = Appearance.name_colour(_entity)
 	# 접근 대상 행은 아이소의 접근 고리와 같은 색이다
 	if approaching:

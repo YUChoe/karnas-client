@@ -231,6 +231,10 @@
         "en": "As {player} reads the ancient scripture, a faint golden light emanates from the text...",
         "ko": "{player|이} 고대 경전을 읽자, 희미한 금빛이 글자에서 흘러나옵니다..."
     },
+    "eol.found_rare": {
+        "en": "A rare find: an Essence of Life glimmers among the remains. It goes into your pack.",
+        "ko": "드문 일이다. 쓰러진 자리에서 생명의 정수 하나가 빛난다. 소지품에 넣었다."
+    },
     "eol.absorb.success": {
         "en": "Your {stat} rose from {from} to {to}. You took in {spent} essence ({held} left).",
         "ko": "{stat|이} {from}에서 {to|으로} 올랐다. 정수 {spent}개를 받아들였다(남은 정수 {held})."

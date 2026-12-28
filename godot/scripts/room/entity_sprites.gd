@@ -42,6 +42,9 @@ const SHAPE_KOBOLD_TRAPPER := "kobold_trapper"
 const SHAPE_KOBOLD_CHIEF := "kobold_chief"
 const SHAPE_BEAST := "beast"
 const SHAPE_SMALL_BEAST := "small_beast"
+## 바깥 소굴의 짐승 둘(BeastPainter). 작은 쥐·동굴 잠복자와 실루엣으로 가른다
+const SHAPE_FERAL_DOG := "feral_dog"
+const SHAPE_WILD_BOAR := "wild_boar"
 ## 이 소속의 몬스터는 표에 없어도 짐승으로 그린다
 const BEAST_FACTION := "animals"
 ## 이 도형의 몬스터가 적대면 무기 표식을 더한다(owner 결정 2026-12-04)
@@ -62,6 +65,10 @@ const SHAPES: Dictionary = {
 	"monster/template_kobold_slinger": SHAPE_KOBOLD_SLINGER,
 	"monster/template_kobold_trapper": SHAPE_KOBOLD_TRAPPER,
 	"monster/template_kobold_chieftain": SHAPE_KOBOLD_CHIEF,
+	# 바깥 소굴(mob-lairs). 바깥 코볼드는 던전 뒤짐꾼과 같은 도형이다
+	"monster/template_kobold_scavenger_surface": SHAPE_KOBOLD_SCAVENGER,
+	"monster/template_feral_dog": SHAPE_FERAL_DOG,
+	"monster/template_wild_boar": SHAPE_WILD_BOAR,
 	# 고블린 굴(item 193)
 	"monster/template_warren_goblin": SHAPE_GOBLIN_WARREN,
 	"monster/template_goblin_spearman": SHAPE_GOBLIN_SPEARMAN,
