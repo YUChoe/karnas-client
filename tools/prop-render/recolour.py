@@ -9,8 +9,6 @@ Kenney 3D 키트(2.0 판)는 512x512 색표 하나를 모든 모델이 나눠 �
 import colorsys
 import sys
 
-from PIL import Image
-
 # 쇠·돌의 연보라 색상 범위(도)
 STEEL_HUE = (200, 260)
 
@@ -35,6 +33,9 @@ def shift(rgb):
 
 
 def main():
+    # Blender 의 Python 에서도 shift 를 쓰므로 PIL 은 여기서만 읽는다
+    from PIL import Image
+
     src = Image.open(sys.argv[1]).convert("RGBA")
     cache = {}
     px = src.load()

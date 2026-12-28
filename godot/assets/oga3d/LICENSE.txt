@@ -1,0 +1,11 @@
+OpenGameArt 3D packs, CC0 1.0 Universal
+http://creativecommons.org/publicdomain/zero/1.0/
+
+- Medieval Props Pack by System G6, https://opengameart.org/content/medieval-props-pack
+  Page licence: CC0. README.txt in the archive:
+  "Copyright/Attribution Notice: You don't need to credit me, but if you like you can mention me as System G6 or Qoma."
+- Cauldron by JeremyWoods, https://opengameart.org/content/cauldron
+  Page licence: CC0. The archive has no licence file.
+
+The images in this folder are renders of single objects from these packs (Blender, tools/prop-render/build.py),
+192x384, four directions.

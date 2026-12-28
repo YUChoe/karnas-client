@@ -6,9 +6,12 @@
 <src> 아래에 팩별로 압축을 푼 폴더가 있어야 한다(아래 `ITEMS` 의 경로).
 - kenney/<키트>/x/...  : OpenGameArt 의 Kenney 3D 키트 zip 을 푼 것
 - polyhaven/<모델>/... : Poly Haven 1k glTF
+- kaykit/<저장소>/...  : KayKit 공식 GitHub 저장소에서 받은 glb
+- oga/<페이지>/x/...   : OpenGameArt 팩을 푼 것(.blend 안의 물체 하나를 꺼내 굽는다)
 
 결과는 godot/assets/<폴더>/<이름>_<N|E|S|W>.png(192x384, 미니어처와 같은 규격)다.
-Kenney 3D 키트는 색표를 미니어처 색으로 바꾸고(`recolour.py`) 잔 무늬를 얹는다.
+Kenney 3D 키트는 색표를 미니어처 색으로 바꾸고(`recolour.py`) 잔 무늬를 얹는다. 색표가 없는 Nature Kit 는
+같은 규칙으로 재질 색을 바꾼다(`tone`). OGA 의 옛 .blend 는 재질에 텍스처가 이어져 있지 않아 팩의 텍스처를 입힌다.
 같은 Blender 판·입력이면 같은 그림이 나온다.
 """
 
@@ -40,12 +43,47 @@ ITEMS = {
     "cartWheel": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "wheel", "scale": 0.7, "grain": 0.4},
     "bedroll": {"dir": "kenney3d", "kit": "survival-kit", "model": "bedroll", "scale": 1.1, "grain": 0.4,
                 "saturation": 0.6},
+    "fingerpost": {"dir": "kenney3d", "kit": "survival-kit", "model": "signpost", "scale": 1.2, "grain": 0.4},
+    "coffin": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "coffin", "scale": 0.55, "grain": 0.4},
+    "altarBlock": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "altar-stone", "scale": 0.6, "grain": 0.4},
+    "smithAnvil": {"dir": "kenney3d", "kit": "survival-kit", "model": "workbench-anvil", "scale": 1.0, "grain": 0.4},
+    "stump": {"dir": "kenney3d", "kit": "nature-kit", "model": "stump_roundDetailed", "scale": 0.9, "grain": 0.4,
+              "tone": True},
+    "rockSpire": {"dir": "kenney3d", "kit": "nature-kit", "model": "stone_tallB", "scale": 0.5, "grain": 0.4,
+                  "tone": True, "saturation": 0.3, "brightness": 0.72},
+    "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.3,
+                      "grain": 0.3, "saturation": 0.6, "brightness": 0.85},
+    "strawMat": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "bed_floor", "scale": 0.28,
+                 "grain": 0.3, "saturation": 0.6, "brightness": 0.85},
+    # OGA System G6 팩: .blend 물체, 실제 크기의 약 2.7배로 만들어져 0.15 가 미니어처 크기
+    "longBench": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "bench_wood", "scale": 0.15},
+    "cot": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "bed_wood", "scale": 0.15},
+    "brazier": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "brazier_stone", "scale": 0.15},
+    "trough": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "trough_wood", "scale": 0.15},
+    "campfire": {"dir": "oga3d", "blend": "medieval-props-pack", "object": "campfire", "scale": 0.15},
+    "cauldron": {"dir": "oga3d", "blend": "cauldron", "object": "cauldron", "scale": 0.2},
 }
+# OGA 팩의 .blend 와 텍스처 폴더. 텍스처는 tex_<물체>.png 이거나 아래 이름이다
+OGA_BLENDS = {
+    "medieval-props-pack": ("medieval_props_pack/medieval_props_pack.blend", "medieval_props_pack/textures"),
+    "cauldron": ("cauldron/cauldron.blend", "cauldron"),
+}
+OGA_TEXTURES = {"cauldron": "cauldron.png"}
 
 
 def source_of(item, src, tmp):
+    """(모델 경로, .blend 물체 이름, 입힐 텍스처)"""
     if item["dir"] == "polyhaven":
-        return src / "polyhaven" / item["model"] / (item["model"] + ".gltf")
+        return src / "polyhaven" / item["model"] / (item["model"] + ".gltf"), None, None
+    if item["dir"] == "kaykit":
+        return src / "kaykit" / item["repo"] / (item["model"] + ".glb"), None, None
+    if item["dir"] == "oga3d":
+        blend, textures = OGA_BLENDS[item["blend"]]
+        base = src / "oga" / item["blend"] / "x"
+        tex = OGA_TEXTURES.get(item["object"], "tex_%s.png" % item["object"])
+        return base / blend, item["object"], base / textures / tex
+    if item["kit"] == "nature-kit":
+        return src / "kenney" / "nature-kit" / "x" / "Models" / "GLTF format" / (item["model"] + ".glb"), None, None
     kit = src / "kenney" / item["kit"] / "x" / "Models" / "GLB format"
     out = tmp / item["kit"]
     if not out.exists():
@@ -55,15 +93,19 @@ def source_of(item, src, tmp):
                            check=True)
     glb = out / (item["model"] + ".glb")
     shutil.copy(kit / glb.name, glb)
-    return glb
+    return glb, None, None
 
 
 def finish(raw, dest, item):
     image = Image.open(raw).convert("RGBA")
+    alpha = image.getchannel("A")
+    rgb = image.convert("RGB")
     if item.get("saturation"):
-        alpha = image.getchannel("A")
-        image = ImageEnhance.Color(image.convert("RGB")).enhance(item["saturation"]).convert("RGBA")
-        image.putalpha(alpha)
+        rgb = ImageEnhance.Color(rgb).enhance(item["saturation"])
+    if item.get("brightness"):
+        rgb = ImageEnhance.Brightness(rgb).enhance(item["brightness"])
+    image = rgb.convert("RGBA")
+    image.putalpha(alpha)
     dest.parent.mkdir(parents=True, exist_ok=True)
     image.resize(TARGET, Image.LANCZOS).save(dest, optimize=True)
 
@@ -93,8 +135,10 @@ def main():
         jobs = []
         for name in names:
             item = ITEMS[name]
-            jobs.append({"glb": str(source_of(item, args.src, tmp)), "out": str(tmp / name),
-                         "scale": item["scale"], "grain": item.get("grain", 0)})
+            model, obj, tex = source_of(item, args.src, tmp)
+            jobs.append({"glb": str(model), "object": obj, "texture": str(tex) if tex else None,
+                         "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
+                         "tone": item.get("tone", False)})
         (tmp / "jobs.json").write_text(json.dumps(jobs), encoding="utf-8")
         log = tmp / "render.log"
         with open(log, "w", encoding="utf-8") as f:

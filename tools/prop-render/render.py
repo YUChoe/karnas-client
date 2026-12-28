@@ -14,6 +14,7 @@ jobs.json: [{"glb": 경로, "out": "<폴더>/<이름>", "scale": 1.0, "turn": 0}
 
 import json
 import math
+import os
 import sys
 
 import bpy
@@ -86,9 +87,23 @@ def lights(scene):
     plane.is_shadow_catcher = True
 
 
-def load(glb, scale):
+def load(glb, scale, blend_object=None):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=glb)
+    if blend_object:
+        # .blend 안의 물체 하나를 덧붙인다. 텍스처 경로(//...)는 원본 .blend 기준으로 고친다.
+        # factory-startup 이라 파일 안 스크립트는 돌지 않는다
+        with bpy.data.libraries.load(glb, link=False) as (src, dst):
+            dst.objects = [blend_object]
+        base = os.path.dirname(glb)
+        for o in dst.objects:
+            bpy.context.scene.collection.objects.link(o)
+            o.location = (0, 0, 0)
+        for image in bpy.data.images:
+            if image.filepath.startswith("//"):
+                image.filepath = os.path.join(base, image.filepath[2:])
+                image.reload()
+    else:
+        bpy.ops.import_scene.gltf(filepath=glb)
     objs = [o for o in bpy.data.objects if o not in before]
     root = bpy.data.objects.new("root", None)
     bpy.context.scene.collection.objects.link(root)
@@ -142,13 +157,61 @@ def grain(objs, strength):
             bsdf.inputs["Roughness"].default_value = 0.85
 
 
+def retexture(objs, path):
+    """옛 Blender 재질(노드 없음)이라 색이 빠진 모델에 텍스처 한 장을 바탕색으로 입힌다."""
+    image = bpy.data.images.load(path)
+    mat = bpy.data.materials.new("retex")
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.85
+    for o in objs:
+        if o.type == "MESH":
+            o.data.materials.clear()
+            o.data.materials.append(mat)
+
+
+def tone_materials(objs):
+    """텍스처 없는 재질 색(Kenney Nature Kit 등)을 `recolour.py` 와 같은 규칙으로 바꾼다."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import recolour  # noqa: PLC0415
+
+    def to_srgb(c):
+        return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+    def to_lin(c):
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    done = set()
+    for o in objs:
+        for slot in getattr(o, "material_slots", []):
+            mat = slot.material
+            if mat is None or mat.name in done or not mat.use_nodes:
+                continue
+            done.add(mat.name)
+            bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None or bsdf.inputs["Base Color"].links:
+                continue
+            col = bsdf.inputs["Base Color"].default_value
+            rgb = tuple(int(round(to_srgb(col[i]) * 255)) for i in range(3))
+            new = recolour.shift(rgb)
+            bsdf.inputs["Base Color"].default_value = tuple(to_lin(c / 255) for c in new[:3]) + (1.0,)
+
+
 def main():
     jobs = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
     for job in jobs:
         scene = reset()
         camera(scene)
         lights(scene)
-        root, objs = load(job["glb"], float(job.get("scale", 1.0)))
+        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"))
+        if job.get("texture"):
+            retexture(objs, job["texture"])
+        if job.get("tone"):
+            tone_materials(objs)
         if job.get("grain"):
             grain(objs, float(job["grain"]))
         pivot = bpy.data.objects.new("pivot", None)

@@ -157,6 +157,20 @@ const PROPS := {
 	"prop/cart_wheel": ["low", 1.5],
 	"prop/bedroll": ["ground", 1.5],
 	"prop/jar": ["waist", 2.0],
+	"prop/fingerpost": ["chest", 1.6],
+	"prop/coffin": ["low", 1.5],
+	"prop/altar_block": ["waist", 1.5],
+	"prop/smith_anvil": ["waist", 2.0],
+	"prop/stump": ["low", 1.5],
+	"prop/rock_spire": ["chest", 2.0],
+	"prop/hanging_banner": ["chest", 1.0],
+	"prop/straw_mat": ["ground", 1.5],
+	"prop/long_bench": ["low", 2.0],
+	"prop/cot": ["low", 1.5],
+	"prop/brazier": ["low", 2.0],
+	"prop/trough": ["ground", 1.6],
+	"prop/campfire": ["low", 1.5],
+	"prop/cauldron": ["low", 2.0],
 }
 
 

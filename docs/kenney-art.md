@@ -185,9 +185,11 @@ display_case_open, display_case_books, bookcase_glass, bookcase_destroyed.
 ## 3D 모델 팩을 구운 그림(tools/prop-render)
 
 미니어처 팩에 없는 사물을 3D 모델(CC0)에서 미니어처와 같은 각도·크기·빛으로 네 방향 구워 넣는다.
-결과는 `godot/assets/kenney3d/`(Kenney 3D 키트), `godot/assets/polyhaven/`(Poly Haven)이고 출처·라이선스는 각 폴더의
+결과는 `godot/assets/kenney3d/`(Kenney 3D 키트), `godot/assets/polyhaven/`(Poly Haven), `godot/assets/kaykit/`(KayKit),
+`godot/assets/oga3d/`(OpenGameArt)이고 출처·라이선스는 각 폴더의
 `CREDITS.md`, `LICENSE.txt` 다. 받은 팩은 저장소 밖에 두고 `--src` 로 준다(OpenGameArt 의 Kenney 키트 zip 을
-`kenney/<키트>/x/` 에 푼 것, Poly Haven 1k glTF 를 `polyhaven/<모델>/` 에 받은 것).
+`kenney/<키트>/x/` 에 푼 것, Poly Haven 1k glTF 를 `polyhaven/<모델>/` 에, KayKit glb 를 `kaykit/<저장소>/` 에,
+OpenGameArt 팩을 `oga/<페이지>/x/` 에 푼 것).
 
 ```bash
 python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart] [--preview <png>]
@@ -209,6 +211,24 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | cart_wheel | kenney3d/cartWheel | Kenney Fantasy Town Kit wheel | 쇠테 두른 나무 수레바퀴 하나(세워 둠) | low 1.5 |
 | bedroll | kenney3d/bedroll | Kenney Survival Kit bedroll | 바닥에 편 갈색 천 잠자리와 베개 | ground 1.5 |
 | jar | kenney3d/jar | Kenney Mini Dungeon pot | 손잡이 둘 달린 흙빛 항아리, 회색 띠 | waist 2.0 |
+| long_bench | oga3d/longBench | OGA Medieval Props Pack bench_wood | 등받이 없는 어두운 널판 긴 의자 | low 2.0 |
+| fingerpost | kenney3d/fingerpost | Kenney Survival Kit signpost | 나무 기둥에 손가락 표지판 둘 | chest 1.6 |
+| hanging_banner | kaykit/hangingBanner | KayKit Dungeon Remastered banner_red | 쇠 고리 둘로 건 빨간 천 깃발(무늬 없음). 벽 쪽에 둔다 | chest 1.0 |
+| straw_mat | kaykit/strawMat | KayKit Dungeon Remastered bed_floor | 낮은 나무 틀 위 짚 매트와 흰 베개 | ground 1.5 |
+| cot | oga3d/cot | OGA Medieval Props Pack bed_wood | 회색 나무 틀 침상, 거친 천 매트와 베개 | low 1.5 |
+| brazier | oga3d/brazier | OGA Medieval Props Pack brazier_stone | 돌 받침 위 불붙은 숯이 담긴 쇠 화로 | low 2.0 |
+| coffin | kenney3d/coffin | Kenney Graveyard Kit coffin | 뚜껑에 십자가 새긴 닫힌 나무 관 | low 1.5 |
+| altar_block | kenney3d/altarBlock | Kenney Graveyard Kit altar-stone | 네 모서리에 기둥 선 회색 돌 제단 | waist 1.5 |
+| smith_anvil | kenney3d/smithAnvil | Kenney Survival Kit workbench-anvil | 나무 받침대 위 쇠 모루 | waist 2.0 |
+| stump | kenney3d/stump | Kenney Nature Kit stump_roundDetailed | 뿌리가 드러난 낮은 그루터기 | low 1.5 |
+| rock_spire | kenney3d/rockSpire | Kenney Nature Kit stone_tallB | 끝이 뾰족한 회색 바위 기둥(석순) | chest 2.0 |
+| trough | oga3d/trough | OGA Medieval Props Pack trough_wood | 통나무를 파낸 긴 여물통(비었음) | ground 1.6 |
+| campfire | oga3d/campfire | OGA Medieval Props Pack campfire | 돌로 두른 타오르는 모닥불(장작을 원뿔로 세움) | low 1.5 |
+| cauldron | oga3d/cauldron | OGA Cauldron (JeremyWoods) | 다리 셋 달린 검은 쇠솥(빈 솥) | low 2.0 |
+
+- KayKit 은 원색이 진해 채도 0.6·밝기 0.85 로 낮춘다. Nature Kit 은 색표가 없어 재질 색을 `recolour.py` 규칙으로 바꾼다(`tone`).
+- OGA 팩은 .blend 안의 물체 하나를 덧붙여 굽는다(`--factory-startup` 이라 파일 안 스크립트는 돌지 않는다). 옛 재질에
+  텍스처가 이어져 있지 않아 팩의 텍스처를 바탕색으로 입힌다. 이 팩은 실제의 약 2.7배 크기라 0.15 배로 굽는다.
 
 ## 크기 배율(item 176)
 
