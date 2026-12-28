@@ -17,9 +17,9 @@
 
 빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`).
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| isometric trees (tree id 83, bush id 19) | rubberduck; bush by EugeneKiver | CC0 1.0 | https://opengameart.org/content/isometric-trees-0 |
-| grassland tileset | rubberduck | CC0 1.0 | https://opengameart.org/content/grassland-tileset-1 |
-| stylized grassland tileset | rubberduck | CC0 1.0 | https://opengameart.org/content/stylized-grassland-tileset |
-| free isometric cave-extras | rubberduck | CC0 1.0 | https://opengameart.org/content/free-isometric-cave-extras |
+| Asset | Author | License | Source | Changes |
+|---|---|---|---|---|
+| isometric trees (tree id 83, bush id 19) | rubberduck; bush by EugeneKiver | CC0 1.0 | https://opengameart.org/content/isometric-trees-0 | Resized; brightness, contrast and saturation adjusted |
+| grassland tileset | rubberduck | CC0 1.0 | https://opengameart.org/content/grassland-tileset-1 | Resized; brightness, contrast and saturation adjusted |
+| stylized grassland tileset | rubberduck | CC0 1.0 | https://opengameart.org/content/stylized-grassland-tileset | Resized; brightness, contrast and saturation adjusted |
+| free isometric cave-extras | rubberduck | CC0 1.0 | https://opengameart.org/content/free-isometric-cave-extras | Resized; brightness, contrast and saturation adjusted; crystal hue shifted from green to pale blue |

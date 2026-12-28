@@ -18,6 +18,8 @@ signal submitted(username: String, password: String, remember: bool)
 signal register_requested
 ## 언어 선택과 연결 상태가 설정 화면에 있다. 로그인 전에도 닿아야 한다
 signal settings_requested
+## 정보 창(쓴 아셋의 출처와 라이선스). 로그인 전에도 볼 수 있다
+signal about_requested
 
 const REJECTION_PREFIX := "ui.login.rejected."
 ## 계약이 정의한 로그인 실패 사유. 사용자명 존재 여부를 구분해 알려주지 않는
@@ -40,6 +42,7 @@ const SUSPENDED_UNTIL_KEY := "account.suspended_until"
 @onready var _message: Label = %MessageLabel
 @onready var _register: Button = %RegisterButton
 @onready var _settings: Button = %SettingsButton
+@onready var _about: Button = %AboutButton
 ## 클라이언트 버전·채널. 번역하지 않는 값이라 한 번만 쓴다
 @onready var _version: Label = %VersionLabel
 
@@ -62,6 +65,7 @@ func _ready() -> void:
 	_password.text_submitted.connect(_on_text_submitted)
 	_register.pressed.connect(_on_register_pressed)
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
+	_about.pressed.connect(func() -> void: about_requested.emit())
 	_version.text = BuildInfo.load_current().short_label()
 
 
@@ -81,6 +85,7 @@ func apply_texts() -> void:
 	_submit.text = _translator.t("ui.login.submit")
 	_register.text = _translator.t("ui.login.register")
 	_settings.text = _translator.t("ui.settings.title")
+	_about.text = _translator.t("ui.about.title")
 	_content_label.text = _translator.t("ui.content.syncing")
 	_message.text = ("" if _message_key.is_empty()
 		else _translator.t(_message_key, _message_params))

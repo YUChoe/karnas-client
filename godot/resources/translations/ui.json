@@ -55,6 +55,94 @@
         "en": "Back",
         "ko": "돌아가기"
     },
+    "ui.about.title": {
+        "en": "About",
+        "ko": "정보"
+    },
+    "ui.about.close": {
+        "en": "Close",
+        "ko": "닫기"
+    },
+    "ui.about.back_to_list": {
+        "en": "Back to the list",
+        "ko": "목록으로"
+    },
+    "ui.about.version": {
+        "en": "Client version {version}",
+        "ko": "클라이언트 판 {version}"
+    },
+    "ui.about.made_by": {
+        "en": "Made by {studio}",
+        "ko": "제작 {studio}"
+    },
+    "ui.about.kind.art": {
+        "en": "Artwork",
+        "ko": "그림"
+    },
+    "ui.about.kind.model": {
+        "en": "3D models and animations",
+        "ko": "3D 모델·애니메이션"
+    },
+    "ui.about.kind.icon": {
+        "en": "Icons",
+        "ko": "아이콘"
+    },
+    "ui.about.kind.font": {
+        "en": "Fonts",
+        "ko": "글꼴"
+    },
+    "ui.about.kind.sound": {
+        "en": "Sound",
+        "ko": "소리"
+    },
+    "ui.about.kind.shader": {
+        "en": "Shaders",
+        "ko": "셰이더"
+    },
+    "ui.about.kind.other": {
+        "en": "Other",
+        "ko": "기타"
+    },
+    "ui.about.by": {
+        "en": "By {author}",
+        "ko": "만든 사람: {author}"
+    },
+    "ui.about.licence": {
+        "en": "Licence: {licence}",
+        "ko": "라이선스: {licence}"
+    },
+    "ui.about.changes": {
+        "en": "Changes: {changes}",
+        "ko": "바꾼 것: {changes}"
+    },
+    "ui.about.ai": {
+        "en": "AI assistance: {ai}",
+        "ko": "AI 도움: {ai}"
+    },
+    "ui.about.read_licence": {
+        "en": "Read the licence",
+        "ko": "라이선스 원문"
+    },
+    "ui.about.engine": {
+        "en": "Godot Engine",
+        "ko": "Godot 엔진"
+    },
+    "ui.about.engine_note": {
+        "en": "This game is built with Godot Engine, released under the MIT licence. The engine includes third-party components under their own licences.",
+        "ko": "이 게임은 MIT 라이선스로 배포되는 Godot 엔진으로 만들었습니다. 엔진에는 각자의 라이선스를 따르는 외부 구성 요소가 들어 있습니다."
+    },
+    "ui.about.engine_licence": {
+        "en": "Godot Engine licence",
+        "ko": "Godot 엔진 라이선스"
+    },
+    "ui.about.engine_components": {
+        "en": "Engine components and copyright",
+        "ko": "엔진 구성 요소와 저작권"
+    },
+    "ui.about.engine_licences": {
+        "en": "Licence texts of the engine components",
+        "ko": "엔진 구성 요소 라이선스 원문"
+    },
     "ui.login.title": {
         "en": "Sign in",
         "ko": "로그인"

@@ -22,8 +22,8 @@
 
 빌드의 `licenses/THIRD_PARTY.md` 가 이 표를 모은다(`scripts/collect-licenses.py`).
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| Universal Base Characters (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-base-characters |
-| Modular Character Outfits - Fantasy (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/modular-character-outfits-fantasy |
-| Universal Animation Library (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-animation-library |
+| Asset | Author | License | Source | Changes |
+|---|---|---|---|---|
+| Universal Base Characters (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-base-characters | Selected parts; rig matched, finger bones removed, meshes reduced, 512px greyscale textures with colour masks |
+| Modular Character Outfits - Fantasy (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/modular-character-outfits-fantasy | Selected outfit parts; rig matched, meshes reduced, 512px greyscale textures with colour masks |
+| Universal Animation Library (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-animation-library | Six animations kept; finger bones removed |
