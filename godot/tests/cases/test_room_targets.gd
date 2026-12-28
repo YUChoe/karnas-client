@@ -77,8 +77,9 @@ func test_A_는_적이_아닌_생물에게_말_걸기다() -> void:
 	var friendly := {"kind": "monster", "disposition": "friendly", "faction_id": "church"}
 	assert_eq(RoomTargets.a_verb(friendly, ActionRules.for_monster(friendly)), ActionRules.TALK)
 	var animal := {"kind": "monster", "disposition": "neutral", "faction_id": "animals"}
-	assert_eq(ActionRules.default_verb(ActionRules.for_monster(animal)), ActionRules.ATTACK, "더블클릭은 공격")
-	assert_eq(RoomTargets.a_verb(animal, ActionRules.for_monster(animal)), ActionRules.TALK, "패드 A 는 말 걸기")
+	assert_eq(RoomTargets.a_verb(animal, ActionRules.for_monster(animal)), ActionRules.ATTACK, "동물은 사냥감")
+	var stranger := {"kind": "monster", "disposition": "neutral"}
+	assert_eq(RoomTargets.a_verb(stranger, ActionRules.for_monster(stranger)), ActionRules.TALK, "세력 없는 중립 생물")
 	var enemy := {"kind": "monster", "disposition": "hostile"}
 	assert_eq(RoomTargets.a_verb(enemy, ActionRules.for_monster(enemy)), ActionRules.ATTACK)
 	var box := {"kind": "object", "is_container": true}

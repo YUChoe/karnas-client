@@ -122,14 +122,27 @@ func test_바뀐_직후의_A_는_받지_않는다() -> void:
 	assert_eq(sent.get("target"), MARCUS)
 
 
-func test_적이_아닌_동물에게_A_는_공격이_아니다() -> void:
+func test_동물에게_A_는_공격이다() -> void:
 	_idle()
 	_pad.cycle(1)
 	while _pad.target() != RAT:
 		_pad.cycle(1)
+	assert_contains(str(_pad.hint().texts()), "A " + _translator.t("ui.verb.attack"), "안내 줄")
 	_now += MainPad.HOLD_MS
 	_pad.confirm()
-	assert_eq(_last_action().get("verb"), "talk")
+	assert_eq(_last_action().get("verb"), "attack")
+
+
+func test_동물을_저절로_고른_직후의_A_는_받지_않는다() -> void:
+	_state.entities.erase(MARCUS)
+	_idle()
+	assert_eq(_pad.target(), RAT)
+	var before := _actions().size()
+	_pad.confirm()
+	assert_eq(_actions().size(), before, "400ms 안")
+	_now += MainPad.HOLD_MS
+	_pad.confirm()
+	assert_eq(_last_action().get("verb"), "attack")
 
 
 func test_스틱을_밀면_이웃_칸으로_걷는다() -> void:

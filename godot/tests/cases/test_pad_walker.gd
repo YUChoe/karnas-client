@@ -84,14 +84,34 @@ func test_놓으면_보내지_않는다() -> void:
 	assert_false(_walker.is_held())
 
 
-func test_오래_그대로면_같은_방향으로_다시_보내지_않는다() -> void:
+func test_오래_그대로면_같은_걸음을_간격마다_다시_보낸다() -> void:
 	var steps: Array[Vector2i] = [N]
 	_update(Vector2i(4, 4), steps)
+	_now += PadWalker.STALL_MS - 1
+	assert_eq(_update(Vector2i(4, 4), steps), {}, "간격 전")
+	_now += 1
+	assert_eq(_update(Vector2i(4, 4), steps), {"send": Vector2i(4, 5)}, "응답이 늦음·지나가던 이")
+	_now += 100
+	assert_eq(_update(Vector2i(4, 4), steps), {}, "다시 기다린다")
 	_now += PadWalker.STALL_MS
-	assert_eq(_update(Vector2i(4, 4), steps), {}, "막힘·거절")
-	_now += 2000
-	assert_eq(_update(Vector2i(4, 4), steps), {})
-	assert_eq(_update(Vector2i(4, 4), [E] as Array[Vector2i]), {"send": Vector2i(5, 4)}, "방향을 바꾸면 다시")
+	assert_eq(_update(Vector2i(4, 4), steps), {"send": Vector2i(4, 5)}, "또 간격마다")
+
+
+func test_멈춘_뒤_칸이_바뀌면_바로_이어_걷는다() -> void:
+	var steps: Array[Vector2i] = [N]
+	_update(Vector2i(4, 4), steps)
+	_now += PadWalker.STALL_MS + 50
+	_update(Vector2i(4, 4), steps)
+	_now += 10
+	assert_eq(_update(Vector2i(4, 5), steps), {"send": Vector2i(4, 6)})
+
+
+func test_지도에서_막힌_칸은_되풀이하지_않는다() -> void:
+	_blocked = {Vector2i(4, 5): true}
+	var steps: Array[Vector2i] = [N]
+	assert_eq(_update(Vector2i(4, 4), steps), {"refuse": Vector2i(4, 5)})
+	_now += PadWalker.STALL_MS * 3
+	assert_eq(_update(Vector2i(4, 4), steps), {}, "간격이 지나도 조용히")
 
 
 func test_한_축이_막히면_다른_축으로_간다() -> void:

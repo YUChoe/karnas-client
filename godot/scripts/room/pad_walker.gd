@@ -14,7 +14,8 @@ extends RefCounted
 ## 지금 키보드와 같다). 새 방에서도 밀고 있으면 이어 걷되, 번갈아 걷기가 들어온 출구 칸을
 ## 고르지 않게 한다(`entered_room`).
 
-## 보낸 뒤 이만큼 내 칸이 그대로면(막힘·거절) 같은 방향으로 다시 보내지 않는다
+## 보낸 뒤 이만큼 내 칸이 그대로면(응답이 늦거나 지나가던 이가 막음) 같은 걸음을 다시 보낸다.
+## 지도에서 막힌 칸은 한 번만 표시하고 되풀이하지 않는다
 const STALL_MS := 900
 
 ## 화면 각(도) → 칸 걸음. 앞의 것을 먼저 걷고 번갈아 간다
@@ -86,12 +87,13 @@ func update(self_cell: Variant, steps: Array[Vector2i], ready: bool, passable: C
 	if not ready or not (self_cell is Vector2i):
 		return {}
 	var cell: Vector2i = self_cell
+	if _stuck and self_cell != _from:
+		_stuck = false
 	if _waiting:
 		if self_cell != _from:
 			_waiting = false
 		elif _now() - _sent_ms >= STALL_MS:
-			_waiting = false
-			_stuck = true
+			_waiting = false  # 응답이 늦거나 지나가던 이가 막았다. 같은 방향으로 다시 보낸다
 		else:
 			return {}
 	if _stuck:
@@ -113,6 +115,7 @@ func update(self_cell: Variant, steps: Array[Vector2i], ready: bool, passable: C
 		facing = step
 		return {"send": target}
 	_stuck = true
+	_from = cell
 	return {"refuse": cell + order[0]}
 
 

@@ -108,11 +108,13 @@ static func cycle(candidates_list: Array[Dictionary], me: Vector2i, current: Str
 
 
 ## 패드 A 가 보낼 동사. 적이 아닌 생물에게는 말 걸기다(공격이 앞이어도). 확인 없이 공격하지
-## 않게 한다. 그 밖에는 더블클릭과 같은 기본 동작이다.
+## 않게 한다. 중립 동물(`ActionRules.WILDLIFE_FACTIONS`)은 더블클릭처럼 묻지 않고 공격하는 사냥감이라
+## 예외에서 뺀다. 그 밖에는 더블클릭과 같은 기본 동작이다.
 static func a_verb(entity: Dictionary, verbs: Array[String]) -> String:
 	var verb := ActionRules.default_verb(verbs)
 	if verb == ActionRules.ATTACK and verbs.has(ActionRules.TALK) \
-			and Protocol.as_string(entity.get("disposition")) != ActionRules.DISPOSITION_HOSTILE:
+			and Protocol.as_string(entity.get("disposition")) != ActionRules.DISPOSITION_HOSTILE \
+			and not ActionRules.WILDLIFE_FACTIONS.has(Protocol.as_string(entity.get("faction_id"))):
 		return ActionRules.TALK
 	return verb
 
