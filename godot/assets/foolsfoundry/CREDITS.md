@@ -17,6 +17,6 @@ AI 표기(페이지 https://the-fools-foundry.itch.io/medieval-tavern-kit 의 AI
 
 ## Summary
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| Medieval Tavern Kit 1.0 (notice board, hanging sign, wall torch, fireplace; AI Assisted: code) | The Fool's Foundry | CC0 1.0 | https://the-fools-foundry.itch.io/medieval-tavern-kit |
+| Asset | Author | License | Source | Changes | AI |
+|---|---|---|---|---|---|
+| Medieval Tavern Kit 1.0 (notice board, hanging sign, wall torch, fireplace) | The Fool's Foundry | CC0 1.0 | https://the-fools-foundry.itch.io/medieval-tavern-kit | Rendered from the 3D models into four-direction isometric sprites; saturation lowered (notice board, sign, fireplace) | Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here |

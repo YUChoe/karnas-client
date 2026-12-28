@@ -101,9 +101,17 @@ func test_창이_모든_항목과_엔진_칸을_그린다() -> void:
 	assert_true(texts.has("© 2026 noizze games"))
 	assert_true(texts.has("Fonts"))
 	assert_true(texts.has("Godot Engine"))
-	# AI 표기가 있는 항목이 없으면 그 줄도 없다
+	# AI 표기는 AI 칸이 있는 항목에만, 그 수만큼 나온다
+	var with_ai := 0
+	for entry: Dictionary in _catalog.entries:
+		if not Protocol.as_string(entry.get("ai")).is_empty():
+			with_ai += 1
+			assert_true(texts.has("AI assistance: %s" % Protocol.as_string(entry.get("ai"))))
+	var ai_lines := 0
 	for text: String in texts:
-		assert_false(text.contains("AI assistance"), text)
+		if text.begins_with("AI assistance"):
+			ai_lines += 1
+	assert_eq(ai_lines, with_ai)
 	about.free()
 
 

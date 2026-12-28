@@ -10,7 +10,7 @@ Poly Haven 모델(1k glTF)을 `tools/prop-render/build.py` 가 Blender 로 아�
 
 ## Summary
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| Wooden Bucket 01 | James Ray Cock (Poly Haven) | CC0 1.0 | https://polyhaven.com/a/wooden_bucket_01 |
-| Stone Fire Pit | Sebastian Platen (Poly Haven) | CC0 1.0 | https://polyhaven.com/a/stone_fire_pit |
+| Asset | Author | License | Source | Changes |
+|---|---|---|---|---|
+| Wooden Bucket 01 | James Ray Cock (Poly Haven) | CC0 1.0 | https://polyhaven.com/a/wooden_bucket_01 | Rendered from the 3D models into four-direction isometric sprites; saturation slightly raised |
+| Stone Fire Pit | Sebastian Platen (Poly Haven) | CC0 1.0 | https://polyhaven.com/a/stone_fire_pit | Rendered from the 3D models into four-direction isometric sprites; saturation slightly raised |

@@ -11,6 +11,6 @@ KayKit Dungeon Remastered 의 모델을 `tools/prop-render/build.py` 가 Blender
 
 ## Summary
 
-| Asset | Author | License | Source |
-|---|---|---|---|
-| KayKit Dungeon Remastered 1.0 (banner_red, bed_floor) | Kay Lousberg (www.kaylousberg.com) | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 |
+| Asset | Author | License | Source | Changes |
+|---|---|---|---|---|
+| KayKit Dungeon Remastered 1.0 (banner_red, bed_floor) | Kay Lousberg (www.kaylousberg.com) | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0 | Rendered from the 3D models into four-direction isometric sprites; saturation and brightness lowered, fine texture added |

@@ -3,13 +3,13 @@
  "entries": [
   {
    "kind": "art",
-   "asset": "Avramania Free Collection (well, scarecrow, weapon rack and weapons; AI Assisted: code)",
+   "asset": "Avramania Free Collection (well, scarecrow, weapon rack and weapons)",
    "author": "Avramania",
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://avramania.itch.io/free-collection",
-   "changes": "",
-   "ai": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered",
+   "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here",
    "copyright": [],
    "texts": [
     "assets/avramania/LICENSE.txt"
@@ -48,13 +48,13 @@
   },
   {
    "kind": "art",
-   "asset": "Medieval Tavern Kit 1.0 (notice board, hanging sign, wall torch, fireplace; AI Assisted: code)",
+   "asset": "Medieval Tavern Kit 1.0 (notice board, hanging sign, wall torch, fireplace)",
    "author": "The Fool's Foundry",
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://the-fools-foundry.itch.io/medieval-tavern-kit",
-   "changes": "",
-   "ai": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation lowered (notice board, sign, fireplace)",
+   "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here",
    "copyright": [],
    "texts": [
     "assets/foolsfoundry/LICENSE.txt"
@@ -81,7 +81,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation and brightness lowered, fine texture added",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -156,7 +156,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/fantasy-town-kit",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -171,7 +171,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/survival-kit",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -186,7 +186,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/mini-dungeon",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -201,7 +201,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/graveyard-kit",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -216,7 +216,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/nature-kit",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -306,7 +306,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/medieval-props-pack",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; the pack's textures applied as base colours",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -321,7 +321,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://opengameart.org/content/cauldron",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; the pack's textures applied as base colours",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -336,7 +336,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://polyhaven.com/a/wooden_bucket_01",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation slightly raised",
    "ai": "",
    "copyright": [],
    "texts": [
@@ -351,7 +351,7 @@
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://polyhaven.com/a/stone_fire_pit",
-   "changes": "",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; saturation slightly raised",
    "ai": "",
    "copyright": [],
    "texts": [
