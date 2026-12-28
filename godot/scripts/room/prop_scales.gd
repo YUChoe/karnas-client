@@ -163,7 +163,7 @@ const PROPS := {
 	"prop/smith_anvil": ["waist", 2.0],
 	"prop/stump": ["low", 1.5],
 	"prop/rock_spire": ["chest", 2.0],
-	"prop/hanging_banner": ["chest", 1.0],
+	"prop/hanging_banner": [KIND_EDGE, 1.0],
 	"prop/straw_mat": ["ground", 1.5],
 	"prop/long_bench": ["low", 2.0],
 	"prop/cot": ["low", 1.5],
@@ -175,9 +175,9 @@ const PROPS := {
 	"prop/scarecrow": ["chest", 1.5],
 	"prop/weapon_stand": ["chest", 1.0],
 	"prop/notice_board": ["chest", 1.0],
-	"prop/inn_sign": ["chest", 1.5],
-	"prop/wall_torch": ["waist", 2.0],
-	"prop/fireplace": ["tall", 1.4],
+	"prop/inn_sign": [KIND_EDGE, 1.0],
+	"prop/wall_torch": [KIND_EDGE, 1.0],
+	"prop/fireplace": [KIND_EDGE, 1.0],
 }
 
 

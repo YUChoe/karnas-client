@@ -25,7 +25,7 @@
           "exits": {"north": [4, 8], "east": [8, 4], "south": [4, 0], "west": [0, 4]},
           "blocked": [], "passage": null, "entry": [4, 4],
           "props": [
-            {"id": "banner_1", "sprite": "prop/hanging_banner_s", "cell": [2, 7], "blocks": true},
+            {"id": "banner_1", "sprite": "prop/hanging_banner_s", "cell": [2, 8], "blocks": true},
             {"id": "brazier_1", "sprite": "prop/brazier_s", "cell": [6, 7], "blocks": true},
             {"id": "bench_1", "sprite": "prop/long_bench_e", "cell": [1, 5], "blocks": true},
             {"id": "cot_1", "sprite": "prop/cot_s", "cell": [7, 5], "blocks": true},

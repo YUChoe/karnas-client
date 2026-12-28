@@ -51,8 +51,8 @@ ITEMS = {
               "tone": True},
     "rockSpire": {"dir": "kenney3d", "kit": "nature-kit", "model": "stone_tallB", "scale": 0.5, "grain": 0.4,
                   "tone": True, "saturation": 0.3, "brightness": 0.72},
-    "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.3,
-                      "grain": 0.3, "saturation": 0.6, "brightness": 0.85},
+    "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.27,
+                      "grain": 0.3, "saturation": 0.6, "brightness": 0.85, "turn": -90, "wall": {"back": "y", "up": 0.15, "gap": 0.06}},
     "strawMat": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "bed_floor", "scale": 0.28,
                  "grain": 0.3, "saturation": 0.6, "brightness": 0.85},
     # OGA System G6 팩: .blend 물체, 실제 크기의 약 2.7배로 만들어져 0.15 가 미니어처 크기
@@ -74,10 +74,12 @@ ITEMS = {
                              ["Weapons_Shields/glTF/mdvl_weapons_spear_01.glb", [0.40, 0.0, 0.35]]]},
     "noticeBoard": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Notice_Board.gltf", "scale": 0.4,
                     "saturation": 0.75},
-    "hangingSign": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Sign_Hanging.gltf", "scale": 0.8,
-                    "saturation": 0.75},
-    "wallTorch": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Torch_Wall.gltf", "scale": 1.0},
-    "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8},
+    "hangingSign": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Sign_Hanging.gltf", "scale": 1.0,
+                    "saturation": 0.75, "turn": 180, "wall": {"back": "-x", "up": 0.35}},
+    "wallTorch": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Torch_Wall.gltf", "scale": 2.0, "turn": -90,
+                  "wall": {"back": "y", "up": 0.45}},
+    "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
+                  "turn": -90, "wall": {"back": "y", "gap": 0.12}},
 }
 ITCH_ROOTS = {
     "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
@@ -129,7 +131,47 @@ def finish(raw, dest, item):
     image = rgb.convert("RGBA")
     image.putalpha(alpha)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    image.resize(TARGET, Image.LANCZOS).save(dest, optimize=True)
+    image = clean_edges(image.resize(TARGET, Image.LANCZOS))
+    if edge_alpha(image):
+        raise SystemExit("%s: 가장자리 알파가 0 이 아니다" % dest)
+    solid = image.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
+    if solid and min(solid[0], solid[1], TARGET[0] - solid[2], TARGET[1] - solid[3]) < EDGE_FADE:
+        raise SystemExit("%s: 물체가 그림 가장자리에 닿아 흐려진다(배율을 줄인다) %s" % (dest, solid))
+    image.save(dest, optimize=True)
+
+
+# 그림자 받이 바닥이 하늘빛을 받아 그림 끝까지 옅은 알파(최대 13)를 남긴다. 그 옅은 막을 걷고,
+# 가장자리로 갈수록 알파를 0 으로 줄여 방 화면에 네모가 보이지 않게 한다. 그림자(알파 수십 이상)는 남는다
+HAZE = 6
+EDGE_FADE = 8
+
+
+def clean_edges(image):
+    w, h = image.size
+    alpha = image.getchannel("A")
+    px = alpha.load()
+    for y in range(h):
+        dy = min(y, h - 1 - y)
+        for x in range(w):
+            a = px[x, y]
+            if not a:
+                continue
+            a = max(0, a - HAZE) * 255 // (255 - HAZE)
+            d = min(dy, x, w - 1 - x)
+            if d < EDGE_FADE:
+                a = a * d // EDGE_FADE
+            px[x, y] = a
+    image.putalpha(alpha)
+    return image
+
+
+def edge_alpha(image):
+    """네 가장자리 픽셀 알파의 최댓값."""
+    a = image.getchannel("A")
+    w, h = a.size
+    ring = [a.getpixel((x, y)) for x in range(w) for y in (0, h - 1)]
+    ring += [a.getpixel((x, y)) for y in range(h) for x in (0, w - 1)]
+    return max(ring)
 
 
 def preview(names, path):
@@ -160,7 +202,8 @@ def main():
             model, obj, tex = source_of(item, args.src, tmp)
             jobs.append({"glb": str(model), "object": obj, "texture": str(tex) if tex else None,
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
-                         "tone": item.get("tone", False)})
+                         "tone": item.get("tone", False), "turn": item.get("turn", 0),
+                         "wall": item.get("wall")})
             if item.get("parts"):
                 base = args.src / ITCH_ROOTS[item["dir"]]
                 jobs[-1]["parts"] = [{"glb": str(base / f), "loc": loc, "rot": [8, 0, 0]} for f, loc in item["parts"]]

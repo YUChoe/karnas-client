@@ -25,8 +25,9 @@ W, H = 256, 512
 FOOT_PX = 64
 # 1 단위 칸 대각선(√2)이 256px
 PX_PER_UNIT = 256 / math.sqrt(2)
-# 파일 방향 → 모델을 돌리는 각(도). 미니어처 그림과 나란히 놓고 맞춘 값이다
-DIR_TURN = {"S": 0, "N": 90, "W": 180, "E": 270}
+# 파일 방향 → 모델을 돌리는 각(도). S 는 앞면이 화면 왼쪽 아래(남), E 는 오른쪽 아래(동)를 본다.
+# 벽 줄 조각(북 _s, 서 _e)과 벽 붙이 사물로 확인했다
+DIR_TURN = {"S": 0, "E": 90, "N": 180, "W": 270}
 SUN_ROT = (math.radians(35), 0, math.radians(-25))
 SUN_STRENGTH = 3.2
 SKY = 0.55
@@ -87,7 +88,7 @@ def lights(scene):
     plane.is_shadow_catcher = True
 
 
-def load(glb, scale, blend_object=None, parts=None):
+def load(glb, scale, blend_object=None, parts=None, wall=None):
     before = set(bpy.data.objects)
     if blend_object:
         # .blend 안의 물체 하나를 덧붙인다. 텍스처 경로(//...)는 원본 .blend 기준으로 고친다.
@@ -128,6 +129,17 @@ def load(glb, scale, blend_object=None, parts=None):
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     root.location = (-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)
+    if wall:
+        # 벽에 붙이는 물건: 뒷면을 칸의 뒤쪽 변(칸 중심에서 0.5 단위)에 대고 up 만큼 올린다.
+        # back 은 모델의 뒷면이 향하는 축(+x 또는 +y, 음수면 반대)이다
+        axis = wall.get("back", "x")
+        sign = -1.0 if axis.startswith("-") else 1.0
+        i = "xyz".index(axis[-1])
+        depth = (hi - lo)[i]
+        loc = list(root.location)
+        loc[i] += sign * (0.5 - depth / 2 - float(wall.get("gap", 0.02)))
+        loc[2] += float(wall.get("up", 0.0))
+        root.location = loc
     print("bbox", glb, tuple(round(v, 3) for v in (hi - lo)))
     return root, objs
 
@@ -218,7 +230,7 @@ def main():
         scene = reset()
         camera(scene)
         lights(scene)
-        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"))
+        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"))
         if job.get("texture"):
             retexture(objs, job["texture"])
         if job.get("tone"):

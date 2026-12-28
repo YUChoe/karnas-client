@@ -198,7 +198,11 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 - 카메라: 정사영, 고도 30도, 방위 45도. 1 Blender 단위 칸이 256x128 마름모, 칸 중심 (128, 448), 256x512 로 구워
   192x384 로 줄인다(미니어처와 같은 규격). 미니어처 세계는 칸 한 변이 약 2.5m 라 실제 크기(m) 모델은 0.4 배로 굽는다.
 - 빛: 오른쪽 앞의 해 하나와 옅은 하늘빛, 그림자 받이 바닥. Cycles 48 샘플, 노이즈 제거.
-- 방향: 미니어처 의자와 나란히 놓고 맞췄다(`render.py` `DIR_TURN`). S 는 앞면이 화면 왼쪽 아래를 본다.
+- 방향: 미니어처 의자와 나란히 놓고 맞췄다(`render.py` `DIR_TURN`). S 는 앞면이 화면 왼쪽 아래, E 는 오른쪽 아래,
+  N 은 오른쪽 위, W 는 왼쪽 위를 본다. 벽 조각과 같아 북쪽 벽 칸에는 `_s`, 서쪽 벽 칸에는 `_e` 를 둔다.
+- 가장자리: 그림자 받이의 옅은 알파가 그림 둘레에 네모로 남지 않도록 `build.py` `clean_edges` 가 옅은 알파(6)를 빼고
+  네 변 8px 안에서 0 으로 줄인다. 네 변에 0 이 아닌 알파가 남거나 물체가 변 8px 안에 닿으면 굽기를 멈춘다.
+  `test_kenney_art.gd` 가 구운 그림 폴더 전부의 네 변 알파가 0 인지 본다.
 - Kenney 3D 키트(2.0 판)는 주황 나무·연보라 쇠 색표라 `recolour.py` 로 갈색·회색으로 바꾸고 잔 무늬를 얹는다.
   그래도 미니어처보다 면이 매끈하다. Poly Haven 은 사진 질감이라 미니어처와 가깝고 채도만 조금 올린다.
 - 같은 물건 비교: 미니어처 barrel 과 Poly Haven Wine Barrel 01 을 0.4 배로 구운 것은 크기·그림자·각도가 같다.
@@ -213,7 +217,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | jar | kenney3d/jar | Kenney Mini Dungeon pot | 손잡이 둘 달린 흙빛 항아리, 회색 띠 | waist 2.0 |
 | long_bench | oga3d/longBench | OGA Medieval Props Pack bench_wood | 등받이 없는 어두운 널판 긴 의자 | low 2.0 |
 | fingerpost | kenney3d/fingerpost | Kenney Survival Kit signpost | 나무 기둥에 손가락 표지판 둘 | chest 1.6 |
-| hanging_banner | kaykit/hangingBanner | KayKit Dungeon Remastered banner_red | 쇠 고리 둘로 건 빨간 천 깃발(무늬 없음). 벽 쪽에 둔다 | chest 1.0 |
+| hanging_banner | kaykit/hangingBanner | KayKit Dungeon Remastered banner_red | 쇠 고리 둘로 건 빨간 천 깃발(무늬 없음). 벽에 붙여 굽는다 | edge 1 |
 | straw_mat | kaykit/strawMat | KayKit Dungeon Remastered bed_floor | 낮은 나무 틀 위 짚 매트와 흰 베개 | ground 1.5 |
 | cot | oga3d/cot | OGA Medieval Props Pack bed_wood | 회색 나무 틀 침상, 거친 천 매트와 베개 | low 1.5 |
 | brazier | oga3d/brazier | OGA Medieval Props Pack brazier_stone | 돌 받침 위 불붙은 숯이 담긴 쇠 화로 | low 2.0 |
@@ -229,10 +233,14 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | scarecrow | avramania/scarecrow | Avramania farm_scarecrow_01 | 밀짚모자와 빨간 겉옷을 입힌 막대 허수아비 | chest 1.5 |
 | weapon_stand | avramania/weaponRack | Avramania weapons_rack_01 + spear_01 둘, armingsword_01, shortsword_01 | 나무 걸이에 창 둘과 칼 둘이 세워져 있음 | chest 1.0 |
 | notice_board | foolsfoundry/noticeBoard | itch The Fool's Foundry Tavern Kit Notice_Board | 지붕 달린 판에 종이 쪽지가 붙은 게시판. 앞면이 _s·_e 가 아니면 판 옆면만 보인다 | chest 1.0 |
-| inn_sign | foolsfoundry/hangingSign | Fool's Foundry Sign_Hanging | 쇠 받침대에 매단 술잔 그림 간판. 벽 곁에 둔다 | chest 1.5 |
-| wall_torch | foolsfoundry/wallTorch | Fool's Foundry Torch_Wall | 쇠 받침에 꽂은 불붙은 횃불. 벽 곁에 둔다 | waist 2.0 |
-| fireplace | foolsfoundry/fireplace | Fool's Foundry Fireplace | 돌 굴뚝 벽난로, 안에 불. 앞면(_e, _s)에서만 불이 보인다. 북·서 벽 곁에 둔다 | tall 1.4 |
+| inn_sign | foolsfoundry/hangingSign | Fool's Foundry Sign_Hanging | 쇠 받침대에 매단 술잔 그림 간판. 벽에 붙여 굽는다 | edge 1 |
+| wall_torch | foolsfoundry/wallTorch | Fool's Foundry Torch_Wall | 쇠 받침에 꽂은 불붙은 횃불. 벽에 붙여 굽는다 | edge 1 |
+| fireplace | foolsfoundry/fireplace | Fool's Foundry Fireplace | 돌 굴뚝 벽난로, 안에 불. 앞면(_e, _s)에서만 불이 보인다. 벽에 붙여 굽는다 | edge 1 |
 
+- 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
+  벽 높이에 맞게 올려 굽는다(`build.py` 의 `wall`). 북쪽 벽 바로 안쪽 칸(y 끝 행)에 `_s`, 서쪽 벽 바로 안쪽 칸(x=0 열)에
+  `_e` 로 둘 때만 벽에 붙어 보인다. 다른 칸·다른 방향이면 공중에 뜬다. 벽이 없는 방(`walls.style` none)이나 북·서 벽이
+  낮은 방에는 쓰지 않는다. 배율은 울타리처럼 edge(1 고정)다.
 - itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
 - KayKit 은 원색이 진해 채도 0.6·밝기 0.85 로 낮춘다. Nature Kit 은 색표가 없어 재질 색을 `recolour.py` 규칙으로 바꾼다(`tone`).

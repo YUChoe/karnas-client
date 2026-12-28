@@ -25,10 +25,10 @@
           "exits": {"north": [4, 8], "east": [8, 4], "south": [4, 0], "west": [0, 4]},
           "blocked": [], "passage": null, "entry": [4, 4],
           "props": [
-            {"id": "fireplace_1", "sprite": "prop/fireplace_s", "cell": [2, 7], "blocks": true},
-            {"id": "torch_1", "sprite": "prop/wall_torch_s", "cell": [6, 7], "blocks": false},
+            {"id": "fireplace_1", "sprite": "prop/fireplace_s", "cell": [2, 8], "blocks": true},
+            {"id": "torch_1", "sprite": "prop/wall_torch_s", "cell": [6, 8], "blocks": false},
             {"id": "board_1", "sprite": "prop/notice_board_e", "cell": [1, 6], "blocks": true},
-            {"id": "sign_1", "sprite": "prop/inn_sign_e", "cell": [1, 2], "blocks": false},
+            {"id": "sign_1", "sprite": "prop/inn_sign_e", "cell": [0, 2], "blocks": false},
             {"id": "rack_1", "sprite": "prop/weapon_stand_s", "cell": [5, 6], "blocks": true}
           ]
         }
