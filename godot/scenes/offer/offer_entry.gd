@@ -32,6 +32,7 @@ static func wire(
 	sender: ActionSender, others: Array[Control]
 ) -> void:
 	modal.bind(state, translator, sender)
+	FocusKeeper.attach(modal, modal.pad_first, modal.pad_hint)  # 게임패드(3단계)
 	modal.open_changed.connect(main.on_overlay_changed)
 	main.offer_requested.connect(modal.open_for)
 	for node: Control in others:

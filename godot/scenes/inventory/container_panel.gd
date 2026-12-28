@@ -99,10 +99,21 @@ func _rebuild() -> void:
 
 		var button := Button.new()
 		button.text = _translator.t("ui.verb.take_from")
+		button.set_meta("pad_key", "take:" + id)
 		button.pressed.connect(_on_take_pressed.bind(id))
 		row.add_child(button)
 
 		_rows.add_child(row)
+
+
+## 담긴 아이템 uuid(모두 꺼내기).
+func item_ids() -> Array[String]:
+	var out: Array[String] = []
+	for value: Variant in _items:
+		var id := Protocol.as_string(Protocol.as_dict(value).get("id"))
+		if not id.is_empty():
+			out.append(id)
+	return out
 
 
 func _on_take_pressed(item_id: String) -> void:

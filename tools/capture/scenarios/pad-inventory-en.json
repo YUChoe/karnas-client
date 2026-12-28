@@ -1,0 +1,155 @@
+{
+  "fresh_server": true,
+  "description": "패드 3단계: 소지품 창을 Y 로 열기, 물약 쓰기, 무기 바꾸기(X), 버리기(동작 목록에서 골라), B 로 닫고 방에서 다시 줍기",
+  "locale": "en",
+  "timeout": 300,
+  "window": [
+    1280,
+    720
+  ],
+  "radius": "cell",
+  "setup": {
+    "accounts": [
+      {
+        "username": "cappadien01",
+        "password": "cappadienpass01",
+        "display_name": "Padtester",
+        "look": {},
+        "room": [
+          2,
+          0
+        ],
+        "cell": [
+          5,
+          2
+        ],
+        "stats": {
+          "strength": 18
+        },
+        "items": [
+          {
+            "template": "club"
+          },
+          {
+            "template": "guard_heavy_sword"
+          },
+          {
+            "template": "health_potion",
+            "quantity": 2
+          }
+        ],
+        "locale": "en"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "cappadien01",
+        "password": "cappadienpass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "equip": "Club"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "Pad:y",
+      "settle": 0.8
+    },
+    {
+      "shot": "i01-open-focus"
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.4
+    },
+    {
+      "shot": "i02-dpad-right"
+    },
+    {
+      "key": "PadFocus:Health Potion",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.6
+    },
+    {
+      "shot": "i03-potion-verbs"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.0
+    },
+    {
+      "shot": "i04-potion-used"
+    },
+    {
+      "key": "PadFocus:Heavy Sword",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:x",
+      "settle": 1.2
+    },
+    {
+      "shot": "i05-sword-equipped"
+    },
+    {
+      "key": "PadFocus:Club",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.6
+    },
+    {
+      "shot": "i06-club-verbs"
+    },
+    {
+      "key": "Pad:left",
+      "settle": 0.4
+    },
+    {
+      "shot": "i07-drop-focused"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.2
+    },
+    {
+      "shot": "i08-dropped"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.5
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.8
+    },
+    {
+      "key": "PadTarget:Club",
+      "settle": 0.3
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "shot": "i09-room-club-target"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.5
+    },
+    {
+      "shot": "i10-picked-up"
+    }
+  ]
+}

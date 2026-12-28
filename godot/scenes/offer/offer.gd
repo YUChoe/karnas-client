@@ -158,6 +158,21 @@ func handle_escape() -> bool:
 	return true
 
 
+## 게임패드 처음 포커스(`FocusKeeper`): 확인 쪽이면 [뒤로], 고르기 쪽이면 첫 수량 상자, 없으면 [닫기].
+func pad_first() -> Control:
+	if _confirming:
+		return _back
+	for child: Node in _list.get_children():
+		for spin: Node in child.get_children():
+			if spin is SpinBox and not spin.is_queued_for_deletion():
+				return (spin as SpinBox).get_line_edit()
+	return _close
+
+
+func pad_hint() -> String:
+	return "" if _translator == null else _translator.t("ui.pad.hint.offer")
+
+
 ## 그 종류의 수량을 고친다. 수량 상자와 시험이 함께 쓴다.
 func set_quantity(key: String, quantity: int) -> void:
 	if quantity > 0 and OfferRules.can_choose(_chosen, key):
@@ -232,6 +247,7 @@ func _row(kind: Dictionary) -> HBoxContainer:
 	spin.rounded = true
 	spin.set_value_no_signal(Protocol.as_int(_chosen.get(key)))
 	spin.value_changed.connect(func(value: float) -> void: set_quantity(key, int(value)))
+	spin.get_line_edit().set_meta("pad_key", "qty:" + key)
 	row.add_child(spin)
 	_spins[key] = spin
 	return row

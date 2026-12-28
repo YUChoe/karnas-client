@@ -1,0 +1,268 @@
+{
+  "fresh_server": true,
+  "description": "패드 3단계: 제단에 패드로 바치기(수량은 방향 패드 좌우), 입구 기둥에서 나가기 확인 창 취소, 코볼드 꾸러미를 걸어가 열고 Y 로 모두 꺼내기(가는 길에 눈치채면 싸운 뒤 다시 연다), 우두머리를 잡은 뒤 보상 창을 A 로 닫기. 꾸러미는 그 주의 시드에 따라 둘째 방에 없을 수 있다(on-den-cache 장면과 같다)",
+  "locale": "ko",
+  "timeout": 900,
+  "window": [
+    1280,
+    720
+  ],
+  "time_of_day": "day",
+  "radius": "cell",
+  "setup": {
+    "accounts": [
+      {
+        "username": "cappadd01",
+        "password": "cappaddpass01",
+        "display_name": "패드시험",
+        "look": {},
+        "room": [
+          -12,
+          2
+        ],
+        "cell": [
+          4,
+          4
+        ],
+        "stats": {
+          "strength": 18,
+          "dexterity": 18,
+          "constitution": 18
+        },
+        "items": [
+          {
+            "template": "guard_heavy_sword"
+          },
+          {
+            "template": "chain_shirt"
+          },
+          {
+            "template": "iron_cap"
+          },
+          {
+            "template": "smooth_stone",
+            "quantity": 6
+          },
+          {
+            "template": "bread",
+            "quantity": 3
+          }
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "cappadd01",
+        "password": "cappaddpass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "equip": "Heavy Sword"
+    },
+    {
+      "equip": "Chain Shirt"
+    },
+    {
+      "equip": "Iron Cap"
+    },
+    {
+      "key": "PadTarget:Alva's Offering Table",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "shot": "d01-offer-open"
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.2
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.2
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.2
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.2
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.3
+    },
+    {
+      "shot": "d02-offer-qty"
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.3
+    },
+    {
+      "shot": "d03-offer-down1"
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.3
+    },
+    {
+      "shot": "d04-offer-down2"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.6
+    },
+    {
+      "shot": "d05-offer-confirm-page"
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.3
+    },
+    {
+      "shot": "d06-offer-confirm-focus"
+    },
+    {
+      "key": "Pad:a"
+    },
+    {
+      "wait_for": "baked",
+      "timeout": 30
+    },
+    {
+      "wait": 1.5
+    },
+    {
+      "shot": "d07-entered"
+    },
+    {
+      "key": "PadTarget:Shaft of Dawn Light",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.3
+    },
+    {
+      "wait": 2.5
+    },
+    {
+      "shot": "d08-leave-confirm"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.8
+    },
+    {
+      "shot": "d09-leave-cancelled"
+    },
+    {
+      "advance": 1,
+      "calm": 3.0,
+      "timeout": 300
+    },
+    {
+      "advance": 0,
+      "calm": 2.0,
+      "timeout": 300
+    },
+    {
+      "key": "PadTarget:Kobold Bundle",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "shot": "d10-bundle-target"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.3
+    },
+    {
+      "wait": 6.0
+    },
+    {
+      "advance": 0,
+      "calm": 5.0,
+      "timeout": 300
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "advance": 0,
+      "calm": 5.0,
+      "timeout": 300
+    },
+    {
+      "key": "PadTarget:Kobold Bundle",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.3
+    },
+    {
+      "wait": 6.0
+    },
+    {
+      "shot": "d11-bundle-open"
+    },
+    {
+      "key": "Pad:y",
+      "settle": 2.0
+    },
+    {
+      "shot": "d12-took-all"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.8
+    },
+    {
+      "shot": "d12b-closed"
+    },
+    {
+      "descend": "Crested Kobold Chieftain",
+      "continue": true,
+      "timeout": 480
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "shot": "d13-reward"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.8
+    },
+    {
+      "shot": "d14-reward-closed"
+    }
+  ]
+}

@@ -383,6 +383,22 @@
         "en": "Controller disconnected. You can carry on with the keyboard and mouse.",
         "ko": "컨트롤러 연결이 끊겼습니다. 키보드와 마우스로 이어 할 수 있습니다."
     },
+    "ui.pad.hint.inventory": {
+        "en": "A choose · X equip/remove · LB/RB category · Y close · B back",
+        "ko": "A 고르기 · X 장착·벗기 · LB/RB 분류 · Y 닫기 · B 뒤로"
+    },
+    "ui.pad.hint.container": {
+        "en": "A take · Y take all · LB/RB switch side · B close",
+        "ko": "A 꺼내기 · Y 모두 꺼내기 · LB/RB 쪽 바꾸기 · B 닫기"
+    },
+    "ui.pad.hint.offer": {
+        "en": "←→ quantity · A press · B back",
+        "ko": "←→ 수량 · A 누르기 · B 뒤로"
+    },
+    "ui.pad.hint.window": {
+        "en": "A press · B close",
+        "ko": "A 누르기 · B 닫기"
+    },
     "ui.pad.connected": {
         "en": "Controller connected.",
         "ko": "컨트롤러가 연결되었습니다."

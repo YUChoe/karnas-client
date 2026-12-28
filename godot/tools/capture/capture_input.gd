@@ -28,6 +28,22 @@ static func key(name: String) -> void:
 		Input.flush_buffered_events()
 		_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
 		return
+	if name.begins_with("PadFocus:"):  # 열린 소지품 창에서 그 이름의 아이템 칸에 포커스(자리 잡기용)
+		var root := (Engine.get_main_loop() as SceneTree).root
+		var state := root.get_node("GameState") as GameStateStore
+		for keeper_node: Node in root.find_children("FocusKeeper", "", true, false):
+			var keeper := keeper_node as FocusKeeper
+			if not keeper.window().is_visible_in_tree():
+				continue
+			for value: Variant in Protocol.as_array(state.inventory.get("items")):
+				var item := Protocol.as_dict(value)
+				var names := Protocol.as_dict(item.get("name"))
+				if name.trim_prefix("PadFocus:") in [names.get("en"), names.get("ko")]:
+					var cell := keeper.find_key("item:" + Protocol.as_string(item.get("id")))
+					if cell != null:
+						keeper.focus_to(cell)
+						return
+		return
 	if name.begins_with("PadTarget:"):  # 그 이름의 엔티티가 고른 대상이 될 때까지 RB 를 누른다
 		_pad_target(name.trim_prefix("PadTarget:"))
 		return
