@@ -9,7 +9,8 @@ extends Node
 ## 포커스를 주고 나머지는 엔진 포커스 이동(`ui_*`)에 맡긴다.
 ##
 ## 저절로 고르기와 안내는 패드를 쓰고 있을 때만 한다(`PadInput.using_pad`). 마우스·키보드
-## 화면과 동작은 그대로다. Menu 는 메뉴 창(PadMenu, 4단계)을 연다. 맞거나 막힌 칸에 부딪히면 짧게 떤다.
+## 화면과 동작은 그대로다. Menu 는 메뉴 창(PadMenu, 4단계)을, LT·RT 누르고 있기는 동작·감정 표현 바퀴(PadWheel)를
+## 연다. 맞거나 막힌 칸에 부딪히면 짧게 떤다.
 
 ## 저절로 대상이 바뀐 직후 A 를 받지 않는 시간(ms). 바뀐 줄 모르고 누른 A 가 새 대상에게 가지 않게 한다
 const HOLD_MS := 400
@@ -50,6 +51,7 @@ var _hold_until := 0
 var _need_neutral := false
 var _on_main := false
 var _menu: PadMenu = null
+var _wheel: PadWheel = null
 ## 진동을 줄지 보려고 지난 프레임의 내 HP 를 둔다
 var _last_hp := -1
 
@@ -63,6 +65,7 @@ static func attach(
 	pad.name = "MainPad"
 	pad.bind(main, state, translator, router, blocked, inventory_open)
 	pad._menu = menu
+	pad._wheel = PadWheel.attach(main, state, translator)
 	host.add_child(pad)
 	# 떠 있는 엔진 창(지도, 확인 창)의 패드 조작은 화면과 상관없이 하나가 맡는다
 	host.add_child(PadDialogs.new())
@@ -107,7 +110,7 @@ func hint() -> PadHint:
 func room_mode() -> bool:
 	return _main.is_visible_in_tree() and _router.current() == _main and _room_view.visible \
 		and _room_view.keys_enabled and not _popover.visible and not _world.visible and PadDialogs.top(get_viewport()) == null \
-		and not _is_blocked() and not KeyBindings.is_typing(get_viewport()) and not (_menu != null and _menu.visible)
+		and not _is_blocked() and not KeyBindings.is_typing(get_viewport()) and not (_menu != null and _menu.visible) and not (_wheel != null and _wheel.visible)
 
 
 func _input(event: InputEvent) -> void:
@@ -146,6 +149,10 @@ func _room_input(event: InputEvent) -> void:
 		_minimap.open_world_map()
 	elif event.is_action_pressed(PadInput.MENU) and _menu != null:
 		_menu.open()
+	elif event.is_action_pressed(PadInput.TRIGGER_LEFT) and _wheel != null:
+		_wheel.open(PadWheel.ACTION, PadInput.TRIGGER_LEFT)
+	elif event.is_action_pressed(PadInput.TRIGGER_RIGHT) and _wheel != null:
+		_wheel.open(PadWheel.EMOTE, PadInput.TRIGGER_RIGHT)
 	get_viewport().set_input_as_handled()
 
 

@@ -16,10 +16,16 @@ static func key(name: String) -> void:
 	if name.begins_with("Pad:"):
 		pad(name.trim_prefix("Pad:"))
 		return
-	if name.begins_with("Hold:"):  # Hold:start:1200 — 버튼을 ms 동안 누르고 있다가 뗀다
+	if name.begins_with("Hold:"):  # Hold:start:1200 — 버튼을 ms 동안 누르고 있다가 뗀다. lt·rt 는 트리거
 		var held := name.split(":")
+		var tree := Engine.get_main_loop() as SceneTree
+		if held[1] in ["lt", "rt"]:
+			var trigger := JOY_AXIS_TRIGGER_LEFT if held[1] == "lt" else JOY_AXIS_TRIGGER_RIGHT
+			_axis(trigger, 1.0)
+			tree.create_timer(held[2].to_float() / 1000.0).timeout.connect(func() -> void: _axis(trigger, 0.0))
+			return
 		_button(held[1], true)
-		(Engine.get_main_loop() as SceneTree).create_timer(held[2].to_float() / 1000.0).timeout.connect(
+		tree.create_timer(held[2].to_float() / 1000.0).timeout.connect(
 			func() -> void: _button(held[1], false))
 		return
 	if name == "LT+B":  # LT 를 누른 채 B

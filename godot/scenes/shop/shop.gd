@@ -78,6 +78,15 @@ func bind(state: GameStateStore, translator: TranslatorService, config: ClientCo
 	_refresh()
 
 
+## 패드 처음 포커스(게임패드 4단계): 목록의 누를 수 있는 첫 단추, 없으면 [닫기].
+func pad_first() -> Control:
+	for found: Node in _list.find_children("*", "Button", true, false):
+		var button: Button = found
+		if button.visible and not button.disabled and not button.is_queued_for_deletion():
+			return button
+	return _close
+
+
 func on_opened() -> void:
 	_notice.text = ""
 	_refresh()

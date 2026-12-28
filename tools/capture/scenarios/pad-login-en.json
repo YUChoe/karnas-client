@@ -1,0 +1,323 @@
+{
+  "description": "패드 4단계(4-2): 로그인·가입 포커스와 자동 로그인 체크, 외형 만들기·바꾸기, 끊긴 뒤 로그인, 메뉴의 치장 상점, LT 동작 바퀴와 RT 감정 표현 바퀴. 버튼이 맡은 일을 하는지만 본다. 구매는 확인 창까지",
+  "locale": "en",
+  "timeout": 300,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "accounts": [
+      {
+        "username": "cappadlen01",
+        "password": "cappadlen01pass",
+        "display_name": "Padtester",
+        "room": [
+          0,
+          0
+        ],
+        "locale": "en"
+      },
+      {
+        "username": "cappadlen02",
+        "password": "cappadlen02pass",
+        "display_name": "Padtester",
+        "look": {},
+        "room": [
+          0,
+          0
+        ],
+        "locale": "en"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "wait_for": "login"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "l01-login-password"
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "l02-login-remember"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.4
+    },
+    {
+      "shot": "l03-remember-ticked"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.3
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "l04-register-button"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.8
+    },
+    {
+      "shot": "l05-register"
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "l06-register-down"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.8
+    },
+    {
+      "shot": "l07-back-to-login"
+    },
+    {
+      "login": {
+        "username": "cappadlen01",
+        "password": "cappadlen01pass"
+      }
+    },
+    {
+      "wait": 2.0
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.5
+    },
+    {
+      "shot": "c01-create"
+    },
+    {
+      "key": "Pad:right",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "c02-create-moved"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "r01-login-after-reconnect"
+    },
+    {
+      "login": {
+        "username": "cappadlen02",
+        "password": "cappadlen02pass"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "key": "Pad:start",
+      "settle": 0.6
+    },
+    {
+      "shot": "m01-menu-shop"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.0
+    },
+    {
+      "key": "PadFocus:LookButton",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.5
+    },
+    {
+      "shot": "k01-look-change"
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.4
+    },
+    {
+      "shot": "k02-look-down"
+    },
+    {
+      "key": "Pad:rb",
+      "settle": 1.0
+    },
+    {
+      "shot": "k03-look-tab"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 1.0
+    },
+    {
+      "shot": "k04-look-closed"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.6
+    },
+    {
+      "key": "Pad:start",
+      "settle": 0.6
+    },
+    {
+      "key": "PadFocus:Shop",
+      "settle": 0.4
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.5
+    },
+    {
+      "shot": "s01-shop"
+    },
+    {
+      "key": "Pad:down",
+      "settle": 0.5
+    },
+    {
+      "shot": "s02-buy-focus"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 0.8
+    },
+    {
+      "shot": "s03-buy-confirm"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.8
+    },
+    {
+      "shot": "s04-buy-cancelled"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.8
+    },
+    {
+      "shot": "s05-shop-closed"
+    },
+    {
+      "key": "Hold:rt:3000",
+      "settle": 0.3
+    },
+    {
+      "key": "Stick:1,0:3600",
+      "settle": 0.3
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "w01-emote-wheel"
+    },
+    {
+      "wait": 2.5
+    },
+    {
+      "shot": "w02-emote-done"
+    },
+    {
+      "key": "Hold:lt:3000",
+      "settle": 0.3
+    },
+    {
+      "key": "Stick:-1,-1:3600",
+      "settle": 0.3
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "w03-action-wheel"
+    },
+    {
+      "wait": 2.5
+    },
+    {
+      "shot": "w04-emote-from-action"
+    },
+    {
+      "key": "Stick:0,-1:800",
+      "settle": 0.3
+    },
+    {
+      "wait": 1.0
+    },
+    {
+      "shot": "w05-wave-pointed"
+    },
+    {
+      "key": "Pad:a",
+      "settle": 1.2
+    },
+    {
+      "shot": "w06-wave"
+    },
+    {
+      "key": "Hold:lt:2000",
+      "settle": 0.3
+    },
+    {
+      "key": "Stick:1,0:2600",
+      "settle": 0.3
+    },
+    {
+      "wait": 3.0
+    },
+    {
+      "shot": "w07-action-status"
+    },
+    {
+      "key": "Pad:b",
+      "settle": 0.6
+    }
+  ]
+}

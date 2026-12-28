@@ -66,10 +66,14 @@ static func attach(window: Control, first_control: Callable, hint_text: Callable
 	window.visibility_changed.connect(func() -> void:
 		if not shown(window):
 			keeper.dismiss()
-			# 패드로 펼친 고르기 목록(엔진 창)도 접는다. 화면이 바뀐 뒤 혼자 남지 않게
+			# 패드를 쓰면 펼친 고르기 목록(엔진 창)도 접는다. 화면이 바뀐 뒤 혼자 남지 않게
 			for node: Node in window.find_children("*", "OptionButton", true, false) if PadInput.using_pad else []:
 				var option: OptionButton = node
-				option.get_popup().hide())
+				option.get_popup().hide()
+			# 창이 띄운 엔진 확인 창(치장 상점 구매 등)도 누르지 않고 닫는다. 가려진 뒤 A 로 사지 않게
+			for node: Node in window.find_children("*", "AcceptDialog", true, false) if PadInput.using_pad else []:
+				var dialog: AcceptDialog = node
+				dialog.hide())
 	var alive: Array[WeakRef] = []
 	for ref: WeakRef in _all:
 		if ref.get_ref() != null:

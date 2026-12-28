@@ -186,3 +186,16 @@ func test_끝_알림은_뜬_직후가_지나야_패드로_넘긴다() -> void:
 	_tap(JOY_BUTTON_A)
 	assert_false(_combat.end_notice().is_playing())
 	assert_eq(done, [true] as Array[bool])
+
+
+func test_전투_전부터_누르던_LT_는_놓을_때까지_도주에_쓰지_않는다() -> void:
+	Input.action_press(PadInput.TRIGGER_LEFT)  # 방 화면에서 동작 바퀴를 열던 LT
+	_pad._shown = false
+	_pad.tick()
+	assert_false(_press(JOY_BUTTON_B), "바퀴의 LT 가 전투의 LT+B 로 이어지지 않는다")
+	Input.action_release(PadInput.TRIGGER_LEFT)
+	_pad.tick()
+	Input.action_press(PadInput.TRIGGER_LEFT)
+	assert_true(_press(JOY_BUTTON_B), "새로 누른 LT 는 도주")
+	Input.action_release(PadInput.TRIGGER_LEFT)
+	assert_eq(_sent, [[CombatKeys.FLEE, ""]])

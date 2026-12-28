@@ -26,3 +26,6 @@ static func build(
 		router.show_only(shop)
 		shop.on_opened())
 	router.add(shop, on_closed)
+	# 게임패드(4단계): 구매·유료 바꾸기는 지금 확인 창을 그대로 쓴다(처음 포커스 [취소], `PadDialogs`).
+	# 전투·대화·끊김으로 상점이 가려지면 FocusKeeper 가 그 확인 창을 누르지 않고 닫는다
+	FocusKeeper.attach(shop, shop.pad_first, func() -> String: return translator.t("ui.pad.hint.shop"))

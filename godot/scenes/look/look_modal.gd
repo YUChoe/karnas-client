@@ -210,6 +210,8 @@ func _open(next: LookEdit) -> void:
 	_state_seq = 0
 	_waiting_state = false
 	for child: Node in get_children():
+		if child is FocusKeeper:
+			continue  # 게임패드 포커스(4단계)는 다시 그려도 남긴다
 		remove_child(child)
 		child.queue_free()
 	_refs = LookLayout.build_create(self) if next.mode == LookEdit.Mode.CREATE else LookLayout.build_change(self)

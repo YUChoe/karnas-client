@@ -39,6 +39,7 @@ func bind(translator: TranslatorService, is_web: bool = OS.has_feature("web")) -
 	_is_web = is_web
 	_translator.locale_changed.connect(func(_l: String) -> void: apply_texts())
 	apply_texts()
+	LoginPad.attach_version_gate(self, translator)  # 게임패드 포커스(4단계)
 
 
 ## 거부 응답의 값을 받아 다시 그린다.
