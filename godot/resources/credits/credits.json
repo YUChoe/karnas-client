@@ -180,6 +180,32 @@
    "credits": "assets/oga/CREDITS.md"
   },
   {
+   "kind": "art",
+   "asset": "App icon (the 'K' is an outlined Berkshire Swash glyph, see Fonts)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "resources/icon/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Title logo (The Karnas Chronicles / Divided Dominion)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "resources/logo/CREDITS.md"
+  },
+  {
    "kind": "model",
    "asset": "Universal Base Characters (Standard, downloaded 2026-12-12)",
    "author": "Quaternius",

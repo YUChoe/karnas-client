@@ -6,6 +6,8 @@ extends TestCase
 const ABOUT_SCENE := preload("res://scenes/about/about.tscn")
 const ExploreCase := preload("res://tests/cases/test_explore_layout.gd")
 const ASSETS := "res://assets"
+## assets 밖의 그림 폴더(로고, 앱 아이콘)도 출처 표가 있어야 한다
+const RESOURCES := "res://resources"
 
 var _catalog: CreditsCatalog = null
 var _translator: TranslatorService = null
@@ -34,6 +36,8 @@ func test_모든_아셋_폴더가_목록에_있다() -> void:
 		listed.append(Protocol.as_string(entry.get("credits")).get_base_dir())
 	var folders: Array[String] = []
 	_asset_folders(ASSETS, folders)
+	_asset_folders(RESOURCES, folders)
+	assert_true(folders.has("res://resources/logo"))
 	assert_true(folders.size() >= 10, "%d개" % folders.size())
 	for folder: String in folders:
 		var rel := folder.trim_prefix("res://")
@@ -116,6 +120,36 @@ func test_원문을_나눠_그리고_Esc_로_목록_다음_닫기() -> void:
 	assert_false(about.is_open())
 	assert_false(about.handle_escape())
 	about.free()
+
+
+func test_출처_주소를_누르면_그_주소로_넘어간다() -> void:
+	var about := _about("en")
+	var opened: Array[String] = []
+	about.url_opener = func(url: String) -> bool:
+		opened.append(url)
+		return true
+	about.open()
+	var links: Array[LinkButton] = []
+	_links(about.get_node("%Content"), links)
+	assert_true(links.size() >= _catalog.entries.size() + 1, "%d개" % links.size())
+	for link: LinkButton in links:
+		link.pressed.emit()
+	var expected: Array[String] = []
+	for entry: Dictionary in _catalog.entries:
+		expected.append(Protocol.as_string(entry.get("source")))
+		var licence_url := Protocol.as_string(entry.get("license_url"))
+		if not licence_url.is_empty():
+			expected.append(licence_url)
+	expected.append(AboutScreen.ENGINE_LICENCE_URL)
+	assert_eq(opened, expected)
+	about.free()
+
+
+func _links(node: Node, out: Array[LinkButton]) -> void:
+	for child: Node in node.get_children():
+		if child is LinkButton:
+			out.append(child as LinkButton)
+		_links(child, out)
 
 
 func _about(locale: String) -> AboutScreen:

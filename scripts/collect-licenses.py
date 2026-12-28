@@ -7,14 +7,14 @@
 
 - <프로젝트>/assets 아래의 출처 파일(CREDITS*, LICENSE*, LICENCE*, COPYING*, NOTICE*,
   *readme*)을 licenses/assets/<원래 경로> 로 복사한다. 새 아셋 폴더도 이름 규칙에 맞으면
-  들어간다.
+  들어간다. resources 아래 그림·모델·소리 폴더(logo, icon 등)도 CREDITS.md 를 두고 같이 복사한다.
 - 각 CREDITS*.md 와 resources/fonts/README.md 의 `## Summary` 표를 모아 licenses/THIRD_PARTY.md 와
   resources/credits/credits.json 을 만든다. 클라이언트의 정보 화면이 credits.json 을 읽는다.
   배포 빌드는 md·txt 를 담지 않으므로 라이선스 원문도 credits.json 에 넣는다.
 - 표의 머리 칸: Asset, Author, License, Source 는 꼭 있어야 한다. 더 둘 수 있는 칸은
   License file(원문 파일, 쉼표로 여럿, CREDITS 파일 폴더 기준), Changes(바꾼 것), AI(AI 도움 표기),
   Kind(art, model, icon, font, sound, shader, other), License URL, Details(THIRD_PARTY.md 의 마지막 칸).
-- 실패하는 경우: 아셋 파일이 든 폴더가 자기나 위 폴더의 Summary 표에 덮이지 않음, 출처가 http(s) 가
+- 실패하는 경우: 아셋 파일이 든 폴더(assets 아래 전부, resources 아래 그림·모델·소리)가 자기나 위 폴더의 Summary 표에 덮이지 않음, 출처가 http(s) 가
   아님, 원문 파일이 없음, CC BY 계열에 만든 사람·라이선스 주소·바꾼 것 칸이 비어 있음, --check 에서
   credits.json 이 다시 만든 것과 다름.
 """
@@ -36,6 +36,9 @@ KINDS = ("art", "model", "icon", "font", "sound", "shader", "other")
 MODEL_EXT = {".glb", ".gltf", ".fbx", ".obj", ".blend", ".dae"}
 SOUND_EXT = {".ogg", ".wav", ".mp3", ".flac"}
 SHADER_EXT = {".gdshader", ".shader"}
+IMAGE_EXT = {".png", ".svg", ".ico", ".jpg", ".jpeg", ".webp", ".bmp", ".tga", ".exr", ".hdr"}
+MEDIA_EXT = IMAGE_EXT | MODEL_EXT | SOUND_EXT
+RESOURCES = Path("resources")
 # 원문 머리의 저작권 줄(Copyright 2020 ..., Copyright (c) 2012 ...). 본문의 Copyright Holder 는 뺀다
 COPYRIGHT_LINE = re.compile(r"^copyright\s+(\(c\)\s+|©\s+)?\d{4}", re.IGNORECASE)
 # 원문 파일이 없어도 되는 라이선스. 직접 만든 것이다
@@ -109,6 +112,12 @@ def infer_kind(folder: Path, top: Path) -> str:
     return "art"
 
 
+def credits_files(project: Path) -> list[Path]:
+    """assets 와 resources 아래의 CREDITS*.md 파일."""
+    return sorted(p for root in (project / "assets", project / RESOURCES) for p in root.rglob("*")
+                  if p.is_file() and p.name.lower().startswith("credits") and p.suffix.lower() == ".md")
+
+
 def license_url(row: dict[str, str]) -> str:
     return row.get("license url") or LICENSE_URLS.get(row["license"].lower(), "")
 
@@ -175,9 +184,15 @@ class Collector:
         })
         self.table.append((row["asset"], row["author"], row["license"], row["source"], row.get("details") or details))
 
+    def media_folders(self) -> set[Path]:
+        """출처 표가 있어야 하는 폴더. assets 아래는 모든 아셋 파일, resources 아래는 그림·모델·소리 파일이 든 곳."""
+        folders = {p.parent for p in self.assets.rglob("*") if is_asset_file(p)}
+        folders |= {p.parent for p in (self.project / RESOURCES).rglob("*")
+                    if is_asset_file(p) and p.suffix.lower() in MEDIA_EXT}
+        return folders
+
     def collect(self) -> None:
-        credits = sorted(p for p in self.assets.rglob("*") if p.is_file() and p.suffix.lower() == ".md"
-                         and p.name.lower().startswith("credits"))
+        credits = credits_files(self.project)
         covered: set[Path] = set()
         for path in credits:
             rows = parse_summary(path)
@@ -185,10 +200,12 @@ class Collector:
                 continue
             covered.add(path.parent)
             kind = infer_kind(path.parent, self.assets)
-            details = "assets/" + path.relative_to(self.assets).as_posix()
+            details = path.relative_to(self.project).as_posix()
             for row in rows:
                 self.add(row, path.parent, kind, details, details)
-        for folder in sorted({p.parent for p in self.assets.rglob("*") if is_asset_file(p)}):
+        # 글꼴은 resources/fonts/README.md 의 표가 덮는다
+        covered.add((self.project / FONT_README).parent)
+        for folder in sorted(self.media_folders()):
             if not any(c == folder or c in folder.parents for c in covered):
                 self.errors.append(f"{folder.relative_to(self.project).as_posix()}: 출처 표가 없음"
                                    " (이 폴더나 위 폴더에 `## Summary` 표가 든 CREDITS.md 가 필요함)")
@@ -219,8 +236,13 @@ class Collector:
 
 def write_package(project: Path, out: Path, collector: Collector) -> None:
     assets = project / "assets"
-    for src in sorted(p for p in assets.rglob("*") if p.is_file() and is_source_file(p)):
-        dst = out / "assets" / src.relative_to(assets)
+    sources = {p for p in assets.rglob("*") if p.is_file() and is_source_file(p)}
+    # resources 아래는 CREDITS 가 있는 폴더의 출처 파일만(글꼴 원문은 package.sh 가 따로 복사한다)
+    for credits in credits_files(project):
+        if assets not in credits.parents:
+            sources |= {p for p in credits.parent.iterdir() if p.is_file() and is_source_file(p)}
+    for src in sorted(sources):
+        dst = out / src.relative_to(project)
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
     out.mkdir(parents=True, exist_ok=True)

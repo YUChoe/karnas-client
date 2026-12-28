@@ -41,6 +41,8 @@ var _catalog: CreditsCatalog = null
 var _dirty := true
 ## 끌어 굴리는 중인가(터치 화면이 아닐 때 마우스 왼쪽 단추)
 var _dragging := false
+## 출처 주소를 여는 함수. 시험이 바꿔 넘어가는 주소를 본다
+var url_opener: Callable = CreditsCatalog.open_url
 
 
 func _ready() -> void:
@@ -290,7 +292,8 @@ func _link(url: String) -> Control:
 	link.tooltip_text = url
 	link.focus_mode = Control.FOCUS_NONE
 	link.add_theme_font_size_override("font_size", 14)
-	link.pressed.connect(func() -> void: CreditsCatalog.open_url(url))
+	link.name = "Link " + url.validate_node_name()
+	link.pressed.connect(func() -> void: url_opener.call(url))
 	return link
 
 
