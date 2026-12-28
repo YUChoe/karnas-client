@@ -23,6 +23,8 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 - `checkpoints`: 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`, 서버 item 182)로 qa 계정을 만들고 그 상태로 맞춘다.
   비밀번호는 서버의 `scripts.qa.ops.QA_PASSWORD`(`qa-local-pass`). 체크포인트가 없는 서버(PR #161 전)면 실패한다
 - `layouts`: `[{"room": [x, y], "layout": {...}}]` 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방에서 찍을 때)
+- `objects`: `[{"room": [x, y], "template": "common_well", "cell": [x, y]}]` 고정 사물을 그 칸에 둔다. 같은 템플릿 행이 있으면 칸만
+  바꾼다. 템플릿 정의가 없으면 `name`·`description`({"ko", "en"})으로 행을 만든다
 """
 
 import asyncio
@@ -165,6 +167,38 @@ def set_layout(con: sqlite3.Connection, spec: dict[str, Any]) -> None:
         raise SystemExit(f"방 {x},{y} 이 없다")
 
 
+def place_object(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[str, Any]) -> None:
+    """고정 사물을 방 칸에 둔다. 그 방에 같은 템플릿 행이 있으면 칸만 바꾸고, 없으면 행을 더한다.
+
+    템플릿 정의가 없는 사물(운영 DB 에만 있는 행)은 `name`·`description`({"ko", "en"})으로 행을 만든다
+    """
+    x, y = spec["room"]
+    template_id = spec["template"]
+    room = con.execute("SELECT id FROM rooms WHERE x = ? AND y = ?", (x, y)).fetchone()
+    if room is None:
+        raise SystemExit(f"방 {x},{y} 이 없다")
+    cell = spec.get("cell") or [None, None]
+    done = con.execute(
+        "UPDATE game_objects SET cell_x = ?, cell_y = ? WHERE location_type = 'room' AND location_id = ?"
+        " AND json_extract(properties, '$.template_id') = ?", (cell[0], cell[1], room[0], template_id))
+    if done.rowcount:
+        return
+    item = create_item(loader, template_id, "room", room[0], SOURCE_REWARD) if "name" not in spec else None
+    if item is not None:
+        row = item.to_dict()
+        row["cell_x"], row["cell_y"] = cell
+    else:
+        name, description = spec.get("name") or {}, spec.get("description") or {}
+        if not name:
+            raise SystemExit(f"아이템 템플릿 {template_id} 이 없다(name 을 준다)")
+        row = {"id": str(uuid.uuid4()), "name_en": name.get("en", ""), "name_ko": name.get("ko", ""),
+               "description_en": description.get("en", ""), "description_ko": description.get("ko", ""),
+               "location_type": "room", "location_id": room[0], "weight": 0.0, "cell_x": cell[0], "cell_y": cell[1],
+               "properties": json.dumps({"fixed": True, "template_id": template_id, "is_template": False})}
+    con.execute(f"INSERT INTO game_objects ({', '.join(row)}) VALUES ({', '.join('?' * len(row))})",
+                tuple(row.values()))
+
+
 def main() -> int:
     db_path = Path(sys.argv[1])
     setup = json.loads(Path(os.environ["CAPTURE_SETUP"]).read_text(encoding="utf-8"))
@@ -172,6 +206,7 @@ def main() -> int:
     monsters = setup.get("monsters", [])
     spawns = setup.get("spawn", [])
     layouts = setup.get("layouts", [])
+    objects = setup.get("objects", [])
     checkpoints = setup.get("checkpoints", [])
     if checkpoints:
         from scripts.qa.ops import create_and_apply  # 서버 저장소(item 182)
@@ -179,7 +214,7 @@ def main() -> int:
         pairs = [(c["account"], c["checkpoint"]) for c in checkpoints]
         done_cp = asyncio.run(create_and_apply(db_path, pairs, "capture"))
         print(f"[capture] 체크포인트 {[(d['username'], d['checkpoint']) for d in done_cp]}")
-    if not accounts and not monsters and not spawns and not layouts:
+    if not accounts and not monsters and not spawns and not layouts and not objects:
         return 0
     if accounts:
         asyncio.run(create_accounts(db_path, accounts))
@@ -195,6 +230,8 @@ def main() -> int:
             pin_monster(con, spec)
         for spec in layouts:
             set_layout(con, spec)
+        for spec in objects:
+            place_object(con, loader, spec)
         con.commit()
     finally:
         con.close()

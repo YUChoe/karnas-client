@@ -60,6 +60,8 @@ const CELLS := {
 	"object/knotted_cord_charm": 101,
 	"object/charcoal_burrow_sketch": 179,
 	"object/warren_rags": 95,
+	# 고블린 굴 바닥의 찢긴 장부 쪽(고정 읽을거리). 소문 쪽지와 같은 종이 아이콘이다
+	"object/goblin_ledger_page": 178,
 	"object/guard_halberd": 59,
 	"object/guard_heavy_sword": 50,
 	"object/guard_sword": 53,
@@ -92,6 +94,8 @@ const CELLS := {
 	"object/rope": 132,
 	"object/royal_chronicle_fragment": 178,
 	"object/rumour_note": 178,
+	# 소탕대 게시문(고정 읽을거리). 수레 옆판에 붙은 종이라 소문 쪽지와 같은 종이 아이콘이다
+	"object/clearing_party_notice": 178,
 	"object/rusty_dagger": 55,
 	"object/rusty_sword": 49,
 	"object/seamless_shard": 231,
@@ -133,6 +137,10 @@ const DEFAULT_KINDS := {
 	"object/straw_bedding": KIND_NONE,
 	"object/training_dummy": KIND_NONE,
 	"object/worn_epitaph": KIND_NONE,
+	"object/village_notice_board": KIND_NONE,
+	"object/mossy_stone_table": KIND_NONE,
+	"object/hunting_ledger": KIND_NONE,
+	"object/small_box": KIND_NONE,
 	# 코볼드 굴 고정 사물(item 173). 방 사물 그림으로 그린다(`ObjectArt`)
 	"object/alva_offering_table": KIND_NONE,
 	"object/cave_mushroom_pillar": KIND_NONE,

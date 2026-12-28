@@ -102,7 +102,9 @@ func test_올무는_trap_armed_로_그림을_가른다() -> void:
 
 func test_같은_칸에_장식이_있으면_장식이_보여_준다() -> void:
 	var bones := _layout([{"id": "b", "sprite": "prop/bone_pile", "cell": [3, 6], "blocks": false}])
-	assert_eq(ObjectArt.art_of(_object("kobold_bone_pile"), Vector2i(3, 6), bones), {"covered": true})
+	var covered := ObjectArt.art_of(_object("kobold_bone_pile"), Vector2i(3, 6), bones)
+	assert_true(Protocol.as_bool(covered.get("covered")))
+	assert_eq(Protocol.as_dict(covered.get("cover")).get("id"), "b", "누름 영역은 가린 장식으로 잡는다")
 	# 바닥 층 장식(웅덩이)은 가리지 않는다
 	var puddle := _layout([{"id": "p", "sprite": "prop/puddle", "cell": [3, 6], "blocks": false}])
 	assert_eq(ObjectArt.art_of(_object("kobold_snare"), Vector2i(3, 6), puddle).get("sprite"),

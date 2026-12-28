@@ -48,7 +48,7 @@ static func build(
 
 
 ## 고정 사물 그림. 방 사물 그림이 있으면 `prop` 으로 그리고(`RoomView` 가 장식처럼 그린다),
-## 같은 칸 장식이 보여 주면 빈 그림으로 둔다(이름표·누름 영역은 그대로).
+## 같은 칸 장식이 보여 주면 빈 그림으로 둔다(이름표·누름 영역은 그대로). 둘 다 `bounds` 에 그림 사물을 둔다.
 ## 들 수 있는 물건(`loose`)은 같은 칸의 몇 번째인지(stack)만큼 바닥 물건 자리(`RoomPainter.object_foot`)로 민다
 static func _apply_object_art(actor: Dictionary, art: Dictionary, stack: int = 0) -> void:
 	if art.has("sprite"):
@@ -56,9 +56,12 @@ static func _apply_object_art(actor: Dictionary, art: Dictionary, stack: int = 0
 			var cell: Vector2i = art.get("cell")
 			art["offset"] = RoomPainter.object_foot(cell, stack) - IsoGrid.cell_to_local(cell)
 		actor["prop"] = art
+		actor["bounds"] = art
 	elif Protocol.as_bool(art.get("covered")):
 		actor["texture"] = IconSheet.blank()
 		actor["icon"] = null
+		# 누름 영역과 이름표는 가린 장식의 그림 크기로 잡는다(`PropBounds`)
+		actor["bounds"] = art.get("cover")
 
 
 ## 발밑 고리 색. 없으면 null(나는 `RoomView` 가 따로 그린다)
@@ -133,3 +136,28 @@ static func height_of(actor: Dictionary, looks: Look3DSprites = null) -> float:
 	if looks != null and looks.enabled and not Protocol.as_dict(actor.get("figure")).is_empty():
 		return Look3DSprites.HEIGHT
 	return RoomPainter.actor_size(actor.get("shape")).y
+
+
+## 누름 영역. 사물은 바닥 물건 상자(`RoomPainter.object_box`), 그 밖은 도형 크기다. 그림 사물(`PropBounds`)이면
+## 그림의 불투명한 사각형을 더한다. pad: 상자 둘레 여유(그림 사각형에는 더하지 않는다)
+static func hit_box(actor: Dictionary, foot: Vector2, pad: float) -> Rect2:
+	var size := actor_box_size(actor)
+	var box := Rect2(foot - Vector2(size.x * 0.5, size.y), size).grow(pad)
+	var art := PropBounds.of_actor(actor)
+	return box.merge(art) if art.has_area() else box
+
+
+## 이름표 높이. 그림 사물은 그림 꼭대기 위, 그 밖의 사물은 상자 위, 생물은 `height_of`
+static func label_height(actor: Dictionary, foot: Vector2, looks: Look3DSprites = null) -> float:
+	var art := PropBounds.of_actor(actor)
+	if art.has_area():
+		return foot.y - art.position.y + 4.0
+	if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
+		return RoomPainter.object_size(actor.get("icon") != null).y + 4.0
+	return height_of(actor, looks)
+
+
+static func actor_box_size(actor: Dictionary) -> Vector2:
+	if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
+		return RoomPainter.object_size(actor.get("icon") != null)
+	return RoomPainter.actor_size(actor.get("shape"))

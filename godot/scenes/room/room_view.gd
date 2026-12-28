@@ -398,7 +398,7 @@ func _label_items() -> Array[Dictionary]:
 		var is_object := Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS
 		if is_object and id != _hover_id and id != _selected_id:
 			continue
-		var height := RoomPainter.object_size(actor.get("icon") != null).y + 4.0 if is_object else RoomActors.height_of(actor, _looks)
+		var height := RoomActors.label_height(actor, _foot(actor), _looks)
 		items.append({
 			"text": Protocol.as_string(actor.get("name")),
 			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),
@@ -467,19 +467,17 @@ func _press(point: Vector2) -> void:
 
 
 ## 화면 점에 있는 엔티티 id. 앞에 그린 것부터 본다. 없으면 빈 문자열.
+## 그림 사물(`PropBounds`)은 다른 엔티티를 다 본 뒤에 본다. 키 큰 그림 뒤에 선 사람을 먼저 고른다
 func entity_at(point: Vector2) -> String:
 	var xform := _view_transform()
 	var pad := HIT_PAD / maxf(xform.get_scale().x, 0.01)
 	var local := xform.affine_inverse() * point
-	for i: int in range(_actors.size() - 1, -1, -1):
-		var actor := _actors[i]
-		var foot := _foot(actor)
-		var box_size := RoomPainter.actor_size(actor.get("shape"))
-		var box := Rect2(foot - Vector2(box_size.x * 0.5, box_size.y), box_size)
-		if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
-			box = RoomPainter.object_box(foot, actor.get("icon") != null)
-		if box.grow(pad).has_point(local) and not Protocol.as_bool(actor.get("leaving")):
-			return Protocol.as_string(actor.get("id"))
+	for art_pass: bool in [false, true]:
+		for i: int in range(_actors.size() - 1, -1, -1):
+			var actor := _actors[i]
+			if PropBounds.of_actor(actor).has_area() == art_pass and not Protocol.as_bool(actor.get("leaving")) \
+					and RoomActors.hit_box(actor, _foot(actor), pad).has_point(local):
+				return Protocol.as_string(actor.get("id"))
 	return ""
 
 
