@@ -70,9 +70,12 @@ static func key_of(steps: Array[Vector2i]) -> String:
 
 
 ## 한 프레임. `steps` 는 지금 누르는 방향의 걸음 후보(없으면 놓음), `ready` 는 걸음을 보내도
-## 되는가(새 방을 그렸고 전환 효과가 끝남), `passable(cell)` 은 그 칸으로 보낼 수 있는가.
+## 되는가(새 방을 그렸고 전환 효과가 끝남), `passable(cell)` 은 지도에서 그 칸으로 갈 수 있는가,
+## `occupied(cell)` 은 다른 생물이 지금 그 칸에 서 있는가(지나가면 비므로 `STALL_MS` 마다 다시 본다).
 ## 돌려주는 것: {"send": 칸} 이면 그 칸으로 `move_to`, {"refuse": 칸} 이면 막힌 칸 표시, 그 밖에는 {}.
-func update(self_cell: Variant, steps: Array[Vector2i], ready: bool, passable: Callable) -> Dictionary:
+func update(
+	self_cell: Variant, steps: Array[Vector2i], ready: bool, passable: Callable, occupied: Callable = Callable()
+) -> Dictionary:
 	var key := key_of(steps)
 	if steps.is_empty():
 		_key = ""
@@ -101,11 +104,15 @@ func update(self_cell: Variant, steps: Array[Vector2i], ready: bool, passable: C
 	var order: Array[Vector2i] = steps.duplicate()
 	if order.size() == 2 and _flip:
 		order.reverse()
+	var crowded := false
 	for step: Vector2i in order:
 		var target := cell + step
 		if not passable.call(target):
 			continue
 		if order.size() == 2 and _avoid.has(target):
+			continue
+		if occupied.is_valid() and occupied.call(target):
+			crowded = true
 			continue
 		if order.size() == 2:
 			_flip = step == steps[0]
@@ -114,8 +121,13 @@ func update(self_cell: Variant, steps: Array[Vector2i], ready: bool, passable: C
 		_sent_ms = _now()
 		facing = step
 		return {"send": target}
-	_stuck = true
 	_from = cell
+	if crowded:
+		# 누가 서 있다. 보내지 않고 기다렸다가 다시 본다(서버가 돌아가는 길로 헤매지 않게)
+		_waiting = true
+		_sent_ms = _now()
+		return {}
+	_stuck = true
 	return {"refuse": cell + order[0]}
 
 

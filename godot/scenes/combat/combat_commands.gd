@@ -10,12 +10,18 @@ signal command_pressed(index: int)
 signal item_pressed(index: int)
 
 const ROW_HEIGHT := 30.0
+## 패드를 쓸 때 키 글자 자리에 보이는 버튼(게임패드 design 2.4). 도주와 차례 끝내기는 한 번 누름이 아니다
+const PAD_KEYS := {
+	CombatKeys.ATTACK: "X", CombatKeys.USE_ITEM: "Y", CombatKeys.FLEE: "LT+B", CombatKeys.END_TURN: "Menu",
+}
 const CURSOR_COLOUR := Color("f2c14e")
 const HINT_COLOUR := Color("8f8068")
 
 var _title: Label = null
 var _list: VBoxContainer = null
 var _hint: Label = null
+## 패드를 쓰고 있다. 키 글자와 안내 줄을 패드 표기로 그린다(`CombatPad` 가 바꾼다)
+var pad := false
 
 
 func _ready() -> void:
@@ -46,19 +52,22 @@ func render(flow: CombatFlow, groups: Array[Dictionary], translator: TranslatorS
 			return
 		CombatFlow.Stage.ITEMS:
 			show_items(translator.t("ui.combat.items"), _item_rows(groups, translator), flow.item_index,
-				translator.t("ui.combat.hint.item"))
+				translator.t("ui.combat.pad_hint.item" if pad else "ui.combat.hint.item"))
 			return
 		CombatFlow.Stage.TARGET:
 			if flow.verb == CombatKeys.USE_ITEM:
 				show_items(translator.t("ui.combat.items"), _item_rows(groups, translator), flow.item_index,
-					translator.t("ui.combat.hint.target"))
+					translator.t("ui.combat.pad_hint.target" if pad else "ui.combat.hint.target"))
 				return
 	var rows: Array[Dictionary] = []
 	for verb: String in CombatKeys.ORDER:
-		rows.append({"text": translator.t("ui.combat.%s" % verb), "key": str(CombatKeys.key_of(verb)),
+		rows.append({"text": translator.t("ui.combat.%s" % verb),
+			"key": str(PAD_KEYS[verb]) if pad else str(CombatKeys.key_of(verb)),
 			"disabled": verb == CombatKeys.USE_ITEM and not flow.has_items()})
 	var locked := flow.stage == CombatFlow.Stage.LOCKED
 	var hint_key := "ui.combat.hint.target" if flow.stage == CombatFlow.Stage.TARGET else "ui.combat.hint.command"
+	if pad:
+		hint_key = hint_key.replace(".hint.", ".pad_hint.")
 	show_commands(title, rows, -1 if locked else flow.command_index, "" if locked else translator.t(hint_key))
 
 
@@ -104,6 +113,25 @@ func show_waiting(title: String, text: String, hint: String) -> void:
 	_list.add_child(label)
 
 
+## 안내 줄을 잠깐 바꾼다(Menu 를 누르고 있는 동안 남은 정도). 다음 `render` 가 되돌린다.
+func set_hint(text: String) -> void:
+	_hint.text = text
+
+
+## 안내 줄과 키 글자. 시험이 쓴다.
+func hint_text() -> String:
+	return _hint.text if _hint != null else ""
+
+
+func key_texts() -> Array[String]:
+	var out: Array[String] = []
+	for button: Node in _list.get_children():
+		var labels := button.find_children("*", "Label", true, false)
+		if labels.size() >= 3:
+			out.append((labels[2] as Label).text)
+	return out
+
+
 ## 목록 항목 수. 시험이 쓴다.
 func row_count() -> int:
 	return _list.get_child_count() if _list != null else 0
@@ -132,7 +160,7 @@ func _row(text: String, key: String, cursor: bool) -> Button:
 	var name_cell := _cell(text, 0.0, Color.TRANSPARENT)
 	name_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(name_cell)
-	var key_cell := _cell(key, 30.0, HINT_COLOUR)
+	var key_cell := _cell(key, 30.0 if key.length() <= 2 else 48.0, HINT_COLOUR)
 	key_cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	line.add_child(key_cell)
 	return button

@@ -106,6 +106,21 @@ func test_멈춘_뒤_칸이_바뀌면_바로_이어_걷는다() -> void:
 	assert_eq(_update(Vector2i(4, 5), steps), {"send": Vector2i(4, 6)})
 
 
+func test_누가_서_있으면_다른_축으로_가거나_기다린다() -> void:
+	var crowd := {Vector2i(4, 5): true}
+	var occupied := func(cell: Vector2i) -> bool: return crowd.has(cell)
+	var up := PadWalker.screen_steps(Vector2(0, -1))
+	_walker.update(Vector2i(4, 4), [] as Array[Vector2i], true, _passable)
+	assert_eq(_walker.update(Vector2i(4, 4), [N] as Array[Vector2i], true, _passable, occupied), {}, "기다린다")
+	_now += PadWalker.STALL_MS
+	crowd.clear()
+	assert_eq(_walker.update(Vector2i(4, 4), [N] as Array[Vector2i], true, _passable, occupied),
+		{"send": Vector2i(4, 5)}, "비면 간다")
+	before_each()
+	crowd[Vector2i(3, 4)] = true
+	assert_eq(_walker.update(Vector2i(4, 4), up, true, _passable, occupied), {"send": Vector2i(4, 5)}, "다른 축")
+
+
 func test_지도에서_막힌_칸은_되풀이하지_않는다() -> void:
 	_blocked = {Vector2i(4, 5): true}
 	var steps: Array[Vector2i] = [N]

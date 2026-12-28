@@ -1,0 +1,19 @@
+{
+  "fresh_server": true,
+  "description": "패드 2단계 확인: 똑바른 방향(오른쪽 = 북·동 번갈아)으로 스틱을 민 채 동쪽 출구를 나가 새 방에서 되돌아가지 않는다",
+  "locale": "ko",
+  "timeout": 200,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "cappads01", "password": "cappadspass01", "display_name": "패드시험", "look": {},
+                          "room": [2, 0], "cell": [6, 2]}]},
+  "steps": [
+    {"login": {"username": "cappads01", "password": "cappadspass01"}},
+    {"wait_for": "baked"},
+    {"shot": "s00-start"},
+    {"key": "Stick:1,0:3600"},
+    {"wait": 1.0},
+    {"shot": "s01-walking"},
+    {"wait": 3.5},
+    {"shot": "s02-new-room"}
+  ]
+}
