@@ -98,7 +98,8 @@ func _ready() -> void:
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_state = state
 	_translator = translator
-
+	_state.account_changed.connect(_rename_edit.set_text.bind(""))
+	_state.account_changed.connect(_on_rename_changed.bind(""))
 	_state.player_changed.connect(_refresh)
 	_state.room_changed.connect(_refresh)
 	_state.event_received.connect(_on_event)

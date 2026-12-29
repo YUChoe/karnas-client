@@ -44,6 +44,21 @@ func set_active(active: bool) -> void:
 	visible = active
 
 
+## 줄이 탐험 화면에서 차지하는 높이(위 간격 포함). 감춰져 있으면 0 이다.
+func row_height() -> float:
+	if not visible:
+		return 0.0
+	var box := get_parent() as BoxContainer
+	return get_combined_minimum_size().y + (box.get_theme_constant(&"separation") if box != null else 0)
+
+
+## 쓰다 만 글과 채널, 귓속말 대상을 처음으로 되돌린다. 다른 계정으로 들어왔을 때 부른다.
+func reset() -> void:
+	_input.clear()
+	_channel.selected = 0
+	set_targets({})
+
+
 func bind(translator: TranslatorService) -> void:
 	_translator = translator
 	_translator.locale_changed.connect(_on_locale_changed)

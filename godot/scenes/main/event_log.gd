@@ -133,6 +133,12 @@ func current_filter() -> String:
 	return _filter
 
 
+## 기록을 비운다. 다른 계정으로 들어왔을 때 부른다.
+func clear() -> void:
+	_entries.clear()
+	_render()
+
+
 func entry_count() -> int:
 	return _entries.size()
 
@@ -144,9 +150,15 @@ func set_view_height(height: float) -> void:
 
 ## 탐험 화면 4분할. 빠른 대화 줄이 한 줄보다 높아진 만큼 본문(`COMPACT_HEIGHT`)을
 ## 줄여 둘의 합을 지킨다. 그러면 가운데 영역 높이가 바뀌지 않는다.
-func yield_height_to(bar: SocialBar) -> void:
-	var fit := func() -> void: set_view_height(COMPACT_HEIGHT - bar.extra_height())
+## 대화 창이 열려 있는 동안은 채팅 줄 몫도 본문이 내준다. 채팅은 그대로 쓰면서 대사 칸이 줄지 않는다.
+func yield_height_to(bar: SocialBar, chat: ChatBar = null, modal: DialogueModal = null) -> void:
+	var fit := func() -> void:
+		var talking := modal != null and modal.is_open()
+		set_view_height(COMPACT_HEIGHT - bar.extra_height() - (chat.row_height() if talking else 0.0))
 	bar.minimum_size_changed.connect(fit)
+	if chat != null and modal != null:
+		chat.visibility_changed.connect(fit)
+		modal.open_changed.connect(func(_open: bool) -> void: fit.call())
 	fit.call()
 
 

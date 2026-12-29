@@ -86,9 +86,9 @@ func _ready() -> void:
 	_shop.pressed.connect(func() -> void: shop_requested.emit())
 	_exits.move_requested.connect(_send_move)
 	_wipe.target = _area
-	_rest.pressed.connect(_on_rest_pressed)
-	# 감정 표현 줄이 두 줄이 되면 그만큼 로그 본문이 내준다. 가운데 영역 높이는 그대로다
-	_log.yield_height_to(_social)
+	_rest.pressed.connect(func() -> void: _sender.send_action(RestRules.verb_for(_state.player)))
+	# 두 줄이 된 감정 표현과 대화 중의 채팅 줄 몫은 로그 본문이 내준다. 가운데 영역 높이는 그대로다
+	_log.yield_height_to(_social, _chat, _modal)
 
 
 ## map_scope: 접속 프로파일. 지도 기억을 프로파일별로 나눠 개발 서버(DB 사본)의
@@ -102,6 +102,7 @@ func bind(
 	_translator = translator
 	_sender = sender
 
+	_state.account_changed.connect(_on_account_changed)
 	_state.player_changed.connect(_on_player_changed)
 	_state.room_changed.connect(_on_room_changed)
 	_state.self_walk_stopped.connect(_on_self_stopped)
@@ -147,10 +148,12 @@ func bind(
 	_modal.transcript_closed.connect(_log.add_transcript)
 	_social.verb_requested.connect(_on_social_verb)
 	_social.emote_requested.connect(_on_emote_requested)
-	_log.filter_changed.connect(_on_log_filter_changed)
+	_log.filter_changed.connect(
+		func(channel: String) -> void: _chat.set_active(EventLog.allows_chat(channel)))
 	_chat.set_active(EventLog.allows_chat(_log.current_filter()))
 	_chat.message_submitted.connect(_on_chat_submitted)
-	_chat.target_missing.connect(_on_chat_target_missing)
+	_chat.target_missing.connect(
+		func() -> void: notice_requested.emit("ui.chat.pick_target", {}))
 
 	apply_texts()
 	_on_player_changed()
@@ -223,6 +226,14 @@ func on_overlay_changed(open: bool) -> void:
 	_minimap.keys_enabled = _room_view.keys_enabled
 
 
+## 다른 계정으로 들어왔다. 앞 계정의 기록, 쓰다 만 채팅, 도착을 기다리던 이동을 버린다.
+func _on_account_changed() -> void:
+	_log.clear()
+	_chat.reset()
+	_action_log.forget_moves()
+	_described_room = ""
+
+
 func _on_player_changed() -> void:
 	if _state == null:
 		return
@@ -251,10 +262,6 @@ func _refresh_rest() -> void:
 ## 문턱을 넘나든 상태 서술. 수치 없이 `system` 분류로 남긴다(design 상태 표시 절).
 func _on_condition_logged(key: String) -> void:
 	_log.add_event({"category": "system", "message": {"key": key}})
-
-
-func _on_rest_pressed() -> void:
-	_sender.send_action(RestRules.verb_for(_state.player))
 
 
 func _refresh_room() -> void:
@@ -325,10 +332,6 @@ func _log_room_change(entity: Dictionary, key: String, which: String) -> void:
 	# 이동이므로 `movement` 로 분류한다. 대화 탭에 섞이지 않는다
 	_log.add_event({"category": CHANNEL_MOVEMENT,
 		"message": Appearance.room_change_message(entity, key, which, _translator)})
-
-
-func _on_log_filter_changed(channel: String) -> void:
-	_chat.set_active(EventLog.allows_chat(channel))
 
 
 func _on_room_changed() -> void:
@@ -450,10 +453,6 @@ func _on_chat_submitted(channel: String, message: String, to: String) -> void:
 	if channel == Protocol.CHAT_WHISPER:
 		fields["to"] = to
 	_sender.send_request(Protocol.CHAT, fields, LABEL_CHAT)
-
-
-func _on_chat_target_missing() -> void:
-	notice_requested.emit("ui.chat.pick_target", {})
 
 
 func _on_request_settled(seq: int, label: String, _message_type: String) -> void:

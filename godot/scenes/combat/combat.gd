@@ -63,6 +63,7 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_translator = translator
 	_playback = CombatPlayback.new(_play)
 
+	_state.account_changed.connect(_log.clear)
 	_state.combat_changed.connect(_on_combat_changed)
 	_state.inventory_changed.connect(_refresh_items)
 	_state.event_received.connect(_on_event_received)
