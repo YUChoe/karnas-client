@@ -67,6 +67,8 @@ func _ready() -> void:
 	_panel.visible = false
 	_handle.visible = false
 	_corner.visible = false
+	# 접거나 숨겨도 같은 값이라 방 화면이 좌우로 튀지 않는다
+	_room_view.right_inset = -_corner.offset_left
 
 
 func bind(translator: TranslatorService) -> void:
@@ -171,8 +173,15 @@ func place_popover(entity_id: String) -> void:
 	_float_popover(entity_id)
 
 
-## 엔티티 오른쪽(넘치면 왼쪽)에 붙이고 영역 안으로 당긴다. 크기가 정해진 다음
-## 프레임에 자리를 잡는다. 걷는 동안 따라가지는 않고 엔티티 갱신 때 다시 잡는다.
+## 엔티티 사본이 바뀌었다. 떠 있는 팝오버는 연 자리에 둔다. 대상을 따라 옮기면 누르려던 동사 버튼이
+## 달아난다. 패널 안 팝오버는 행이 다시 만들어졌을 수 있어 그 행 아래로 다시 붙인다.
+func keep_popover(entity_id: String) -> void:
+	if _popover.get_parent() != _popover_layer:
+		place_popover(entity_id)
+
+
+## 엔티티 오른쪽(넘치면 왼쪽)에 붙이고 빈 자리(`_free_span`) 안으로 당긴다. 크기가 정해진 다음
+## 프레임에 자리를 잡는다. 그 뒤로는 대상이 걸어도 옮기지 않는다.
 func _float_popover(entity_id: String) -> void:
 	_popover.reset_size()
 	if not is_inside_tree():
@@ -191,20 +200,29 @@ func _float_popover(entity_id: String) -> void:
 		var foot_at: Vector2 = foot
 		var anchor := _room_view.position + foot_at
 		at = Vector2(anchor.x + FLOAT_GAP, anchor.y - box.y * 0.5)
-		if at.x + box.x > size.x - FLOAT_MARGIN:
+		if at.x + box.x > _free_span().y:
 			at.x = anchor.x - FLOAT_GAP - box.x
-	at.x = clampf(at.x, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.x - box.x - FLOAT_MARGIN))
-	at.y = clampf(at.y, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.y - box.y - FLOAT_MARGIN))
-	_popover.position = at
+	_popover.position = _inside(at, box)
 
 
 func _keep_popover_inside() -> void:
 	if _popover.get_parent() != _popover_layer or not _popover.visible:
 		return
-	var box := _popover.size
-	_popover.position = Vector2(
-		clampf(_popover.position.x, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.x - box.x - FLOAT_MARGIN)),
-		clampf(_popover.position.y, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.y - box.y - FLOAT_MARGIN)))
+	_popover.position = _inside(_popover.position, _popover.size)
+
+
+## 팝오버를 둘 수 있는 가로 범위(x 왼쪽, y 오른쪽). 목록 손잡이와 지도 모서리(미니맵·출구·휴식)를 뺀다
+func _free_span() -> Vector2:
+	var left := _handle.offset_right if _handle.visible else 0.0
+	var right := _corner.position.x if _corner.visible else size.x
+	return Vector2(left + FLOAT_MARGIN, right - FLOAT_MARGIN)
+
+
+## 크기 `box` 의 팝오버를 빈 자리 안으로 당긴 위치
+func _inside(at: Vector2, box: Vector2) -> Vector2:
+	var span := _free_span()
+	return Vector2(clampf(at.x, span.x, maxf(span.x, span.y - box.x)),
+		clampf(at.y, FLOAT_MARGIN, maxf(FLOAT_MARGIN, size.y - box.y - FLOAT_MARGIN)))
 
 
 func _slide_room(left: float) -> void:

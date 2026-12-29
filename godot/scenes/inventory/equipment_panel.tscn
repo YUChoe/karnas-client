@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/inventory/equipment_panel.gd" id="1_equip"]
 
 [node name="EquipmentPanel" type="VBoxContainer"]
-offset_right = 312.0
+offset_right = 336.0
 offset_bottom = 340.0
 theme_override_constants/separation = 6
 script = ExtResource("1_equip")
@@ -15,7 +15,7 @@ horizontal_alignment = 1
 
 [node name="EquipmentBoard" type="Control" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(312, 296)
+custom_minimum_size = Vector2(336, 296)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2

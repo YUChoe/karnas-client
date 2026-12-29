@@ -34,6 +34,9 @@ const CORPSE_ICON := 1
 const OWN := {
 	# 죽은 쥐(item 184). 서버 정의는 시트에 쥐가 없어 237(가죽)을 대신 싣는다
 	"object/dead_rat": IconSheet.DEAD_RAT,
+	# 리넨 상의·하의(item 271). 시트의 옷 가운데 리넨색이 없어 86·87 칸의 색을 바꾼 그림이다
+	"object/tutorial_linen_shirt": IconSheet.LINEN_SHIRT,
+	"object/tutorial_linen_trousers": IconSheet.LINEN_TROUSERS,
 	# 바깥 소굴 몹의 들 수 있는 시체(mob-lairs 6.4). 그림이 따로 없어 시체 컨테이너(`object/corpse`)의 해골·뼈를
 	# 쓴다. 서버 정의가 다른 `icon` 을 실어도 시체로 보이게 여기 둔다. 바닥에도 이 아이콘을 그린다(`ObjectArt.LOOSE` 밖)
 	"object/dead_feral_dog": CORPSE_ICON,
@@ -117,8 +120,6 @@ const CELLS := {
 	"object/tooth_cord": 101,
 	"object/torch": 129,
 	"object/tutorial_club": 62,
-	"object/tutorial_linen_shirt": 85,
-	"object/tutorial_linen_trousers": 87,
 	"object/warden_ring": 98,
 	"object/wild_berries": 188,
 	"object/wool_mittens": 93,

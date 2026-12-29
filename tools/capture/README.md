@@ -27,7 +27,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 2. 게이트웨이(`KARNAS_GATEWAY`, 기본 `C:/Users/USER/src/karnas-gateway` 의 dist)를 빈 포트로 띄운다
 3. 이 작업 공간의 `godot/` 를 띄운다. 실행 동안만 `godot/override.cfg` 를 만들어 캡처 드라이버
    (`godot/tools/capture/capture_driver.gd`) autoload 와 실행마다 새 user:// 폴더를 지정한다. 접속 포트는 그 폴더의
-   client.cfg(`--profile=custom`)에 적는다. 저장소 파일과 평소 사용자 설정은 바꾸지 않는다
+   client.cfg(`--profile=custom`)에 적고, 언어는 장면의 `locale` 을 `--language=` 로 준다. 저장소 파일과 평소 사용자 설정은 바꾸지 않는다
 4. 끝나면 자기가 띄운 프로세스만 끄고 override.cfg·user:// 폴더·worktree·임시 폴더를 지운다. 다른 로컬 서버는 건드리지 않는다
 
 서버 venv: 다른 작업 공간이나 서버 메인 체크아웃의 `.venv` 는 빌리지 않는다. 서버 작업 트리에 `.venv` 가 없으면
@@ -68,6 +68,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 }
 ```
 
+- `locale`: 클라이언트를 띄울 언어(기본 `ko`). 로그인 전 화면부터 이 언어다
 - `settle`: 단계 뒤 상태가 잠잠해질 때까지 기다리는 초(기본 1). 단계마다 `"settle"` 로 바꿀 수 있다
 - `timeout`: 전체 제한 초. 단계마다 `"timeout"`(기본 30초)
 - `time_of_day`: `day` 또는 `night` 면 서버 낮밤을 고정한다(local_up `--time-of-day`). 없으면 벽시계 낮밤
@@ -190,7 +191,7 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계(비밀번호는 가림), 받은 이벤트와 번역 문장)과 로그
 폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
 `scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/nell-ring.json`(넬 상점 반지 사기),
-`scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 실버 내고 바꾸기),
+`scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 은화 내고 바꾸기),
 `scenarios/look-create.json`(외형 만들기 → 방 → 장비 가림 → 무료 바꾸기 → 전투. 두 번째 계정 capluxb 는 도구 밖에서
 외형을 정하고 방에 머물다가 내 감정 표현을 보면 작은 쥐를 공격하게 한다).
 `scenarios/look3d.json`(외형 2단계 3D: 만들기 실시간 미리보기 → 방 여럿(굽기 그림) → 장비 가림 → 무료 바꾸기 → 전투.

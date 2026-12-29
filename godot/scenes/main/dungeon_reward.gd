@@ -139,6 +139,8 @@ func bind(state: GameStateStore, translator: TranslatorService, bar: DungeonBar)
 	_state = state
 	_translator = translator
 	_bar = bar
+	# 같은 던전 인스턴스에 다른 계정으로 들어와도 앞 계정이 받은 것을 다시 열지 않는다
+	_state.account_changed.connect(func() -> void: _instance_id = "")
 	_state.event_received.connect(_on_event)
 	_state.room_changed.connect(_on_room_changed)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())

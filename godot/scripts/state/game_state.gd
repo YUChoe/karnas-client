@@ -19,6 +19,8 @@ const LOG_LIMIT := 500
 const EVENT_STAMINA_EXHAUSTED := "system.stamina_exhausted"
 
 signal player_changed()
+## 앞에 들어왔던 계정과 다른 계정으로 로그인했다. 화면이 앞 계정의 기록을 비운다
+signal account_changed()
 signal room_changed()
 signal entities_changed()
 ## 방에 누가 들어왔다. 로그에 남기려면 사본 변화만으로는 알 수 없다
@@ -65,6 +67,8 @@ var move_tick_ms := 0
 ## `login_result` 와 `player_state` 가 채운다
 var player: Dictionary = {}
 var authenticated := false
+## 마지막으로 로그인한 플레이어 id. 로그아웃하거나 끊겨도 남겨 같은 계정의 재접속을 가린다
+var _last_player_id := ""
 
 ## `room_info.room`
 var room: Dictionary = {}
@@ -173,9 +177,20 @@ func apply_login_result(payload: Dictionary) -> void:
 	authenticated = Protocol.as_bool(payload.get("success"))
 	if authenticated:
 		player = Protocol.as_dict(payload.get("player"))
+		_note_account(Protocol.as_string(player.get("id")))
 	else:
 		player = {}
 	player_changed.emit()
+
+
+## 다른 계정이면 `reset_session` 이 남겨 둔 기록을 비운다. 같은 계정의 재접속이면 그대로 둔다.
+func _note_account(id: String) -> void:
+	var changed := not _last_player_id.is_empty() and id != _last_player_id
+	_last_player_id = id
+	if changed:
+		chat_log.clear()
+		event_log.clear()
+		account_changed.emit()
 
 
 func apply_logout_result(_payload: Dictionary) -> void:
@@ -306,15 +321,22 @@ func apply_inventory(payload: Dictionary) -> void:
 	inventory = {
 		"total_weight": payload.get("total_weight", 0.0),
 		"max_weight": payload.get("max_weight", 0.0),
-		# 계약 문서의 예시에는 없지만 서버가 실제로 보낸다
-		"silver": Protocol.as_int(payload.get("silver")),
 		"items": Protocol.as_array(payload.get("items")),
 	}
+	# 계약 문서의 예시에는 없지만 서버가 실제로 보낸다. 없으면 담지 않아 `silver` 가 플레이어 상태를 본다
+	if payload.has("silver"):
+		inventory["silver"] = Protocol.as_int(payload.get("silver"))
 	equipped = Protocol.as_dict(payload.get("equipped"))
 	# 서버 목록이 왔으므로 낙관적으로 감춘 것들은 의미가 없다
 	_hidden_items.clear()
 	inventory_changed.emit()
 	snapshot_received.emit(Protocol.INVENTORY)
+
+
+## 내가 가진 은화. 인벤토리·대화 창·외형 창이 모두 이 값을 쓴다.
+## 은화는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다. 둘 다 없으면 0 이다.
+func silver() -> int:
+	return Protocol.as_int(inventory.get("silver", player.get("silver")))
 
 
 ## 소지품 하나를 화면에서 감춘다. 감춘 항목은 되돌릴 수 있게 들고 있는다.
@@ -371,6 +393,10 @@ func apply_container_contents(payload: Dictionary) -> void:
 
 func apply_combat_state(payload: Dictionary) -> void:
 	combat = payload.duplicate(true)
+	# 서버가 끝(`chasing` null)을 먼저 보내지만, 놓쳐도 전투가 열리면 나를 쫓던 표시를 남기지 않는다
+	if not Protocol.as_bool(combat.get("is_over")) \
+			and ChaseMark.clear_mine(entities, Protocol.as_string(player.get("id"))):
+		entities_changed.emit()
 	combat_changed.emit()
 	snapshot_received.emit(Protocol.COMBAT_STATE)
 

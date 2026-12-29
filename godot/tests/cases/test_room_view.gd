@@ -296,6 +296,24 @@ func test_영역_크기가_바뀌어도_바로_가운데다() -> void:
 	view.free()
 
 
+func test_지도_모서리_폭을_빼도_누른_칸과_엔티티가_맞다() -> void:
+	# item 271. 가운데만 옮기고 누름은 전체 폭이다
+	var view := _ready_view()
+	var picked: Array[String] = []
+	var cells: Array[Vector2i] = []
+	view.entity_selected.connect(func(id: String) -> void: picked.append(id))
+	view.cell_requested.connect(func(cell: Vector2i) -> void: cells.append(cell))
+	var before := view.view_offset()
+	view.right_inset = 232.0
+	view._on_resized()
+	assert_eq(view.view_offset(), before - Vector2(116, 0))
+	_click(view, view.cell_position(Vector2i(2, 5)) + Vector2(0, -20), Vector2.ZERO)
+	_click(view, view.cell_position(Vector2i(6, 2)), Vector2.ZERO)
+	assert_eq(picked, [RAIDER])
+	assert_eq(cells, [Vector2i(6, 2)])
+	view.free()
+
+
 func test_카메라가_옮긴_뒤에도_누른_칸과_엔티티가_맞다() -> void:
 	var view := _ready_view()
 	var picked: Array[String] = []

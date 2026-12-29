@@ -31,10 +31,6 @@
         "en": "Retry",
         "ko": "다시 시도"
     },
-    "ui.locale.label": {
-        "en": "Language",
-        "ko": "언어"
-    },
     "ui.settings.title": {
         "en": "Settings",
         "ko": "설정"
@@ -317,7 +313,7 @@
     },
     "ui.rejection.INSUFFICIENT_FUNDS": {
         "en": "You do not have enough silver.",
-        "ko": "실버가 부족합니다."
+        "ko": "은화가 부족합니다."
     },
     "ui.rejection.INSUFFICIENT_QUANTITY": {
         "en": "You do not have that many.",
@@ -817,7 +813,7 @@
     },
     "ui.inventory.silver": {
         "en": "Silver {silver}",
-        "ko": "실버 {silver}"
+        "ko": "은화 {silver}"
     },
     "ui.inventory.empty": {
         "en": "Nothing here.",
@@ -1168,16 +1164,16 @@
         "ko": "나"
     },
     "ui.dialogue.vitals": {
-        "en": "HP {hp}/{max_hp} · Stamina {stamina:.0f}/{max_stamina:.0f}",
-        "ko": "HP {hp}/{max_hp} · 기력 {stamina:.0f}/{max_stamina:.0f}"
+        "en": "HP {hp}/{max_hp} · Stamina {stamina}/{max_stamina}",
+        "ko": "HP {hp}/{max_hp} · 기력 {stamina}/{max_stamina}"
     },
     "ui.dialogue.end_confirm": {
         "en": "Press again to end",
         "ko": "한 번 더 누르면 대화를 끝낸다"
     },
     "ui.dialogue.input.display_name": {
-        "en": "Your name",
-        "ko": "이름"
+        "en": "Your name (4–12 characters: Korean or English letters, numbers)",
+        "ko": "이름 (4~12자, 한글·영문·숫자)"
     },
     "ui.dialogue.input.submit": {
         "en": "OK",
@@ -1548,8 +1544,8 @@
         "ko": "기력"
     },
     "ui.hud.amount": {
-        "en": "{value:.0f}/{max:.0f}",
-        "ko": "{value:.0f}/{max:.0f}"
+        "en": "{value}/{max}",
+        "ko": "{value}/{max}"
     },
     "ui.hud.tag.wounded": {
         "en": "Wounded",
@@ -1594,6 +1590,14 @@
     "ui.entity.approaching": {
         "en": "approaching",
         "ko": "다가가는 중"
+    },
+    "ui.entity.chasing_me": {
+        "en": "coming for you",
+        "ko": "다가오는 중"
+    },
+    "ui.entity.chasing_other": {
+        "en": "chasing",
+        "ko": "쫓는 중"
     },
     "ui.status.base": {
         "en": "Base value, without equipment",
@@ -1789,7 +1793,7 @@
     },
     "ui.dungeon.reward_name.silver_coin": {
         "en": "Silver",
-        "ko": "실버"
+        "ko": "은화"
     },
     "ui.dungeon.reward_name.essence_of_life": {
         "en": "Essence of Life",

@@ -56,6 +56,8 @@ var _previous: Dictionary = {}
 var _last_verb := ""
 ## 그리는 상태. 보통은 `combat_state` 그대로이고 끝 상태만 `_ended_view` 다
 var _view: Dictionary = {}
+## 이 전투에서 본 적의 방 엔티티. 전투가 끝나면 새 `room_info` 에 쓰러진 적이 없다. 그 뒤에 다시 그려도 그림이 남게 한다
+var _seen_enemies: Dictionary = {}
 
 
 func bind(state: GameStateStore, translator: TranslatorService) -> void:
@@ -63,6 +65,7 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_translator = translator
 	_playback = CombatPlayback.new(_play)
 
+	_state.account_changed.connect(_log.clear)
 	_state.combat_changed.connect(_on_combat_changed)
 	_state.inventory_changed.connect(_refresh_items)
 	_state.event_received.connect(_on_event_received)
@@ -314,6 +317,7 @@ func _apply_state(snapshot: Dictionary, lag_ms: int) -> float:
 ## 새 전투. 끝 알림이 떠 있었으면 거두고 시작 띠를 띄운다.
 func _on_combat_started(snapshot: Dictionary) -> void:
 	_feedback.begin(snapshot)
+	_seen_enemies.clear()
 	_pending_end = Callable()
 	_end_notice.cancel()
 	_banner.clear_flash()
@@ -419,7 +423,9 @@ func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 	var id := Protocol.as_string(combatant.get("id"))
 	if is_me:
 		return EntityGroups.self_entity(_state.player)
-	var entity: Dictionary = Protocol.as_dict(_state.entities.get(id))
+	var entity: Dictionary = Protocol.as_dict(_state.entities.get(id, _seen_enemies.get(id)))
+	if enemy and not entity.is_empty():
+		_seen_enemies[id] = entity
 	if entity.is_empty():
 		entity = {
 			"id": id, "kind": Protocol.as_string(combatant.get("combatant_type"), ActionRules.KIND_MONSTER),

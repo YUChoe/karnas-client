@@ -110,6 +110,39 @@ func test_승리하면_전투_종료_알림_뒤_방으로() -> void:
 	assert_false(_combat.end_notice().is_playing())
 
 
+## 무대에 선 적의 방 엔티티. 그림(`sprite`)이 비면 기본 도형(사람)으로 그려진다
+func _enemy_sprites() -> Array[String]:
+	var found: Array[String] = []
+	for actor: Dictionary in _stage()._actors:
+		if Protocol.as_bool(actor.get("enemy")):
+			found.append(Protocol.as_string(Protocol.as_dict(actor.get("entity")).get("sprite")))
+	return found
+
+
+func test_끝난_뒤_다시_그려도_적의_그림이_남는다() -> void:
+	# QA 1번. 끝 상태 뒤 새 방 정보에는 쓰러진 적이 없고, 다른 요청의 시간 초과가 화면을 다시 그린다
+	for over_hp: int in [0, 6]:
+		var combat_id := "c%d" % over_hp
+		_state.entities = {"r1": {"id": "r1", "kind": "monster", "sprite": "small_rat"}}
+		_apply(6, true, false, combat_id)
+		assert_eq(_enemy_sprites(), ["small_rat"] as Array[String])
+		_apply(over_hp, false, true, combat_id)
+		_combat.play_end(_finish)
+		_state.entities = {}
+		_combat.release_lock()
+		assert_eq(_enemy_sprites(), ["small_rat"] as Array[String], "승리·패배 알림 중(HP %d)" % over_hp)
+		_combat.end_notice().skip()
+
+
+func test_적의_그림_기억은_새_전투에서_비운다() -> void:
+	_state.entities = {"r1": {"id": "r1", "kind": "monster", "sprite": "small_rat"}}
+	_apply(6)
+	_apply(0, false, true)
+	_state.entities = {}
+	_apply(6, true, false, "c2")
+	assert_eq(_enemy_sprites(), [""] as Array[String])
+
+
 func test_도주와_패배도_같은_알림() -> void:
 	_apply(6)
 	_combat._apply(_combat.flow().choose(CombatKeys.FLEE))

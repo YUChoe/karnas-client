@@ -31,7 +31,8 @@ static func of_prop(prop: Dictionary) -> Rect2:
 	if offset is Vector2:
 		foot += offset
 	var size := texture.get_size()
-	var full := KenneyArt.draw_rect(size, foot, false, PropScales.scale_of(Protocol.as_string(prop.get("sprite"))))
+	var sprite := Protocol.as_string(prop.get("sprite"))
+	var full := KenneyArt.draw_rect(size, foot, false, PropScales.scale_of(sprite), PropScales.tiles_of(sprite))
 	var k := full.size / size
 	var left := float(solid.position.x)
 	if RoomArt.is_flipped(prop):

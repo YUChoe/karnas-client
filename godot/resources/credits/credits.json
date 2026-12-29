@@ -3,12 +3,12 @@
  "entries": [
   {
    "kind": "art",
-   "asset": "Avramania Free Collection (well, scarecrow, weapon rack and weapons)",
+   "asset": "Avramania Free Collection (well, market stall, scarecrow, weapon rack and weapons)",
    "author": "Avramania",
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://avramania.itch.io/free-collection",
-   "changes": "Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered; stall cloth recoloured to faded red and linen",
    "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here",
    "copyright": [],
    "texts": [
@@ -106,6 +106,22 @@
   },
   {
    "kind": "art",
+   "asset": "Linen shirt and trousers inventory icons (cells 86 and 87 of Shikashi's Fantasy Icons Pack v2)",
+   "author": "Shikashi (Matt Firth), recoloured by noizze games",
+   "license": "Commercial use and remixing allowed by the author (assets/icons/shikashi/pack-readme.txt)",
+   "license_url": "",
+   "source": "https://shikashiassets.itch.io/shikashis-fantasy-icons-pack",
+   "changes": "Two 32x32 cells cut from the sheet and recoloured to linen; shapes unchanged",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/icons/shikashi/LICENSE.txt",
+    "assets/icons/shikashi/pack-readme.txt"
+   ],
+   "credits": "assets/items/CREDITS.md"
+  },
+  {
+   "kind": "art",
    "asset": "KayKit Dungeon Remastered 1.0 (banner_red, bed_floor)",
    "author": "Kay Lousberg (www.kaylousberg.com)",
    "license": "CC0 1.0",
@@ -181,7 +197,7 @@
   },
   {
    "kind": "art",
-   "asset": "Fantasy Town Kit 2.0 (cart, wheel)",
+   "asset": "Fantasy Town Kit 2.0 (cart, wheel, fountain-round-detail, pillar-stone)",
    "author": "Kenney (www.kenney.nl)",
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -403,6 +419,19 @@
     "assets/road/LICENSE.txt"
    ],
    "credits": "assets/road/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Room props modelled in code (counter, coat rack, flower bed, upturned cart, forge, wall carving, water puddles, sarcophagi, safe, cloth bolts)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "assets/shapes/CREDITS.md"
   },
   {
    "kind": "art",

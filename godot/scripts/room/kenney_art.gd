@@ -6,7 +6,7 @@ extends RefCounted
 ## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
 ## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것), 3D 모델 팩(Kenney 3D 키트, Poly Haven, KayKit,
 ## OpenGameArt, CC0)을 `tools/prop-render` 가 미니어처와 같은 각도·빛으로 네 방향 구운 그림(`kenney3d`, `polyhaven`,
-## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다.
+## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다. `shapes` 는 같은 도구가 코드로 만든 모양을 구운 것이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -39,6 +39,7 @@ const PACK_DIRS := {
 	"avramania": "res://assets/avramania/",
 	"foolsfoundry": "res://assets/foolsfoundry/",
 	"figures": "res://assets/figures/",
+	"shapes": "res://assets/shapes/",
 	"road": "res://assets/road/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
@@ -54,6 +55,8 @@ const DEFAULT_DIR := "s"
 const FILE_DIR := {"n": "N", "e": "E", "s": "S", "w": "W"}
 
 ## 사물 키 → {ref, layer}. layer 기본값은 object.
+## overlay: 벽 층이지만 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. tiles: 벽·바닥 층 그림의 폭(칸 수).
+## covers: [x, y, 너비, 높이]. 놓은 칸에서 센 덮인 칸이다. 막혀 있어도 벽 덩어리로 세우지 않는다(`RoomShape`).
 ## floor: 깔개·흙 자국(깊이 정렬 밖, 바닥 바로 위). wall: 벽 줄 칸의 벽 조각 변주.
 const PROPS := {
 	# 지금 키에 그림만 붙인다
@@ -128,35 +131,33 @@ const PROPS := {
 	"prop/bookcase_destroyed": {"ref": "library/bookcaseDestroyed"},
 	# 그림이 없던 서버 키의 대용품(owner 결정 2026-12-05). 대응표는 docs/kenney-art.md
 	"prop/torch": {"ref": "library/candleStand"},
-	"prop/counter": {"ref": "library/longTableLarge"},
-	"prop/stall": {"ref": "library/longTableDecorated"},
 	"prop/bench": {"ref": "dungeon/tableShort"},
 	"prop/pew": {"ref": "library/libraryChair"},
 	"prop/straw_pallet": {"ref": "farm/hayBales"},
-	"prop/flowerbed": {"ref": "farm/cornYoung"},
 	"prop/gate_pillar": {"ref": "dungeon/stoneWallColumn"},
-	"prop/fountain": {"ref": "dungeon/stoneColumn"},
 	"prop/weapon_rack": {"ref": "library/displayCaseSword"},
 	"prop/shield_rack": {"ref": "library/displayCase"},
 	"prop/tool_rack": {"ref": "farm/ladderStand"},
 	"prop/tack_rack": {"ref": "dungeon/woodenSupports"},
-	"prop/coat_rack": {"ref": "dungeon/woodenSupports"},
-	"prop/cloth_bolts": {"ref": "library/bookcaseEmpty"},
+	"prop/cloth_bolts": {"ref": "shapes/clothBolts"},
+	"prop/cloth_pile": {"ref": "shapes/clothPile"},
 	"prop/junk_pile": {"ref": "dungeon/woodenPile"},
-	"prop/cart": {"ref": "dungeon/woodenCrates"},
-	"prop/safe": {"ref": "dungeon/chestClosed"},
+	"prop/safe": {"ref": "shapes/safe"},
 	"prop/altar": {"ref": "library/longTableDecorated"},
 	"prop/altar_stone": {"ref": "library/longTableDecorated"},
-	"prop/sarcophagus": {"ref": "library/displayCase"},
-	"prop/sarcophagus_open": {"ref": "library/displayCaseOpen"},
+	"prop/sarcophagus": {"ref": "shapes/sarcophagus"},
+	"prop/sarcophagus_open": {"ref": "shapes/sarcophagusOpen"},
 	"prop/records_pile": {"ref": "library/displayCaseBooks"},
 	"prop/anvil": {"ref": "dungeon/woodenCrate"},
-	"prop/forge": {"ref": "farm/chimneyBase"},
+	"prop/forge": {"ref": "shapes/forge"},
 	"prop/hearth": {"ref": "farm/chimneyBase"},
 	"prop/banner": {"ref": "dungeon/woodenSupportsBeam"},
 	"prop/signpost": {"ref": "library/bookStand"},
 	"prop/puddle": {"ref": "dungeon/stoneInset", "layer": "floor"},
-	"prop/wall_carving": {"ref": "dungeon/stoneColumnWood"},
+	"prop/water_puddle": {"ref": "shapes/waterPuddle", "layer": "floor"},
+	"prop/water_pool": {"ref": "shapes/waterPool", "layer": "floor", "tiles": 4},
+	"prop/cave_pool": {"ref": "shapes/cavePool", "layer": "floor", "tiles": 4, "covers": [-1, -1, 3, 4]},
+	"prop/wall_carving": {"ref": "shapes/wallCarving", "layer": "wall", "overlay": true, "tiles": 2},
 	# 코볼드 굴(item 173 C5, `tools/den-art.py`). 한 방향 그림이라 칸마다 반전으로 변주한다.
 	# 올무는 무장(`kobold_snare`)과 풀림(`kobold_snare_sprung`) 두 그림이다(`ObjectArt`)
 	"prop/bone_pile": {"ref": "den/bonePile", "mirror": true},
@@ -180,6 +181,7 @@ const PROPS := {
 	"prop/fire_pit": {"ref": "polyhaven/firePit"},
 	"prop/handcart": {"ref": "kenney3d/cart"},
 	"prop/cart_wheel": {"ref": "kenney3d/cartWheel"},
+	"prop/fountain": {"ref": "kenney3d/fountain"},
 	"prop/bedroll": {"ref": "kenney3d/bedroll"},
 	"prop/jar": {"ref": "kenney3d/jar"},
 	"prop/fingerpost": {"ref": "kenney3d/fingerpost"},
@@ -208,6 +210,12 @@ const PROPS := {
 	"prop/sleeper_wall_c": {"ref": "figures/sleeperWallC"},
 	# 판자 가림막(폐허 초소). 굽기 도구가 판자 도형으로 만든 그림이다
 	"prop/plank_screen": {"ref": "figures/plankScreen"},
+	# 대용품이던 키를 이름대로 바꾼 그림(item 270)
+	"prop/flowerbed": {"ref": "shapes/flowerbed"},
+	"prop/coat_rack": {"ref": "shapes/coatRack"},
+	"prop/counter": {"ref": "shapes/counter"},
+	"prop/cart": {"ref": "shapes/cartUpturned"},
+	"prop/stall": {"ref": "avramania/stall"},
 	"prop/inn_sign": {"ref": "foolsfoundry/hangingSign"},
 	"prop/wall_torch": {"ref": "foolsfoundry/wallTorch"},
 	"prop/fireplace": {"ref": "foolsfoundry/fireplace"},
@@ -261,7 +269,7 @@ static func split_key(sprite: String) -> Dictionary:
 	return {"key": sprite, "dir": DEFAULT_DIR}
 
 
-## 사물 sprite 키의 등록 정보 {ref, layer, dir}. 등록표에 없으면 빈 사전.
+## 사물 sprite 키의 등록 정보 {ref, layer, dir, overlay, tiles}. 등록표에 없으면 빈 사전.
 static func prop_entry(sprite: String) -> Dictionary:
 	var parts := split_key(sprite)
 	var key: String = parts.get("key")
@@ -272,7 +280,28 @@ static func prop_entry(sprite: String) -> Dictionary:
 		"ref": Protocol.as_string(entry.get("ref")),
 		"layer": Protocol.as_string(entry.get("layer"), LAYER_OBJECT),
 		"dir": parts.get("dir"),
+		"overlay": Protocol.as_bool(entry.get("overlay")),
+		"tiles": Protocol.as_int(entry.get("tiles"), 1),
 	}
+
+
+## 벽·바닥 층 그림이 덮는 칸(`covers`) → true. 격자 밖은 뺀다. 적지 않은 키는 빈 사전.
+## covers 는 `_s` 기준이고, 서버가 굴 방을 돌릴 때처럼 s → e → n → w 로 반시계 90도씩 돌린다.
+static func covered_cells(sprite: String, cell: Vector2i) -> Dictionary:
+	var result: Dictionary = {}
+	var parts := split_key(sprite)
+	var covers := Protocol.as_array(Protocol.as_dict(PROPS.get(parts.get("key"))).get("covers"))
+	if covers.size() != 4:
+		return result
+	for dy: int in range(Protocol.as_int(covers[3])):
+		for dx: int in range(Protocol.as_int(covers[2])):
+			var offset := Vector2i(Protocol.as_int(covers[0]) + dx, Protocol.as_int(covers[1]) + dy)
+			for turn: int in range("senw".find(Protocol.as_string(parts.get("dir")))):
+				offset = Vector2i(-offset.y, offset.x)
+			var at := cell + offset
+			if IsoGrid.in_bounds(at):
+				result[at] = true
+	return result
 
 
 ## 바닥 값의 타일 참조. 없으면 빈 문자열.
@@ -331,23 +360,24 @@ static func texture_of(ref: String, dir: String = DEFAULT_DIR) -> Texture2D:
 
 
 ## 칸 중심 `foot` 에 그림을 놓는다. modulate 로 밤을 어둡게 한다. flip 이면 좌우 반전.
-## scale: 사물 크기 배율(`PropScales`). 칸 중심을 기준으로 키운다.
+## scale: 사물 크기 배율, tiles: 덮는 칸 수(`PropScales`). 칸 중심을 기준으로 키운다.
 static func draw(
 	canvas: CanvasItem, texture: Texture2D, foot: Vector2, modulate: Color = Color.WHITE,
-	flip: bool = false, scale: float = 1.0
+	flip: bool = false, scale: float = 1.0, tiles: int = 1
 ) -> void:
-	canvas.draw_texture_rect(texture, draw_rect(texture.get_size(), foot, flip, scale), false, modulate)
+	canvas.draw_texture_rect(texture, draw_rect(texture.get_size(), foot, flip, scale, tiles), false, modulate)
 
 
 ## 그림 크기 `texture_size` 의 그리기 사각형. 그림 크기의 절반으로 그리고, 아래 가운데에서
 ## `FOOT_ABOVE_BOTTOM` 위가 칸 중심 `foot` 이다. flip 이면 폭만 음수다. Godot 는 폭이 음수면
 ## 같은 자리에서 좌우만 뒤집어 그리므로 위치를 옮기지 않는다(옮기면 폭만큼 오른쪽으로 밀린다).
 ## scale 은 그림 속 칸 중심이 `foot` 에 머물도록 키운다(발 기준점이 그대로다).
+## 여러 칸을 덮는 그림(tiles)은 앞쪽 칸이 들어갈 만큼 칸 중심이 `tiles` 배 위에 있다.
 static func draw_rect(
-	texture_size: Vector2, foot: Vector2, flip: bool = false, scale: float = 1.0
+	texture_size: Vector2, foot: Vector2, flip: bool = false, scale: float = 1.0, tiles: int = 1
 ) -> Rect2:
 	var size := texture_size * DRAW_SCALE * scale
-	var position := foot - Vector2(size.x * 0.5, size.y - FOOT_ABOVE_BOTTOM * scale)
+	var position := foot - Vector2(size.x * 0.5, size.y - FOOT_ABOVE_BOTTOM * tiles * scale)
 	if flip:
 		size.x = -size.x
 	return Rect2(position, size)

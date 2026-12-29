@@ -149,3 +149,8 @@ func test_대용품_키는_방향_글자로_끝나지_않는다() -> void:
 	for key: String in KenneyArt.PROPS:
 		assert_false(key.ends_with("_n") or key.ends_with("_e") or key.ends_with("_s")
 			or key.ends_with("_w"), key)
+
+
+func test_분수대는_구운_그림이고_돌기둥은_그대로다() -> void:
+	assert_eq(KenneyArt.prop_entry("prop/fountain").get("ref"), "kenney3d/fountain")
+	assert_eq(KenneyArt.prop_entry("prop/stone_pillar").get("ref"), "dungeon/stoneColumn")

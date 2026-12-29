@@ -99,9 +99,10 @@ func test_설정에_저장된_패드_값을_건다() -> void:
 	_reset()
 
 
-func test_설정의_처음_포커스는_언어이고_로그아웃_끝내기는_확인을_묻는다() -> void:
+func test_설정의_처음_포커스는_맨_위_항목이고_로그아웃_끝내기는_확인을_묻는다() -> void:
 	var pad := _open_settings(ClientConfig.new())
-	assert_eq(pad.keeper.first.call(), _settings.locale_selector().get_node("%LocaleOptions"))
+	assert_eq(pad.keeper.first.call(), _settings.get_node("%MinimapPulseCheck"))
+	assert_false(_settings.has_node("%LocaleSelector"), "언어 고르기는 없다")
 	assert_eq(str(_settings.get_node("%LogoutButton").get_meta("pad_confirm")), "ui.pad.confirm.logout")
 	assert_eq(str(_settings.get_node("%QuitButton").get_meta("pad_confirm")), "ui.pad.confirm.quit")
 	var asked: Array[String] = []

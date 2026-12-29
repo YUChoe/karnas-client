@@ -51,6 +51,14 @@ ITEMS = {
               "tone": True},
     "rockSpire": {"dir": "kenney3d", "kit": "nature-kit", "model": "stone_tallB", "scale": 0.5, "grain": 0.4,
                   "tone": True, "saturation": 0.3, "brightness": 0.72},
+    # 둥근 분수(가운데 작은 물확 포함)에 짧은 돌기둥을 세우고 그 끝에서 가는 물줄기를 떨어뜨린다. 물줄기만 코드로 만든다.
+    # tiles: 덮는 칸 수. 그림 폭이 192 의 그 배다. 클라이언트의 `PropScales` 표와 같아야 한다(시험이 본다)
+    # stone: 회색으로 뺀 돌에 곱하는 색(광장·성벽의 사암빛), water: 고인 물 색. 둘 다 선형 색
+    "fountain": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "fountain-round-detail", "scale": 1.4,
+                 "tiles": 3, "grain": 0.35, "grain_fine": 1.8, "stone": [2.3, 1.85, 1.4], "water": [0.10, 0.30, 0.36],
+                 "kit_parts": [{"model": "pillar-stone", "loc": [0, 0, 0.3], "scale": [1.3, 1.3, 0.54]}],
+                 "jet": {"from": 0.83, "rise": 0.04, "reach": 0.46, "to": 0.14, "arcs": 4, "turn": 0, "thick": 0.008,
+                         "ripples": [0.04, 0.075], "color": [0.62, 0.82, 0.88]}},
     "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.27,
                       "grain": 0.3, "saturation": 0.6, "brightness": 0.85, "turn": -90, "wall": {"back": "y", "up": 0.15, "gap": 0.06}},
     "strawMat": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "bed_floor", "scale": 0.28,
@@ -80,6 +88,26 @@ ITEMS = {
                   "wall": {"back": "y", "up": 0.45}},
     "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
                   "turn": -90, "wall": {"back": "y", "gap": 0.12}},
+    # shape: `shapes.py` 가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
+    # join: 옆 칸에 이어 놓는 사물. 그림자가 옆 칸 그림을 덮지 않게 굽는다
+    "counter": {"dir": "shapes", "shape": "counter", "scale": 1.0, "turn": -90, "join": True, "haze": 30},
+    "coatRack": {"dir": "shapes", "shape": "coat_rack", "scale": 1.0, "turn": -90},
+    "flowerbed": {"dir": "shapes", "shape": "flowerbed", "scale": 1.0, "turn": -90},
+    "cartUpturned": {"dir": "shapes", "shape": "cart_upturned", "scale": 1.0, "turn": -90},
+    "forge": {"dir": "shapes", "shape": "forge", "scale": 0.93, "turn": -90},
+    # shadow False: 벽 조각이나 바닥 위에 겹쳐 그리는 그림이라 바닥 그림자를 굽지 않는다
+    "wallCarving": {"dir": "shapes", "shape": "wall_carving", "scale": 1.0, "turn": -90, "tiles": 2, "shadow": False,
+                    "wall": {"back": "y", "up": 0.12, "gap": 0.0}},
+    "waterPuddle": {"dir": "shapes", "shape": "water_puddle", "scale": 1.0, "turn": -90},
+    "waterPool": {"dir": "shapes", "shape": "water_pool", "scale": 1.0, "turn": -90, "tiles": 4, "shadow": False},
+    "cavePool": {"dir": "shapes", "shape": "cave_pool", "scale": 1.0, "turn": -90, "tiles": 4, "shadow": False},
+    "sarcophagus": {"dir": "shapes", "shape": "sarcophagus", "scale": 1.0, "turn": -90},
+    "sarcophagusOpen": {"dir": "shapes", "shape": "sarcophagus_open", "scale": 1.0, "turn": -90},
+    "safe": {"dir": "shapes", "shape": "safe", "scale": 1.0, "turn": -90},
+    "clothBolts": {"dir": "shapes", "shape": "cloth_bolts", "scale": 1.0, "turn": -90},
+    "clothPile": {"dir": "shapes", "shape": "cloth_pile", "scale": 1.0, "turn": -90},
+    "stall": {"dir": "avramania", "shape": "stall", "scale": 0.45, "turn": -90, "fade": 30,
+              "models": {"stall": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_stall_01.glb"}}},
 }
 ITCH_ROOTS = {
     "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
@@ -131,11 +159,13 @@ def finish(raw, dest, item):
     image = rgb.convert("RGBA")
     image.putalpha(alpha)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    image = clean_edges(image.resize(TARGET, Image.LANCZOS))
+    target = (TARGET[0] * item.get("tiles", 1), TARGET[1])
+    image = clean_edges(image.resize(target, Image.LANCZOS), item.get("fade", EDGE_FADE), item.get("haze", HAZE))
     if edge_alpha(image):
         raise SystemExit("%s: 가장자리 알파가 0 이 아니다" % dest)
-    solid = image.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
-    if solid and min(solid[0], solid[1], TARGET[0] - solid[2], TARGET[1] - solid[3]) < EDGE_FADE:
+    # 짙은 그림자(알파 150 안팎)는 끝에서 흐려져도 되므로 물체만 잰다
+    solid = image.getchannel("A").point(lambda v: 255 if v > SOLID else 0).getbbox()
+    if solid and min(solid[0], solid[1], target[0] - solid[2], target[1] - solid[3]) < EDGE_FADE:
         raise SystemExit("%s: 물체가 그림 가장자리에 닿아 흐려진다(배율을 줄인다) %s" % (dest, solid))
     image.save(dest, optimize=True)
 
@@ -144,9 +174,12 @@ def finish(raw, dest, item):
 # 가장자리로 갈수록 알파를 0 으로 줄여 방 화면에 네모가 보이지 않게 한다. 그림자(알파 수십 이상)는 남는다
 HAZE = 6
 EDGE_FADE = 8
+SOLID = 200
 
 
-def clean_edges(image):
+def clean_edges(image, fade, haze):
+    """fade: 키 큰 사물의 긴 그림자가 그림 끝에서 뚝 끊기지 않게 하는 폭. 물체 자신은 흐리지 않는다.
+    haze: 빼는 옅은 알파. 이어 놓는 사물은 옆 칸 경계에서 잘린 옅은 그림자가 보이지 않게 더 뺀다."""
     w, h = image.size
     alpha = image.getchannel("A")
     px = alpha.load()
@@ -156,10 +189,11 @@ def clean_edges(image):
             a = px[x, y]
             if not a:
                 continue
-            a = max(0, a - HAZE) * 255 // (255 - HAZE)
+            a = max(0, a - haze) * 255 // (255 - haze)
             d = min(dy, x, w - 1 - x)
-            if d < EDGE_FADE:
-                a = a * d // EDGE_FADE
+            width = EDGE_FADE if a > SOLID else fade
+            if d < width:
+                a = a * d // width
             px[x, y] = a
     image.putalpha(alpha)
     return image
@@ -175,15 +209,25 @@ def edge_alpha(image):
 
 
 def preview(names, path):
-    """미니어처 Dungeon 돌 바닥 위에 네 방향을 한 줄씩 놓는다."""
+    """미니어처 Dungeon 돌 바닥 위에 네 방향을 한 줄씩 놓는다. 여러 칸을 덮는 그림은 그만큼 넓은 바닥에 놓는다."""
     floor = Image.open(ASSETS / "kenney" / "dungeon" / "stone_S.png").convert("RGBA")
-    sheet = Image.new("RGBA", (TARGET[0] * 4, 230 * len(names)), (58, 58, 68, 255))
+    tiles = max(ITEMS[name].get("tiles", 1) for name in names)
+    sheet = Image.new("RGBA", (TARGET[0] * tiles * 4, 384 * len(names)), (58, 58, 68, 255))
     for row, name in enumerate(names):
         folder = ASSETS / ITEMS[name]["dir"]
         for col, letter in enumerate("NESW"):
-            cell = floor.copy()
-            cell.alpha_composite(Image.open(folder / ("%s_%s.png" % (name, letter))).convert("RGBA"))
-            sheet.alpha_composite(cell.crop((0, 154, 192, 384)), (col * TARGET[0], row * 230))
+            art = Image.open(folder / ("%s_%s.png" % (name, letter))).convert("RGBA")
+            n = ITEMS[name].get("tiles", 1)
+            cell = Image.new("RGBA", (art.width, art.height + 48))
+            for line in range(2 * n - 1):
+                for i in range(n):
+                    j = line - i
+                    if 0 <= j < n:
+                        # 칸 중심은 그림 아래에서 48 x n 위다
+                        x, y = (art.width // 2 + (i - j) * 96 - 96, art.height + (line - 2 * n + 2) * 48 - 384)
+                        cell.alpha_composite(floor.crop((0, 192, 192, 384)), (x, y + 192))
+            cell.alpha_composite(art)
+            sheet.alpha_composite(cell.crop((0, 0, art.width, 384)), (col * TARGET[0] * tiles, row * 384))
     sheet.save(path)
 
 
@@ -199,11 +243,20 @@ def main():
         jobs = []
         for name in names:
             item = ITEMS[name]
-            model, obj, tex = source_of(item, args.src, tmp)
-            jobs.append({"glb": str(model), "object": obj, "texture": str(tex) if tex else None,
+            model, obj, tex = (None, None, None) if item.get("shape") else source_of(item, args.src, tmp)
+            jobs.append({"glb": str(model or name), "object": obj, "texture": str(tex) if tex else None,
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
                          "tone": item.get("tone", False), "turn": item.get("turn", 0),
                          "wall": item.get("wall")})
+            for key in ("stone", "water", "jet", "tiles", "grain_fine", "shape", "join", "shadow"):
+                if key in item:
+                    jobs[-1][key] = item[key]
+            if item.get("models"):
+                jobs[-1]["models"] = {key: str(source_of(spec, args.src, tmp)[0]) for key, spec in item["models"].items()}
+            if item.get("kit_parts"):
+                # 같은 키트의 다른 모델. 색을 바꾼 색표를 함께 쓰도록 같은 임시 폴더에 둔다
+                jobs[-1]["parts"] = [dict(part, glb=str(source_of(dict(item, model=part["model"]), args.src, tmp)[0]))
+                                     for part in item["kit_parts"]]
             if item.get("parts"):
                 base = args.src / ITCH_ROOTS[item["dir"]]
                 jobs[-1]["parts"] = [{"glb": str(base / f), "loc": loc, "rot": [8, 0, 0]} for f, loc in item["parts"]]

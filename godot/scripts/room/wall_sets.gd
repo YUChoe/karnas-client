@@ -213,7 +213,7 @@ static func extra_wall_props(layout: RoomLayout, set_drawn: bool) -> Array[Dicti
 	return extras
 
 
-## 벽 층 사물. line 은 대신할 줄(`n` 북, `w` 서)이고 맞는 줄이 없으면 빈 문자열.
+## 벽 층 사물. line 은 대신할 줄(`n` 북, `w` 서)이고 맞는 줄이 없거나 겹쳐 그리는 것(`overlay`)이면 빈 문자열.
 static func wall_props(layout: RoomLayout) -> Array[Dictionary]:
 	var props: Array[Dictionary] = []
 	var top := IsoGrid.SIZE - 1
@@ -224,11 +224,14 @@ static func wall_props(layout: RoomLayout) -> Array[Dictionary]:
 		var cell: Vector2i = prop.get("cell")
 		var dir := Protocol.as_string(entry.get("dir"))
 		var line := ""
-		if dir == DIR_NORTH_LINE and cell.y == top:
+		if Protocol.as_bool(entry.get("overlay")):
+			pass
+		elif dir == DIR_NORTH_LINE and cell.y == top:
 			line = "n"
 		elif dir == DIR_WEST_LINE and cell.x == 0:
 			line = "w"
-		props.append({"cell": cell, "ref": entry.get("ref"), "dir": dir, "line": line})
+		props.append({"cell": cell, "ref": entry.get("ref"), "dir": dir, "line": line,
+			"tiles": entry.get("tiles")})
 	return props
 
 

@@ -243,7 +243,7 @@ def override_of(exe: Path | None, project: Path | None = None) -> Path:
     return project / "override.cfg" if project is not None else OVERRIDE
 
 
-def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = None,
+def prepare_client(ws_port: int, dir_name: str, exe: Path | None = None,
                    project: Path | None = None, movie: bool = False) -> None:
     """project 는 다른 Godot 프로젝트 폴더(다른 커밋을 풀어 둔 캐시 등). 그때도 드라이버는 이 저장소 파일이다"""
     override = override_of(exe, project)
@@ -263,7 +263,7 @@ def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = 
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "client.cfg").write_text(
         f'[network]\n\nflavour="dev"\nprofile="custom"\nhost="{HOST}"\nport={ws_port}\nsecure=false\n\n'
-        f'[ui]\n\nlocale="{locale}"\n\n[auth]\n\nauto_login=false\n', encoding="utf-8")
+        '[auth]\n\nauto_login=false\n', encoding="utf-8")
 
 
 def ensure_import() -> None:
@@ -297,7 +297,7 @@ def run_client(tmp: Path, scenario: dict, out: Path, timeout: float, exe: Path |
         command += ["--write-movie", str(movie), "--fixed-fps", str(fps)]
         env["KARNAS_CAPTURE_FPS"] = str(fps)
         env.setdefault("KARNAS_CAPTURE_REALTIME", "1")  # 0 이면 기다리지 않는다(속도 비교용)
-    command += ["--", "--profile=custom"]
+    command += ["--", "--profile=custom", f"--language={scenario.get('locale', 'ko')}"]
     with open(tmp / "client.log", "wb") as client_log:
         proc = subprocess.Popen(command, env=env, stdout=client_log, stderr=subprocess.STDOUT)
         try:
@@ -362,7 +362,7 @@ def run_one(tmp: Path, path: Path, scenario: dict, out: Path, ws_port: int, args
         movie = None
         if args.movie is not None:
             movie = args.movie.resolve() if len(args.scenario) == 1 else args.movie.resolve().with_stem(f"{args.movie.stem}-{path.stem}")
-        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name, exe, movie=movie is not None)
+        prepare_client(ws_port, dir_name, exe, movie=movie is not None)
         started = time.monotonic()
         timeout = args.timeout or float(scenario.get("timeout", 300)) + 60
         exit_code, lines = run_client(work, scenario, out, timeout, exe, movie=movie, fps=args.fps)

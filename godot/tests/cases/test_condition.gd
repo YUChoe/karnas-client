@@ -121,6 +121,15 @@ func test_꼬리표는_문턱_아래인_것만() -> void:
 	assert_eq(Condition.tag_keys(_player(16, 10.1)), [] as Array[String])
 
 
+func test_덜_찬_기력은_가득으로_보이지_않는다() -> void:
+	# QA 12번. 4.5 가 5 로 반올림돼 "5/5" 로 보였다
+	assert_eq(Condition.amount_text(4.5), "4.5")
+	assert_eq(Condition.amount_text(5.0), "5")
+	assert_eq(Condition.amount_text(4.97), "4.9")
+	assert_eq(Condition.amount_text(4.3), "4.3", "이진 소수 오차로 한 단계 내려가지 않는다")
+	assert_eq(Condition.amount_text(0.0), "0")
+
+
 func test_HUD_막대와_수치() -> void:
 	_apply(42, 12.4)
 	var hp_bar := _hud("HpBar") as ProgressBar
@@ -129,7 +138,7 @@ func test_HUD_막대와_수치() -> void:
 	assert_eq(hp_bar.value, 42.0)
 	assert_eq(stamina_bar.value, 12.4)
 	assert_eq(_text("HpValue"), "42/50")
-	assert_eq(_text("StaminaValue"), "12/50")
+	assert_eq(_text("StaminaValue"), "12.4/50")
 	assert_eq(_text("StaminaName"), "기력")
 	assert_eq(_text("ConditionTag"), "")
 	assert_eq(_log().entry_count(), 0)

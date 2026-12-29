@@ -7,7 +7,7 @@ extends VBoxContainer
 ## 저장은 `ClientConfig` 의 pad 절이다. 시작할 때(설정 화면을 묶을 때) 저장된 값을 건다.
 ## 패드가 연결되어 있거나 패드를 쓰고 있을 때만 보인다. 마우스·키보드만 쓰는 사람의 설정 화면은 그대로다.
 ##
-## 설정 화면의 처음 포커스는 언어 선택이다. 로그아웃과 게임 끝내기는 패드 A 한 번으로 되지 않는다(`pad_confirm`).
+## 설정 화면의 처음 포커스는 맨 위 항목인 미니맵 맥박이다. 로그아웃과 게임 끝내기는 패드 A 한 번으로 되지 않는다(`pad_confirm`).
 
 var keeper: FocusKeeper = null
 
@@ -30,10 +30,10 @@ static func attach(settings: SettingsScreen, translator: TranslatorService, conf
 	pad._config = config
 	settings.add_child(pad)
 	settings.move_child(pad, settings.get_node("%RoomTransitionCheck").get_index() + 1)
-	var options := settings.locale_selector().get_node("%LocaleOptions") as Control
+	var top := settings.get_node("%MinimapPulseCheck") as Control
 	# 끊긴 뒤에는 연결 상태 줄의 [다시 시도]·[취소]가 처음 포커스다(로그인 화면에서 [설정]으로 온다)
 	var retry := settings.connection_indicator().get_node("%CancelButton") as Control
-	pad.keeper = FocusKeeper.attach(settings, func() -> Control: return retry if retry.visible else options,
+	pad.keeper = FocusKeeper.attach(settings, func() -> Control: return retry if retry.visible else top,
 		func() -> String: return translator.t("ui.pad.hint.window"))
 	pad.keeper.translator = translator
 	(settings.get_node("%LogoutButton") as Button).set_meta("pad_confirm", "ui.pad.confirm.logout")

@@ -36,6 +36,8 @@ static func wire(
 	modal.notice_requested.connect(on_notice)
 	modal.open_changed.connect(main.on_overlay_changed)
 	main.inventory_requested.connect(modal.toggle)
+	# 앞 계정이 열어 둔 컨테이너의 내용이 다른 계정 화면에 남지 않게 닫는다
+	state.account_changed.connect(modal.close)
 	state.combat_changed.connect(func() -> void:
 		if not state.combat.is_empty() and not Protocol.as_bool(state.combat.get("is_over")):
 			modal.close())

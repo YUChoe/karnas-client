@@ -5,6 +5,7 @@ Blender 헤드리스 진입점이다. `tools/prop-render/build.py` 가 부른다
     blender -b --factory-startup -P render.py -- <jobs.json>
 
 jobs.json: [{"glb": 경로, "out": "<폴더>/<이름>", "scale": 1.0, "turn": 0}, ...]
+glb 대신 "shape" 를 주면 `shapes.py`·`shapes_more.py` 의 모양을 만든다("models": 그 모양이 쓰는 모델 파일).
 결과: <out>_N.png, _E.png, _S.png, _W.png (256x512, 투명 배경, 칸 중심 (128, 448)).
 
 카메라: 정사영, 고도 30도(칸 마름모 2:1), 방위 45도. 1 Blender 단위 칸이 256x128 마름모다.
@@ -20,6 +21,12 @@ import sys
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shapes  # noqa: E402
+import shapes_more  # noqa: E402
+
+shapes.SHAPES.update(shapes_more.SHAPES)
+
 W, H = 256, 512
 # 칸 중심이 그림 아래에서 64px 위(미니어처 원본 (128, 448))
 FOOT_PX = 64
@@ -34,7 +41,7 @@ SKY = 0.55
 SAMPLES = 48
 
 
-def reset():
+def reset(tiles=1):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -42,7 +49,7 @@ def reset():
     scene.cycles.samples = SAMPLES
     scene.cycles.use_denoising = True
     scene.cycles.seed = 1
-    scene.render.resolution_x = W
+    scene.render.resolution_x = W * tiles
     scene.render.resolution_y = H
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = "PNG"
@@ -55,12 +62,14 @@ def reset():
     return scene
 
 
-def camera(scene):
+def camera(scene, tiles=1):
+    # 여러 칸을 덮는 물건은 폭을 칸 수만큼 넓히고 칸 중심도 그만큼 위에 둔다. Blender 는 긴 변을 기준으로 잰다
+    span = max(W * tiles, H)
     cam_data = bpy.data.cameras.new("cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = H / PX_PER_UNIT
-    # 칸 중심을 그림 가운데(256)에서 아래로 192px 옮긴다
-    cam_data.shift_y = (H / 2 - FOOT_PX) / H
+    cam_data.ortho_scale = span / PX_PER_UNIT
+    # 칸 중심을 그림 가운데(256)에서 아래로 옮긴다(한 칸이면 192px)
+    cam_data.shift_y = (H / 2 - FOOT_PX * tiles) / span
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     elev = math.radians(30)
@@ -76,21 +85,68 @@ def camera(scene):
     scene.camera = cam
 
 
-def lights(scene):
+def lights(scene, shadow=True):
+    """shadow: 바닥에 그림자를 받는가. 벽 그림 위에 얹는 새김은 받지 않는다."""
     sun_data = bpy.data.lights.new("sun", "SUN")
     sun_data.energy = SUN_STRENGTH
     sun_data.angle = math.radians(6)
     sun = bpy.data.objects.new("sun", sun_data)
     sun.rotation_euler = SUN_ROT
     scene.collection.objects.link(sun)
-    bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
-    plane = bpy.context.active_object
-    plane.is_shadow_catcher = True
+    if shadow:
+        bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
+        plane = bpy.context.active_object
+        plane.is_shadow_catcher = True
 
 
-def load(glb, scale, blend_object=None, parts=None, wall=None):
+def water_material(color):
+    mat = bpy.data.materials.new("jet")
+    mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = tuple(color) + (1.0,)
+    bsdf.inputs["Roughness"].default_value = 0.3
+    # 가는 줄기가 그늘에서 돌 색에 묻히지 않게 조금 밝힌다
+    bsdf.inputs["Emission Color"].default_value = tuple(color) + (1.0,)
+    bsdf.inputs["Emission Strength"].default_value = 0.25
+    return mat
+
+
+def jet(spec):
+    """분수의 가는 물줄기. 꼭지(0, 0, from)에서 rise 만큼 솟아 reach 밖의 수면(to)으로 떨어지는 포물선과,
+    떨어진 자리의 잔물결을 만든다. 길이는 원본 모델 단위다."""
+    mat = water_material(spec["color"])
+    z0, rise, reach, z1 = spec["from"], spec["rise"], spec["reach"], spec["to"]
+    # 솟는 시간과 떨어지는 시간의 비로 꼭짓점의 자리를 정한다(같은 중력)
+    up, down = math.sqrt(rise), math.sqrt(z0 + rise - z1)
+    for k in range(spec["arcs"]):
+        turn = 2 * math.pi * k / spec["arcs"] + math.radians(spec.get("turn", 0))
+        lines = [([(reach * t * math.cos(turn), reach * t * math.sin(turn),
+                    z0 + rise - (t * (up + down) - up) ** 2) for t in (i / 24 for i in range(25))],
+                  spec["thick"], False)]
+        cx, cy = reach * math.cos(turn), reach * math.sin(turn)
+        lines += [([(cx + r * math.cos(a), cy + r * math.sin(a), z1 + 0.004)
+                    for a in (2 * math.pi * i / 24 for i in range(24))], spec["thick"] * 0.45, True)
+                  for r in spec.get("ripples", ())]
+        for points, thick, closed in lines:
+            data = bpy.data.curves.new("jet", "CURVE")
+            data.dimensions = "3D"
+            data.bevel_depth = thick
+            data.use_fill_caps = True
+            line = data.splines.new("POLY")
+            line.points.add(len(points) - 1)
+            for point, co in zip(line.points, points):
+                point.co = tuple(co) + (1.0,)
+            line.use_cyclic_u = closed
+            data.materials.append(mat)
+            bpy.context.scene.collection.objects.link(bpy.data.objects.new("jet", data))
+
+
+def load(glb, scale, blend_object=None, parts=None, wall=None, jet_spec=None, shape=None, models=None):
     before = set(bpy.data.objects)
-    if blend_object:
+    if shape:
+        shapes.build(shape, models)
+        bpy.context.view_layer.update()
+    elif blend_object:
         # .blend 안의 물체 하나를 덧붙인다. 텍스처 경로(//...)는 원본 .blend 기준으로 고친다.
         # factory-startup 이라 파일 안 스크립트는 돌지 않는다
         with bpy.data.libraries.load(glb, link=False) as (src, dst):
@@ -116,6 +172,9 @@ def load(glb, scale, blend_object=None, parts=None, wall=None):
                 o.parent = holder
         holder.location = part.get("loc", (0, 0, 0))
         holder.rotation_euler = [math.radians(a) for a in part.get("rot", (0, 0, 0))]
+        holder.scale = part.get("scale", (1, 1, 1))
+    if jet_spec:
+        jet(jet_spec)
     objs = [o for o in bpy.data.objects if o not in before]
     root = bpy.data.objects.new("root", None)
     bpy.context.scene.collection.objects.link(root)
@@ -144,8 +203,22 @@ def load(glb, scale, blend_object=None, parts=None, wall=None):
     return root, objs
 
 
-def grain(objs, strength):
-    """평면 색 모델에 잔 무늬를 곱한다(미니어처의 나뭇결·돌 얼룩 대신)."""
+def neighbours(objs):
+    """이어 놓는 사물(카운터)의 양옆 칸 복제. 구멍(holdout)으로 두어 내 그림자가 옆 칸 사물의 앞면을 덮지 않게 한다."""
+    result = {}
+    for side in (-1, 1):
+        result[side] = []
+        for o in objs:
+            twin = o.copy()
+            twin.location.x += side
+            twin.is_holdout = True
+            bpy.context.scene.collection.objects.link(twin)
+            result[side].append(twin)
+    return result
+
+
+def grain(objs, strength, fine=1.0):
+    """평면 색 모델에 잔 무늬를 곱한다(미니어처의 나뭇결·돌 얼룩 대신). fine: 크게 굽는 모델의 무늬를 잘게 한다."""
     done = set()
     for o in objs:
         for slot in getattr(o, "material_slots", []):
@@ -160,7 +233,7 @@ def grain(objs, strength):
             src = bsdf.inputs["Base Color"].links[0].from_socket
             coord = nt.nodes.new("ShaderNodeTexCoord")
             noise = nt.nodes.new("ShaderNodeTexNoise")
-            noise.inputs["Scale"].default_value = 90.0
+            noise.inputs["Scale"].default_value = 90.0 * fine
             noise.inputs["Detail"].default_value = 6.0
             nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
             ramp = nt.nodes.new("ShaderNodeMapRange")
@@ -178,6 +251,33 @@ def grain(objs, strength):
             nt.links.new(ramp.outputs["Result"], mix.inputs[7])
             nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
             bsdf.inputs["Roughness"].default_value = 0.85
+
+
+def recolour_stone_water(objs, stone, water):
+    """텍스처가 이어진 재질(돌)에 stone 을 곱하고, 단색 `Water` 재질을 water 로 바꾼다(선형 색)."""
+    done = set()
+    for o in objs:
+        for slot in getattr(o, "material_slots", []):
+            mat = slot.material
+            if mat is None or mat.name in done or not mat.use_nodes:
+                continue
+            done.add(mat.name)
+            nt = mat.node_tree
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None:
+                continue
+            base = bsdf.inputs["Base Color"]
+            if mat.name.startswith("Water"):
+                base.default_value = tuple(water) + (1.0,)
+                bsdf.inputs["Roughness"].default_value = 0.35
+            elif base.links:
+                mix = nt.nodes.new("ShaderNodeMix")
+                mix.data_type = "RGBA"
+                mix.blend_type = "MULTIPLY"
+                mix.inputs[0].default_value = 1.0
+                nt.links.new(base.links[0].from_socket, mix.inputs[6])
+                mix.inputs[7].default_value = tuple(stone) + (1.0,)
+                nt.links.new(mix.outputs[2], base)
 
 
 def retexture(objs, path):
@@ -199,7 +299,6 @@ def retexture(objs, path):
 
 def tone_materials(objs):
     """텍스처 없는 재질 색(Kenney Nature Kit 등)을 `recolour.py` 와 같은 규칙으로 바꾼다."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import recolour  # noqa: PLC0415
 
     def to_srgb(c):
@@ -227,16 +326,21 @@ def tone_materials(objs):
 def main():
     jobs = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
     for job in jobs:
-        scene = reset()
-        camera(scene)
-        lights(scene)
-        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"))
+        tiles = int(job.get("tiles", 1))
+        scene = reset(tiles)
+        camera(scene, tiles)
+        lights(scene, job.get("shadow", True))
+        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"),
+                          job.get("jet"), job.get("shape"), job.get("models"))
+        twins = neighbours(objs) if job.get("join") else {}
         if job.get("texture"):
             retexture(objs, job["texture"])
         if job.get("tone"):
             tone_materials(objs)
+        if job.get("stone"):
+            recolour_stone_water(objs, job["stone"], job["water"])
         if job.get("grain"):
-            grain(objs, float(job["grain"]))
+            grain(objs, float(job["grain"]), float(job.get("grain_fine", 1.0)))
         pivot = bpy.data.objects.new("pivot", None)
         scene.collection.objects.link(pivot)
         bpy.context.view_layer.update()
@@ -246,6 +350,10 @@ def main():
         for letter, turn in DIR_TURN.items():
             if letter not in job.get("dirs", "NESW"):
                 continue
+            # 뒤쪽(먼저 그려지는) 옆 칸만 구멍으로 둔다. S 는 서쪽, E 는 북쪽이다
+            for side, copies in twins.items():
+                for o in copies:
+                    o.hide_render = side != (-1 if letter in "SW" else 1)
             pivot.rotation_euler = (0, 0, math.radians(turn + float(job.get("turn", 0))))
             scene.render.filepath = "%s_%s.png" % (job["out"], letter)
             bpy.ops.render.render(write_still=True)

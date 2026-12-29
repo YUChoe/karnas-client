@@ -3,7 +3,7 @@ extends TestCase
 ## Kenney 그림 등록표(`KenneyArt`)와 벽 조각 세트(`WallSets`). 그림 그리기는 캡처로 본다.
 
 const TOP := 8
-const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry"]
+const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry", "shapes"]
 
 
 static func layout(style: String, floor_key: String = "building", front: String = "low",
@@ -61,7 +61,7 @@ func test_등록표의_모든_그림_파일이_있고_미니어처는_네_방향
 
 ## 3D 모델을 구운 팩(`tools/prop-render`)은 그림자 받이 바닥의 옅은 알파가 그림 끝에 남지 않아야 한다.
 ## 남으면 방 화면에서 그림 둘레에 옅은 네모가 보인다
-const RENDERED_PACKS: Array[String] = ["kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry"]
+const RENDERED_PACKS: Array[String] = ["kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry", "shapes"]
 
 
 func test_구운_그림의_네_가장자리_알파는_0_이다() -> void:
@@ -216,6 +216,24 @@ func test_벽_층_사물은_같은_칸_벽_조각을_대신한다() -> void:
 	# 벽 줄이 아닌 칸의 것은 대신할 조각이 없어 따로 그린다. 세트가 없으면 전부 따로다
 	assert_eq(WallSets.extra_wall_props(l, true).size(), 1)
 	assert_eq(WallSets.extra_wall_props(layout("granite", "planks", "low", {}, props), false).size(), 3)
+
+
+func test_벽_새김은_벽_조각을_두고_그_위에_겹친다() -> void:
+	var l := layout("wood", "planks", "low", {}, [_prop("prop/wall_carving_e", [0, 5])])
+	assert_eq(_find(_pieces(WallSets.back_pieces(l)), Vector2i(0, 5), "w").get("ref"), "farm/woodWall")
+	var extras := WallSets.extra_wall_props(l, true)
+	assert_eq(extras.size(), 1)
+	assert_eq(extras[0].get("dir"), "e")
+	assert_eq(extras[0].get("tiles"), 2)
+
+
+func test_여러_칸_폭의_그림은_적은_칸_수와_그림_폭이_맞는다() -> void:
+	for key: String in ["prop/wall_carving", "prop/water_pool", "prop/cave_pool"]:
+		var entry := KenneyArt.prop_entry(key)
+		var texture := KenneyArt.texture_of(entry.get("ref"), "s")
+		assert_eq(texture.get_width(), 192 * Protocol.as_int(entry.get("tiles")), key)
+	assert_eq(KenneyArt.prop_entry("prop/water_pool").get("layer"), KenneyArt.LAYER_FLOOR)
+	assert_eq(KenneyArt.prop_entry("prop/water_puddle").get("tiles"), 1)
 
 
 func test_wood_old_는_구멍_난_벽을_섞는다() -> void:

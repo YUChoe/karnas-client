@@ -45,7 +45,8 @@ func apply_texts() -> void:
 
 ## 버튼을 전부 다시 만든다. 부분 갱신은 Task 5.6 이 다룬다.
 ## 목록 패널의 인라인 팝오버처럼 빌려 둔 노드는 지우지 않는다.
-func set_entities(entities: Array) -> void:
+## my_id: 내 엔티티 id. 나를 쫓는 몹의 행을 가린다
+func set_entities(entities: Array, my_id: String = "") -> void:
 	for child: Node in _buttons.get_children():
 		if child is EntityButton:
 			child.queue_free()
@@ -54,7 +55,7 @@ func set_entities(entities: Array) -> void:
 		var entity: Dictionary = Protocol.as_dict(value)
 		var button: EntityButton = BUTTON_SCENE.instantiate()
 		_buttons.add_child(button)
-		button.setup(entity, _translator)
+		button.setup(entity, _translator, my_id)
 		button.set_approaching(button.entity_id == _approaching_id)
 		button.selected.connect(_on_button_selected)
 		button.activated.connect(func(id: String) -> void: entity_activated.emit(id))

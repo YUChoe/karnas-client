@@ -32,9 +32,9 @@ const KINDS := {
 	"waist": [0.35, 0.65],
 	# 가슴: 반 책장·독서대·촛대·횃대·다 자란 작물·덤불·바위·수정
 	"chest": [0.6, 1.0],
-	# 키보다 큰 것: 책장
+	# 키보다 큰 것: 책장·대장로
 	"tall": [1.0, 1.4],
-	# 기둥: 돌기둥·분수 자리·조각 기둥·버섯 기둥
+	# 기둥: 돌기둥·조각 기둥·버섯 기둥
 	"pillar": [1.3, 1.8],
 	# 나무
 	"tree": [2.0, 4.0],
@@ -43,10 +43,11 @@ const KINDS := {
 }
 const KIND_EDGE := "edge"
 const KIND_TREE := "tree"
-## 그린 폭이 이 칸 수를 넘지 않는다(나무 제외). 넘으면 옆 칸을 덮는다
+## 그린 폭이 이 칸 수를 넘지 않는다(나무 제외). 넘으면 옆 칸을 덮는다. 여러 칸을 덮는 사물(`tiles_of`)은 그 칸 수까지다
 const MAX_WIDTH_TILES := 1.1
 
-## 사물 키(방향 접미사 없이) → [종류, 배율]. object 층 사물만 둔다
+## 사물 키(방향 접미사 없이) → [종류, 배율] 또는 [종류, 배율, 덮는 칸]. object 층 사물만 둔다.
+## 덮는 칸 n 은 사물 칸을 가운데로 한 n x n 칸이다(홀수, 없으면 1). 여러 칸짜리 사물은 여기 한 곳에만 적는다
 const PROPS := {
 	# 서재 팩
 	"prop/shelf": ["chest", 1.35],
@@ -55,7 +56,8 @@ const PROPS := {
 	"prop/bookcase_empty": ["tall", 1.35],
 	"prop/bookcase_glass": ["tall", 1.35],
 	"prop/bookcase_destroyed": ["tall", 1.35],
-	"prop/cloth_bolts": ["tall", 1.35],
+	"prop/cloth_bolts": ["chest", 1.0],
+	"prop/cloth_pile": ["waist", 1.0],
 	"prop/bookcase_fallen": ["low", 1.2],
 	"prop/broken_furniture": ["low", 1.2],
 	"prop/display_case": ["waist", 1.25],
@@ -64,18 +66,16 @@ const PROPS := {
 	"prop/display_case_books": ["waist", 1.25],
 	"prop/weapon_rack": ["waist", 1.25],
 	"prop/shield_rack": ["waist", 1.25],
-	"prop/sarcophagus": ["waist", 1.25],
-	"prop/sarcophagus_open": ["waist", 1.25],
+	"prop/sarcophagus": ["low", 1.0],
+	"prop/sarcophagus_open": ["low", 1.0],
 	"prop/records_pile": ["waist", 1.25],
 	"prop/table": ["waist", 1.8],
 	"prop/table_decorated": ["waist", 1.8],
-	"prop/stall": ["waist", 1.8],
 	"prop/altar": ["waist", 1.8],
 	"prop/altar_stone": ["waist", 1.8],
 	"prop/table_chairs": ["waist", 1.8],
 	"prop/table_decorated_chairs": ["waist", 1.8],
 	"prop/table_large": ["waist", 1.6],
-	"prop/counter": ["waist", 1.6],
 	"prop/candles": ["chest", 1.4],
 	"prop/candle_stand": ["chest", 1.4],
 	"prop/torch": ["chest", 1.5],
@@ -92,7 +92,6 @@ const PROPS := {
 	"prop/sack": ["low", 1.5],
 	"prop/crop_row": ["chest", 1.4],
 	"prop/corn_young": ["ground", 1.5],
-	"prop/flowerbed": ["ground", 1.5],
 	"prop/plank_stage": ["ground", 1.0],
 	"prop/horse_stall": [KIND_EDGE, 1.0],
 	"prop/fence_low": [KIND_EDGE, 1.0],
@@ -102,19 +101,18 @@ const PROPS := {
 	"prop/ladder": [KIND_EDGE, 1.0],
 	"prop/tool_rack": [KIND_EDGE, 1.0],
 	"prop/chimney": [KIND_EDGE, 1.0],
-	"prop/forge": [KIND_EDGE, 1.0],
+	"prop/forge": ["tall", 1.0],
 	"prop/hearth": [KIND_EDGE, 1.0],
 	# Dungeon 팩
 	"prop/barrel": ["waist", 1.5],
 	"prop/barrels": ["waist", 1.5],
 	"prop/barrels_stacked": ["waist", 1.5],
 	"prop/chest": ["low", 1.5],
-	"prop/safe": ["low", 1.5],
+	"prop/safe": ["chest", 1.0],
 	"prop/chest_open": ["waist", 1.5],
 	"prop/wooden_crate": ["waist", 1.5],
 	"prop/anvil": ["waist", 1.5],
 	"prop/wooden_crates": ["waist", 1.5],
-	"prop/cart": ["waist", 1.7],
 	"prop/wooden_pile": ["low", 1.5],
 	"prop/junk_pile": ["low", 1.5],
 	"prop/bone_pile": ["low", 1.0],
@@ -126,14 +124,11 @@ const PROPS := {
 	"prop/bench": ["seat", 1.25],
 	"prop/stool": ["seat", 1.7],
 	"prop/stone_pillar": ["pillar", 1.5],
-	"prop/fountain": ["pillar", 1.5],
-	"prop/wall_carving": ["pillar", 1.5],
 	"prop/mushroom_pillar": ["pillar", 1.0],
 	"prop/wooden_posts": [KIND_EDGE, 1.0],
 	"prop/wooden_frame": [KIND_EDGE, 1.0],
 	"prop/banner": [KIND_EDGE, 1.0],
 	"prop/tack_rack": [KIND_EDGE, 1.0],
-	"prop/coat_rack": [KIND_EDGE, 1.0],
 	"prop/gate_pillar": [KIND_EDGE, 1.0],
 	# 야외 자연물(한 방향 그림)
 	"prop/rock": ["chest", 1.0],
@@ -155,6 +150,8 @@ const PROPS := {
 	"prop/fire_pit": ["ground", 1.5],
 	"prop/handcart": ["low", 2.0],
 	"prop/cart_wheel": ["low", 1.5],
+	# 광장 한가운데의 큰 분수대. 서버가 둘레 여덟 칸을 `blocked` 로 막는다
+	"prop/fountain": ["low", 1.0, 3],
 	"prop/bedroll": ["ground", 1.5],
 	"prop/jar": ["waist", 2.0],
 	"prop/fingerpost": ["chest", 1.6],
@@ -181,6 +178,12 @@ const PROPS := {
 	"prop/well": ["chest", 1.0],
 	"prop/scarecrow": ["chest", 1.5],
 	"prop/weapon_stand": ["chest", 1.0],
+	# 화면 크기 그대로 구운 그림(item 270). 카운터는 폭이 꼭 한 칸이라 배율을 바꾸면 이어지지 않는다
+	"prop/flowerbed": ["low", 1.0],
+	"prop/coat_rack": ["chest", 1.0],
+	"prop/counter": ["waist", 1.0],
+	"prop/cart": ["low", 1.0],
+	"prop/stall": ["chest", 1.0],
 	# 게시판은 서 있는 판이라 판 위가 사람 어깨쯤이다(배율 1 이면 허리 높이로 작게 보였다)
 	"prop/notice_board": ["chest", 1.5],
 	"prop/inn_sign": [KIND_EDGE, 1.0],
@@ -192,13 +195,31 @@ const PROPS := {
 ## sprite 키(방향 접미사 포함)의 배율. 표에 없으면 1.
 static func scale_of(sprite: String) -> float:
 	var row := _row(sprite)
-	return float(row[1]) if row.size() == 2 else 1.0
+	return float(row[1]) if row.size() >= 2 else 1.0
 
 
 ## sprite 키의 종류. 표에 없으면 빈 문자열.
 static func kind_of(sprite: String) -> String:
 	var row := _row(sprite)
-	return Protocol.as_string(row[0]) if row.size() == 2 else ""
+	return Protocol.as_string(row[0]) if row.size() >= 2 else ""
+
+
+## 그림이 덮는 칸 수 n(n x n). 그림의 발 기준점(`KenneyArt.draw_rect`), 막힌 칸 그리기(`RoomShape`), 폭 상한이 쓴다.
+static func tiles_of(sprite: String) -> int:
+	var row := _row(sprite)
+	return Protocol.as_int(row[2], 1) if row.size() >= 3 else 1
+
+
+## 사물이 덮는 칸 → true. 사물 칸이 가운데이고 격자 밖은 뺀다.
+static func footprint_of(sprite: String, cell: Vector2i) -> Dictionary:
+	var result: Dictionary = {}
+	var reach := tiles_of(sprite) / 2
+	for dy: int in range(-reach, reach + 1):
+		for dx: int in range(-reach, reach + 1):
+			var at := cell + Vector2i(dx, dy)
+			if IsoGrid.in_bounds(at):
+				result[at] = true
+	return result
 
 
 ## sprite 키의 잰 크기 {height, width: 배율 1 화면 px, ratio: 배율을 곱한 키 대비 높이}.

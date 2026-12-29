@@ -61,6 +61,13 @@ static func log_keys(previous: Dictionary, current: Dictionary) -> Array[String]
 	return keys
 
 
+## 기력 수치. 0.5 단위로 쓰고 회복하므로 정수가 아니면 소수 한 자리로 보인다. 반올림하면 덜 찬 기력이
+## 가득으로 보여(4.5 → 5/5) 막대와 어긋난다. 버림이라 최대치와 같은 글자는 가득 찼을 때만 나온다
+static func amount_text(value: float) -> String:
+	var shown := floorf(value * 10.0 + 0.001) / 10.0
+	return str(int(shown)) if is_equal_approx(shown, roundf(shown)) else "%.1f" % shown
+
+
 static func _band(value: Variant, maximum: Variant, ratio: float) -> int:
 	if value == null or maximum == null:
 		return BAND_UNKNOWN

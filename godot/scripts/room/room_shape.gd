@@ -5,6 +5,8 @@ extends RefCounted
 ##
 ## - 덩어리: 4방향으로 이어진 막힌 칸이 `MIN_MASS` 칸 이상인 묶음. 외따로 막힌 칸(닫힌 출구,
 ##   잠긴 문 등)은 덩어리가 아니고 지금처럼 어두운 바닥으로 그린다.
+## - 덮인 칸(`footprint`): 여러 칸을 덮는 장식물(`PropScales.tiles_of` 의 광장 분수대, `KenneyArt` 의 `covers` 를 적은 굴 웅덩이) 밑의 막힌 칸은
+##   덩어리에 넣지 않고 어둡게 하지도 않는다. 그 장식물이 막힌 까닭을 보여 준다.
 ## - 채움(`fill`): 벽이 있는 방(`walls.style` 이 none 이 아님)은 `wall` 이다. 덩어리에 바닥을
 ##   그리지 않고 방 칸과의 경계에 벽 조각을 세운다. 벽이 없는 야외 방은 바닥 값으로 정한다
 ##   (`OUTDOOR_FILLS`). 표에 없는 바닥(다리 `road`, 마을 `town` 등)은 빈 값이고 덩어리도
@@ -36,10 +38,14 @@ const BACK_EDGES: Array[String] = ["w", "n"]
 const FRONT_EDGES: Array[String] = ["s", "e"]
 
 
-## 레이아웃의 `fill`·`solid`·`doors` 를 채운다. `RoomLayout.parse` 가 부른다.
+## 레이아웃의 `footprint`·`fill`·`solid`·`doors` 를 채운다. `RoomLayout.parse` 가 부른다.
 static func classify(layout: RoomLayout) -> void:
+	layout.footprint = footprint_of(layout.props)
 	layout.fill = fill_of(layout)
-	layout.solid = {} if layout.fill == FILL_NONE else mass_of(layout.blocked)
+	var bare := layout.blocked.duplicate()
+	for cell: Vector2i in layout.footprint:
+		bare.erase(cell)
+	layout.solid = {} if layout.fill == FILL_NONE else mass_of(bare)
 	layout.doors = {}
 	if layout.fill != FILL_WALL or layout.solid.is_empty():
 		return
@@ -48,6 +54,17 @@ static func classify(layout: RoomLayout) -> void:
 		var side := Vector2i(1, 0) if direction == "north" or direction == "south" else Vector2i(0, 1)
 		if _outside(layout, cell + side) and _outside(layout, cell - side):
 			layout.doors[cell] = direction
+
+
+## 여러 칸을 덮는 장식물 밑의 칸 → true. 한 칸짜리는 넣지 않는다.
+static func footprint_of(props: Array[Dictionary]) -> Dictionary:
+	var result: Dictionary = {}
+	for prop: Dictionary in props:
+		var sprite := Protocol.as_string(prop.get("sprite"))
+		if PropScales.tiles_of(sprite) > 1:
+			result.merge(PropScales.footprint_of(sprite, prop.get("cell")))
+		result.merge(KenneyArt.covered_cells(sprite, prop.get("cell")))
+	return result
 
 
 static func fill_of(layout: RoomLayout) -> String:

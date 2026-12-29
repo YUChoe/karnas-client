@@ -40,14 +40,16 @@ const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", 
 enum Scroll { KEEP, RESPONSE, BOTTOM }
 ## PageUp·PageDown 한 번에 칸 높이의 몇 배를 넘기는가
 const PAGE_STEP := 0.9
-## 아래에 글이 더 있다는 표시의 색과 오른쪽 여백(스크롤 막대를 비킨다)
+## 아래에 글이 더 있다는 표시의 색과 오른쪽 여백
 const MORE_COLOUR := Color(0.83, 0.66, 0.29)
 const MORE_MARGIN := 14.0
 
 @onready var _speaker: Label = %SpeakerLabel
 @onready var _vitals: Label = %VitalsLabel
+@onready var _silver: Label = %SilverLabel
 @onready var _end: Button = %DialogueEnd
 @onready var _lines: RichTextLabel = %DialogueLines
+@onready var _separator: HSeparator = %ChoiceSeparator
 @onready var _no_choices: Label = %NoChoices
 @onready var _choices: VBoxContainer = %ChoiceButtons
 @onready var _choice_scroll: ScrollContainer = %ChoiceScroll
@@ -68,7 +70,7 @@ var _confirming_end := false
 var _choice_styles: Dictionary = {}
 var _scroll := DialogueScroll.new()
 var _view: DialogueScroll.LabelView = null
-## 대사 칸 아래에 글이 더 있을 때의 표시
+## 대사 칸 아래에 글이 더 있을 때의 표시. 구분선 자리에 있어 대사를 덮지 않는다
 var _more: Label = null
 
 
@@ -98,6 +100,9 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_sender = sender
 	_state.dialogue_changed.connect(_on_dialogue_changed)
 	_state.player_changed.connect(_render_vitals)
+	# 거래하면 서버가 대화 응답 뒤에 inventory, player_state 를 차례로 보낸다
+	_state.player_changed.connect(_render_silver)
+	_state.inventory_changed.connect(_render_silver)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -226,6 +231,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 		return
 	_speaker.text = _translator.pick(_transcript.speaker)
 	_render_vitals()
+	_render_silver()
 	_render_end()
 
 	_lines.clear()
@@ -312,19 +318,24 @@ func _setup_scroll() -> void:
 	_more = Label.new()
 	_more.name = "MoreBelow"
 	_more.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_more.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	_more.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 	_more.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_more.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_more.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_more.offset_right = -MORE_MARGIN
 	_more.add_theme_color_override("font_color", MORE_COLOUR)
+	_more.add_theme_font_size_override("font_size", ItemCell.SMALL_FONT)
 	var back := StyleBoxFlat.new()
 	back.bg_color = DialogueVoice.BACKGROUND
-	back.set_content_margin_all(2.0)
+	back.set_content_margin_all(0.0)
 	back.content_margin_left = 6.0
 	back.content_margin_right = 6.0
 	_more.add_theme_stylebox_override("normal", back)
 	_more.visible = false
-	_lines.add_child(_more)
+	_separator.add_child(_more)
+	# 구분선과 그 위아래 간격 안에 표시가 들어간다. 모자란 만큼은 보이든 아니든 늘 비워 두어
+	# 표시가 켜지고 꺼져도 대사 칸 높이가 흔들리지 않는다
+	var gap := (_separator.get_parent() as BoxContainer).get_theme_constant(&"separation")
+	_separator.custom_minimum_size.y = maxf(0.0, _more.get_combined_minimum_size().y - gap * 2)
 	var bar := _lines.get_v_scroll_bar()
 	# 높이를 재면 막대 범위가 바뀌어 changed 가 다시 온다. 다음 차례로 미뤄 되부르지 않는다
 	bar.value_changed.connect(func(_value: float) -> void: _update_more.call_deferred())
@@ -393,6 +404,12 @@ func _render_end() -> void:
 			"ui.dialogue.end_confirm" if _confirming_end else "ui.dialogue.end")
 
 
+## 머리의 은화. 값과 글은 인벤토리와 같다. 값을 치르는 대화가 상점만이 아니라 늘 보인다.
+func _render_silver() -> void:
+	if _state != null and _translator != null:
+		_silver.text = _translator.t("ui.inventory.silver", {"silver": _state.silver()})
+
+
 ## 머리의 HP·기력 수치(R3.8). 일반 로그와 달리 수치로 보인다(Q13).
 func _render_vitals() -> void:
 	if _state == null or _translator == null:
@@ -401,8 +418,8 @@ func _render_vitals() -> void:
 	_vitals.text = _translator.t("ui.dialogue.vitals", {
 		"hp": Protocol.as_int(player.get("hp")),
 		"max_hp": Protocol.as_int(player.get("max_hp")),
-		"stamina": Protocol.as_float(player.get("stamina")),
-		"max_stamina": Protocol.as_float(player.get("max_stamina")),
+		"stamina": Condition.amount_text(Protocol.as_float(player.get("stamina"))),
+		"max_stamina": Condition.amount_text(Protocol.as_float(player.get("max_stamina"))),
 	})
 
 

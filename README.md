@@ -122,6 +122,22 @@ Chronicles/client.cfg` 입니다. 옛 이름(Echoes of the Fallen Age) 폴더에
 를 고칩니다. `godot/tests/cases/test_client_config.gd` 가 그 값을 검증하므로
 함께 고쳐야 합니다.
 
+## 화면 언어
+
+영어로 뜹니다. 운영체제 언어나 전에 저장된 값은 보지 않습니다. 한국어는 실행 옵션으로만 쓰며 그 실행에만
+적용되고 저장하지 않습니다. 모르는 언어를 주면 경고를 남기고 영어로 뜹니다.
+
+```bash
+"build/windows/The Karnas Chronicles.exe" --language=ko   # --language ko 도 됩니다
+godot --path godot -- --language=ko
+```
+
+웹은 주소 뒤에 `?language=ko` 를 붙입니다.
+
+`--language ko` 는 Godot 엔진의 옵션이기도 해서 엔진이 먼저 가져가고, 클라이언트는 엔진 locale 로 그 값을
+압니다. `project.godot` 의 `internationalization/locale/test="en"` 이 옵션 없는 실행의 엔진 locale 을 `en` 으로
+고정하므로 지우지 않습니다. 값 없이 `--language` 만 주면 엔진이 실행을 멈춥니다.
+
 ## 웹 배포
 
 `build/web/` 을 게이트웨이 저장소가 관리하는 nginx 의 `/play/` 로 복사합니다.

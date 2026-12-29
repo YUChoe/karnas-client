@@ -347,7 +347,7 @@ func test_시세는_거래가_없으면_기록_없음이다() -> void:
 	_feed(MarketFixtures.price(0))
 	var texts := _texts(_browse().get("_detail"))
 	assert_true(texts.has("거래 기록 없음"), str(texts))
-	assert_true(texts.has("상인 매입가 1 실버"), "상인 값은 실버 단위로 따로 적는다")
+	assert_true(texts.has("상인 매입가 은화 1"), "상인 값은 은화 단위로 따로 적는다")
 	_feed(MarketFixtures.price(12, 3, 3))
 	texts = _texts(_browse().get("_detail"))
 	assert_true(texts.has("가운데 값 3 · 마지막 3 · 거래 12건"), str(texts))

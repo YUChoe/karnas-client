@@ -46,7 +46,7 @@ const LOST_KEY := "ui.dungeon.failed.lost"
 const STATE_ACTIVE := "active"
 const STATE_CLEARED := "cleared"
 const STATE_FAILED := "failed"
-## 보상 이름을 소지품에서 찾지 못했을 때의 이름 번역 키 접두어(실버·EoL)
+## 보상 이름을 소지품에서 찾지 못했을 때의 이름 번역 키 접두어(은화·EoL)
 const REWARD_NAME_PREFIX := "ui.dungeon.reward_name."
 
 
