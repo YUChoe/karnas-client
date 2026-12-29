@@ -205,11 +205,7 @@ func _refresh_header() -> void:
 			"weight": _weight.text, "stage": _translator.t(stage_key)})
 		_weight.tooltip_text = _translator.t(stage_key + ".hint")
 		_weight.mouse_filter = Control.MOUSE_FILTER_PASS
-	# 실버는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다
-	var silver: Variant = _state.inventory.get(
-		"silver", _state.player.get("silver", 0))
-	_silver.text = _translator.t(
-		"ui.inventory.silver", {"silver": Protocol.as_int(silver)})
+	_silver.text = _translator.t("ui.inventory.silver", {"silver": _state.silver()})
 
 
 func _refresh_items() -> void:

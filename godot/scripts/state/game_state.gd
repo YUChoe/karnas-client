@@ -306,15 +306,22 @@ func apply_inventory(payload: Dictionary) -> void:
 	inventory = {
 		"total_weight": payload.get("total_weight", 0.0),
 		"max_weight": payload.get("max_weight", 0.0),
-		# 계약 문서의 예시에는 없지만 서버가 실제로 보낸다
-		"silver": Protocol.as_int(payload.get("silver")),
 		"items": Protocol.as_array(payload.get("items")),
 	}
+	# 계약 문서의 예시에는 없지만 서버가 실제로 보낸다. 없으면 담지 않아 `silver` 가 플레이어 상태를 본다
+	if payload.has("silver"):
+		inventory["silver"] = Protocol.as_int(payload.get("silver"))
 	equipped = Protocol.as_dict(payload.get("equipped"))
 	# 서버 목록이 왔으므로 낙관적으로 감춘 것들은 의미가 없다
 	_hidden_items.clear()
 	inventory_changed.emit()
 	snapshot_received.emit(Protocol.INVENTORY)
+
+
+## 내가 가진 실버. 인벤토리·대화 창·외형 창이 모두 이 값을 쓴다.
+## 실버는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다. 둘 다 없으면 0 이다.
+func silver() -> int:
+	return Protocol.as_int(inventory.get("silver", player.get("silver")))
 
 
 ## 소지품 하나를 화면에서 감춘다. 감춘 항목은 되돌릴 수 있게 들고 있는다.
