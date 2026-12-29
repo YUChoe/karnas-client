@@ -29,7 +29,7 @@ var _layout: RoomLayout = null
 ## 깊이 정렬에 넣을 덩어리 경계 벽·울타리·덤불(`RoomArt.sorted_walls`). 방마다 한 번 계산한다
 var _walls: Array[Dictionary] = []
 ## 지금 그리는 방. 방 전환 효과가 다 덮기 전에는 옛 방을 그린다
-var _room_id := ""
+var room_id := ""
 var _night := false
 ## 그릴 엔티티. {id, cell: Vector2i, zone, name, resting, is_me, stack, sprite, texture}
 var _actors: Array[Dictionary] = []
@@ -118,10 +118,10 @@ static func available(state: GameStateStore) -> bool:
 ## 새 방을 그린다. 방 전환 효과가 다 덮은 뒤에 부른다.
 func show_room() -> void:
 	_layout = null
-	_room_id = ""
+	room_id = ""
 	if RoomView.available(_state):
 		_layout = RoomLayout.parse(_state.room.get("layout"))
-		_room_id = Protocol.as_string(_state.room.get("id"))
+		room_id = Protocol.as_string(_state.room.get("id"))
 		_night = _state.time_of_day == "night"
 		RoomArt.warn_floor_blocks(_layout)
 	_walls = RoomArt.sorted_walls(_layout) if _layout != null else ([] as Array[Dictionary])
@@ -139,7 +139,7 @@ func show_room() -> void:
 ## 엔티티를 다시 읽는다. 아직 옛 방을 그리는 중이면 새 방 엔티티를 그리지 않는다.
 func refresh_entities() -> void:
 	_actors.clear()
-	if _layout == null or _room_id != Protocol.as_string(_state.room.get("id")):
+	if _layout == null or room_id != Protocol.as_string(_state.room.get("id")):
 		queue_redraw()
 		return
 

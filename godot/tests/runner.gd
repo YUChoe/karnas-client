@@ -13,6 +13,8 @@ const CASE_DIR := "res://tests/cases"
 
 
 func _initialize() -> void:
+	# 첫 프레임 전에는 루트가 아직 트리에 들지 않아 노드를 붙여도 보임·배치가 정해지지 않는다
+	await process_frame
 	var paths := _case_paths()
 	if paths.is_empty():
 		print("테스트 파일이 없습니다: %s" % CASE_DIR)

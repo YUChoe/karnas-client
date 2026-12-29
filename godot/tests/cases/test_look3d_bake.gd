@@ -94,3 +94,19 @@ func test_자산_판이_바뀌면_캐시_폴더가_바뀐다() -> void:
 func test_방_묶음은_1_5배_전투_묶음은_2배로_굽는다() -> void:
 	assert_eq(Look3DBaker.cell_size(Look3DBaker.ROOM), Vector2i(108, 144))
 	assert_eq(Look3DBaker.cell_size(Look3DBaker.COMBAT), Look3DStudio.CELL)
+
+
+func test_다른_화면이_구워_둔_묶음을_빌리고_버리면_없어진다() -> void:
+	# item 271. 전투 묶음을 굽는 동안 방 묶음으로 서 있는다. 굽기를 걸지는 않는다
+	var spec := {"key": "borrow"}
+	var room := Look3DBaker.new()
+	room.rows_of(Look3DBaker.ROOM, spec)
+	assert_eq(Look3DBaker.baked_rows(Look3DBaker.ROOM, spec).size(), 0, "굽기 전")
+	var key := Look3DBaker.key_of(Look3DBaker.ROOM, spec)
+	var rows: Array[Texture2D] = [IconSheet.blank()]
+	room._finish(key, rows)
+	assert_eq(Look3DBaker.baked_rows(Look3DBaker.ROOM, spec), rows)
+	assert_eq(Look3DBaker.baked_rows(Look3DBaker.COMBAT, spec).size(), 0)
+	room._drop(key)
+	assert_eq(Look3DBaker.baked_rows(Look3DBaker.ROOM, spec).size(), 0, "버린 뒤")
+	room.free()

@@ -52,6 +52,12 @@ var _entries: Array[Dictionary] = []
 var _filter := CHANNEL_ALL
 ## 필터 → 버튼
 var _buttons: Dictionary = {}
+## 본문에 그린 항목마다 문단(줄바꿈으로 나뉜 줄) 수. 상한을 넘은 앞 항목을 지울 때 이만큼 지운다
+var _paragraphs: Array[int] = []
+## 숨은 동안 바뀌어 보일 때 다시 그려야 한다
+var _stale := false
+## 다음 프레임에 `_fit_lines` 가 잡혀 있다
+var _fitting := false
 
 
 func _ready() -> void:
@@ -60,6 +66,10 @@ func _ready() -> void:
 	# 채팅 보낸 이의 이름 색(스킨)만 BBCode 로 칠한다. 다른 글자는 모두 이스케이프한다
 	_view.bbcode_enabled = true
 	_room.resized.connect(_fit_lines)
+	visibility_changed.connect(func() -> void:
+		if _stale and is_visible_in_tree():
+			_render()
+			_fit_now())
 
 
 ## 채널을 하나로 고정하고 탭을 숨긴다. 전투 화면이 전투 기록만 보일 때 쓴다.
@@ -204,40 +214,80 @@ static func accepts(filter: String, channel: String) -> bool:
 	return accepted.has(channel)
 
 
+## 한 줄을 덧붙인다. 쌓인 줄을 모두 다시 그리면 수백 줄에서 화면이 멈추므로(item 271) 그 줄만 본문 끝에
+## 붙이고, 상한을 넘으면 맨 앞 항목만 지운다. 숨은 창은 보일 때 한 번에 그린다.
 func _append(entry: Dictionary) -> void:
 	_entries.append(entry)
-	if _entries.size() > LIMIT:
-		_entries.remove_at(0)
-	_render()
+	var removed: Dictionary = _entries.pop_front() if _entries.size() > LIMIT else {}
+	if _translator == null:
+		return
+	if _stale or (is_inside_tree() and not is_visible_in_tree()):
+		_stale = true
+		return
+	var changed := false
+	if _shows(entry):
+		var line := _rich_line_of(entry)
+		_view.append_text(line if _paragraphs.is_empty() else "\n" + line)
+		_paragraphs.append(line.count("\n") + 1)
+		changed = true
+	if not removed.is_empty() and _shows(removed):
+		# 줄마다 태그가 닫혀 있어 뒤 문단을 다시 짜지 않아도 된다(`no_invalidate`)
+		for i: int in _paragraphs.pop_front():
+			_view.remove_paragraph(0, true)
+		changed = true
+	if changed:
+		_scroll_to_end()
+		_fit_lines()
 
 
+func _shows(entry: Dictionary) -> bool:
+	return EventLog.accepts(_filter, Protocol.as_string(entry.get("channel")))
+
+
+## 본문을 처음부터 다시 그린다. 언어·탭이 바뀌거나, 기록을 비우거나, 숨었다가 보일 때만 부른다.
 func _render() -> void:
 	if _translator == null:
 		return
-
+	_stale = false
+	_paragraphs.clear()
 	var lines: Array[String] = []
-	for entry: Dictionary in _entries:
-		if not EventLog.accepts(_filter, Protocol.as_string(entry.get("channel"))):
-			continue
-		lines.append(_rich_line_of(entry))
-
-	_view.text = "\n".join(lines)
-	# 새 줄이 보이도록 끝으로 내린다
-	_view.scroll_to_line(maxi(0, _view.get_line_count() - 1))
+	for entry: Dictionary in _entries.filter(_shows):
+		var line := _rich_line_of(entry)
+		lines.append(line)
+		_paragraphs.append(line.count("\n") + 1)
+	# `text` 에 넣으면 언어가 바뀔 때 엔진이 그 값으로 되돌릴 수 있어, 덧붙이는 줄과 같은 길로 넣는다
+	_view.clear()
+	_view.append_text("\n".join(lines))
+	_scroll_to_end()
 	_fit_lines()
+
+
+## 새 줄이 보이도록 끝으로 내린다
+func _scroll_to_end() -> void:
+	_view.scroll_to_line(maxi(0, _view.get_line_count() - 1))
 
 
 ## 맨 아래로 내렸을 때 맨 윗줄이 잘리지 않게 본문 높이를 온전한 줄까지로 줄인다. 이모지가 든 줄은 높이가
 ## 달라 글자 크기로 셈하지 않고 줄마다 잰다. 줄 높이는 다음 프레임에 정해진다.
 func _fit_lines() -> void:
-	if not is_inside_tree():
+	if _fitting or not is_inside_tree():
 		return
+	_fitting = true
 	await get_tree().process_frame
+	_fitting = false
+	_fit_now()
+
+
+func _fit_now() -> void:
+	# 줄 자리를 찾는 데 줄 수만큼 걸리므로 아래에서부터 본문 높이를 넘을 때까지만 잰다
 	var tops: Array[float] = []
-	for line: int in range(_view.get_line_count()):
-		tops.append(_view.get_line_offset(line))
-	_view.offset_top = _room.size.y - EventLog.whole_height(tops, _view.get_content_height(), _room.size.y)
-	_view.scroll_to_line(maxi(0, _view.get_line_count() - 1))
+	var total := _view.get_content_height()
+	for line: int in range(_view.get_line_count() - 1, -1, -1):
+		tops.push_front(_view.get_line_offset(line))
+		if total - tops[0] > _room.size.y:
+			break
+	_view.offset_top = _room.size.y - EventLog.whole_height(tops, total, _room.size.y)
+	_scroll_to_end()
 
 
 ## 높이 `room` 안에 아래부터 온전히 들어가는 줄들의 높이. `tops` 는 줄마다 윗변, `total` 은 전체 높이다.

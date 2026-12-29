@@ -97,11 +97,11 @@ func add_log_message(message: Dictionary) -> void:
 
 ## 서버 이벤트를 전투 기록에 넣을지 정한다.
 ##
-## 전투 화면이 떠 있을 때의 `combat` 이벤트만 받는다. 굴림 줄도 늘 받는다(D3). 탐험 화면의
-## 로그는 따로 모든 이벤트를 받으므로 그쪽 표시는 이것과 무관하다.
-static func accepts_event(payload: Dictionary, screen_visible: bool) -> bool:
-	return (screen_visible
-		and Protocol.as_string(payload.get("category")) == "combat")
+## 전투 화면이 떠 있거나 곧 열릴 때(진행 중인 전투, item 271)의 `combat` 이벤트만 받는다. 굴림 줄도 늘
+## 받는다(D3). 탐험 화면의 로그는 따로 모든 이벤트를 받으므로 그쪽 표시는 이것과 무관하다.
+static func accepts_event(payload: Dictionary, screen_visible: bool, combat: Dictionary = {}) -> bool:
+	var running := not combat.is_empty() and not Protocol.as_bool(combat.get("is_over"))
+	return (screen_visible or running) and Protocol.as_string(payload.get("category")) == "combat"
 
 
 ## 전투 직전 방 화면을 흐리게 한 배경. null 이면 단색이다.
@@ -453,7 +453,7 @@ func _on_event_received(entry: Dictionary) -> void:
 	if Protocol.as_string(entry.get("category")) == "combat":
 		_playback.push({
 			"kind": "event", "entry": entry,
-			"accepted": CombatScreen.accepts_event(entry, is_visible_in_tree()),
+			"accepted": CombatScreen.accepts_event(entry, is_visible_in_tree(), _state.combat),
 		})
 
 

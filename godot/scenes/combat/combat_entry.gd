@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ## 뜨는 그림은 마지막으로 그린 프레임이다. 재접속 복귀처럼 방 화면이 막 보이게 된 프레임에
 ## 전투 상태가 오면 그 그림은 아직 로그인 화면이다(item 169). 그때는 방 화면을 한 프레임 그린
-## 뒤에 떠서 연다.
+## 뒤에 떠서 연다. 방을 옮기자마자 걸린 싸움도 같다(item 271). 새 방은 전환 효과(`RoomWipe`)가 다 덮은 뒤에야
+## 그려지므로, 남은 효과를 끝내 새 방을 그리게 하고 그 프레임을 뜬다.
 
 const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 ## 흐리게 할 때 반으로 줄이는 횟수(16 분의 1)
@@ -17,8 +18,9 @@ const BASE_SIZE := Vector2(1280, 720)
 ## 전투 복귀 알림(서버 `GameEngine.try_rejoin_combat`)
 const REJOINED_KEY := "combat.rejoined"
 
-## 마지막으로 그린 프레임에 방 화면이 있었는가. 그린 프레임마다 `build` 가 건 연결이 적는다
-static var _room_drawn := false
+## 마지막으로 그린 프레임에 보인 방의 id. 방 화면이 없었거나 전환 효과가 덮고 있었으면 비어 있다.
+## 그린 프레임마다 `build` 가 건 연결이 적는다
+static var _drawn_room := ""
 
 
 static func build(
@@ -36,7 +38,7 @@ static func build(
 	sender.request_rejected.connect(func(_seq: int, _payload: Dictionary) -> void: combat.release_lock())
 	sender.request_timed_out.connect(func(_seq: int, _label: String) -> void: combat.release_lock())
 	# 렌더링 서버는 장면보다 오래 산다. 탐험 화면이 나가면 끊어 해제된 노드를 읽지 않게 한다
-	var track := func() -> void: CombatEntry._room_drawn = room_visible(main)
+	var track := func() -> void: CombatEntry._drawn_room = shown_room(main)
 	RenderingServer.frame_post_draw.connect(track)
 	main.tree_exiting.connect(func() -> void: RenderingServer.frame_post_draw.disconnect(track))
 	# 옛 서버(2026-12 전)는 전투 복귀 때 `combat_state` 없이 알림만 보낸다. 상태가 없으면
@@ -53,10 +55,11 @@ static func wants_state(entry: Dictionary, combat: Dictionary) -> bool:
 	return key == REJOINED_KEY and (combat.is_empty() or Protocol.as_bool(combat.get("is_over")))
 
 
-## 진행 중인 전투의 화면을 연다. 방 배경을 뜬 뒤 `show` 로 화면을 바꾼다. 방 화면이 아직 그려지지
+## 진행 중인 전투의 화면을 연다. 방 배경을 뜬 뒤 `show` 로 화면을 바꾼다. 지금 방이 아직 그려지지
 ## 않았으면 한 프레임 기다리고, 그 사이 전투가 끝났거나 화면이 열렸으면 그만둔다.
 static func open(combat: CombatScreen, main: Control, state: GameStateStore, show: Callable) -> void:
-	if must_draw_first(_room_drawn, room_visible(main)):
+	if must_draw_first(_drawn_room, Protocol.as_string(state.room.get("id")), room_visible(main)):
+		(main.get_node("%RoomWipe") as RoomWipe).finish()
 		await RenderingServer.frame_post_draw
 		if not in_combat(state.combat) or combat.visible:
 			return
@@ -64,10 +67,17 @@ static func open(combat: CombatScreen, main: Control, state: GameStateStore, sho
 	show.call()
 
 
-## 배경을 뜨기 전에 방 화면을 한 프레임 그려야 하는가. 방 화면이 지금 보이는데 마지막으로 그린
-## 프레임에는 없었으면(재접속 복귀로 로그인 화면에서 막 넘어온 프레임) 참이다.
-static func must_draw_first(room_drawn: bool, room_shown: bool) -> bool:
-	return room_shown and not room_drawn
+## 배경을 뜨기 전에 방 화면을 한 프레임 그려야 하는가. 방 화면이 지금 보이는데 마지막으로 그린 프레임에
+## 지금 방이 없었으면(재접속 복귀로 로그인 화면에서 막 넘어온 프레임, 방을 막 옮긴 프레임) 참이다.
+static func must_draw_first(drawn_room: String, room_id: String, room_shown: bool) -> bool:
+	return room_shown and (drawn_room.is_empty() or drawn_room != room_id)
+
+
+## 지금 온전히 보이는 방의 id. 방 화면이 없거나 전환 효과가 덮고 있으면 빈 문자열
+static func shown_room(main: Control) -> String:
+	if not room_visible(main) or (main.get_node("%RoomWipe") as RoomWipe).is_active():
+		return ""
+	return (main.get_node("%RoomView") as RoomView).room_id
 
 
 static func in_combat(combat: Dictionary) -> bool:

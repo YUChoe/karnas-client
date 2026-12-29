@@ -4,7 +4,7 @@ extends Node
 ## 방·전투 화면의 외형 인물을 구운 3D 그림으로 그린다(design 5.2, tasks 4.2·4.6).
 ##
 ## 그릴 모습(`LookLayers.figure`)마다 `Look3DBaker` 가 묶음을 굽는다. 다 구워지기 전이거나 3D 자산이 없으면
-## 1단계 도형(`FigureCache`)으로 그린다. 그림은 2배로 구웠으므로 칸 144x192 가 화면 단위 72x96 이다.
+## 1단계 도형(`FigureCache`)으로 그린다. 전투 묶음을 굽는 동안에는 방 화면이 구워 둔 묶음으로 서 있는다(item 271). 그림은 2배로 구웠으므로 칸 144x192 가 화면 단위 72x96 이다.
 ## 서기·걷기·쉬기 장면은 시계로 고르고(엔티티마다 어긋나게), 전투 동작은 시작한 뒤 지난 시간으로 고른다.
 ##
 ## 장면 장이 바뀌거나 굽기가 끝나면 `changed` 를 보낸다. 화면은 그때 다시 그리면 된다.
@@ -74,9 +74,12 @@ func draw(
 	var role := Protocol.as_string(pose.get("role"), "idle")
 	var texture: Texture2D = null
 	var column := -1
+	var set_name := Protocol.as_string(pose.get("set"), Look3DBaker.ROOM)
 	if enabled:
-		var set_name := Protocol.as_string(pose.get("set"), Look3DBaker.ROOM)
 		var rows := baker.rows_of(set_name, _spec_of(figure))
+		if rows.is_empty() and set_name == Look3DBaker.COMBAT:
+			set_name = Look3DBaker.ROOM
+			rows = Look3DBaker.baked_rows(set_name, _spec_of(figure))
 		var row := row_index(set_name, Protocol.as_int(pose.get("row"), Look3DStudio.SOUTH_WEST))
 		if row < rows.size():
 			texture = rows[row]
@@ -89,8 +92,8 @@ func draw(
 	FigurePainter.draw_shadow(canvas, foot, modulate)
 	var at := foot - Vector2(SIZE.x * 0.5, SIZE.y - Look3DStudio.FOOT * 0.5)
 	# 양옆을 비운 장(쓰러짐)은 빈 칸까지 넓게 그린다
-	var pad := Look3DBaker.pad_of(Protocol.as_string(pose.get("set"), Look3DBaker.ROOM), role)
-	var cell := Vector2(Look3DBaker.cell_size(Protocol.as_string(pose.get("set"), Look3DBaker.ROOM)))
+	var pad := Look3DBaker.pad_of(set_name, role)
+	var cell := Vector2(Look3DBaker.cell_size(set_name))
 	var region := Rect2(Vector2((column - pad) * cell.x, 0), Vector2(cell.x * (1 + 2 * pad), cell.y))
 	var rect := Rect2(at - Vector2(SIZE.x * pad, 0), Vector2(SIZE.x * (1 + 2 * pad), SIZE.y))
 	canvas.draw_texture_rect_region(texture, rect, region, modulate)

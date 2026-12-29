@@ -42,6 +42,8 @@ var _queue: Array[String] = []
 var _job: Dictionary = {}
 var _save_queue: Array[String] = []
 var cache_enabled := true
+## 모든 화면의 굽기가 지금 가진 줄 텍스처(묶음 열쇠 → 줄들). 버리면 지운다
+static var _baked: Dictionary = {}
 ## 측정: 구운 묶음 수와 굽기에 쓴 시간(ms, 짓기·그리기 프레임 합), 캐시에서 읽은 수
 var bake_count := 0
 var bake_ms := 0.0
@@ -67,6 +69,13 @@ func rows_of(set_name: String, spec: Dictionary) -> Array[Texture2D]:
 	sheet["used"] = Time.get_ticks_msec()
 	if Protocol.as_bool(sheet.get("ready")):
 		out.assign(sheet["rows"])
+	return out
+
+
+## 어느 화면이든 이미 구워 둔 줄 텍스처들. 없으면 빈 배열이고 굽기를 걸지 않는다
+static func baked_rows(set_name: String, spec: Dictionary) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	out.assign(Protocol.as_array(_baked.get(key_of(set_name, spec))))
 	return out
 
 
@@ -133,6 +142,12 @@ static func sample_t(role: String, index: int, count: int) -> float:
 	if role == "death":
 		return float(index + 1) / float(count)
 	return (index + 0.5) / float(count)
+
+
+## 화면이 사라지면 구워 둔 그림도 못 쓴다
+func _exit_tree() -> void:
+	for key: Variant in _sheets:
+		_baked.erase(key)
 
 
 func _process(_delta: float) -> void:
@@ -239,6 +254,7 @@ func _finish(key: String, textures: Array[Texture2D]) -> void:
 	if sheet.is_empty():
 		return
 	sheet["rows"] = textures
+	_baked[key] = textures
 	sheet["ready"] = true
 	_evict()
 	sheet_ready.emit(key)
@@ -261,6 +277,7 @@ func _save(key: String) -> void:
 	if cache_enabled:
 		Look3DBakeCache.save_rows(key, images)
 	sheet["rows"] = textures
+	_baked[key] = textures
 	for viewport: SubViewport in viewports:
 		viewport.queue_free()
 	sheet["viewports"] = []
@@ -302,5 +319,6 @@ func _drop(key: String) -> void:
 		var node: Node = viewport
 		node.queue_free()
 	_sheets.erase(key)
+	_baked.erase(key)
 	_queue.erase(key)
 	_save_queue.erase(key)
