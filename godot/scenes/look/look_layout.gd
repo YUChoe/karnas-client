@@ -28,10 +28,11 @@ static func frame(modal: Control, area: Rect2) -> VBoxContainer:
 	var panel := StonePanel.new()
 	modal.add_child(panel)
 	# 부모에 붙인 뒤 비율과 여백을 함께 정한다. 비율만 바꾸면 이전 여백이 남아 창이 내용 크기로 줄어든다
-	panel.set_anchor_and_offset(SIDE_LEFT, area.position.x, 0.0)
-	panel.set_anchor_and_offset(SIDE_TOP, area.position.y, 0.0)
+	# 오른쪽·아래를 먼저 넣는다. 왼쪽·위를 먼저 넣으면 아직 0 인 맞은편 비율에 눌려 0 이 된다
 	panel.set_anchor_and_offset(SIDE_RIGHT, area.end.x, 0.0)
 	panel.set_anchor_and_offset(SIDE_BOTTOM, area.end.y, 0.0)
+	panel.set_anchor_and_offset(SIDE_LEFT, area.position.x, 0.0)
+	panel.set_anchor_and_offset(SIDE_TOP, area.position.y, 0.0)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)

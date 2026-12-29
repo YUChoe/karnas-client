@@ -218,3 +218,30 @@ func test_재단사_화면은_타고난_몸() -> void:
 	assert_eq(_label_text("LookBodyCaption_body_1"), "성벽 — 지구력 · 힘 +1")
 	assert_true(_modal.find_children("*", "Label", true, false).any(func(node: Node) -> bool:
 		return (node as Label).text == "타고난 몸: 등불(대화 · 직감). 체형을 바꿔도 바뀌지 않습니다."))
+
+
+## 창이 `area` 로 적은 자리에 서는가. 러너는 화면 트리에 붙지 않아 사각형을 1280x720 에서 엔진 식으로 계산한다
+## (비율 × 화면 + 여백, 최소 크기보다 작으면 늘어난다)
+func _assert_frame(area: Rect2) -> void:
+	var panel: Control = _modal.find_children("*", "StonePanel", true, false)[0]
+	var begin := Vector2(panel.anchor_left, panel.anchor_top)
+	var end := Vector2(panel.anchor_right, panel.anchor_bottom)
+	assert_true(begin.is_equal_approx(area.position), "왼쪽 위 비율 %s" % begin)
+	assert_true(end.is_equal_approx(area.end), "오른쪽 아래 비율 %s" % end)
+	var screen := Vector2(1280, 720)
+	var from := begin * screen + Vector2(panel.offset_left, panel.offset_top)
+	var to := end * screen + Vector2(panel.offset_right, panel.offset_bottom)
+	var rect := Rect2(from, (to - from).max(panel.get_combined_minimum_size()))
+	var expected := Rect2(area.position * screen, area.size * screen)
+	assert_true(rect.is_equal_approx(expected), "사각형 %s, 적은 자리 %s" % [rect, expected])
+
+
+func test_만들기_창은_적은_자리에_선다() -> void:
+	_player(false, true)
+	_assert_frame(Rect2(0.02, 0.02, 0.96, 0.96))
+
+
+func test_바꾸기_창은_적은_자리에_선다() -> void:
+	_player(true, false)
+	_tailor({"kind": "look", "max_length": 0, "cost_per_item": {"silver": 15}})
+	_assert_frame(Rect2(0.12, 0.05, 0.76, 0.9))

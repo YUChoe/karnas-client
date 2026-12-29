@@ -16,6 +16,8 @@ const ARROW := Color("e2b04a")
 const TURN_PER_PX := 0.012
 ## 발에서 머리 위까지(배율 1)
 const HEAD_TOP := 64.0
+## 돌려 보기 안내 글의 폭
+const TURN_WIDTH := 240.0
 
 var compare := false
 var before: Dictionary = {}
@@ -108,8 +110,9 @@ func _figure(foot: Vector2, figure: Dictionary, scale: float, live: bool = false
 		draw_texture_rect(_live.texture(), rect, false)
 		_live_rect = Rect2(foot + rect.position * scale, rect.size * scale)
 		draw_set_transform(Vector2.ZERO)
-		# 안내는 머리 바로 위(키 약 60 + 여유)
-		_caption(Rect2(foot.x - 160.0, foot.y - HEAD_TOP * scale - 22.0, 320.0, 18), Protocol.as_string(captions.get("turn")))
+		# 안내는 머리 바로 위(키 약 60 + 여유). 비교 화면의 좁은 칸에서는 옆 줄과 겹치지 않게 안으로 당긴다
+		var left := minf(foot.x - TURN_WIDTH * 0.5, size.x - TURN_WIDTH)
+		_caption(Rect2(left, foot.y - HEAD_TOP * scale - 22.0, TURN_WIDTH, 18), Protocol.as_string(captions.get("turn")))
 		return
 	else:
 		# 크게 그리는 인물은 2배로 구운 전투 묶음(서기, 남서), 방 화면 크기는 방 묶음
