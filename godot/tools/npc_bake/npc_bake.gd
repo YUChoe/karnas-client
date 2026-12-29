@@ -10,6 +10,7 @@ extends SceneTree
 
 const TIMEOUT_FRAMES := 1800
 const PoseBaker := preload("res://tools/npc_bake/pose_baker.gd")
+const FIGURES_PATH := "res://resources/looks/figure_props.json"
 
 
 func _init() -> void:
@@ -28,6 +29,9 @@ func _run() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--poses":
 			poses_only = true
+		elif arg == "--figures":
+			quit(0 if await _bake_figures() else 1)
+			return
 		else:
 			wanted.append(arg)
 	var keys := NpcLooks.keys()
@@ -143,3 +147,70 @@ func _write_paths(keys: Array[String]) -> void:
 		return
 	file.store_string("\n".join(lines))
 	file.close()
+
+
+## 배경 사람 사물 그림(`resources/looks/figure_props.json`): 외형을 자세로 구워 바탕 그림 위에 얹고
+## `assets/figures/<이름>_<방향>.png` 를 쓴다. 칸 가운데는 사물 그림 아래 가운데에서 `KenneyArt.FOOT_ABOVE_BOTTOM` 위이고,
+## 화면 1px 은 그림 `1 / (DRAW_SCALE x scale)` px 다(`KenneyArt.draw_rect`)
+func _bake_figures() -> bool:
+	var data := Protocol.as_dict(JSON.parse_string(FileAccess.get_file_as_string(FIGURES_PATH)))
+	var props := Protocol.as_dict(data.get("props"))
+	var baker := PoseBaker.new()
+	for name: Variant in props:
+		var entry := Protocol.as_dict(props[name])
+		var role := Protocol.as_dict(Protocol.as_dict(NpcLooks.data().get("roles")).get(Protocol.as_string(entry.get("role"))))
+		var look: Dictionary = Protocol.as_dict(role.get("look")).duplicate()
+		look.merge(Protocol.as_dict(entry.get("look")), true)
+		var gear := Protocol.as_dict(entry.get("gear", role.get("gear")))
+		var spec := Look3DParts.resolve(LookLayers.figure(Looks.normalize(look), gear))
+		var pose := Protocol.as_string(entry.get("pose"))
+		var sheet: Image = await baker.bake(root, spec, pose, Protocol.as_array(entry.get("props")))
+		if sheet == null:
+			printerr("%s: 굽지 못했다" % name)
+			return false
+		var ref := Protocol.as_string(entry.get("ref"))
+		var dirs := Protocol.as_dict(entry.get("dirs"))
+		for dir: Variant in dirs:
+			var image := _figure_on_base(sheet, pose, entry, Protocol.as_dict(dirs[dir]), Protocol.as_string(dir))
+			var path := "res://assets/" + ref + "_" + Protocol.as_string(KenneyArt.FILE_DIR.get(dir)) + ".png"
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path).get_base_dir())
+			if image.save_png(ProjectSettings.globalize_path(path)) != OK:
+				printerr("%s: 저장 실패 %s" % [name, path])
+				return false
+			print("%s_%s → %s" % [name, dir, path])
+	for facing: String in ["s", "e"]:
+		var planks: Image = await baker.bake_planks(root, facing)
+		var plank_path := "res://assets/figures/plankScreen_%s.png" % KenneyArt.FILE_DIR[facing]
+		if planks.save_png(ProjectSettings.globalize_path(plank_path)) != OK:
+			printerr("판자 가림막 저장 실패 %s" % plank_path)
+			return false
+		print("plank_screen_%s → %s" % [facing, plank_path])
+	return true
+
+
+func _figure_on_base(sheet: Image, pose: String, entry: Dictionary, place: Dictionary, dir: String) -> Image:
+	var scale := Protocol.as_float(entry.get("scale"), 1.0)
+	var per_px := 1.0 / (KenneyArt.DRAW_SCALE * scale)
+	var base_ref := Protocol.as_string(entry.get("base"))
+	var image: Image = null
+	if not base_ref.is_empty():
+		var base := KenneyArt.texture_of(base_ref, dir)
+		image = base.get_image() if base != null else null
+	if image == null:
+		image = Image.create(192, 384, false, Image.FORMAT_RGBA8)
+	image.convert(Image.FORMAT_RGBA8)
+	if image.is_compressed():
+		image.decompress()
+	var frame := sheet.get_region(Rect2i(NpcPoses.region_of(pose, Protocol.as_int(place.get("row")), 0)))
+	var size := Vector2(Look3DSprites.SIZE.x * NpcPoses.wide_of(pose), Look3DSprites.SIZE.y)
+	frame.resize(roundi(size.x * per_px), roundi(size.y * per_px), Image.INTERPOLATE_LANCZOS)
+	var offset_list := Protocol.as_array(place.get("offset"))
+	var offset := Vector2(Protocol.as_float(offset_list[0]), Protocol.as_float(offset_list[1])) if offset_list.size() == 2 else Vector2.ZERO
+	var raise := Protocol.as_float(NpcPoses.spec_of(pose).get("raise"))
+	var lift := Protocol.as_float(place.get("lift"))
+	# 화면에서 몸 그림의 왼쪽 위 = 칸 가운데 + offset - (폭/2, 높이 - FOOT/2 - raise + lift) (`NpcPoses.draw`)
+	var screen := offset - Vector2(size.x * 0.5, size.y - Look3DStudio.FOOT * 0.5 - raise + lift)
+	var foot := Vector2(image.get_width() * 0.5, image.get_height() - KenneyArt.FOOT_ABOVE_BOTTOM / KenneyArt.DRAW_SCALE)
+	var at := Vector2i((foot + screen * per_px).round())
+	image.blend_rect(frame, Rect2i(Vector2i.ZERO, frame.get_size()), at)
+	return image

@@ -14,6 +14,11 @@ const SIT := "sit"
 const LIE := "lie"
 const KNEEL := "kneel"
 const HONE := "hone"
+const SIT_GROUND := "sit_ground"
+const SLEEP_WALL := "sleep_wall"
+const PRAY := "pray"
+const SQUAT := "squat"
+const BEAT := "beat"
 
 ## 자세 → 굽기와 그리기.
 ## anim: 동작 역할(`manifest.anims`), times: 장마다 동작 순간(0~1), wide: 칸 너비 배수,
@@ -27,10 +32,30 @@ const POSES := {
 	LIE: {"anim": "idle", "times": [0.0], "wide": 2, "anchor": "body", "tilt": -90.0, "raise": 24.0, "height": 24.0,
 		# 오른팔은 배 위에, 왼팔은 몸 옆에 붙인다
 		"bend": {"upperarm_r": Vector3(60, 0, 0), "lowerarm_r": Vector3(60, 0, 0), "upperarm_l": Vector3(-30, 0, 0)},
+		# 가장 낮은 뼈(등·뒤통수 관절)의 바닥 위 높이(m)
+		"floor_y": 0.09,
 		"box": Vector2(70, 26), "straight": ["thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"]},
 	KNEEL: {"anim": "kneel", "times": [0.25, 0.5], "wide": 1, "anchor": "root", "height": 46.0, "box": Vector2(40, 46)},
 	HONE: {"anim": "kneel", "times": [0.75, 0.875], "wide": 1, "anchor": "root", "height": 46.0,
 		"box": Vector2(44, 46), "bend": {"spine_01": Vector3(-30, 0, 0)}},
+	SIT_GROUND: {"anim": "rest", "times": [0.0, 0.5], "wide": 1, "anchor": "pelvis", "height": 36.0,
+		"box": Vector2(44, 36), "floor_bone": "pelvis", "floor_y": 0.1, "raise": 14.0,
+		# 땅바닥에 엉덩이를 대고 무릎을 세운다(의자 앉기에서 허벅지를 들고 종아리를 당긴다)
+		"bend": {"thigh_l": Vector3(-60, 0, 0), "thigh_r": Vector3(-60, 0, 0), "calf_l": Vector3(70, 0, 0),
+			"calf_r": Vector3(70, 0, 0)}},
+	SLEEP_WALL: {"anim": "rest", "times": [0.0], "wide": 1, "anchor": "pelvis", "height": 38.0,
+		"box": Vector2(44, 38), "floor_bone": "pelvis", "floor_y": 0.1, "raise": 10.0,
+		# 다리를 뻗고 등을 뒤로 기대며 고개를 떨군다. 두 손은 품 앞에 모은다(보따리)
+		"bend": {"calf_l": Vector3(-75, 0, 0), "calf_r": Vector3(-75, 0, 0), "spine_01": Vector3(-20, 0, 0),
+			"lowerarm_r": Vector3(0, 0, 60), "lowerarm_l": Vector3(0, 0, -60), "Head": Vector3(35, 0, 0)}},
+	PRAY: {"anim": "kneel", "times": [0.875], "wide": 1, "anchor": "root", "height": 46.0,
+		"box": Vector2(40, 46),
+		# 허리를 세우고 두 손을 배 앞에 모아 고개를 숙인다
+		"bend": {"upperarm_r": Vector3(60, 0, -20), "upperarm_l": Vector3(60, 0, -60), "lowerarm_r": Vector3(-60, 0, 80),
+			"lowerarm_l": Vector3(0, 0, 80), "spine_01": Vector3(-40, 0, 0), "Head": Vector3(20, 0, 0)}},
+	SQUAT: {"anim": "crouch", "times": [0.0, 0.5], "wide": 1, "anchor": "root", "height": 44.0, "box": Vector2(40, 44)},
+	BEAT: {"anim": "kneel", "times": [0.25, 0.75], "wide": 1, "anchor": "root", "height": 44.0,
+		"box": Vector2(44, 44), "bend": {"spine_01": Vector3(-20, 0, 0)}},
 }
 
 ## 가구 위 자리: 사물 그림(방향 접미사까지) → 자세 → {offset: 칸 가운데에서 몸 자리까지(화면 px),
@@ -46,10 +71,18 @@ const SEATS := {
 	"prop/long_bench_e": {
 		SIT: {"offset": Vector2(10, 6), "lift": 0.0, "row": Look3DStudio.SOUTH_WEST},
 	},
+	# 돌 제단 동쪽 곁에 해 뜨는 쪽(동)을 보고 앉는다(제단지기)
+	"prop/altar_block_s": {
+		SIT_GROUND: {"offset": Vector2(34, 17), "lift": 0.0, "row": Look3DStudio.SOUTH_EAST, "floor": true},
+	},
 }
 
 ## 가구가 없는 바닥 자세의 대각선 줄
 const FLOOR_ROW := Look3DStudio.SOUTH_WEST
+## 가구 없이 바닥에 둘 때 자세마다 다른 자리. 벽에 기대어 잠들기는 북쪽 벽(화면 오른쪽 위)으로 등을 붙인다
+const FLOOR := {
+	SLEEP_WALL: {"offset": Vector2(14, -7), "lift": 0.0, "row": Look3DStudio.SOUTH_WEST, "floor": true},
+}
 ## 자세 그림 줄의 화면 각도(도). 걷기 그림의 대각선(45도 간격)이 아니라 칸 축(동·남·서·북, 2:1 아이소에서 26.57도)을
 ## 따른다. 가구가 칸 축으로 놓이므로 누운 몸·앉은 방향이 가구와 나란해진다. 줄 순서는 `Look3DStudio.DIAGONALS` 와 같다
 const ANGLES: Array[float] = [26.565, 153.435, 206.565, 333.435]
@@ -117,6 +150,8 @@ static func seat_of(pose: String, cell: Vector2i, layout: RoomLayout, seat_id: S
 			var offset: Vector2 = seat.get("offset", Vector2.ZERO)
 			seat["offset"] = offset + IsoGrid.cell_to_local(at) - IsoGrid.cell_to_local(cell)
 			return seat
+	if FLOOR.has(pose):
+		return Protocol.as_dict(FLOOR[pose]).duplicate()
 	return {"offset": Vector2.ZERO, "lift": 0.0, "row": FLOOR_ROW, "floor": true}
 
 

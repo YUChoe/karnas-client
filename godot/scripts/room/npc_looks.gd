@@ -15,7 +15,7 @@ const PATHS_FILE := "res://scripts/room/npc_sheet_paths.gd"
 const GEAR_SLOTS: Array[String] = ["head", "chest", "left_arm", "right_arm", "legs", "feet"]
 const MATERIALS: Array[String] = [LookLayers.METAL, LookLayers.LEATHER, LookLayers.CLOTH]
 ## 자세 그림에 굽기 도구가 짓는 손에 든 것(`tools/npc_bake/pose_baker.gd`)
-const POSE_PROPS: Array[String] = ["sword_planted", "sword_knees", "axe_hone"]
+const POSE_PROPS: Array[String] = ["sword_planted", "sword_knees", "axe_hone", "sword_hone", "laundry", "bundle"]
 
 static var _data: Dictionary = {}
 

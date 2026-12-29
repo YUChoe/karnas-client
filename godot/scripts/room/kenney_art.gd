@@ -38,6 +38,7 @@ const PACK_DIRS := {
 	"oga3d": "res://assets/oga3d/",
 	"avramania": "res://assets/avramania/",
 	"foolsfoundry": "res://assets/foolsfoundry/",
+	"figures": "res://assets/figures/",
 	"road": "res://assets/road/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
@@ -199,6 +200,14 @@ const PROPS := {
 	"prop/scarecrow": {"ref": "avramania/scarecrow"},
 	"prop/weapon_stand": {"ref": "avramania/weaponRack"},
 	"prop/notice_board": {"ref": "foolsfoundry/noticeBoard"},
+	# 배경 사람(posture-text): 짚자리에 누운 부상병, 벽에 기대어 잠든 사람. 굽기 도구가 외형을 구워 만든 그림이다
+	"prop/sleeper_mat_a": {"ref": "figures/sleeperMatA"},
+	"prop/sleeper_mat_b": {"ref": "figures/sleeperMatB"},
+	"prop/sleeper_mat_c": {"ref": "figures/sleeperMatC"},
+	"prop/sleeper_wall_b": {"ref": "figures/sleeperWallB"},
+	"prop/sleeper_wall_c": {"ref": "figures/sleeperWallC"},
+	# 판자 가림막(폐허 초소). 굽기 도구가 판자 도형으로 만든 그림이다
+	"prop/plank_screen": {"ref": "figures/plankScreen"},
 	"prop/inn_sign": {"ref": "foolsfoundry/hangingSign"},
 	"prop/wall_torch": {"ref": "foolsfoundry/wallTorch"},
 	"prop/fireplace": {"ref": "foolsfoundry/fireplace"},

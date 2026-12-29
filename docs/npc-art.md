@@ -88,9 +88,11 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
 `properties.seat` 입니다.
 
 - 자세 표는 `godot/scripts/room/npc_poses.gd`(`NpcPoses.POSES`)입니다. 지금 `sit`(앉기, `Sitting_Idle`), `lie`(눕기, 선 자세를
-  등이 바닥에 닿게 눕히고 오른팔은 배 위에), `hone`(무릎 꿇고 날 갈기, `Fixing_Kneeling`), `kneel`(표에만, 구운 그림 없음)입니다.
+  등이 바닥에 닿게 눕히고 오른팔은 배 위에), `hone`(무릎 꿇고 날 갈기, `Fixing_Kneeling`), `sit_ground`(땅바닥에 앉아 무릎 세우기),
+  `sleep_wall`(벽에 기대어 잠들기), `pray`(무릎 꿇고 손 모으기), `squat`(쪼그려 앉기, `Crouch_Idle_Loop`), `beat`(무릎 꿇고 빨래
+  두드리기), `kneel`(표에만, 구운 그림 없음)입니다. 바닥에 닿는 자세는 `floor_y`(가장 낮은 뼈나 `floor_bone` 의 바닥 위 높이)로 맞춥니다.
 - 그림 열쇠마다 서버가 보낼 수 있는 자세만 `npc_looks.json` 의 `sprites.<열쇠>.poses` 에 적고 굽습니다. 손에 든 것(`props`:
-  `sword_planted`, `sword_knees`, `axe_hone`)은 굽기 도구가 도형으로 짓습니다(무기 3D 자산이 없습니다).
+  `sword_planted`, `sword_knees`, `axe_hone`, `sword_hone`, `laundry`, `bundle`)은 굽기 도구가 도형으로 짓습니다(무기 3D 자산이 없습니다).
 
   ```json
   "monster/template_mercenary": {"role": "soldier", "poses": {"sit": {"props": ["sword_knees"]}, "hone": {"props": ["axe_hone"]}}}
@@ -111,6 +113,13 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
   구운 자세 그림이 있는지 봅니다.
 - 캡처: `tools/capture/scenarios/npc-poses.json`(세 방), `npc-poses-checks.json`(모든 출구에서 걸어가 말 걸기, 패드 대상, 전투),
   `npc-poses-night-en.json`. 자세를 보내는 서버가 필요합니다.
+- 배경 인물(말을 걸 수 없는 방 사물): `resources/looks/figure_props.json` 의 외형을 자세로 구워 `assets/figures/` 에 둡니다.
+  `prop/sleeper_mat_<a|b|c>_<e|s>`(짚자리에 누운 사람), `prop/sleeper_wall_<b|c>_<e|s>`(벽에 기대어 잠든 사람), 같은 도구가
+  도형으로 짓는 `prop/plank_screen_<e|s>`(판자 가림막)입니다. 방 배치(`layout.props`)에 다른 사물처럼 넣습니다.
+
+  ```bash
+  bash scripts/dev/bake-npc.sh --figures
+  ```
 
 ## 2단계: 무명 템플릿 11종(완료)
 

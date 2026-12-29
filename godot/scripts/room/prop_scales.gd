@@ -165,6 +165,13 @@ const PROPS := {
 	"prop/rock_spire": ["chest", 2.0],
 	"prop/hanging_banner": [KIND_EDGE, 1.0],
 	"prop/straw_mat": ["ground", 1.5],
+	# 짚자리 그림 위에 누운 사람을 얹은 그림이라 짚자리와 같은 배율이다
+	"prop/sleeper_mat_a": ["ground", 1.5],
+	"prop/sleeper_mat_b": ["ground", 1.5],
+	"prop/sleeper_mat_c": ["ground", 1.5],
+	"prop/sleeper_wall_b": ["seat", 1.0],
+	"prop/sleeper_wall_c": ["seat", 1.0],
+	"prop/plank_screen": ["chest", 1.0],
 	"prop/long_bench": ["low", 2.0],
 	"prop/cot": ["low", 1.5],
 	"prop/brazier": ["low", 2.0],

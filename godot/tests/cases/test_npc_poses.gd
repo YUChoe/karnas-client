@@ -42,6 +42,24 @@ func test_자리_없는_가구는_바닥_자세다() -> void:
 	assert_true(Protocol.as_bool(NpcPoses.seat_of("sit", Vector2i(2, 6), layout).get("floor")))
 
 
+func test_벽에_기대어_잠들기는_벽_쪽_바닥_자리다() -> void:
+	var seat := NpcPoses.seat_of(NpcPoses.SLEEP_WALL, Vector2i(2, 7), _layout([]))
+	assert_true(Protocol.as_bool(seat.get("floor")))
+	assert_eq(seat.get("offset"), Vector2(14, -7))
+	assert_eq(seat.get("row"), Look3DStudio.SOUTH_WEST)
+
+
+## 배경 인물 그림(figure_props.json)은 굽는 배율과 방에 그리는 배율(`PropScales`)이 같아야 크기가 맞는다
+func test_배경_인물은_굽기와_그리기_배율이_같다() -> void:
+	var data := Protocol.as_dict(JSON.parse_string(FileAccess.get_file_as_string("res://resources/looks/figure_props.json")))
+	var props := Protocol.as_dict(data.get("props"))
+	assert_true(props.size() >= 5)
+	for name: Variant in props:
+		var entry := Protocol.as_dict(props[name])
+		assert_true(NpcPoses.POSES.has(Protocol.as_string(entry.get("pose"))), str(name))
+		assert_eq(PropScales.scale_of("prop/%s" % name), Protocol.as_float(entry.get("scale")), str(name))
+
+
 func test_자세_그림_경로표와_파일이_맞는다() -> void:
 	for key: Variant in NpcSheetPaths.POSES:
 		var poses := Protocol.as_dict(NpcSheetPaths.POSES[key])
