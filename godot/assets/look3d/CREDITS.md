@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Universal Base Characters, https://quaternius.itch.io/universal-base-characters | `Universal Base Characters[Standard].zip` 128,968,391B | `License_Standard.txt`(2025-08-18): CC0 1.0 Universal | 영웅 비율 몸 남·여, 눈, 눈썹, 머리 5, 수염 1, 텍스처 |
 | Modular Character Outfits - Fantasy, https://quaternius.itch.io/modular-character-outfits-fantasy | `Modular Character Outfits - Fantasy[Standard].zip` 268,858,118B | `License_Standard.txt`(2025-11-15): CC0 1.0 Universal | 옛 판(`Legacy/Exports`) 옷 Peasant·Ranger 의 몸통·팔·다리·발 부위, 텍스처 |
-| Universal Animation Library, https://quaternius.itch.io/universal-animation-library | `Universal Animation Library[Standard].zip` 15,904,933B | `License.txt`(2026-06-17): CC0 1.0 Universal | 뼈대, 동작 6(Idle, Walk, Sitting_Idle, Sword_Attack, Hit_Chest, Death01) |
+| Universal Animation Library, https://quaternius.itch.io/universal-animation-library | `Universal Animation Library[Standard].zip` 15,904,933B | `License.txt`(2026-06-17): CC0 1.0 Universal | 뼈대, 동작 7(Idle, Walk, Sitting_Idle, Sword_Attack, Hit_Chest, Death01, Fixing_Kneeling) |
 
 ## 라이선스 판에 대해
 
@@ -26,4 +26,4 @@
 |---|---|---|---|---|
 | Universal Base Characters (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-base-characters | Selected parts; rig matched, finger bones removed, meshes reduced, 512px greyscale textures with colour masks |
 | Modular Character Outfits - Fantasy (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/modular-character-outfits-fantasy | Selected outfit parts; rig matched, meshes reduced, 512px greyscale textures with colour masks |
-| Universal Animation Library (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-animation-library | Six animations kept; finger bones removed |
+| Universal Animation Library (Standard, downloaded 2026-12-12) | Quaternius | CC0 1.0 | https://quaternius.itch.io/universal-animation-library | Seven animations kept; finger bones removed |

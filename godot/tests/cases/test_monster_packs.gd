@@ -88,7 +88,7 @@ func test_승리_줄은_쓰러뜨린_수를_말한다() -> void:
 	assert_eq(_victory({"monster": rat, "rewards": []}), "🎉 승리! 작은 쥐를 처치했습니다!", "monsters 없는 서버")
 	assert_eq(_victory({"monster": rat, "monsters": [rat]}), "🎉 승리! 작은 쥐를 처치했습니다!")
 	assert_eq(_victory({"monster": rat, "monsters": [rat, rat, rat]}), "🎉 승리! 작은 쥐 3마리를 처치했습니다!")
-	assert_eq(_victory({"monster": rat, "monsters": [rat, kobold, kobold]}), "🎉 승리! 작은 쥐 외 2를 처치했습니다!")
+	assert_eq(_victory({"monster": rat, "monsters": [rat, kobold, kobold]}), "🎉 승리! 작은 쥐 외 2마리를 처치했습니다!")
 	_translator.set_locale("en")
 	assert_eq(_victory({"monster": rat, "monsters": [rat, rat]}), "🎉 Victory! You defeated Small Rat ×2!")
 	assert_eq(_victory({"monster": rat, "monsters": [rat, kobold]}), "🎉 Victory! You defeated Small Rat and 1 more!")

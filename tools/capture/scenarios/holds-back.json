@@ -1,0 +1,57 @@
+{
+  "fresh_server": true,
+  "description": "물러선 몬스터(server-to-client.md \"물러선 몬스터\"): 능력치 합이 높은 계정이 선공 들개 하나, 숲 고블린 하나, 들개 둘 무리 앞에 서면 덤비지 않고 알림 줄만 뜬다. 들개는 걸어가는 도중에 알림이 떠도 걸음이 이어지는지 본다. ko·en",
+  "locale": "ko",
+  "timeout": 420,
+  "window": [1280, 720],
+  "time_of_day": "day",
+  "radius": "cell",
+  "setup": {
+    "accounts": [
+      {"username": "capholddog", "password": "capholddogpass", "display_name": "길손", "room": [-1, 0], "cell": [1, 5],
+       "look": {"body": "body_1"}, "stats": {"strength": 18, "dexterity": 18, "constitution": 18}},
+      {"username": "capholdgob", "password": "capholdgobpass", "display_name": "나그네", "room": [-2, -2], "cell": [4, 5],
+       "look": {"body": "body_1"}, "stats": {"strength": 18, "dexterity": 18, "constitution": 18}},
+      {"username": "capholdpack", "password": "capholdpackpass", "display_name": "떠돌이", "room": [2, -3], "cell": [4, 5],
+       "look": {"body": "body_1"}, "stats": {"strength": 18, "dexterity": 18, "constitution": 18}}
+    ],
+    "spawn": [
+      {"room": [-1, 0], "template": "template_feral_dog", "cell": [6, 5], "aggro": true},
+      {"room": [-2, -2], "template": "template_forest_goblin", "cell": [4, 3], "aggro": true},
+      {"room": [2, -3], "template": "template_feral_dog", "cell": [3, 3], "aggro": true, "pack": "capholddogs", "pack_leader": true},
+      {"room": [2, -3], "template": "template_feral_dog", "cell": [5, 3], "aggro": true, "pack": "capholddogs"}
+    ]
+  },
+  "steps": [
+    {"login": {"username": "capholddog", "password": "capholddogpass"}},
+    {"wait_for": "baked", "timeout": 60},
+    {"shot": "hold-01-dog-before"},
+    {"action": "move_to", "params": {"cell": [5, 5]}, "settle": 0.05},
+    {"wait_event": "monster.holds_back", "timeout": 20, "settle": 0.05},
+    {"shot": "hold-02-dog-walking-ko", "settle": 0.05},
+    {"wait": 3.0},
+    {"shot": "hold-03-dog-arrived-ko"},
+    {"locale": "en"},
+    {"shot": "hold-04-dog-en"},
+    {"locale": "ko"},
+    {"press": "SettingsButton"},
+    {"press": "LogoutButton"},
+    {"wait_for": "login", "timeout": 30},
+    {"login": {"username": "capholdgob", "password": "capholdgobpass"}},
+    {"wait_event": "monster.holds_back", "timeout": 20},
+    {"wait_for": "baked", "timeout": 60},
+    {"shot": "hold-05-goblin-ko"},
+    {"locale": "en"},
+    {"shot": "hold-06-goblin-en"},
+    {"locale": "ko"},
+    {"press": "SettingsButton"},
+    {"press": "LogoutButton"},
+    {"wait_for": "login", "timeout": 30},
+    {"login": {"username": "capholdpack", "password": "capholdpackpass"}},
+    {"wait_event": "monster.holds_back", "timeout": 20},
+    {"wait_for": "baked", "timeout": 60},
+    {"shot": "hold-07-pack-ko"},
+    {"locale": "en"},
+    {"shot": "hold-08-pack-en"}
+  ]
+}

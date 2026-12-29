@@ -1,7 +1,23 @@
 {
     "movement.no_exit": {
         "en": "❌ You cannot go {direction}.",
-        "ko": "❌ {direction} 방향으로는 갈 수 없습니다."
+        "ko": "❌ {direction|으로}는 갈 수 없습니다."
+    },
+    "movement.direction.north": {
+        "en": "north",
+        "ko": "북쪽"
+    },
+    "movement.direction.south": {
+        "en": "south",
+        "ko": "남쪽"
+    },
+    "movement.direction.east": {
+        "en": "east",
+        "ko": "동쪽"
+    },
+    "movement.direction.west": {
+        "en": "west",
+        "ko": "서쪽"
     },
     "movement.error": {
         "en": "❌ An error occurred during movement.",
@@ -26,6 +42,14 @@
     "monster.leaves": {
         "en": "🐾 {monster_name} leaves.",
         "ko": "🐾 {monster_name|이} 떠났습니다."
+    },
+    "monster.holds_back": {
+        "en": "{name} sizes you up and holds back.",
+        "ko": "{name|이} 당신을 보고 물러섭니다."
+    },
+    "monster.holds_back.pack": {
+        "en": "The {name} pack ({count}) sizes you up and holds back.",
+        "ko": "{name} {count}마리가 당신을 보고 물러섭니다."
     },
     "players.in_room": {
         "en": "📍 Players in current room ({count}):",
@@ -77,7 +101,7 @@
     },
     "movement.success": {
         "en": "✅ 🚶 You moved {direction}.",
-        "ko": "✅ 🚶 {direction} 방향으로 이동했습니다."
+        "ko": "✅ 🚶 {direction|으로} 이동했습니다."
     },
     "movement.no_room_at": {
         "en": "There is nothing at ({x}, {y}).",
