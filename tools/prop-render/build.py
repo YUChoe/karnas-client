@@ -51,6 +51,13 @@ ITEMS = {
               "tone": True},
     "rockSpire": {"dir": "kenney3d", "kit": "nature-kit", "model": "stone_tallB", "scale": 0.5, "grain": 0.4,
                   "tone": True, "saturation": 0.3, "brightness": 0.72},
+    # 둥근 분수(가운데 작은 물확 포함)에 짧은 돌기둥을 세우고 그 끝에서 가는 물줄기를 떨어뜨린다. 물줄기만 코드로 만든다.
+    # stone: 회색으로 뺀 돌에 곱하는 색(광장·성벽의 사암빛), water: 고인 물 색. 둘 다 선형 색
+    "fountain": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "fountain-round-detail", "scale": 0.56,
+                 "grain": 0.35, "stone": [2.3, 1.85, 1.4], "water": [0.10, 0.30, 0.36],
+                 "kit_parts": [{"model": "pillar-stone", "loc": [0, 0, 0.3], "scale": [1.3, 1.3, 0.54]}],
+                 "jet": {"from": 0.83, "rise": 0.04, "reach": 0.46, "to": 0.14, "arcs": 4, "turn": 0, "thick": 0.013,
+                         "ripples": [0.06], "color": [0.62, 0.82, 0.88]}},
     "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.27,
                       "grain": 0.3, "saturation": 0.6, "brightness": 0.85, "turn": -90, "wall": {"back": "y", "up": 0.15, "gap": 0.06}},
     "strawMat": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "bed_floor", "scale": 0.28,
@@ -204,6 +211,13 @@ def main():
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
                          "tone": item.get("tone", False), "turn": item.get("turn", 0),
                          "wall": item.get("wall")})
+            for key in ("stone", "water", "jet"):
+                if key in item:
+                    jobs[-1][key] = item[key]
+            if item.get("kit_parts"):
+                # 같은 키트의 다른 모델. 색을 바꾼 색표를 함께 쓰도록 같은 임시 폴더에 둔다
+                jobs[-1]["parts"] = [dict(part, glb=str(source_of(dict(item, model=part["model"]), args.src, tmp)[0]))
+                                     for part in item["kit_parts"]]
             if item.get("parts"):
                 base = args.src / ITCH_ROOTS[item["dir"]]
                 jobs[-1]["parts"] = [{"glb": str(base / f), "loc": loc, "rot": [8, 0, 0]} for f, loc in item["parts"]]

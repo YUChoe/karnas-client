@@ -34,7 +34,7 @@ const KINDS := {
 	"chest": [0.6, 1.0],
 	# 키보다 큰 것: 책장
 	"tall": [1.0, 1.4],
-	# 기둥: 돌기둥·분수 자리·조각 기둥·버섯 기둥
+	# 기둥: 돌기둥·조각 기둥·버섯 기둥
 	"pillar": [1.3, 1.8],
 	# 나무
 	"tree": [2.0, 4.0],
@@ -126,7 +126,6 @@ const PROPS := {
 	"prop/bench": ["seat", 1.25],
 	"prop/stool": ["seat", 1.7],
 	"prop/stone_pillar": ["pillar", 1.5],
-	"prop/fountain": ["pillar", 1.5],
 	"prop/wall_carving": ["pillar", 1.5],
 	"prop/mushroom_pillar": ["pillar", 1.0],
 	"prop/wooden_posts": [KIND_EDGE, 1.0],
@@ -155,6 +154,8 @@ const PROPS := {
 	"prop/fire_pit": ["ground", 1.5],
 	"prop/handcart": ["low", 2.0],
 	"prop/cart_wheel": ["low", 1.5],
+	# 막힌 한 칸보다 조금 넓다. 더 키우면 둘레 칸에 선 사람의 발에 돌 테두리가 닿는다
+	"prop/fountain": ["low", 1.35],
 	"prop/bedroll": ["ground", 1.5],
 	"prop/jar": ["waist", 2.0],
 	"prop/fingerpost": ["chest", 1.6],

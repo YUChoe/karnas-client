@@ -9,6 +9,7 @@ Kenney 3D 키트의 모델을 `tools/prop-render/build.py` 가 Blender 로 아�
 |---|---|---|
 | cart | Fantasy Town Kit 2.0 | cart |
 | cartWheel | Fantasy Town Kit 2.0 | wheel |
+| fountain | Fantasy Town Kit 2.0 | fountain-round-detail, pillar-stone (물줄기는 코드로 만든 도형) |
 | bedroll | Survival Kit 2.0 | bedroll |
 | fingerpost | Survival Kit 2.0 | signpost |
 | smithAnvil | Survival Kit 2.0 | workbench-anvil |
@@ -22,7 +23,7 @@ Kenney 3D 키트의 모델을 `tools/prop-render/build.py` 가 Blender 로 아�
 
 | Asset | Author | License | Source | Changes |
 |---|---|---|---|---|
-| Fantasy Town Kit 2.0 (cart, wheel) | Kenney (www.kenney.nl) | CC0 1.0 | https://opengameart.org/content/fantasy-town-kit | Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added |
+| Fantasy Town Kit 2.0 (cart, wheel, fountain-round-detail, pillar-stone) | Kenney (www.kenney.nl) | CC0 1.0 | https://opengameart.org/content/fantasy-town-kit | Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added |
 | Survival Kit 2.0 (bedroll, signpost, workbench-anvil) | Kenney (www.kenney.nl) | CC0 1.0 | https://opengameart.org/content/survival-kit | Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added |
 | Mini Dungeon 2.0 (pot) | Kenney (www.kenney.nl) | CC0 1.0 | https://opengameart.org/content/mini-dungeon | Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added |
 | Graveyard Kit 5.0 (coffin-old, altar-stone) | Kenney (www.kenney.nl) | CC0 1.0 | https://opengameart.org/content/graveyard-kit | Rendered from the 3D models into four-direction isometric sprites; colours desaturated and darkened to match the miniatures, fine texture added |
