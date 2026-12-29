@@ -55,6 +55,8 @@ const DEFAULT_DIR := "s"
 const FILE_DIR := {"n": "N", "e": "E", "s": "S", "w": "W"}
 
 ## 사물 키 → {ref, layer}. layer 기본값은 object.
+## overlay: 벽 층이지만 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. tiles: 벽·바닥 층 그림의 폭(칸 수).
+## covers: [x, y, 너비, 높이]. 놓은 칸에서 센 덮인 칸이다. 막혀 있어도 벽 덩어리로 세우지 않는다(`RoomShape`).
 ## floor: 깔개·흙 자국(깊이 정렬 밖, 바닥 바로 위). wall: 벽 줄 칸의 벽 조각 변주.
 const PROPS := {
 	# 지금 키에 그림만 붙인다
@@ -137,13 +139,14 @@ const PROPS := {
 	"prop/shield_rack": {"ref": "library/displayCase"},
 	"prop/tool_rack": {"ref": "farm/ladderStand"},
 	"prop/tack_rack": {"ref": "dungeon/woodenSupports"},
-	"prop/cloth_bolts": {"ref": "library/bookcaseEmpty"},
+	"prop/cloth_bolts": {"ref": "shapes/clothBolts"},
+	"prop/cloth_pile": {"ref": "shapes/clothPile"},
 	"prop/junk_pile": {"ref": "dungeon/woodenPile"},
-	"prop/safe": {"ref": "dungeon/chestClosed"},
+	"prop/safe": {"ref": "shapes/safe"},
 	"prop/altar": {"ref": "library/longTableDecorated"},
 	"prop/altar_stone": {"ref": "library/longTableDecorated"},
-	"prop/sarcophagus": {"ref": "library/displayCase"},
-	"prop/sarcophagus_open": {"ref": "library/displayCaseOpen"},
+	"prop/sarcophagus": {"ref": "shapes/sarcophagus"},
+	"prop/sarcophagus_open": {"ref": "shapes/sarcophagusOpen"},
 	"prop/records_pile": {"ref": "library/displayCaseBooks"},
 	"prop/anvil": {"ref": "dungeon/woodenCrate"},
 	"prop/forge": {"ref": "shapes/forge"},
@@ -151,7 +154,10 @@ const PROPS := {
 	"prop/banner": {"ref": "dungeon/woodenSupportsBeam"},
 	"prop/signpost": {"ref": "library/bookStand"},
 	"prop/puddle": {"ref": "dungeon/stoneInset", "layer": "floor"},
-	"prop/wall_carving": {"ref": "dungeon/stoneColumnWood"},
+	"prop/water_puddle": {"ref": "shapes/waterPuddle", "layer": "floor"},
+	"prop/water_pool": {"ref": "shapes/waterPool", "layer": "floor", "tiles": 4},
+	"prop/cave_pool": {"ref": "shapes/cavePool", "layer": "floor", "tiles": 4, "covers": [-1, -1, 3, 4]},
+	"prop/wall_carving": {"ref": "shapes/wallCarving", "layer": "wall", "overlay": true, "tiles": 2},
 	# 코볼드 굴(item 173 C5, `tools/den-art.py`). 한 방향 그림이라 칸마다 반전으로 변주한다.
 	# 올무는 무장(`kobold_snare`)과 풀림(`kobold_snare_sprung`) 두 그림이다(`ObjectArt`)
 	"prop/bone_pile": {"ref": "den/bonePile", "mirror": true},
@@ -263,7 +269,7 @@ static func split_key(sprite: String) -> Dictionary:
 	return {"key": sprite, "dir": DEFAULT_DIR}
 
 
-## 사물 sprite 키의 등록 정보 {ref, layer, dir}. 등록표에 없으면 빈 사전.
+## 사물 sprite 키의 등록 정보 {ref, layer, dir, overlay, tiles}. 등록표에 없으면 빈 사전.
 static func prop_entry(sprite: String) -> Dictionary:
 	var parts := split_key(sprite)
 	var key: String = parts.get("key")
@@ -274,7 +280,23 @@ static func prop_entry(sprite: String) -> Dictionary:
 		"ref": Protocol.as_string(entry.get("ref")),
 		"layer": Protocol.as_string(entry.get("layer"), LAYER_OBJECT),
 		"dir": parts.get("dir"),
+		"overlay": Protocol.as_bool(entry.get("overlay")),
+		"tiles": Protocol.as_int(entry.get("tiles"), 1),
 	}
+
+
+## 벽·바닥 층 그림이 덮는 칸(`covers`) → true. 격자 밖은 뺀다. 적지 않은 키는 빈 사전.
+static func covered_cells(sprite: String, cell: Vector2i) -> Dictionary:
+	var result: Dictionary = {}
+	var covers := Protocol.as_array(Protocol.as_dict(PROPS.get(split_key(sprite).get("key"))).get("covers"))
+	if covers.size() != 4:
+		return result
+	for dy: int in range(Protocol.as_int(covers[3])):
+		for dx: int in range(Protocol.as_int(covers[2])):
+			var at := cell + Vector2i(Protocol.as_int(covers[0]) + dx, Protocol.as_int(covers[1]) + dy)
+			if IsoGrid.in_bounds(at):
+				result[at] = true
+	return result
 
 
 ## 바닥 값의 타일 참조. 없으면 빈 문자열.

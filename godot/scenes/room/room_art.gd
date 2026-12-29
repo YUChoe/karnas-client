@@ -67,7 +67,7 @@ static func draw_floor_props(canvas: CanvasItem, layout: RoomLayout, night: bool
 			Protocol.as_string(entry.get("ref")), Protocol.as_string(entry.get("dir")))
 		if texture != null:
 			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")), tint,
-				is_flipped(prop))
+				is_flipped(prop), 1.0, Protocol.as_int(entry.get("tiles"), 1))
 
 
 ## 사물 그림을 좌우 반전하는가(한 방향 그림의 `_w` 와 칸 좌표 변주).
@@ -186,7 +186,8 @@ static func draw_wall_props(canvas: CanvasItem, layout: RoomLayout, set_drawn: b
 		var texture := KenneyArt.texture_of(
 			Protocol.as_string(prop.get("ref")), Protocol.as_string(prop.get("dir")))
 		if texture != null:
-			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")))
+			KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(prop.get("cell")), Color.WHITE, false, 1.0,
+				Protocol.as_int(prop.get("tiles"), 1))
 
 
 ## 조각을 뒤에서 앞으로 그린다. 조각의 그림이 하나도 없으면 false.

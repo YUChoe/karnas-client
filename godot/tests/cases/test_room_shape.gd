@@ -271,6 +271,20 @@ func test_분수대_밑의_막힌_칸은_덩어리가_아니고_둘레에_벽이
 			assert_false(edge.get("inner"), "안쪽 벽이 없다")
 
 
+func test_굴_웅덩이가_덮는_칸은_막혀_있어도_벽을_세우지_않는다() -> void:
+	var blocked: Array = [[7, 7], [8, 7]]
+	for cy: int in range(3, 7):
+		for cx: int in range(3, 6):
+			blocked.append([cx, cy])
+	var layout := RoomLayout.parse({"version": 1, "size": [9, 9], "floor": "cave", "walls": {"style": "cave"},
+		"blocked": blocked, "props": [{"id": "p", "sprite": "prop/cave_pool", "cell": [4, 4], "blocks": false}]})
+	assert_eq(layout.footprint.size(), 12)
+	assert_true(layout.footprint.has(Vector2i(3, 3)) and layout.footprint.has(Vector2i(5, 6)))
+	assert_eq(layout.solid.size(), 2, "웅덩이 밖의 덩어리만 남는다")
+	assert_true(layout.is_blocked(Vector2i(4, 4)), "서버 칸 규칙은 그대로")
+	assert_eq(KenneyArt.covered_cells("prop/water_pool", Vector2i(4, 4)), {}, "걸어 지나가는 물은 덮개가 아니다")
+
+
 func test_덮개_밖의_막힌_칸은_지금처럼_그린다() -> void:
 	var layout := _fountain_room("building", "stone", [[0, 8], [0, 7], [6, 4]])
 	assert_true(layout.is_hidden(Vector2i(0, 8)))

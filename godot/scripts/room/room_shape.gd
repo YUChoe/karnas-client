@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## - 덩어리: 4방향으로 이어진 막힌 칸이 `MIN_MASS` 칸 이상인 묶음. 외따로 막힌 칸(닫힌 출구,
 ##   잠긴 문 등)은 덩어리가 아니고 지금처럼 어두운 바닥으로 그린다.
-## - 덮인 칸(`footprint`): 여러 칸을 덮는 장식물(`PropScales.tiles_of`, 광장 분수대) 밑의 막힌 칸은
+## - 덮인 칸(`footprint`): 여러 칸을 덮는 장식물(`PropScales.tiles_of` 의 광장 분수대, `KenneyArt` 의 `covers` 를 적은 굴 웅덩이) 밑의 막힌 칸은
 ##   덩어리에 넣지 않고 어둡게 하지도 않는다. 그 장식물이 막힌 까닭을 보여 준다.
 ## - 채움(`fill`): 벽이 있는 방(`walls.style` 이 none 이 아님)은 `wall` 이다. 덩어리에 바닥을
 ##   그리지 않고 방 칸과의 경계에 벽 조각을 세운다. 벽이 없는 야외 방은 바닥 값으로 정한다
@@ -63,6 +63,7 @@ static func footprint_of(props: Array[Dictionary]) -> Dictionary:
 		var sprite := Protocol.as_string(prop.get("sprite"))
 		if PropScales.tiles_of(sprite) > 1:
 			result.merge(PropScales.footprint_of(sprite, prop.get("cell")))
+		result.merge(KenneyArt.covered_cells(sprite, prop.get("cell")))
 	return result
 
 

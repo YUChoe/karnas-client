@@ -346,7 +346,6 @@ def fade_palette(objs):
         image.update()
 
 
-# 외부 모델을 쓰는 모양은 {이름: 경로} 를 받는다
 def bricks(x0, x1, y0, y1, z0, courses, mat, height=0.085, length=0.20):
     """네모난 기둥의 둘레를 켜마다 반 장씩 어긋나게 벽돌로 쌓는다. 속과 줄눈은 상자 하나다."""
     joint, deep = 0.012, 0.07
@@ -446,6 +445,7 @@ def forge():
     bpy.context.scene.collection.objects.link(fire)
 
 
+# 외부 모델을 쓰는 모양은 {이름: 경로} 를 받는다
 SHAPES = {"counter": counter, "coat_rack": coat_rack, "flowerbed": flowerbed, "cart_upturned": cart_upturned,
           "stall": stall, "forge": forge}
 
