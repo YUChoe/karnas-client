@@ -84,18 +84,13 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | shield_rack | library/displayCase | |
 | tool_rack | farm/ladderStand | |
 | tack_rack | dungeon/woodenSupports | |
-| cloth_bolts | library/bookcaseEmpty | |
 | junk_pile | dungeon/woodenPile | |
-| safe | dungeon/chestClosed | |
-| sarcophagus | library/displayCase | 석관 → 진열장 |
-| sarcophagus_open | library/displayCaseOpen | |
 | records_pile | library/displayCaseBooks | |
 | anvil | dungeon/woodenCrate | |
 | hearth | farm/chimneyBase | 굴뚝 받침 |
 | banner | dungeon/woodenSupportsBeam | |
 | signpost | library/bookStand | |
 | puddle | dungeon/stoneInset | floor 층 |
-| wall_carving | dungeon/stoneColumnWood | |
 | barrel | dungeon/barrel | |
 
 ## 코볼드 굴 그림(item 173 C5)
@@ -252,6 +247,14 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | counter | shapes/counter | 코드 | 널판 앞판에 두꺼운 상판을 얹은 나무 카운터. 폭이 꼭 한 칸이라 옆 칸과 한 줄로 이어진다 | waist 1.0 |
 | cart | shapes/cartUpturned | 코드 | 엎어 놓은 헌 수레. 평평한 바닥 널이 위로 오고 빠진 바퀴 하나가 옆판에 기대어 있음(바퀴는 _s·_e 에서 보임) | low 1.0 |
 | forge | shapes/forge | 코드 | 허리 높이 벽돌 화덕. 위가 열린 불자리에 달아오른 숯과 달군 쇠막대, 그 위에 쇠 연기 갓, 오른쪽에 풀무. 앞면은 _s·_e. 숯이 스스로 빛나게 구워 밤에도 밝다 | tall 1.0 |
+| wall_carving | shapes/wallCarving | 코드(`shapes_more.py`) | 가는 탑, 반쪽 해, 화살을 깊게 새긴 매끈한 돌판. 서쪽 벽 칸에 _e, 북쪽 벽 칸에 _s 로 놓는다 | wall 층, overlay |
+| water_puddle | shapes/waterPuddle | 코드 | 한 칸짜리 얕게 고인 물. `puddle`(돌에 팬 자리)과 따로 쓴다 | floor 층 |
+| water_pool | shapes/waterPool | 코드 | 땅이 얕게 패여 흙탕물이 고인 네 칸 x 네 칸 웅덩이. 놓은 칸이 가운데다. 가장자리 진흙이 바닥으로 옅어진다 | floor 층, 폭 4칸 |
+| cave_pool | shapes/cavePool | 코드 | 굴 바닥에 고인 어두운 물, 세 칸 x 네 칸. 가장자리에 낮은 돌. 놓은 칸이 [x, y] 면 [x-1..x+1] x [y-1..y+2] 를 덮으며 방향 없이(`_s`) 놓는다 | floor 층, 폭 4칸 |
+| sarcophagus, sarcophagus_open | shapes/sarcophagus, sarcophagusOpen | 코드 | 돌 석관. 닫힌 것과 뚜껑이 비껴 밀려 어두운 안이 보이는 것 | low 1.0 |
+| safe | shapes/safe | 코드 | 띠쇠와 못을 박은 짙은 철제 금고. 문에 놋쇠 손잡이와 열쇠 구멍 | chest 1.0 |
+| cloth_bolts | shapes/clothBolts | 코드 | 천 두루마리를 두 층에 쌓고 위에 개킨 옷을 얹은 나무 선반 | chest 1.0 |
+| cloth_pile | shapes/clothPile | 코드 | 바닥에 쌓은 천 두루마리와 헌 옷더미 | waist 1.0 |
 | stall | avramania/stall | Avramania village_stall_01 | 바랜 붉은색과 베 색 줄무늬 천막을 친 나무 좌판. 빈 진열대 앞에 천을 드리움 | chest 1.0 |
 
 - 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
@@ -260,6 +263,8 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
   낮은 방에는 쓰지 않는다. 배율은 울타리처럼 edge(1 고정)다.
 - itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
+- `overlay` 가 붙은 벽 층 사물은 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. 칸 하나보다 넓은 벽 층·바닥 층 그림은
+  `KenneyArt.PROPS` 의 `tiles` 에 폭(칸 수)을 적는다. `covers` 를 적으면 그 칸이 막혀 있어도 벽 덩어리로 세우지 않는다.
 - 코드로 만든 모양(`shapes.py`)은 칸 한 변을 1 로 하고 화면 크기 그대로 구워 배율이 1 이다. 카운터처럼 이어 놓는
   사물은 `join` 을 켠다. 폭이 꼭 한 칸이고, 뒤쪽(먼저 그려지는) 옆 칸 자리를 비워 구워 그림자가 옆 칸의 앞면을 덮지 않는다.
   그래서 이어지는 줄에는 같은 방향(`_s` 는 동서로, `_e` 는 남북으로)만 쓴다. 배율을 바꾸면 틈이 생긴다.
@@ -330,17 +335,17 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 | bench | 1.25 | 0.24 → 0.30 |
 | barrel, barrels, barrels_stacked | 1.5 | 0.32 → 0.48, 0.37 → 0.55 |
 | wooden_crate, anvil / wooden_crates | 1.5 / 1.5 | 0.27 → 0.40 / 0.36 → 0.54 |
-| chest, safe / chest_open | 1.5 | 0.20 → 0.31 / 0.35 → 0.53 |
+| chest / chest_open | 1.5 | 0.20 → 0.31 / 0.35 → 0.53 |
 | wooden_pile, junk_pile(bone_pile 은 C5 그림, 배율 1) | 1.5 | 0.22 → 0.33 |
 | hay / hay_bales, straw_pallet | 1.5 | 0.33 → 0.49 / 0.26 → 0.39 |
 | sack, bundles / crates | 1.5 / 1.6 | 0.25 → 0.37 / 0.14 → 0.23 |
 | crop_row / corn_young | 1.4 / 1.5 | 0.50 → 0.71 / 0.08 → 0.13 |
-| display_case 무리(진열장·무기·방패 걸이·석관·기록 더미) | 1.25 | 0.46 → 0.58 |
+| display_case 무리(진열장·무기·방패 걸이·기록 더미) | 1.25 | 0.46 → 0.58 |
 | shelf | 1.35 | 0.48 → 0.65 |
-| bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.35 / 1.2 | 0.86 → 1.16 / 0.35 → 0.42 |
+| bookcase 무리 / bookcase_fallen, broken_furniture | 1.35 / 1.2 | 0.86 → 1.16 / 0.35 → 0.42 |
 | candles, candle_stand / torch | 1.4 / 1.5 | 0.51 → 0.71, 0.57 → 0.80 / 0.57 → 0.86 |
 | lectern / signpost | 1.6 / 1.8 | 0.39 → 0.62 / 0.39 → 0.70 |
-| stone_pillar, wall_carving(mushroom_pillar 는 C5 그림, 배율 1) | 1.5 | 0.97 → 1.46 |
+| stone_pillar(mushroom_pillar 는 C5 그림, 배율 1) | 1.5 | 0.97 → 1.46 |
 | tree | 1.6 | 1.77 → 2.84 |
 | crystal | 1.2 | 0.75 → 0.90 |
 | grass_tuft | 0.5 | 0.89 → 0.45 |

@@ -95,6 +95,17 @@ ITEMS = {
     "flowerbed": {"dir": "shapes", "shape": "flowerbed", "scale": 1.0, "turn": -90},
     "cartUpturned": {"dir": "shapes", "shape": "cart_upturned", "scale": 1.0, "turn": -90},
     "forge": {"dir": "shapes", "shape": "forge", "scale": 0.93, "turn": -90},
+    # shadow False: 벽 조각이나 바닥 위에 겹쳐 그리는 그림이라 바닥 그림자를 굽지 않는다
+    "wallCarving": {"dir": "shapes", "shape": "wall_carving", "scale": 1.0, "turn": -90, "tiles": 2, "shadow": False,
+                    "wall": {"back": "y", "up": 0.12, "gap": 0.0}},
+    "waterPuddle": {"dir": "shapes", "shape": "water_puddle", "scale": 1.0, "turn": -90},
+    "waterPool": {"dir": "shapes", "shape": "water_pool", "scale": 1.0, "turn": -90, "tiles": 4, "shadow": False},
+    "cavePool": {"dir": "shapes", "shape": "cave_pool", "scale": 1.0, "turn": -90, "tiles": 4, "shadow": False},
+    "sarcophagus": {"dir": "shapes", "shape": "sarcophagus", "scale": 1.0, "turn": -90},
+    "sarcophagusOpen": {"dir": "shapes", "shape": "sarcophagus_open", "scale": 1.0, "turn": -90},
+    "safe": {"dir": "shapes", "shape": "safe", "scale": 1.0, "turn": -90},
+    "clothBolts": {"dir": "shapes", "shape": "cloth_bolts", "scale": 1.0, "turn": -90},
+    "clothPile": {"dir": "shapes", "shape": "cloth_pile", "scale": 1.0, "turn": -90},
     "stall": {"dir": "avramania", "shape": "stall", "scale": 0.45, "turn": -90, "fade": 30,
               "models": {"stall": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_stall_01.glb"}}},
 }
@@ -237,7 +248,7 @@ def main():
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
                          "tone": item.get("tone", False), "turn": item.get("turn", 0),
                          "wall": item.get("wall")})
-            for key in ("stone", "water", "jet", "tiles", "grain_fine", "shape", "join"):
+            for key in ("stone", "water", "jet", "tiles", "grain_fine", "shape", "join", "shadow"):
                 if key in item:
                     jobs[-1][key] = item[key]
             if item.get("models"):

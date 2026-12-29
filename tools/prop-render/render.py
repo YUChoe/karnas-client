@@ -5,7 +5,7 @@ Blender 헤드리스 진입점이다. `tools/prop-render/build.py` 가 부른다
     blender -b --factory-startup -P render.py -- <jobs.json>
 
 jobs.json: [{"glb": 경로, "out": "<폴더>/<이름>", "scale": 1.0, "turn": 0}, ...]
-glb 대신 "shape" 를 주면 `shapes.py` 의 모양을 만든다("models": 그 모양이 쓰는 모델 파일).
+glb 대신 "shape" 를 주면 `shapes.py`·`shapes_more.py` 의 모양을 만든다("models": 그 모양이 쓰는 모델 파일).
 결과: <out>_N.png, _E.png, _S.png, _W.png (256x512, 투명 배경, 칸 중심 (128, 448)).
 
 카메라: 정사영, 고도 30도(칸 마름모 2:1), 방위 45도. 1 Blender 단위 칸이 256x128 마름모다.
@@ -23,6 +23,9 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapes  # noqa: E402
+import shapes_more  # noqa: E402
+
+shapes.SHAPES.update(shapes_more.SHAPES)
 
 W, H = 256, 512
 # 칸 중심이 그림 아래에서 64px 위(미니어처 원본 (128, 448))
@@ -82,16 +85,18 @@ def camera(scene, tiles=1):
     scene.camera = cam
 
 
-def lights(scene):
+def lights(scene, shadow=True):
+    """shadow: 바닥에 그림자를 받는가. 벽 그림 위에 얹는 새김은 받지 않는다."""
     sun_data = bpy.data.lights.new("sun", "SUN")
     sun_data.energy = SUN_STRENGTH
     sun_data.angle = math.radians(6)
     sun = bpy.data.objects.new("sun", sun_data)
     sun.rotation_euler = SUN_ROT
     scene.collection.objects.link(sun)
-    bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
-    plane = bpy.context.active_object
-    plane.is_shadow_catcher = True
+    if shadow:
+        bpy.ops.mesh.primitive_plane_add(size=8, location=(0, 0, 0))
+        plane = bpy.context.active_object
+        plane.is_shadow_catcher = True
 
 
 def water_material(color):
@@ -324,7 +329,7 @@ def main():
         tiles = int(job.get("tiles", 1))
         scene = reset(tiles)
         camera(scene, tiles)
-        lights(scene)
+        lights(scene, job.get("shadow", True))
         root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"),
                           job.get("jet"), job.get("shape"), job.get("models"))
         twins = neighbours(objs) if job.get("join") else {}
