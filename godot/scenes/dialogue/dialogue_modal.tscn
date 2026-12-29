@@ -54,6 +54,10 @@ clip_text = true
 unique_name_in_owner = true
 layout_mode = 2
 
+[node name="SilverLabel" type="Label" parent="Frame/Margin/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
 [node name="DialogueEnd" type="Button" parent="Frame/Margin/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2

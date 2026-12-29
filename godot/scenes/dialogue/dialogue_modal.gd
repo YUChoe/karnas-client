@@ -46,6 +46,7 @@ const MORE_MARGIN := 14.0
 
 @onready var _speaker: Label = %SpeakerLabel
 @onready var _vitals: Label = %VitalsLabel
+@onready var _silver: Label = %SilverLabel
 @onready var _end: Button = %DialogueEnd
 @onready var _lines: RichTextLabel = %DialogueLines
 @onready var _no_choices: Label = %NoChoices
@@ -98,6 +99,9 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_sender = sender
 	_state.dialogue_changed.connect(_on_dialogue_changed)
 	_state.player_changed.connect(_render_vitals)
+	# 거래하면 서버가 대화 응답 뒤에 inventory, player_state 를 차례로 보낸다
+	_state.player_changed.connect(_render_silver)
+	_state.inventory_changed.connect(_render_silver)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -226,6 +230,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 		return
 	_speaker.text = _translator.pick(_transcript.speaker)
 	_render_vitals()
+	_render_silver()
 	_render_end()
 
 	_lines.clear()
@@ -391,6 +396,12 @@ func _render_end() -> void:
 	if _translator != null:
 		_end.text = _translator.t(
 			"ui.dialogue.end_confirm" if _confirming_end else "ui.dialogue.end")
+
+
+## 머리의 실버. 값과 글은 인벤토리와 같다. 값을 치르는 대화가 상점만이 아니라 늘 보인다.
+func _render_silver() -> void:
+	if _state != null and _translator != null:
+		_silver.text = _translator.t("ui.inventory.silver", {"silver": _state.silver()})
 
 
 ## 머리의 HP·기력 수치(R3.8). 일반 로그와 달리 수치로 보인다(Q13).
