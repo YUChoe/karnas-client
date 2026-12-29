@@ -65,7 +65,8 @@ func _run(step: Dictionary) -> void:
 		"pick": await _pick(Protocol.as_string(step.get("choice")), Protocol.as_bool(step.get("optional")))
 		"answer": await _answer(Protocol.as_string(step.get("text")))
 		"bye":
-			await _tap({"node": "DialogueEnd"})
+			if _state.dialogue.is_empty(): _note("작별 대사로 대화가 끝났다")
+			else: await _tap({"node": "DialogueEnd"})
 			await _until(func() -> bool: return _state.dialogue.is_empty(), 10.0)
 		"equip": await _equip(Protocol.as_string(step.get("template")))
 		"hunt": await _hunt(step)
