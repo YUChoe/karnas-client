@@ -400,7 +400,7 @@ RoomView 는 타일 원래 크기(배율 1)로 그리고 내 캐릭터(몸 가�
 ┌──────────────────────────────────┐
 │ 설정 (TitleLabel)                │
 │ 연결 상태 (ConnectionIndicator)  │  ← 재연결 버튼 포함
-│ 언어 (LocaleSelector)            │
+│ 미니맵 맥박 (MinimapPulseCheck)  │
 │ 방 전환 효과 (RoomTransitionCheck)│
 │ ──────────────────────────────── │
 │ [로그아웃]     ← 로그인 후만      │

@@ -118,7 +118,7 @@ def run_scene(stack: Stack, cast: scenes.Cast, project: Path, raw: Path, dir_nam
         scenario = cast.driver(target)
         for shot in cast.shots():
             (raw / f"{shot}.png").unlink(missing_ok=True)
-        run.prepare_client(stack.ws_port, scenario["locale"], dir_name, project=project)
+        run.prepare_client(stack.ws_port, dir_name, project=project)
         try:
             code, lines = run.run_client(work, scenario, raw, scenario["timeout"] + 30, project=project)
         finally:

@@ -61,6 +61,10 @@ theme/custom="res://resources/theme/theme.tres"
 
 joypads/ignore_joypad_on_unfocused_application=true
 
+[internationalization]
+
+locale/test="en"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

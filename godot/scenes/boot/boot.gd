@@ -46,7 +46,6 @@ var _look: LookModal = null
 var _router := ScreenRouter.new()
 ## 설정 화면이 담고 있다. 예전에는 화면 최상단 줄에 있었다
 var _indicator: ConnectionIndicator = null
-var _locale_selector: LocaleSelector = null
 ## 콘텐츠 묶음 동기화와 게임 화면 진입 시점
 var _content_sync: ContentSync = null
 var _entry_gate: EntryGate = null
@@ -66,6 +65,8 @@ func _ready() -> void:
 	_store = get_node("/root/GameState") as GameStateStore
 	_translator = get_node("/root/Translator") as TranslatorService
 	_translator.set_locale(_config.locale)
+	# 글자 모양 잡기와 줄바꿈이 엔진 locale 을 본다. 옵션을 준 모양과 상관없이 같게 한다
+	TranslationServer.set_locale(_config.locale)
 	_translator.locale_changed.connect(_on_locale_changed)
 
 	_dispatcher = Dispatcher.new()
@@ -166,7 +167,7 @@ func _build_screens() -> void:
 	ShopEntry.build(_screens, _store, _translator, _config, _dispatcher, _main, _router, _show_main, _on_screen_action)
 	VersionGateEntry.build(_screens, _translator, _connection, _dispatcher, _router)
 
-	# 설정 화면의 연결 상태·언어 선택은 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
+	# 설정 화면의 연결 상태는 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
 	_settings = SETTINGS_SCENE.instantiate()
 	_screens.add_child(_settings)
 	_settings.minimap_pulse_changed.connect(_main.set_minimap_pulse)
@@ -178,10 +179,6 @@ func _build_screens() -> void:
 	_indicator = _settings.connection_indicator()
 	_indicator.bind(_connection, _translator)
 	_indicator.reconnect_requested.connect(_on_reconnect_requested)
-
-	_locale_selector = _settings.locale_selector()
-	_locale_selector.bind(_translator)
-	_locale_selector.locale_selected.connect(_on_locale_selected)
 
 	_look = LookEntry.build(self, _main, _status, _store, _translator, _action_sender, _show_main)
 	AboutEntry.build(self, _translator, _login, _settings, _store)
@@ -225,8 +222,7 @@ func _show_register() -> void:
 
 ## 설정 화면. 어드민과 로그아웃은 인증 상태에 따라 보인다.
 ##
-## 로그인 전에도 열 수 있다. 언어 선택이 여기 있으므로 첫 실행에 화면 언어를
-## 바꿀 방법이 필요하다.
+## 로그인 전에도 열 수 있다.
 func _show_settings() -> void:
 	_show_only(_settings)
 	_clear_notice()
@@ -445,14 +441,6 @@ func _on_channel_mismatch(actual: String, expected: String) -> void:
 
 func _on_gateway_error(reason: String) -> void:
 	_set_notice("ui.notice.gateway_error", {"reason": reason})
-
-
-## locale 선택을 설정에 저장한다. 재접속을 요구하지 않는다.
-func _on_locale_selected(locale: String) -> void:
-	if not _translator.set_locale(locale):
-		return
-	_config.locale = locale
-	_config.save()
 
 
 func _on_locale_changed(_locale: String) -> void:

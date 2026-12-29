@@ -27,6 +27,11 @@ extends RefCounted
 ##
 ##     "The Karnas Chronicles.exe" --profile=dev
 ##     godot --path godot -- --profile=production
+##
+## 화면 언어는 영어다. 실행 옵션으로만 바꾸고 파일에 저장하지 않는다(`launch_locale`).
+##
+##     "The Karnas Chronicles.exe" --language=ko
+##     https://<주소>/play/?language=ko
 
 const CONFIG_PATH := "user://client.cfg"
 const SECTION_NETWORK := "network"
@@ -62,11 +67,15 @@ const FLAVOUR_PRODUCTION := "production"
 const FLAVOUR_WEB := "web"
 
 const DEFAULT_LOCALE := "en"
+## 언어 실행 옵션. 명령줄과 웹 주소가 같은 이름을 쓴다
+const LANGUAGE_FLAG := "--language"
+const LANGUAGE_QUERY := "language"
 
 var profile := PROFILE_DEV
 var host := "localhost"
 var port := 3000
 var secure := false
+## 이번 실행의 언어. 저장하지 않는다
 var locale := DEFAULT_LOCALE
 var auto_login := false
 ## 미니맵 현재 칸 테두리의 맥박. 움직임이 거슬리면 설정에서 끈다
@@ -80,6 +89,7 @@ var pad_swap := false
 var pad_glyphs := "auto"
 var pad_deadzone := 0.3
 var pad_rumble := true
+var _path := CONFIG_PATH
 
 
 ## 지금 도는 빌드의 종류.
@@ -122,14 +132,47 @@ static func profile_from_cmdline() -> String:
 	return ""
 
 
-static func load_or_create() -> ClientConfig:
+## 이번 실행의 언어. 옵션이 없거나 모르는 언어면 영어다.
+static func launch_locale() -> String:
+	var search := ""
+	if OS.has_feature("web"):
+		search = str(JavaScriptBridge.eval("window.location.search", true))
+	return ClientConfig.locale_from(OS.get_cmdline_args() + OS.get_cmdline_user_args(),
+		TranslationServer.get_locale(), search)
+
+
+## 명령줄 인자, 엔진 locale, 웹 주소의 `?` 뒤에서 언어를 고른다.
+##
+## 엔진에도 `--language <값>` 이 있어 띄어 쓴 모양은 엔진이 가져가고 인자 목록에
+## 남지 않는다. 대신 그 값이 엔진 locale 이 된다. `project.godot` 의
+## `internationalization/locale/test` 가 `en` 이라 옵션이 없으면 운영체제 언어와
+## 상관없이 엔진 locale 은 `en` 이다. `--` 뒤의 인자는 엔진이 건드리지 않는다.
+static func locale_from(args: PackedStringArray, engine_locale: String, search: String) -> String:
+	var asked := engine_locale
+	for pair: String in search.trim_prefix("?").split("&", false):
+		if pair.get_slice("=", 0) == LANGUAGE_QUERY:
+			asked = pair.substr(LANGUAGE_QUERY.length() + 1).uri_decode()
+	for i: int in args.size():
+		if args[i].begins_with(LANGUAGE_FLAG + "="):
+			asked = args[i].substr(LANGUAGE_FLAG.length() + 1)
+		elif args[i] == LANGUAGE_FLAG:
+			asked = args[i + 1] if i + 1 < args.size() else ""
+
+	if TranslatorService.SUPPORTED_LOCALES.has(asked):
+		return asked
+	push_warning("모르는 언어: %s" % asked)
+	return DEFAULT_LOCALE
+
+
+## `path` 는 테스트가 임시 파일을 줄 때만 쓴다.
+static func load_or_create(path: String = CONFIG_PATH) -> ClientConfig:
 	var config := ClientConfig.new()
+	config._path = path
+	config.locale = ClientConfig.launch_locale()
 	var file := ConfigFile.new()
-	var loaded := file.load(CONFIG_PATH) == OK
+	var loaded := file.load(path) == OK
 
 	if loaded:
-		config.locale = Protocol.as_string(
-			file.get_value(SECTION_UI, "locale", DEFAULT_LOCALE), DEFAULT_LOCALE)
 		config.auto_login = Protocol.as_bool(
 			file.get_value(SECTION_AUTH, "auto_login", false))
 		config.minimap_pulse = Protocol.as_bool(
@@ -203,7 +246,6 @@ func save() -> void:
 	file.set_value(SECTION_NETWORK, "host", host)
 	file.set_value(SECTION_NETWORK, "port", port)
 	file.set_value(SECTION_NETWORK, "secure", secure)
-	file.set_value(SECTION_UI, "locale", locale)
 	file.set_value(SECTION_UI, "minimap_pulse", minimap_pulse)
 	file.set_value(SECTION_UI, "room_transition", room_transition)
 	file.set_value(SECTION_UI, "hide_skins", hide_skins)
@@ -213,9 +255,9 @@ func save() -> void:
 	file.set_value(SECTION_PAD, "deadzone", pad_deadzone)
 	file.set_value(SECTION_PAD, "rumble", pad_rumble)
 
-	var status := file.save(CONFIG_PATH)
+	var status := file.save(_path)
 	if status != OK:
-		push_warning("설정 저장 실패: %s (%d)" % [CONFIG_PATH, status])
+		push_warning("설정 저장 실패: %s (%d)" % [_path, status])
 
 
 ## 접속 주소를 만든다. 스킴 기본 포트는 적지 않는다.

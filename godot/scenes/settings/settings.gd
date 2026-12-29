@@ -3,12 +3,11 @@ extends VBoxContainer
 
 ## 설정 화면.
 ##
-## 게임 진행과 무관한 것들을 모은다. 연결 상태, 언어, 로그아웃, 어드민 패널,
-## 종료다. 예전에는 앞의 둘이 화면 최상단 줄에, 뒤의 둘이 탐험 화면 헤더에
-## 있었다. 늘 보이지만 거의 쓰지 않는 것들이라 자리만 차지했다.
+## 게임 진행과 무관한 것들을 모은다. 연결 상태, 화면 효과, 게임패드, 정보,
+## 로그아웃, 종료다. 언어는 실행 옵션으로만 정하므로 여기 없다(`ClientConfig.launch_locale`).
 ##
-## 연결 상태와 언어 선택은 공용 컴포넌트를 그대로 담는다. 조립 지점이 여전히
-## 그것들을 `bind` 하고 신호를 받는다. 이 화면은 자리만 제공한다.
+## 연결 상태는 공용 컴포넌트를 그대로 담는다. 조립 지점이 그것을 `bind` 하고
+## 신호를 받는다. 이 화면은 자리만 제공한다.
 
 signal closed
 signal logout_requested
@@ -20,7 +19,6 @@ signal minimap_pulse_changed(enabled: bool)
 
 @onready var _title: Label = %TitleLabel
 @onready var _indicator: ConnectionIndicator = %ConnectionIndicator
-@onready var _locale: LocaleSelector = %LocaleSelector
 @onready var _pulse: CheckButton = %MinimapPulseCheck
 @onready var _transition: CheckButton = %RoomTransitionCheck
 @onready var _about: Button = %AboutButton
@@ -73,11 +71,7 @@ func connection_indicator() -> ConnectionIndicator:
 	return _indicator
 
 
-func locale_selector() -> LocaleSelector:
-	return _locale
-
-
-## 로그인 전에는 로그아웃할 것이 없다. 언어와 연결 상태만 남긴다.
+## 로그인 전에는 로그아웃할 것이 없다.
 func set_logout_available(available: bool) -> void:
 	_logout.visible = available
 
@@ -98,5 +92,5 @@ func _on_transition_toggled(on: bool) -> void:
 	_config.save()
 
 
-func _on_locale_changed(_locale_name: String) -> void:
+func _on_locale_changed(_locale: String) -> void:
 	apply_texts()
