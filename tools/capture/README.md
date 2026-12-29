@@ -27,7 +27,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 2. 게이트웨이(`KARNAS_GATEWAY`, 기본 `C:/Users/USER/src/karnas-gateway` 의 dist)를 빈 포트로 띄운다
 3. 이 작업 공간의 `godot/` 를 띄운다. 실행 동안만 `godot/override.cfg` 를 만들어 캡처 드라이버
    (`godot/tools/capture/capture_driver.gd`) autoload 와 실행마다 새 user:// 폴더를 지정한다. 접속 포트는 그 폴더의
-   client.cfg(`--profile=custom`)에 적는다. 저장소 파일과 평소 사용자 설정은 바꾸지 않는다
+   client.cfg(`--profile=custom`)에 적고, 언어는 장면의 `locale` 을 `--language=` 로 준다. 저장소 파일과 평소 사용자 설정은 바꾸지 않는다
 4. 끝나면 자기가 띄운 프로세스만 끄고 override.cfg·user:// 폴더·worktree·임시 폴더를 지운다. 다른 로컬 서버는 건드리지 않는다
 
 서버 venv: 다른 작업 공간이나 서버 메인 체크아웃의 `.venv` 는 빌리지 않는다. 서버 작업 트리에 `.venv` 가 없으면
@@ -68,6 +68,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 }
 ```
 
+- `locale`: 클라이언트를 띄울 언어(기본 `ko`). 로그인 전 화면부터 이 언어다
 - `settle`: 단계 뒤 상태가 잠잠해질 때까지 기다리는 초(기본 1). 단계마다 `"settle"` 로 바꿀 수 있다
 - `timeout`: 전체 제한 초. 단계마다 `"timeout"`(기본 30초)
 - `time_of_day`: `day` 또는 `night` 면 서버 낮밤을 고정한다(local_up `--time-of-day`). 없으면 벽시계 낮밤

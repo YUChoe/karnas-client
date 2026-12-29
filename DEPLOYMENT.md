@@ -126,7 +126,7 @@ Windows 폴더(`build/windows-dev/` 의 예):
 |---|---|
 | `The Karnas Chronicles.exe` | 실행 파일 |
 | `The Karnas Chronicles.pck` | 리소스(dev 만. stable 은 exe 에 포함) |
-| `README.txt` | 실행, SmartScreen 경고 대응, 체크섬 확인, 접속 대상 변경(한국어, 영어) |
+| `README.txt` | 실행, SmartScreen 경고 대응, 체크섬 확인, 접속 대상 변경(영어) |
 | `SHA256SUMS.txt` | 폴더 안 모든 파일의 sha256 |
 | `version.json` | 4장 |
 | `licenses/` | 글꼴 OFL 라이선스(`OFL-*.txt`), `godot/assets` 아래 출처 파일(`assets/<원래 경로>/CREDITS.md`, `LICENSE.txt` 등), 한 장 요약 `THIRD_PARTY.md` |
