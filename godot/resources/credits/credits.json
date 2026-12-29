@@ -435,6 +435,21 @@
   },
   {
    "kind": "art",
+   "asset": "Map table (long table)",
+   "author": "Kenney",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://kenney.nl/assets/isometric-miniature-library",
+   "changes": "Drew a map on the table top",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kenney/LICENSE.txt"
+   ],
+   "credits": "assets/shapes/CREDITS.md"
+  },
+  {
+   "kind": "art",
    "asset": "App icon (the 'K' is an outlined Berkshire Swash glyph, see Fonts)",
    "author": "noizze games",
    "license": "Own work",

@@ -255,6 +255,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | safe | shapes/safe | 코드 | 띠쇠와 못을 박은 짙은 철제 금고. 문에 놋쇠 손잡이와 열쇠 구멍 | chest 1.0 |
 | cloth_bolts | shapes/clothBolts | 코드 | 천 두루마리를 두 층에 쌓고 위에 개킨 옷을 얹은 나무 선반 | chest 1.0 |
 | cloth_pile | shapes/clothPile | 코드 | 바닥에 쌓은 천 두루마리와 헌 옷더미 | waist 1.0 |
+| map_table | shapes/mapTable | `longTable` 에 코드(`map_table.py`)로 그린 지도를 얹음 | 지도를 펼친 긴 탁자. 읽을 수 있는 글자는 없다. 긴 변이 _s·_n 은 x 축, _e·_w 는 y 축을 따른다. 바다가 _s 는 왼쪽, _n 은 오른쪽 | waist 1.8 |
 | stall | avramania/stall | Avramania village_stall_01 | 바랜 붉은색과 베 색 줄무늬 천막을 친 나무 좌판. 빈 진열대 앞에 천을 드리움 | chest 1.0 |
 
 - 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
