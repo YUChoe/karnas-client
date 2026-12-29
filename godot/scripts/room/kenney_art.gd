@@ -6,7 +6,7 @@ extends RefCounted
 ## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
 ## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것), 3D 모델 팩(Kenney 3D 키트, Poly Haven, KayKit,
 ## OpenGameArt, CC0)을 `tools/prop-render` 가 미니어처와 같은 각도·빛으로 네 방향 구운 그림(`kenney3d`, `polyhaven`,
-## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다.
+## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다. `shapes` 는 같은 도구가 코드로 만든 모양을 구운 것이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -39,6 +39,7 @@ const PACK_DIRS := {
 	"avramania": "res://assets/avramania/",
 	"foolsfoundry": "res://assets/foolsfoundry/",
 	"figures": "res://assets/figures/",
+	"shapes": "res://assets/shapes/",
 	"road": "res://assets/road/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
@@ -128,21 +129,16 @@ const PROPS := {
 	"prop/bookcase_destroyed": {"ref": "library/bookcaseDestroyed"},
 	# 그림이 없던 서버 키의 대용품(owner 결정 2026-12-05). 대응표는 docs/kenney-art.md
 	"prop/torch": {"ref": "library/candleStand"},
-	"prop/counter": {"ref": "library/longTableLarge"},
-	"prop/stall": {"ref": "library/longTableDecorated"},
 	"prop/bench": {"ref": "dungeon/tableShort"},
 	"prop/pew": {"ref": "library/libraryChair"},
 	"prop/straw_pallet": {"ref": "farm/hayBales"},
-	"prop/flowerbed": {"ref": "farm/cornYoung"},
 	"prop/gate_pillar": {"ref": "dungeon/stoneWallColumn"},
 	"prop/weapon_rack": {"ref": "library/displayCaseSword"},
 	"prop/shield_rack": {"ref": "library/displayCase"},
 	"prop/tool_rack": {"ref": "farm/ladderStand"},
 	"prop/tack_rack": {"ref": "dungeon/woodenSupports"},
-	"prop/coat_rack": {"ref": "dungeon/woodenSupports"},
 	"prop/cloth_bolts": {"ref": "library/bookcaseEmpty"},
 	"prop/junk_pile": {"ref": "dungeon/woodenPile"},
-	"prop/cart": {"ref": "dungeon/woodenCrates"},
 	"prop/safe": {"ref": "dungeon/chestClosed"},
 	"prop/altar": {"ref": "library/longTableDecorated"},
 	"prop/altar_stone": {"ref": "library/longTableDecorated"},
@@ -208,6 +204,12 @@ const PROPS := {
 	"prop/sleeper_wall_c": {"ref": "figures/sleeperWallC"},
 	# 판자 가림막(폐허 초소). 굽기 도구가 판자 도형으로 만든 그림이다
 	"prop/plank_screen": {"ref": "figures/plankScreen"},
+	# 대용품이던 키를 이름대로 바꾼 그림(item 270)
+	"prop/flowerbed": {"ref": "shapes/flowerbed"},
+	"prop/coat_rack": {"ref": "shapes/coatRack"},
+	"prop/counter": {"ref": "shapes/counter"},
+	"prop/cart": {"ref": "shapes/cartUpturned"},
+	"prop/stall": {"ref": "avramania/stall"},
 	"prop/inn_sign": {"ref": "foolsfoundry/hangingSign"},
 	"prop/wall_torch": {"ref": "foolsfoundry/wallTorch"},
 	"prop/fireplace": {"ref": "foolsfoundry/fireplace"},

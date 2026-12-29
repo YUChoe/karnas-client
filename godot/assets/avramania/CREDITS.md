@@ -2,7 +2,7 @@
 
 Avramania Asset Library 의 Free Collection(itch.io) 모델을 `tools/prop-render/build.py` 가 Blender 로 아이소 미니어처와
 같은 각도·크기·빛에서 네 방향(N/E/S/W) 구운 그림이다. 무기 걸이는 빈 걸이(weapons_rack_01)에 같은 팩의 창 둘과 칼 둘을
-세워 함께 구웠다. 허수아비는 채도를 0.7 로 낮췄다. 라이선스 원문은 LICENSE.txt.
+세워 함께 구웠다. 허수아비는 채도를 0.7 로 낮췄고, 좌판은 천의 원색을 바랜 붉은색과 베 색으로 바꿨다. 라이선스 원문은 LICENSE.txt.
 
 AI 표기(페이지 https://avramania.itch.io/free-collection 의 AI Disclosure): "AI Assisted, Graphics".
 페이지 문구: "Every model was built by Python scripts in Blender, written with the help of an AI coding assistant.
@@ -13,6 +13,7 @@ Farm_Harvest, Weapons_Shields)의 것이다. 곧 AI 는 모델을 만드는 코�
 | 그림 | 하위 팩 | 모델 |
 |---|---|---|
 | well | Village_Builder | mdvl_village_well_01 |
+| stall | Village_Builder | mdvl_village_stall_01 |
 | scarecrow | Farm_Harvest | mdvl_farm_scarecrow_01 |
 | weaponRack | Weapons_Shields | mdvl_weapons_rack_01, spear_01 둘, armingsword_01, shortsword_01 |
 
@@ -20,4 +21,4 @@ Farm_Harvest, Weapons_Shields)의 것이다. 곧 AI 는 모델을 만드는 코�
 
 | Asset | Author | License | Source | Changes | AI |
 |---|---|---|---|---|---|
-| Avramania Free Collection (well, scarecrow, weapon rack and weapons) | Avramania | CC0 1.0 | https://avramania.itch.io/free-collection | Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered | Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here |
+| Avramania Free Collection (well, market stall, scarecrow, weapon rack and weapons) | Avramania | CC0 1.0 | https://avramania.itch.io/free-collection | Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered; stall cloth recoloured to faded red and linen | Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here |

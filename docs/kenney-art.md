@@ -75,21 +75,17 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | 키 | 그림 | 비고 |
 |---|---|---|
 | torch | library/candleStand | 코드 횃불은 그림이 없을 때만 |
-| counter | library/longTableLarge | |
-| stall | library/longTableDecorated | |
 | bench | dungeon/tableShort | |
 | pew | library/libraryChair | 의자 한 칸씩 |
 | altar, altar_stone | library/longTableDecorated | 장식 긴 탁자 |
 | straw_pallet | farm/hayBales | |
-| flowerbed | farm/cornYoung | |
 | gate_pillar | dungeon/stoneWallColumn | |
 | weapon_rack | library/displayCaseSword | |
 | shield_rack | library/displayCase | |
 | tool_rack | farm/ladderStand | |
-| tack_rack, coat_rack | dungeon/woodenSupports | |
+| tack_rack | dungeon/woodenSupports | |
 | cloth_bolts | library/bookcaseEmpty | |
 | junk_pile | dungeon/woodenPile | |
-| cart | dungeon/woodenCrates | |
 | safe | dungeon/chestClosed | |
 | sarcophagus | library/displayCase | 석관 → 진열장 |
 | sarcophagus_open | library/displayCaseOpen | |
@@ -200,7 +196,7 @@ display_case_open, display_case_books, bookcase_glass, bookcase_destroyed.
 
 미니어처 팩에 없는 사물을 3D 모델(CC0)에서 미니어처와 같은 각도·크기·빛으로 네 방향 구워 넣는다.
 결과는 `godot/assets/kenney3d/`(Kenney 3D 키트), `godot/assets/polyhaven/`(Poly Haven), `godot/assets/kaykit/`(KayKit),
-`godot/assets/oga3d/`(OpenGameArt)이고 출처·라이선스는 각 폴더의
+`godot/assets/oga3d/`(OpenGameArt), `godot/assets/shapes/`(코드로 만든 모양)이고 출처·라이선스는 각 폴더의
 `CREDITS.md`, `LICENSE.txt` 다. 받은 팩은 저장소 밖에 두고 `--src` 로 준다(OpenGameArt 의 Kenney 키트 zip 을
 `kenney/<키트>/x/` 에 푼 것, Poly Haven 1k glTF 를 `polyhaven/<모델>/` 에, KayKit glb 를 `kaykit/<저장소>/` 에,
 OpenGameArt 팩을 `oga/<페이지>/x/` 에 푼 것).
@@ -251,6 +247,11 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | inn_sign | foolsfoundry/hangingSign | Fool's Foundry Sign_Hanging | 쇠 받침대에 매단 술잔 그림 간판. 벽에 붙여 굽는다 | edge 1 |
 | wall_torch | foolsfoundry/wallTorch | Fool's Foundry Torch_Wall | 쇠 받침에 꽂은 불붙은 횃불. 벽에 붙여 굽는다 | edge 1 |
 | fireplace | foolsfoundry/fireplace | Fool's Foundry Fireplace | 돌 굴뚝 벽난로, 안에 불. 앞면(_e, _s)에서만 불이 보인다. 벽에 붙여 굽는다 | edge 1 |
+| flowerbed | shapes/flowerbed | 코드(`shapes.py`) | 잔잎이 빽빽한 낮은 관목 셋에 분홍·크림·연보라 작은 꽃 | low 1.0 |
+| coat_rack | shapes/coatRack | 코드 | 기둥 둘에 가로대를 얹은 나무 옷걸이에 외투 셋(갈색, 푸른 회색, 황토색). 앞면은 _s·_e | chest 1.0 |
+| counter | shapes/counter | 코드 | 널판 앞판에 두꺼운 상판을 얹은 나무 카운터. 폭이 꼭 한 칸이라 옆 칸과 한 줄로 이어진다 | waist 1.0 |
+| cart | shapes/cartUpturned | 코드 | 엎어 놓은 헌 수레. 평평한 바닥 널이 위로 오고 빠진 바퀴 하나가 옆판에 기대어 있음(바퀴는 _s·_e 에서 보임) | low 1.0 |
+| stall | avramania/stall | Avramania village_stall_01 | 바랜 붉은색과 베 색 줄무늬 천막을 친 나무 좌판. 빈 진열대 앞에 천을 드리움 | chest 1.0 |
 
 - 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
   벽 높이에 맞게 올려 굽는다(`build.py` 의 `wall`). 북쪽 벽 바로 안쪽 칸(y 끝 행)에 `_s`, 서쪽 벽 바로 안쪽 칸(x=0 열)에
@@ -258,6 +259,10 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
   낮은 방에는 쓰지 않는다. 배율은 울타리처럼 edge(1 고정)다.
 - itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
+- 코드로 만든 모양(`shapes.py`)은 칸 한 변을 1 로 하고 화면 크기 그대로 구워 배율이 1 이다. 카운터처럼 이어 놓는
+  사물은 `join` 을 켠다. 폭이 꼭 한 칸이고, 뒤쪽(먼저 그려지는) 옆 칸 자리를 비워 구워 그림자가 옆 칸의 앞면을 덮지 않는다.
+  그래서 이어지는 줄에는 같은 방향(`_s` 는 동서로, `_e` 는 남북으로)만 쓴다. 배율을 바꾸면 틈이 생긴다.
+- 키 큰 사물의 긴 그림자가 그림 끝에 닿으면 `fade` 로 흐려지는 폭을 넓힌다. 물체 자신이 8px 안에 닿으면 여전히 멈춘다.
 - 분수대는 같은 키트의 모델 둘을 합치고(`kit_parts`) 돌에 사암빛을 곱한다(`stone`). 물 색(`water`)은 키트보다 어둡게
   낮추고, 키트에 없는 물줄기와 잔물결만 `render.py` `jet` 이 포물선으로 만든다. 3x3 칸을 덮으므로 576x384 로 넓게 굽고
   (`tiles`), 돌 무늬는 크게 구운 만큼 잘게 한다(`grain_fine`).
@@ -317,18 +322,18 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 
 | 키 | 배율 | 높이 |
 |---|---|---|
-| table, table_decorated, stall, altar, altar_stone / table_chairs, table_decorated_chairs | 1.8 | 0.22 → 0.39 / 0.29 → 0.53 |
-| table_large, counter | 1.6 | 0.30 → 0.47 |
+| table, table_decorated, altar, altar_stone / table_chairs, table_decorated_chairs | 1.8 | 0.22 → 0.39 / 0.29 → 0.53 |
+| table_large | 1.6 | 0.30 → 0.47 |
 | table_short, table_round / table_short_chairs, table_round_chairs / table_broken | 1.75 | 0.24 → 0.42 / 0.33 → 0.58 / 0.19 → 0.33 |
 | chair, pew, stool | 1.7 | 0.32 → 0.54 |
 | bench | 1.25 | 0.24 → 0.30 |
 | barrel, barrels, barrels_stacked | 1.5 | 0.32 → 0.48, 0.37 → 0.55 |
-| wooden_crate, anvil / wooden_crates / cart | 1.5 / 1.5 / 1.7 | 0.27 → 0.40 / 0.36 → 0.54 / 0.36 → 0.62 |
+| wooden_crate, anvil / wooden_crates | 1.5 / 1.5 | 0.27 → 0.40 / 0.36 → 0.54 |
 | chest, safe / chest_open | 1.5 | 0.20 → 0.31 / 0.35 → 0.53 |
 | wooden_pile, junk_pile(bone_pile 은 C5 그림, 배율 1) | 1.5 | 0.22 → 0.33 |
 | hay / hay_bales, straw_pallet | 1.5 | 0.33 → 0.49 / 0.26 → 0.39 |
 | sack, bundles / crates | 1.5 / 1.6 | 0.25 → 0.37 / 0.14 → 0.23 |
-| crop_row / corn_young, flowerbed | 1.4 / 1.5 | 0.50 → 0.71 / 0.08 → 0.13 |
+| crop_row / corn_young | 1.4 / 1.5 | 0.50 → 0.71 / 0.08 → 0.13 |
 | display_case 무리(진열장·무기·방패 걸이·석관·기록 더미) | 1.25 | 0.46 → 0.58 |
 | shelf | 1.35 | 0.48 → 0.65 |
 | bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.35 / 1.2 | 0.86 → 1.16 / 0.35 → 0.42 |

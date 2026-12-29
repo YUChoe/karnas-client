@@ -3,12 +3,12 @@
  "entries": [
   {
    "kind": "art",
-   "asset": "Avramania Free Collection (well, scarecrow, weapon rack and weapons)",
+   "asset": "Avramania Free Collection (well, market stall, scarecrow, weapon rack and weapons)",
    "author": "Avramania",
    "license": "CC0 1.0",
    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
    "source": "https://avramania.itch.io/free-collection",
-   "changes": "Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered",
+   "changes": "Rendered from the 3D models into four-direction isometric sprites; weapon rack rendered with spears and swords from the same pack; scarecrow saturation lowered; stall cloth recoloured to faded red and linen",
    "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used for the models here",
    "copyright": [],
    "texts": [
@@ -403,6 +403,19 @@
     "assets/road/LICENSE.txt"
    ],
    "credits": "assets/road/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Room props modelled in code (counter, coat rack, flower bed, upturned cart)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "",
+   "copyright": [],
+   "texts": [],
+   "credits": "assets/shapes/CREDITS.md"
   },
   {
    "kind": "art",
