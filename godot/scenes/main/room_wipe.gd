@@ -93,6 +93,12 @@ func cancel() -> void:
 	_sync()
 
 
+## 남은 효과를 건너뛴다. 기다리던 새 방이 있으면 바로 그린다. 전투 배경을 뜨기 전에 부른다.
+func finish() -> void:
+	timeline.finish()
+	_sync()
+
+
 func is_active() -> bool:
 	return timeline.is_active()
 
