@@ -64,10 +64,12 @@ func test_배율을_곱한_높이가_종류_범위에_든다() -> void:
 
 
 func test_키운_폭은_칸을_크게_넘지_않는다() -> void:
-	var limit := IsoGrid.TILE_W * PropScales.MAX_WIDTH_TILES
 	for key: String in PropScales.PROPS:
 		if PropScales.kind_of(key) == PropScales.KIND_TREE:
 			continue
+		# 여러 칸을 덮는 사물(분수대)은 덮는 칸 수가 상한이다. 옆 칸이 막혀 있어 사람을 덮지 않는다
+		var tiles := PropScales.tiles_of(key)
+		var limit := IsoGrid.TILE_W * (PropScales.MAX_WIDTH_TILES if tiles == 1 else float(tiles))
 		var width := Protocol.as_float(_measure(key).get("width")) * PropScales.scale_of(key)
 		assert_true(width <= limit, "%s 폭 %.1f > %.1f" % [key, width, limit])
 
@@ -98,3 +100,50 @@ func test_배율을_바꿔도_발_기준점이_칸_중심에_머문다() -> void
 				assert_true(anchor.is_equal_approx(foot), "%s x%.2f flip=%s → %s" % [texture_size, scale, flip, anchor])
 	assert_eq(KenneyArt.draw_rect(Vector2(192, 384), foot), KenneyArt.draw_rect(Vector2(192, 384), foot, false, 1.0),
 		"배율 기본값은 1")
+
+
+# 여러 칸을 덮는 사물
+
+func test_분수대만_세_칸을_덮고_나머지는_한_칸이다() -> void:
+	for key: String in PropScales.PROPS:
+		assert_eq(PropScales.tiles_of(key), 3 if key == "prop/fountain" else 1, key)
+	assert_eq(PropScales.tiles_of("prop/없는키"), 1)
+	var cells := PropScales.footprint_of("prop/fountain", Vector2i(4, 4))
+	assert_eq(cells.size(), 9)
+	assert_true(cells.has(Vector2i(3, 3)) and cells.has(Vector2i(5, 5)))
+	assert_eq(PropScales.footprint_of("prop/fountain", Vector2i(0, 0)).size(), 4, "격자 밖은 뺀다")
+	assert_eq(PropScales.footprint_of("prop/barrel", Vector2i(4, 4)), {Vector2i(4, 4): true})
+
+
+func test_덮는_칸_수와_그림_폭이_맞다() -> void:
+	# 굽기 도구(`tools/prop-render`)는 덮는 칸 수만큼 넓게 굽는다. 어긋나면 발 기준점이 틀어진다
+	var texture := KenneyArt.texture_of(Protocol.as_string(KenneyArt.prop_entry("prop/fountain").get("ref")))
+	assert_eq(texture.get_width(), 192 * PropScales.tiles_of("prop/fountain"))
+
+
+func test_여러_칸_그림도_발_기준점이_칸_중심에_머문다() -> void:
+	var foot := Vector2(120, 80)
+	var rect := KenneyArt.draw_rect(Vector2(576, 384), foot, false, 1.0, 3)
+	assert_eq(rect.size, Vector2(288, 192))
+	assert_eq(rect.position + Vector2(144, 192 - KenneyArt.FOOT_ABOVE_BOTTOM * 3), foot)
+
+
+func test_분수대_둘레_열여섯_칸의_앞뒤_순서() -> void:
+	# 덮는 자리의 북·서 줄 너머에 선 사람은 먼저(뒤에), 남·동 줄 너머는 나중에(앞에) 그린다.
+	# 북동·남서 모서리의 두 줄이 만나는 칸은 화면 옆으로 떨어져 그림과 겹치지 않는다
+	var centre := Vector2i(4, 4)
+	var art := PropBounds.of_prop({"sprite": "prop/fountain", "cell": centre})
+	assert_true(art.has_area())
+	for cy: int in range(2, 7):
+		for cx: int in range(2, 7):
+			var cell := Vector2i(cx, cy)
+			if maxi(absi(cx - 4), absi(cy - 4)) != 2:
+				continue
+			var behind := cx == 2 or cy == 6
+			var front := cx == 6 or cy == 2
+			var foot := IsoGrid.cell_to_local(cell)
+			if behind and front:
+				var body := Rect2(foot - Vector2(18, 60), Vector2(36, 60))
+				assert_false(art.intersects(body), "%s 는 그림과 겹치지 않는다" % cell)
+			else:
+				assert_eq(IsoGrid.depth(cell) < IsoGrid.depth(centre), behind, str(cell))

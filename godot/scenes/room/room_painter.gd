@@ -138,7 +138,8 @@ static func draw_floor(
 			# 출구 칸은 화살표 없이 아주 옅게만 밝힌다. 야외 방은 벽 틈이 없어 이것이 유일한 표시다
 			var is_exit := not layout.exit_at(cell).is_empty()
 			var shade := 0.0
-			if layout.blocked.has(cell):
+			# 여러 칸을 덮는 사물 밑은 막힌 칸이어도 보통 바닥이다
+			if layout.blocked.has(cell) and not layout.footprint.has(cell):
 				shade = OUTDOOR_SHADE if layout.solid.has(cell) else BLOCKED_SHADE
 			if is_exit:
 				colour = base.lightened(EXIT_TINT)
@@ -219,8 +220,9 @@ static func draw_prop(canvas: CanvasItem, prop: Dictionary) -> void:
 		foot += offset
 	var texture := RoomArt.object_texture(prop)
 	if texture != null:
+		var sprite := Protocol.as_string(prop.get("sprite"))
 		KenneyArt.draw(canvas, texture, foot, Color.WHITE, RoomArt.is_flipped(prop),
-			PropScales.scale_of(Protocol.as_string(prop.get("sprite"))))
+			PropScales.scale_of(sprite), PropScales.tiles_of(sprite))
 		return
 	if Protocol.as_string(prop.get("sprite")) == "prop/torch":
 		canvas.draw_rect(Rect2(foot + Vector2(-2, -34), Vector2(4, 34)), Color("5d4037"))

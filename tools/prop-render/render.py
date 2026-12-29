@@ -34,7 +34,7 @@ SKY = 0.55
 SAMPLES = 48
 
 
-def reset():
+def reset(tiles=1):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -42,7 +42,7 @@ def reset():
     scene.cycles.samples = SAMPLES
     scene.cycles.use_denoising = True
     scene.cycles.seed = 1
-    scene.render.resolution_x = W
+    scene.render.resolution_x = W * tiles
     scene.render.resolution_y = H
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = "PNG"
@@ -55,12 +55,14 @@ def reset():
     return scene
 
 
-def camera(scene):
+def camera(scene, tiles=1):
+    # 여러 칸을 덮는 물건은 폭을 칸 수만큼 넓히고 칸 중심도 그만큼 위에 둔다. Blender 는 긴 변을 기준으로 잰다
+    span = max(W * tiles, H)
     cam_data = bpy.data.cameras.new("cam")
     cam_data.type = "ORTHO"
-    cam_data.ortho_scale = H / PX_PER_UNIT
-    # 칸 중심을 그림 가운데(256)에서 아래로 192px 옮긴다
-    cam_data.shift_y = (H / 2 - FOOT_PX) / H
+    cam_data.ortho_scale = span / PX_PER_UNIT
+    # 칸 중심을 그림 가운데(256)에서 아래로 옮긴다(한 칸이면 192px)
+    cam_data.shift_y = (H / 2 - FOOT_PX * tiles) / span
     cam = bpy.data.objects.new("cam", cam_data)
     scene.collection.objects.link(cam)
     elev = math.radians(30)
@@ -189,8 +191,8 @@ def load(glb, scale, blend_object=None, parts=None, wall=None, jet_spec=None):
     return root, objs
 
 
-def grain(objs, strength):
-    """평면 색 모델에 잔 무늬를 곱한다(미니어처의 나뭇결·돌 얼룩 대신)."""
+def grain(objs, strength, fine=1.0):
+    """평면 색 모델에 잔 무늬를 곱한다(미니어처의 나뭇결·돌 얼룩 대신). fine: 크게 굽는 모델의 무늬를 잘게 한다."""
     done = set()
     for o in objs:
         for slot in getattr(o, "material_slots", []):
@@ -205,7 +207,7 @@ def grain(objs, strength):
             src = bsdf.inputs["Base Color"].links[0].from_socket
             coord = nt.nodes.new("ShaderNodeTexCoord")
             noise = nt.nodes.new("ShaderNodeTexNoise")
-            noise.inputs["Scale"].default_value = 90.0
+            noise.inputs["Scale"].default_value = 90.0 * fine
             noise.inputs["Detail"].default_value = 6.0
             nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
             ramp = nt.nodes.new("ShaderNodeMapRange")
@@ -299,8 +301,9 @@ def tone_materials(objs):
 def main():
     jobs = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
     for job in jobs:
-        scene = reset()
-        camera(scene)
+        tiles = int(job.get("tiles", 1))
+        scene = reset(tiles)
+        camera(scene, tiles)
         lights(scene)
         root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"),
                           job.get("jet"))
@@ -311,7 +314,7 @@ def main():
         if job.get("stone"):
             recolour_stone_water(objs, job["stone"], job["water"])
         if job.get("grain"):
-            grain(objs, float(job["grain"]))
+            grain(objs, float(job["grain"]), float(job.get("grain_fine", 1.0)))
         pivot = bpy.data.objects.new("pivot", None)
         scene.collection.objects.link(pivot)
         bpy.context.view_layer.update()
