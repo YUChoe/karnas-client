@@ -204,10 +204,11 @@ func _poll_fight(step: Dictionary, delta: float) -> bool:
 
 
 func _poll_glide(kind: String, step: Dictionary) -> bool:
-	if _sub == 0:
-		var now: Variant = _target(_spec) if _spec is String else null
+	if _sub < 2:  # 움직이는 대상(걷는 적, 그것을 따라가는 동작 상자)은 누를 때까지 좇는다
+		var now: Variant = _target(_spec)
 		if now is Vector2:
 			_to = now
+	if _sub == 0:
 		var k := clampf(_t / _glide, 0.0, 1.0)
 		var e := k * k * (3.0 - 2.0 * k)
 		var normal := (_to - _from).orthogonal().normalized()
@@ -219,6 +220,7 @@ func _poll_glide(kind: String, step: Dictionary) -> bool:
 		return kind == "point"
 	# 멈칫한 뒤 누른다(사람은 닿자마자 누르지 않는다)
 	if _sub == 1 and _t >= Protocol.as_float(step.get("hover"), 0.18):
+		_move(_to)
 		var times := 2 if Protocol.as_bool(step.get("double")) else 1
 		for turn: int in range(times):
 			for pressed: bool in [true, false]:

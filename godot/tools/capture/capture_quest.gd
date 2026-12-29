@@ -233,8 +233,6 @@ func _entity(name: String) -> String:
 	return best
 
 
-# 걷기·쉬기 ------------------------------------------------------------------
-
 func _find_route(goal: Vector2i, avoid: Array) -> Array[String]:
 	return _route.call("find", _graph, _key(_here()), _key(goal), avoid.map(func(at: Variant) -> String: return _key(_xy(at))))
 
@@ -300,8 +298,6 @@ func _rest(hp: float, stamina: float) -> void:
 		if not rested:
 			return
 
-
-# 대화 -----------------------------------------------------------------------
 
 ## 엔티티를 눌러 동작 상자를 연다. 가려서 눌리지 않으면 목록에서 고른다
 func _select(name: String) -> bool:
@@ -398,8 +394,6 @@ func _answer(text: String) -> void:
 	await _next_lines(before)
 
 
-# 소지품·싸움·흡수 -------------------------------------------------------------
-
 ## 그 접두어의 물건을 소지품 창에서 하나씩 골라 [장착] 한다
 func _equip(prefix: String) -> void:
 	await _tap({"text": "인벤토리"})
@@ -458,9 +452,15 @@ func _hunt(step: Dictionary) -> void:
 			continue
 		await _pause(0.3)
 		_rejected = ""
+		var before := _events.size()
 		if not await _tap({"text": "공격"}, false):
 			continue
-		if not await _until(func() -> bool: return _in_combat() or not _rejected.is_empty(), 12.0):
+		var popover := _shown("ActionPopover")
+		if popover != null and not await _until(func() -> bool: return not popover.is_visible_in_tree(), 0.6):
+			_note("동작 상자가 움직이는 적을 따라가 [공격] 이 빗나갔다")
+			continue
+		# 한 번에 쓰러지면 싸움 상태가 보이기 전에 끝난다
+		if not await _until(func() -> bool: return _in_combat() or not _rejected.is_empty() or _events.slice(before).has("combat.victory"), 12.0):
 			_note("공격을 눌렀지만 12초 동안 싸움이 열리지 않는다")
 			continue
 		if _in_combat():
