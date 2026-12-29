@@ -418,8 +418,8 @@ func _render_vitals() -> void:
 	_vitals.text = _translator.t("ui.dialogue.vitals", {
 		"hp": Protocol.as_int(player.get("hp")),
 		"max_hp": Protocol.as_int(player.get("max_hp")),
-		"stamina": Protocol.as_float(player.get("stamina")),
-		"max_stamina": Protocol.as_float(player.get("max_stamina")),
+		"stamina": Condition.amount_text(Protocol.as_float(player.get("stamina"))),
+		"max_stamina": Condition.amount_text(Protocol.as_float(player.get("max_stamina"))),
 	})
 
 

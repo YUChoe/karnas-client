@@ -180,6 +180,46 @@ func test_팝오버는_패널이_열리면_행_아래_닫히면_아이소_위에
 		"패널 안 엔티티 목록")
 
 
+func test_떠_있는_팝오버는_대상이_걸어도_제자리에_있다() -> void:
+	# QA 3번. 따라 움직이면 누르려던 동사 버튼이 달아난다
+	_enter_room(["room_cells"])
+	var popover: ActionPopover = _main.get_node("%ActionPopover")
+	_main._on_entity_selected(RoomCase.RAIDER)
+	popover.position = Vector2(200, 40)
+	popover.custom_minimum_size.x = 1.0
+	_state.entities_changed.emit()
+	assert_true(popover.visible)
+	assert_eq(popover.position, Vector2(200, 40))
+	assert_eq(popover.custom_minimum_size.x, 1.0, "자리를 다시 잡지 않는다")
+	_state.entities.erase(RoomCase.RAIDER)
+	_state.entities_changed.emit()
+	assert_false(popover.visible, "대상이 사라지면 닫는다")
+
+
+func test_패널_안_팝오버는_행을_다시_만들어도_행_아래에_있다() -> void:
+	_enter_room(["room_cells"])
+	_area().set_panel_open(true)
+	var popover: ActionPopover = _main.get_node("%ActionPopover")
+	_main._on_entity_selected(RoomCase.RAIDER)
+	_state.entities_changed.emit()
+	assert_true(popover.visible)
+	assert_eq(popover.get_parent().get_parent(), _main.get_node("%CreatureZone"))
+
+
+func test_팝오버는_미니맵과_목록_손잡이를_덮지_않는다() -> void:
+	# QA 8번
+	_enter_room(["room_cells"])
+	var area := _area()
+	area.size = Vector2(1232, 429)
+	var corner := _ctl("MapCorner")
+	corner.position.x = 1000.0
+	var box := Vector2(MainArea.FLOAT_WIDTH, 200)
+	assert_eq(area._inside(Vector2(900, 100), box).x + box.x, 1000.0 - MainArea.FLOAT_MARGIN)
+	assert_eq(area._inside(Vector2(-50, 100), box).x, 48.0 + MainArea.FLOAT_MARGIN)
+	area.set_panel_open(true)
+	assert_eq(area._inside(Vector2(0, 100), box).x, ListPanel.WIDTH + 48.0 + MainArea.FLOAT_MARGIN)
+
+
 func test_Esc_는_팝오버_다음_패널_순으로_닫는다() -> void:
 	_enter_room(["room_cells"])
 	var area := _area()
@@ -382,6 +422,16 @@ func test_대화_중의_채팅_줄_높이는_로그_본문이_내준다() -> voi
 	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT - chat.row_height(), "대화 중에 탭을 바꿔도")
 	_send(_dialogue([], false))
 	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT, "대화가 끝나면 돌아온다")
+
+
+func test_로그_본문은_온전한_줄까지만_높이를_쓴다() -> void:
+	# QA 11번. 17px 줄 여섯 개(102px)는 96px 에 다섯 개만 온전히 들어간다
+	var even: Array[float] = [0.0, 17.0, 34.0, 51.0, 68.0, 85.0]
+	assert_eq(EventLog.whole_height(even, 102.0, 96.0), 85.0)
+	assert_eq(EventLog.whole_height(even, 102.0, 102.0), 102.0, "다 들어가면 그대로")
+	var mixed: Array[float] = [0.0, 17.0, 40.0]
+	assert_eq(EventLog.whole_height(mixed, 57.0, 45.0), 40.0, "높이가 다른 줄(이모지)")
+	assert_eq(EventLog.whole_height(even, 102.0, 10.0), 10.0, "한 줄도 안 들어가면 칸 높이")
 
 
 func test_로그_본문은_이름표와_같은_글자_크기다() -> void:

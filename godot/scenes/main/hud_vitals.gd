@@ -100,4 +100,5 @@ func _fill(bar: ProgressBar, label: Label, value: Variant, maximum: Variant) -> 
 	var current := clampf(Protocol.as_float(value), 0.0, top)
 	bar.max_value = maxf(top, 1.0)
 	bar.value = current
-	label.text = _translator.t("ui.hud.amount", {"value": current, "max": top})
+	label.text = _translator.t("ui.hud.amount",
+		{"value": Condition.amount_text(current), "max": Condition.amount_text(top)})

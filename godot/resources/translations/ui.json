@@ -1164,8 +1164,8 @@
         "ko": "나"
     },
     "ui.dialogue.vitals": {
-        "en": "HP {hp}/{max_hp} · Stamina {stamina:.0f}/{max_stamina:.0f}",
-        "ko": "HP {hp}/{max_hp} · 기력 {stamina:.0f}/{max_stamina:.0f}"
+        "en": "HP {hp}/{max_hp} · Stamina {stamina}/{max_stamina}",
+        "ko": "HP {hp}/{max_hp} · 기력 {stamina}/{max_stamina}"
     },
     "ui.dialogue.end_confirm": {
         "en": "Press again to end",
@@ -1544,8 +1544,8 @@
         "ko": "기력"
     },
     "ui.hud.amount": {
-        "en": "{value:.0f}/{max:.0f}",
-        "ko": "{value:.0f}/{max:.0f}"
+        "en": "{value}/{max}",
+        "ko": "{value}/{max}"
     },
     "ui.hud.tag.wounded": {
         "en": "Wounded",
