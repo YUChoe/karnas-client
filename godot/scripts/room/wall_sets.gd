@@ -276,7 +276,7 @@ static func _paved_exit(layout: RoomLayout, cell: Vector2i, edge: String, inner:
 	if inner:
 		var step: Vector2i = Protocol.as_dict(RoomShape.EDGES.get(edge)).get("step")
 		exit_cell += step
-	return layout.ground.get(exit_cell, "") == GroundTiles.PAVING
+	return GroundTiles.is_road(Protocol.as_string(layout.ground.get(exit_cell, "")))
 
 
 static func _door_ref(def: Dictionary, layout: RoomLayout) -> String:

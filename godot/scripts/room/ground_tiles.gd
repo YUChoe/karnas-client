@@ -6,48 +6,50 @@ extends RefCounted
 ## `ground` 는 9 행의 문자열이고 첫 행이 북쪽 끝(cy=8), 각 행의 첫 글자가 서쪽 끝(cx=0)이다.
 ## 한 글자가 한 칸이다(`CHARS`). `.` 과 모르는 글자는 방 바닥 그대로다. 형식이 틀리면 전부 버린다.
 ##
-## 포장 돌(`=`) 칸은 돌 타일을 깔고, 그 이웃 칸은 꼭짓점이 포장 칸에 닿는 만큼 돌이 걸친 가장자리
-## 타일을 깐다(Dungeon 팩의 돌·흙 가장자리). 그래서 포장 칸 n 줄의 길은 화면에서 n+1 칸 폭으로
-## 보이고, 한 칸 폭의 샛길도 두 칸 폭의 가는 길로 보인다. 격자 밖은 가장자리 칸이 이어진다고 보아
-## 방 경계에서 길이 끊기지 않는다.
+## 돌길 칸(`=` 노란 큰길, `-` 잿빛 다른 길)은 돌 타일을 깔고, 그 이웃 칸은 제 바닥 위에 꼭짓점이
+## 돌길에 닿는 만큼 돌이 걸친 가장자리 조각을 겹친다(`tools/road-art.py`, 흙 부분은 투명). 그래서
+## 돌길 n 줄은 화면에서 n+1 칸 폭으로 보인다. 격자 밖은 가장자리 칸이 이어진다고 보아 방 경계에서
+## 길이 끊기지 않는다.
 
-const PAVING := "paving"
+const YELLOW := "yellow"
+const GREY := "grey"
 const DIRT := "dirt"
 const GRASS := "grass"
 ## 행 글자 → 재질
-const CHARS := {"=": PAVING, ":": DIRT, ",": GRASS}
-## 재질 → 타일. dirs 는 방향별 그림이 조금씩 달라 칸마다 돌려 쓴다
+const CHARS := {"=": YELLOW, "-": GREY, ":": DIRT, ",": GRASS}
+## 돌길 재질. 앞의 것이 가장자리 조각에서 먼저 그려진다(노란 큰길이 위)
+const ROADS: Array[String] = [GREY, YELLOW]
+const DIRS: Array[String] = ["n", "e", "s", "w"]
+## 재질 → 타일 후보. 칸 좌표로 고르고 방향은 칸마다 돌려 쓴다(반복 무늬를 줄인다)
 const MATERIALS := {
-	PAVING: {"ref": "dungeon/stone", "dirs": ["n", "e", "s", "w"]},
-	DIRT: {"ref": "dungeon/dirt", "dirs": ["n", "e", "s", "w"]},
-	GRASS: {"ref": "landscape/grass", "dirs": ["s"], "tint": "b3d1b3"},
+	YELLOW: {"refs": ["road/yellow", "road/yellow", "road/yellow", "road/yellow", "road/yellow",
+		"road/yellow", "road/yellowWorn", "road/yellowCracked"], "dirs": DIRS},
+	GREY: {"refs": ["road/grey", "road/grey", "road/grey", "road/greyWorn"], "dirs": DIRS},
+	DIRT: {"refs": ["dungeon/dirt"], "dirs": DIRS},
+	GRASS: {"refs": ["landscape/grass"], "dirs": ["s"], "tint": "b3d1b3"},
 }
 ## 꼭짓점 비트. 화면에서 nw 는 위, ne 는 오른쪽, se 는 아래, sw 는 왼쪽 꼭짓점이다
 const NW := 1
 const NE := 2
 const SE := 4
 const SW := 8
-## 포장 칸에 닿은 꼭짓점 묶음 → 가장자리 타일 후보 [ref, dir]. 대각선 둘(5, 10)과 넷(15)은 온 돌
+## 돌길에 닿은 꼭짓점 묶음 → 가장자리 조각 후보 [이름, dir]. 대각선 둘(5, 10)과 넷(15)은 온 돌
 const EDGES := {
 	# 한 꼭짓점(바깥 모서리)
-	4: [["dungeon/stoneLeft", "n"], ["dungeon/stoneRight", "w"]],
-	8: [["dungeon/stoneLeft", "e"], ["dungeon/stoneRight", "n"]],
-	1: [["dungeon/stoneLeft", "s"], ["dungeon/stoneRight", "e"]],
-	2: [["dungeon/stoneLeft", "w"], ["dungeon/stoneRight", "s"]],
+	4: [["Left", "n"], ["Right", "w"]],
+	8: [["Left", "e"], ["Right", "n"]],
+	1: [["Left", "s"], ["Right", "e"]],
+	2: [["Left", "w"], ["Right", "s"]],
 	# 두 꼭짓점(곧은 가장자리). 넷 중 하나는 고르지 않은 가장자리
-	12: [["dungeon/stoneSide", "n"], ["dungeon/stoneSide", "n"], ["dungeon/stoneSide", "n"],
-		["dungeon/stoneSideUneven", "n"]],
-	9: [["dungeon/stoneSide", "e"], ["dungeon/stoneSide", "e"], ["dungeon/stoneSide", "e"],
-		["dungeon/stoneSideUneven", "e"]],
-	3: [["dungeon/stoneSide", "s"], ["dungeon/stoneSide", "s"], ["dungeon/stoneSide", "s"],
-		["dungeon/stoneSideUneven", "s"]],
-	6: [["dungeon/stoneSide", "w"], ["dungeon/stoneSide", "w"], ["dungeon/stoneSide", "w"],
-		["dungeon/stoneSideUneven", "w"]],
+	12: [["Side", "n"], ["Side", "n"], ["Side", "n"], ["SideUneven", "n"]],
+	9: [["Side", "e"], ["Side", "e"], ["Side", "e"], ["SideUneven", "e"]],
+	3: [["Side", "s"], ["Side", "s"], ["Side", "s"], ["SideUneven", "s"]],
+	6: [["Side", "w"], ["Side", "w"], ["Side", "w"], ["SideUneven", "w"]],
 	# 세 꼭짓점(안쪽 모서리). 빠진 꼭짓점 쪽이 둥글게 패인다
-	13: [["dungeon/stoneCorner", "n"]],
-	11: [["dungeon/stoneCorner", "e"]],
-	7: [["dungeon/stoneCorner", "s"]],
-	14: [["dungeon/stoneCorner", "w"]],
+	13: [["Corner", "n"]],
+	11: [["Corner", "e"]],
+	7: [["Corner", "s"]],
+	14: [["Corner", "w"]],
 }
 ## 꼭짓점 → 그 꼭짓점을 함께 쓰는 이웃 칸 셋
 const CORNER_CELLS := {
@@ -75,39 +77,64 @@ static func parse(value: Variant) -> Dictionary:
 	return result
 
 
-## 칸에 깔 타일 {ref, dir, tint}. 방 바닥 그대로면 빈 사전.
-static func tile_of(ground: Dictionary, cell: Vector2i) -> Dictionary:
+static func is_road(material: String) -> bool:
+	return ROADS.has(material)
+
+
+## 칸에 겹쳐 깔 층 [{ref, dir, tint}]. 첫 층의 ref 가 빈 문자열이면 방 바닥이다.
+## 돌길이 아닌 칸은 제 바닥 위에 이웃 돌길의 가장자리 조각을 겹친다.
+static func layers_of(ground: Dictionary, cell: Vector2i) -> Array[Dictionary]:
 	var material: String = ground.get(cell, "")
 	var pick := posmod(cell.x * 7 + cell.y * 13, 8)
-	if material != PAVING:
-		var mask := paved_corners(ground, cell)
-		if EDGES.has(mask):
+	var layers: Array[Dictionary] = []
+	if not is_road(material):
+		var edges: Array[Dictionary] = []
+		for road: String in ROADS:
+			var mask := corners_of(ground, cell, road)
+			if mask == 0:
+				continue
+			if not EDGES.has(mask):
+				material = road
+				edges.clear()
+				break
 			var options: Array = EDGES[mask]
 			var option: Array = options[pick % options.size()]
-			return {"ref": option[0], "dir": option[1], "tint": Color.WHITE}
-		if mask != 0:
-			material = PAVING
-	if material.is_empty():
-		return {}
-	var entry: Dictionary = MATERIALS[material]
-	var dirs: Array = entry.get("dirs")
-	var tint := Protocol.as_string(entry.get("tint"))
-	return {"ref": entry.get("ref"), "dir": dirs[pick % dirs.size()],
-		"tint": Color.html(tint) if Color.html_is_valid(tint) else Color.WHITE}
+			edges.append(_layer("road/%s%s" % [road, option[0]], option[1], ""))
+		if not is_road(material):
+			layers.append(_material_layer(material, pick))
+			layers.append_array(edges)
+			return layers
+	layers.append(_material_layer(material, pick))
+	return layers
 
 
-## 포장 칸에 닿은 꼭짓점 비트 합.
-static func paved_corners(ground: Dictionary, cell: Vector2i) -> int:
+## 재질 `road` 칸에 닿은 꼭짓점 비트 합.
+static func corners_of(ground: Dictionary, cell: Vector2i, road: String) -> int:
 	var mask := 0
 	for corner: int in CORNER_CELLS:
 		for step: Vector2i in CORNER_CELLS[corner]:
-			if is_paved(ground, cell + step):
+			if material_at(ground, cell + step) == road:
 				mask |= corner
 				break
 	return mask
 
 
-## 포장 칸인가. 격자 밖 칸은 가장 가까운 격자 칸을 따른다.
-static func is_paved(ground: Dictionary, cell: Vector2i) -> bool:
+## 칸의 재질. 격자 밖 칸은 가장 가까운 격자 칸을 따른다.
+static func material_at(ground: Dictionary, cell: Vector2i) -> String:
 	var inside := Vector2i(clampi(cell.x, 0, IsoGrid.SIZE - 1), clampi(cell.y, 0, IsoGrid.SIZE - 1))
-	return ground.get(inside, "") == PAVING
+	return ground.get(inside, "")
+
+
+static func _material_layer(material: String, pick: int) -> Dictionary:
+	if material.is_empty():
+		return _layer("", "s", "")
+	var entry: Dictionary = MATERIALS[material]
+	var refs: Array = entry.get("refs")
+	var dirs: Array = entry.get("dirs")
+	return _layer(refs[pick % refs.size()], dirs[(pick + pick % 3) % dirs.size()],
+		Protocol.as_string(entry.get("tint")))
+
+
+static func _layer(ref: String, dir: String, tint: String) -> Dictionary:
+	return {"ref": ref, "dir": dir,
+		"tint": Color.html(tint) if Color.html_is_valid(tint) else Color.WHITE}
