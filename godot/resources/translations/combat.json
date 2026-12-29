@@ -9,7 +9,7 @@
     },
     "combat.victory.many": {
         "en": "🎉 Victory! You defeated {monster} and {count} more!",
-        "ko": "🎉 승리! {monster} 외 {count|을} 처치했습니다!"
+        "ko": "🎉 승리! {monster} 외 {count}마리를 처치했습니다!"
     },
     "combat.victory.pack": {
         "en": "🎉 Victory! You defeated {monster} ×{count}!",
