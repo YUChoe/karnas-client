@@ -262,6 +262,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	var icons := choice_icons(_transcript.choices)
 	for i: int in _transcript.choices.size():
 		var button := Button.new()
+		button.custom_minimum_size.y = TextSize.MIN_TOUCH
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.text = "%d  %s" % [i + 1,
@@ -329,7 +330,7 @@ func _setup_scroll() -> void:
 	_more.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_more.offset_right = -MORE_MARGIN
 	_more.add_theme_color_override("font_color", MORE_COLOUR)
-	_more.add_theme_font_size_override("font_size", ItemCell.SMALL_FONT)
+	TextSize.apply(_more, ItemCell.SMALL_FONT)
 	var back := StyleBoxFlat.new()
 	back.bg_color = DialogueVoice.BACKGROUND
 	back.set_content_margin_all(0.0)

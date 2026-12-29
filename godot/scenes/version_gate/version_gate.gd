@@ -30,6 +30,7 @@ var _min_version := ""
 
 
 func _ready() -> void:
+	TextSize.apply(%VersionLabel as Label, 12)
 	_action.pressed.connect(_on_action)
 	apply_texts()
 

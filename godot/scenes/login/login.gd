@@ -55,6 +55,7 @@ var _connected := true
 
 
 func _ready() -> void:
+	TextSize.apply(%VersionLabel as Label, 11)
 	# 콘텐츠 내려받기 진행 표시. 로그인 안내 문구와 따로 둬 서로 덮지 않는다
 	_content_label = Label.new()
 	_content_label.name = "ContentLabel"

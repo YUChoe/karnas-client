@@ -65,7 +65,7 @@ func _draw() -> void:
 	var width := PAD_X
 	for item: Variant in _items:
 		var pair: Array = item
-		width += _pill_width(font, PadGlyphs.label(str(pair[0]))) + GAP + font.get_string_size(str(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + PAD_X * 2.0
+		width += _pill_width(font, PadGlyphs.label(str(pair[0]))) + GAP + font.get_string_size(str(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE)).x + PAD_X * 2.0
 	var anchor: Vector2 = _anchor
 	var left := clampf(anchor.x - width / 2.0, 4.0, maxf(4.0, size.x - width - 4.0))
 	var top := clampf(anchor.y, 4.0, maxf(4.0, size.y - ROW_H - 4.0))
@@ -79,13 +79,13 @@ func _draw() -> void:
 	for item: Variant in _items:
 		var pair: Array = item
 		x = _draw_pill(font, x, top + (ROW_H - PILL) / 2.0, str(pair[0])) + GAP
-		draw_string(font, Vector2(x, top + ROW_H / 2.0 + FONT_SIZE * 0.35), str(pair[1]),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
-		x += font.get_string_size(str(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + PAD_X * 2.0
+		draw_string(font, Vector2(x, top + ROW_H / 2.0 + TextSize.of(FONT_SIZE) * 0.35), str(pair[1]),
+			HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE), TEXT)
+		x += font.get_string_size(str(pair[1]), HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE)).x + PAD_X * 2.0
 
 
 func _pill_width(font: Font, label: String) -> float:
-	return maxf(PILL, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1).x + 10.0)
+	return maxf(PILL, font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE - 1)).x + 10.0)
 
 
 ## 알약 하나. 오른쪽 끝 x 를 돌려준다.
@@ -96,7 +96,7 @@ func _draw_pill(font: Font, x: float, y: float, button: String) -> float:
 	pill.bg_color = COLOURS.get(PadGlyphs.physical(button), Color(0.36, 0.36, 0.4))
 	pill.set_corner_radius_all(int(PILL / 2.0))
 	draw_style_box(pill, Rect2(x, y, width, PILL))
-	var text_w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1).x
-	draw_string(font, Vector2(x + (width - text_w) / 2.0, y + PILL / 2.0 + (FONT_SIZE - 1) * 0.35), label,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, Color.WHITE)
+	var text_w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE - 1)).x
+	draw_string(font, Vector2(x + (width - text_w) / 2.0, y + PILL / 2.0 + TextSize.of(FONT_SIZE - 1) * 0.35), label,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE - 1), Color.WHITE)
 	return x + width

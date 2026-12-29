@@ -19,6 +19,7 @@ var _seconds := SECONDS
 
 func _ready() -> void:
 	visible = false
+	TextSize.apply(_label, 30)
 	set_process(false)
 
 

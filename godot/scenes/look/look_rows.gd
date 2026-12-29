@@ -114,7 +114,7 @@ func _add_body_row() -> void:
 		caption.text = _translator.render(BodyTraits.caption(id))
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		caption.modulate = Color(1, 1, 1, 0.7)
-		caption.add_theme_font_size_override("font_size", 13)
+		TextSize.apply(caption, 13)
 		column.add_child(caption)
 		row.add_child(column)
 	var mark := _mark_label()

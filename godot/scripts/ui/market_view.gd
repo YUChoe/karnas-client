@@ -12,7 +12,6 @@ const ROW_BG := Color(0.07, 0.062, 0.054, 0.9)
 const ROW_HOVER := Color(0.13, 0.11, 0.085, 0.95)
 const ROW_SELECTED := Color(0.2, 0.16, 0.09, 0.95)
 const LINE := Color(0.27, 0.22, 0.15)
-const SMALL_FONT := 12
 ## 퀄리티 1~5 이름 색(낮음에서 높음). 3 은 본문 색이다
 const QUALITY_COLOURS := {
 	1: Color(0.62, 0.6, 0.56),
@@ -30,7 +29,7 @@ static func label(text: String, colour: Variant = null, font_size: int = 0) -> L
 		var tint: Color = colour
 		result.add_theme_color_override("font_color", tint)
 	if font_size > 0:
-		result.add_theme_font_size_override("font_size", font_size)
+		TextSize.apply(result, font_size)
 	return result
 
 

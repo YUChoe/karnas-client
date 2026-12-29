@@ -81,7 +81,7 @@ func _ready() -> void:
 ## 참가자 머리 위에 숫자나 글자를 띄운다. 같은 참가자에 겹치면 조금씩 위로 비킨다.
 func pop(combatant_id: String, text: String, colour: Color, big: bool = false) -> void:
 	_pops.append({"id": combatant_id, "text": text, "colour": colour,
-		"size": POP_BIG_SIZE if big else POP_SIZE, "age": 0.0})
+		"size": TextSize.of(POP_BIG_SIZE if big else POP_SIZE), "age": 0.0})
 	set_process(true)
 	queue_redraw()
 
@@ -372,8 +372,8 @@ func _draw_label(actor: Dictionary) -> void:
 	var width := 200.0
 	var pos := foot + Vector2(-width * 0.5, -height - 14.0)
 	var colour := LABEL_COLOUR if Protocol.as_bool(actor.get("alive"), true) else LABEL_COLOUR * FALLEN_TINT
-	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, LABEL_SIZE, 4, Color(0, 0, 0, 0.8))
-	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, LABEL_SIZE, colour)
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, TextSize.of(LABEL_SIZE), 4, Color(0, 0, 0, 0.8))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, width, TextSize.of(LABEL_SIZE), colour)
 
 
 func _ring(centre: Vector2, rx: float, ry: float) -> PackedVector2Array:

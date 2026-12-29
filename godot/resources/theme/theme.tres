@@ -34,10 +34,10 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 
 ; ── 버튼: 호버 ──
 [sub_resource type="StyleBoxFlat" id="btn_hover"]
@@ -51,10 +51,10 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 
 ; ── 버튼: 눌림 ──
 [sub_resource type="StyleBoxFlat" id="btn_pressed"]
@@ -68,10 +68,10 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 
 ; ── 버튼: 비활성 ──
 [sub_resource type="StyleBoxFlat" id="btn_disabled"]
@@ -85,10 +85,10 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 5.0
 
 ; ── 버튼: 포커스 테두리 ──
 [sub_resource type="StyleBoxFlat" id="btn_focus"]
@@ -115,9 +115,9 @@ corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
-content_margin_left = 8.0
+content_margin_left = 7.0
 content_margin_top = 5.0
-content_margin_right = 8.0
+content_margin_right = 7.0
 content_margin_bottom = 5.0
 
 ; ── 입력창: 포커스 ──
@@ -132,9 +132,9 @@ corner_radius_top_left = 2
 corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
-content_margin_left = 8.0
+content_margin_left = 7.0
 content_margin_top = 5.0
-content_margin_right = 8.0
+content_margin_right = 7.0
 content_margin_bottom = 5.0
 
 ; ── 패널 (화면/묶음 바탕) ──
@@ -149,10 +149,10 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-content_margin_left = 8.0
-content_margin_top = 8.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
 
 ; ── ProgressBar 바탕 (HP 트랙) ──
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
@@ -177,7 +177,7 @@ corner_radius_bottom_left = 2
 
 [resource]
 default_font = SubResource("ui_font")
-default_font_size = 15
+default_font_size = 13
 
 ; ── 전역 색 ──
 Label/colors/font_color = Color(0.91, 0.867, 0.784, 1)

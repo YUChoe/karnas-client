@@ -50,6 +50,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(_fit)
 	_fit()
+	TextSize.apply(_title, 18)
 	_close.pressed.connect(close)
 	_list_button.pressed.connect(show_list)
 	# 마우스·키보드는 포커스 없이 쓰고 패드는 단추와 링크로 포커스를 옮긴다(FocusKeeper, 게임패드 4단계)
@@ -296,7 +297,7 @@ func _label(text: String, font_size: int, colour: Color) -> Label:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", font_size)
+	TextSize.apply(label, font_size)
 	label.add_theme_color_override("font_color", colour)
 	return label
 
@@ -310,7 +311,7 @@ func _link(url: String) -> Control:
 	link.tooltip_text = url
 	link.focus_mode = Control.FOCUS_NONE
 	link.set_meta("pad_focus_only", true)
-	link.add_theme_font_size_override("font_size", 14)
+	TextSize.apply(link, 14)
 	link.name = "Link " + url.validate_node_name()
 	link.pressed.connect(func() -> void: url_opener.call(url))
 	return link
