@@ -28,6 +28,11 @@ PALETTES = {
     "yellow": [(0.0, (92, 58, 6)), (0.45, (196, 142, 18)), (0.75, (246, 196, 40)), (1.0, (255, 236, 120))],
     "paving": [(0.0, (44, 44, 46)), (0.5, (112, 110, 106)), (1.0, (184, 182, 176))],
 }
+# 노란 길 색 견본(`--yellow`). 기본은 PALETTES 의 yellow 다
+YELLOWS = {
+    "faded": [(0.0, (90, 62, 14)), (0.45, (186, 140, 36)), (0.75, (230, 188, 64)), (1.0, (248, 228, 136))],
+    "pale": [(0.0, (84, 62, 24)), (0.45, (170, 134, 52)), (0.75, (212, 176, 84)), (1.0, (236, 216, 144))],
+}
 FULL = {"": "stone", "Worn": "stoneUneven", "Cracked": "stoneTile"}
 
 
@@ -53,6 +58,8 @@ def recolour(image: Image.Image, palette: str) -> Image.Image:
 
 
 def main() -> int:
+    if "--yellow" in sys.argv:
+        PALETTES["yellow"] = YELLOWS[sys.argv[sys.argv.index("--yellow") + 1]]
     OUT.mkdir(parents=True, exist_ok=True)
     count = 0
     for palette in PALETTES:

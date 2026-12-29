@@ -100,6 +100,20 @@ func test_돌길_칸의_둘레에는_벽을_세우지_않는다() -> void:
 	assert_true(front.has("e:(8, 2)"))
 
 
+func test_막힌_출구에_닿은_돌길은_벽을_그대로_둔다() -> void:
+	# 서쪽 출구가 blocked_exits 로 닫히면 서버는 exits 에서 빼고 그 칸을 blocked 에 넣는다
+	var wide := layout(ROAD, "stone", {"east": [8, 4]}, [[0, 4]])
+	var back := _keys(WallSets.back_pieces(wide))
+	for cy: int in [3, 4, 5]:
+		assert_true(back.has("w:(0, %d)" % cy), "닫힌 쪽 (0, %d) 은 벽" % cy)
+	# 한 칸 출구 방(양옆이 막힌 칸)에서 닫히면 막힌 칸 덩어리의 벽이 선다
+	var narrow := layout(ROAD, "stone", {"east": [8, 4]}, [[0, 3], [0, 4], [0, 5]])
+	var inner := false
+	for piece: Dictionary in WallSets.sorted_pieces(narrow):
+		inner = inner or (piece.get("cell") == Vector2i(1, 4) and piece.get("edge") == "w")
+	assert_true(inner, "(1, 4) 서쪽 변에 벽")
+
+
 func test_그림이_모두_있다() -> void:
 	for material: Variant in GroundTiles.MATERIALS.values():
 		var entry := Protocol.as_dict(material)

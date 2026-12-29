@@ -272,9 +272,16 @@ static func _line_piece(
 	return _piece(cell, edge, Protocol.as_string(back[index % back.size()]), dir, inner)
 
 
-## 돌길 칸의 격자 둘레 변인가. 큰길이 방 밖으로 이어지므로 벽을 세우지 않는다.
+## 돌길 칸의 격자 둘레 변인가. 그 변 방향에 열린 출구가 있을 때만 벽을 세우지 않는다(큰길이 방 밖으로
+## 이어진다). 막힌 출구(`blocked_exits` 로 닫혀 `exits` 에서 빠진 쪽)와 막힌 칸은 벽을 그대로 둔다.
 static func _open_road(layout: RoomLayout, edge: Dictionary) -> bool:
-	return not edge.get("inner") and GroundTiles.is_road_cell(layout.ground, edge.get("cell"))
+	if edge.get("inner"):
+		return false
+	var cell: Vector2i = edge.get("cell")
+	var info := Protocol.as_dict(RoomShape.EDGES.get(edge.get("edge")))
+	var direction := Protocol.as_string(info.get("direction"))
+	return layout.exits.has(direction) and not layout.blocked.has(cell) \
+		and GroundTiles.is_road_cell(layout.ground, cell)
 
 
 ## 문 변의 출구 칸이 포장 칸인가. 둘레 변이면 그 칸, 안쪽 변이면 이웃 문 칸이 출구다.
