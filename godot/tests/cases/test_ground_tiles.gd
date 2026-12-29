@@ -84,29 +84,15 @@ func test_돌길이_지나는_돌벽_출구는_아치를_세우지_않는다() -
 	assert_eq(keys.get("n:(4, 8)"), "dungeon/stoneWallArchway", "흙 출구는 아치 그대로")
 	assert_true(_keys(WallSets.back_pieces(layout(null, "stone", exits))).has("w:(0, 4)"),
 		"ground 가 없으면 전과 같다")
-
-
-func test_돌길_칸의_둘레에는_벽을_세우지_않는다() -> void:
-	# 세 칸 출구: 서쪽 (0, 3)..(0, 5), 동쪽 (8, 3)..(8, 5) 가 모두 걸을 수 있는 돌길 칸
-	var exits := {"west": [0, 4], "east": [8, 4]}
-	var l := layout(ROAD, "stone", exits)
-	var back := _keys(WallSets.back_pieces(l))
-	for cy: int in [3, 4, 5]:
-		assert_false(back.has("w:(0, %d)" % cy))
-	assert_true(back.has("w:(0, 6)"), "길 밖은 벽")
-	var front := _keys(WallSets.front_pieces(l))
-	for cy: int in [3, 4, 5]:
-		assert_false(front.has("e:(8, %d)" % cy))
-	assert_true(front.has("e:(8, 2)"))
+	# 한 칸 문(양옆이 막힌 칸 덩어리): 안쪽 이웃 (1, 4) 의 서쪽 변 아치도 세우지 않는다
+	var walled := [[0, 2], [0, 3], [0, 5], [0, 6]]
+	assert_false(_keys(WallSets.back_pieces(layout(ROAD, "stone", exits, walled))).has("w:(1, 4)"))
+	assert_true(_keys(WallSets.back_pieces(layout(null, "stone", exits, walled))).has("w:(1, 4)"))
 
 
 func test_막힌_출구에_닿은_돌길은_벽을_그대로_둔다() -> void:
-	# 서쪽 출구가 blocked_exits 로 닫히면 서버는 exits 에서 빼고 그 칸을 blocked 에 넣는다
-	var wide := layout(ROAD, "stone", {"east": [8, 4]}, [[0, 4]])
-	var back := _keys(WallSets.back_pieces(wide))
-	for cy: int in [3, 4, 5]:
-		assert_true(back.has("w:(0, %d)" % cy), "닫힌 쪽 (0, %d) 은 벽" % cy)
-	# 한 칸 출구 방(양옆이 막힌 칸)에서 닫히면 막힌 칸 덩어리의 벽이 선다
+	# 서쪽 출구가 blocked_exits 로 닫히면 서버는 exits 에서 빼고 그 칸을 blocked 에 넣는다.
+	# 한 칸 출구 방(양옆이 막힌 칸)이면 막힌 칸 덩어리와의 경계에 벽이 선다
 	var narrow := layout(ROAD, "stone", {"east": [8, 4]}, [[0, 3], [0, 4], [0, 5]])
 	var inner := false
 	for piece: Dictionary in WallSets.sorted_pieces(narrow):

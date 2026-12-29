@@ -25,13 +25,9 @@ DIRS = "NESW"
 SOURCES = ["dungeon/stone", "dungeon/stoneUneven", "dungeon/stoneTile"]
 # 밝기 0 → 1 에 대응하는 색(어두운 이음새 → 밝은 판석 윗면)
 PALETTES = {
-    "yellow": [(0.0, (92, 58, 6)), (0.45, (196, 142, 18)), (0.75, (246, 196, 40)), (1.0, (255, 236, 120))],
+    # 조금 바랜 노랑(owner 결정 2026-12-29). 벽·나무 그림보다 채도가 높아 뜨지 않고 금색 단추와 갈리게
+    "yellow": [(0.0, (90, 62, 14)), (0.45, (186, 140, 36)), (0.75, (230, 188, 64)), (1.0, (248, 228, 136))],
     "paving": [(0.0, (44, 44, 46)), (0.5, (112, 110, 106)), (1.0, (184, 182, 176))],
-}
-# 노란 길 색 견본(`--yellow`). 기본은 PALETTES 의 yellow 다
-YELLOWS = {
-    "faded": [(0.0, (90, 62, 14)), (0.45, (186, 140, 36)), (0.75, (230, 188, 64)), (1.0, (248, 228, 136))],
-    "pale": [(0.0, (84, 62, 24)), (0.45, (170, 134, 52)), (0.75, (212, 176, 84)), (1.0, (236, 216, 144))],
 }
 FULL = {"": "stone", "Worn": "stoneUneven", "Cracked": "stoneTile"}
 
@@ -58,8 +54,6 @@ def recolour(image: Image.Image, palette: str) -> Image.Image:
 
 
 def main() -> int:
-    if "--yellow" in sys.argv:
-        PALETTES["yellow"] = YELLOWS[sys.argv[sys.argv.index("--yellow") + 1]]
     OUT.mkdir(parents=True, exist_ok=True)
     count = 0
     for palette in PALETTES:

@@ -129,8 +129,6 @@ static func back_pieces(layout: RoomLayout) -> Variant:
 	for edge: Dictionary in RoomShape.edges(layout, RoomShape.BACK_EDGES):
 		if skip and edge.get("cell") == CORNER and not edge.get("inner"):
 			continue
-		if _open_road(layout, edge):
-			continue
 		var piece := _line_piece(layout, def, back, edge, overrides)
 		if not piece.is_empty():
 			piece["raise"] = raise
@@ -150,7 +148,7 @@ static func front_pieces(layout: RoomLayout) -> Variant:
 		return null
 	var pieces: Array[Dictionary] = []
 	for edge: Dictionary in RoomShape.edges(layout, RoomShape.FRONT_EDGES):
-		if edge.get("door") or _open_road(layout, edge):
+		if edge.get("door"):
 			continue
 		var name: String = edge.get("edge")
 		var ref := Protocol.as_string(front[Protocol.as_int(edge.get("index")) % front.size()])
@@ -270,18 +268,6 @@ static func _line_piece(
 		return {}
 	var index := Protocol.as_int(edge_info.get("index"))
 	return _piece(cell, edge, Protocol.as_string(back[index % back.size()]), dir, inner)
-
-
-## 돌길 칸의 격자 둘레 변인가. 그 변 방향에 열린 출구가 있을 때만 벽을 세우지 않는다(큰길이 방 밖으로
-## 이어진다). 막힌 출구(`blocked_exits` 로 닫혀 `exits` 에서 빠진 쪽)와 막힌 칸은 벽을 그대로 둔다.
-static func _open_road(layout: RoomLayout, edge: Dictionary) -> bool:
-	if edge.get("inner"):
-		return false
-	var cell: Vector2i = edge.get("cell")
-	var info := Protocol.as_dict(RoomShape.EDGES.get(edge.get("edge")))
-	var direction := Protocol.as_string(info.get("direction"))
-	return layout.exits.has(direction) and not layout.blocked.has(cell) \
-		and GroundTiles.is_road_cell(layout.ground, cell)
 
 
 ## 문 변의 출구 칸이 포장 칸인가. 둘레 변이면 그 칸, 안쪽 변이면 이웃 문 칸이 출구다.
