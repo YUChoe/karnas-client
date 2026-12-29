@@ -170,6 +170,15 @@ func test_끝까지_내리면_맨_아래를_지키고_표시가_사라진다() -
 	assert_eq(_view.scroll, DialogueScroll.bottom(_view))
 
 
+func test_마지막_줄_밑의_여백만_남으면_표시하지_않는다() -> void:
+	_add(4)
+	_add(12)
+	_view.set_value(DialogueScroll.bottom(_view) - DialogueScroll.MORE_SLACK)
+	assert_false(DialogueScroll.more_below(_view))
+	_view.set_value(DialogueScroll.bottom(_view) - DialogueScroll.MORE_SLACK - 1.0)
+	assert_true(DialogueScroll.more_below(_view))
+
+
 func test_내_말이_붙으면_맨_아래() -> void:
 	_add(4)
 	_add(12)

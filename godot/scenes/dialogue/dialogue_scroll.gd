@@ -15,6 +15,8 @@ extends RefCounted
 const BOTTOM := -1
 ## 맨 아래로 보는 여유(px)
 const SLACK := 1.0
+## 아래에 글이 더 있다고 보지 않는 나머지(px). 마지막 줄 글자 밑의 빈 여백만큼이다
+const MORE_SLACK := 4.0
 
 ## 지킬 자리. 문단 번호 또는 BOTTOM
 var anchor := BOTTOM
@@ -111,7 +113,7 @@ func remember(view: View) -> void:
 
 ## 아래에 아직 보지 않은 글이 있는가
 static func more_below(view: View) -> bool:
-	return view.value() < bottom(view) - SLACK
+	return view.value() < bottom(view) - MORE_SLACK
 
 
 ## 스크롤 값 `value` 에서 칸 맨 위에 걸린 문단
