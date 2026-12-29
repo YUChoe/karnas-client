@@ -50,6 +50,12 @@ var _rng := RandomNumberGenerator.new()
 var _state: GameStateStore = null
 var _view: Control = null
 var _cells: Dictionary = {}
+var _cache_files_start := 0
+
+
+static func _cache_files() -> int:
+	var folder := Look3DBakeCache.folder()
+	return DirAccess.get_files_at(folder).size() if DirAccess.dir_exists_absolute(folder) else 0
 
 
 static func request() -> String:
@@ -66,6 +72,7 @@ static func request() -> String:
 
 func _ready() -> void:
 	_started = Time.get_ticks_usec()
+	_cache_files_start = _cache_files()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var parts := request().split(",")
 	_scene = parts[0] if not parts[0].is_empty() else "room"
@@ -293,6 +300,10 @@ func _finish() -> void:
 		"label": OS.get_environment("LOOK_BENCH_LABEL"),
 	}
 	result.merge(_bake_stats())
+	# 웹 굽기 캐시 확인: user:// 가 IndexedDB 에 남는가, 시작할 때와 끝날 때 캐시 파일 수
+	result["userfs_persistent"] = OS.is_userfs_persistent()
+	result["cache_files_start"] = _cache_files_start
+	result["cache_files_end"] = _cache_files()
 	var text := JSON.stringify(result)
 	print("LOOK_BENCH " + text)
 	if not _shot.is_empty():

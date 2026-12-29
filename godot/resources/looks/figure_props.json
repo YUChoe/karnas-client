@@ -1,0 +1,18 @@
+{
+  "_comment": "배경에 누운·기대어 잠든 사람 사물 그림(posture-text 2단계). 굽기 도구(tools/npc_bake, --figures)가 외형을 자세로 구워 바탕 그림(base, 없으면 투명) 위에 얹어 assets/figures/<이름>_<방향>.png 를 쓴다. 말을 걸 수 없는 방 사물이다(KenneyArt 'prop/<키>'). look 은 npc_looks.json 의 역할(role) 위에 덮을 키, dirs 는 사물 방향 → 자세 그림 줄(0 동, 1 남, 2 서, 3 북)과 칸 가운데에서 몸 자리까지(화면 px), lift(px). scale 은 PropScales 의 배율과 같아야 한다",
+  "format": 1,
+  "props": {
+    "sleeper_mat_a": {"ref": "figures/sleeperMatA", "role": "soldier", "look": {"hair": "hair_buzz", "skin": "skin_3", "hair_c": "hc_black", "torso": "torso_shirt", "torso_c": "cl_linen", "legs_c": "cl_slate"}, "gear": {},
+      "pose": "lie", "scale": 1.5, "base": "kaykit/strawMat", "dirs": {"e": {"row": 3, "offset": [3, 4], "lift": 1}, "s": {"row": 0, "offset": [-3, 4], "lift": 1}}},
+    "sleeper_mat_b": {"ref": "figures/sleeperMatB", "role": "soldier", "look": {"hair": "hair_messy", "beard": "beard_full", "skin": "skin_5", "hair_c": "hc_chestnut", "torso_c": "cl_navy", "legs_c": "cl_umber"}, "gear": {},
+      "pose": "lie", "scale": 1.5, "base": "kaykit/strawMat", "dirs": {"e": {"row": 3, "offset": [3, 4], "lift": 1}, "s": {"row": 0, "offset": [-3, 4], "lift": 1}}},
+    "sleeper_mat_c": {"ref": "figures/sleeperMatC", "role": "labourer", "look": {"hair": "hair_short", "skin": "skin_2", "hair_c": "hc_straw", "torso_c": "cl_ash", "arms": "arms_wrapped"}, "gear": {},
+      "pose": "lie", "scale": 1.5, "base": "kaykit/strawMat", "dirs": {"e": {"row": 3, "offset": [3, 4], "lift": 1}, "s": {"row": 0, "offset": [-3, 4], "lift": 1}}},
+    "sleeper_wall_a": {"ref": "figures/sleeperWallA", "role": "drifter", "look": {}, "gear": {}, "props": ["bundle"],
+      "pose": "sleep_wall", "scale": 1.0, "dirs": {"s": {"row": 1, "offset": [14, -7], "lift": 0}, "e": {"row": 0, "offset": [-14, -7], "lift": 0}}},
+    "sleeper_wall_b": {"ref": "figures/sleeperWallB", "role": "drifter", "look": {"body": "body_2", "hair": "hair_bun", "beard": "beard_none", "skin": "skin_3", "hair_c": "hc_ash", "torso": "torso_wrap", "torso_c": "cl_wine", "legs": "legs_long_skirt", "legs_c": "cl_umber"}, "gear": {}, "props": ["bundle"],
+      "pose": "sleep_wall", "scale": 1.0, "dirs": {"s": {"row": 1, "offset": [14, -7], "lift": 0}, "e": {"row": 0, "offset": [-14, -7], "lift": 0}}},
+    "sleeper_wall_c": {"ref": "figures/sleeperWallC", "role": "labourer", "look": {"hair": "hair_messy", "beard": "beard_stubble", "skin": "skin_6", "hair_c": "hc_dark_brown", "torso": "torso_patched", "torso_c": "cl_moss"}, "gear": {},
+      "pose": "sleep_wall", "scale": 1.0, "dirs": {"s": {"row": 1, "offset": [14, -7], "lift": 0}, "e": {"row": 0, "offset": [-14, -7], "lift": 0}}}
+  }
+}

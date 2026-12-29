@@ -49,6 +49,13 @@ const PATHS: Dictionary = {
 
 ## 그림 열쇠 → 자세 → 미리 구운 자세 그림(`NpcPoses` 짜임)
 const POSES: Dictionary = {
+	"monster/template_crypt_keeper": {"pray": "res://assets/npc_sheets/monster/template_crypt_keeper@pray.png"},
 	"monster/template_fort_soldier": {"sit": "res://assets/npc_sheets/monster/template_fort_soldier@sit.png", "lie": "res://assets/npc_sheets/monster/template_fort_soldier@lie.png"},
+	"monster/template_fort_worker": {"sit_ground": "res://assets/npc_sheets/monster/template_fort_worker@sit_ground.png"},
 	"monster/template_mercenary": {"sit": "res://assets/npc_sheets/monster/template_mercenary@sit.png", "hone": "res://assets/npc_sheets/monster/template_mercenary@hone.png"},
+	"monster/template_refugee": {"sleep_wall": "res://assets/npc_sheets/monster/template_refugee@sleep_wall.png", "beat": "res://assets/npc_sheets/monster/template_refugee@beat.png"},
+	"npc/altar_hermit": {"sit_ground": "res://assets/npc_sheets/npc/altar_hermit@sit_ground.png"},
+	"npc/gamekeeper_owin": {"sit_ground": "res://assets/npc_sheets/npc/gamekeeper_owin@sit_ground.png"},
+	"npc/royal_adviser": {"squat": "res://assets/npc_sheets/npc/royal_adviser@squat.png"},
+	"npc/weapon_tender_thorin": {"hone": "res://assets/npc_sheets/npc/weapon_tender_thorin@hone.png"},
 }

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "rev": "s2-2f7922f4f1",
+  "rev": "s2-a9f4bb9d74",
   "rig": "rig.glb",
   "anims": {
     "idle": "Idle",
@@ -9,7 +9,8 @@
     "attack": "Sword_Attack",
     "hit": "Hit_Chest",
     "death": "Death01",
-    "kneel": "Fixing_Kneeling"
+    "kneel": "Fixing_Kneeling",
+    "crouch": "Crouch_Idle"
   },
   "body_regions": {
     "torso": [
