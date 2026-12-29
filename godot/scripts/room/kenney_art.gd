@@ -286,14 +286,19 @@ static func prop_entry(sprite: String) -> Dictionary:
 
 
 ## 벽·바닥 층 그림이 덮는 칸(`covers`) → true. 격자 밖은 뺀다. 적지 않은 키는 빈 사전.
+## covers 는 `_s` 기준이고, 서버가 굴 방을 돌릴 때처럼 s → e → n → w 로 반시계 90도씩 돌린다.
 static func covered_cells(sprite: String, cell: Vector2i) -> Dictionary:
 	var result: Dictionary = {}
-	var covers := Protocol.as_array(Protocol.as_dict(PROPS.get(split_key(sprite).get("key"))).get("covers"))
+	var parts := split_key(sprite)
+	var covers := Protocol.as_array(Protocol.as_dict(PROPS.get(parts.get("key"))).get("covers"))
 	if covers.size() != 4:
 		return result
 	for dy: int in range(Protocol.as_int(covers[3])):
 		for dx: int in range(Protocol.as_int(covers[2])):
-			var at := cell + Vector2i(Protocol.as_int(covers[0]) + dx, Protocol.as_int(covers[1]) + dy)
+			var offset := Vector2i(Protocol.as_int(covers[0]) + dx, Protocol.as_int(covers[1]) + dy)
+			for turn: int in range("senw".find(Protocol.as_string(parts.get("dir")))):
+				offset = Vector2i(-offset.y, offset.x)
+			var at := cell + offset
 			if IsoGrid.in_bounds(at):
 				result[at] = true
 	return result
