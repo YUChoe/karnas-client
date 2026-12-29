@@ -250,7 +250,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | wall_carving | shapes/wallCarving | 코드(`shapes_more.py`) | 가는 탑, 반쪽 해, 화살을 깊게 새긴 매끈한 돌판. 서쪽 벽 칸에 _e, 북쪽 벽 칸에 _s 로 놓는다 | wall 층, overlay |
 | water_puddle | shapes/waterPuddle | 코드 | 한 칸짜리 얕게 고인 물. `puddle`(돌에 팬 자리)과 따로 쓴다 | floor 층 |
 | water_pool | shapes/waterPool | 코드 | 땅이 얕게 패여 흙탕물이 고인 네 칸 x 네 칸 웅덩이. 놓은 칸이 가운데다. 가장자리 진흙이 바닥으로 옅어진다 | floor 층, 폭 4칸 |
-| cave_pool | shapes/cavePool | 코드 | 굴 바닥에 고인 어두운 물, 세 칸 x 네 칸. 가장자리에 낮은 돌. 놓은 칸이 [x, y] 면 [x-1..x+1] x [y-1..y+2] 를 덮으며 방향 없이(`_s`) 놓는다 | floor 층, 폭 4칸 |
+| cave_pool | shapes/cavePool | 코드 | 굴 바닥에 고인 어두운 물, 세 칸 x 네 칸. 가장자리에 낮은 돌. `_s` 는 놓은 칸 [x, y] 에서 [x-1..x+1] x [y-1..y+2] 를 덮고 방향마다 돌아간다. 돌아가는 굴 방에는 `_s` 를 붙여 놓는다(방향이 없으면 방과 함께 돌지 않는다) | floor 층, 폭 4칸 |
 | sarcophagus, sarcophagus_open | shapes/sarcophagus, sarcophagusOpen | 코드 | 돌 석관. 닫힌 것과 뚜껑이 비껴 밀려 어두운 안이 보이는 것 | low 1.0 |
 | safe | shapes/safe | 코드 | 띠쇠와 못을 박은 짙은 철제 금고. 문에 놋쇠 손잡이와 열쇠 구멍 | chest 1.0 |
 | cloth_bolts | shapes/clothBolts | 코드 | 천 두루마리를 두 층에 쌓고 위에 개킨 옷을 얹은 나무 선반 | chest 1.0 |

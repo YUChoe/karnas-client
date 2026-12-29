@@ -285,6 +285,28 @@ func test_굴_웅덩이가_덮는_칸은_막혀_있어도_벽을_세우지_않�
 	assert_eq(KenneyArt.covered_cells("prop/water_pool", Vector2i(4, 4)), {}, "걸어 지나가는 물은 덮개가 아니다")
 
 
+## 서버가 굴 방을 돌리는 규칙: 좌우 반전을 먼저 하고 반시계 90도를 rot 번
+static func _turned(cell: Vector2i, rot: int, mirror: bool) -> Vector2i:
+	var result := Vector2i(8 - cell.x, cell.y) if mirror else cell
+	for i: int in range(rot):
+		result = Vector2i(8 - result.y, result.x)
+	return result
+
+
+func test_돌아간_굴_방에서도_웅덩이가_막힌_칸을_모두_덮는다() -> void:
+	for mirror: bool in [false, true]:
+		for rot: int in range(4):
+			var sprite := "prop/cave_pool_" + "senw"[rot]
+			var expected: Dictionary = {}
+			for cy: int in range(3, 7):
+				for cx: int in range(3, 6):
+					expected[_turned(Vector2i(cx, cy), rot, mirror)] = true
+			assert_eq(KenneyArt.covered_cells(sprite, _turned(Vector2i(4, 4), rot, mirror)), expected,
+				"%s 반전 %s" % [sprite, mirror])
+	assert_eq(KenneyArt.covered_cells("prop/cave_pool", Vector2i(4, 4)),
+		KenneyArt.covered_cells("prop/cave_pool_s", Vector2i(4, 4)), "방향이 없으면 _s 와 같다")
+
+
 func test_덮개_밖의_막힌_칸은_지금처럼_그린다() -> void:
 	var layout := _fountain_room("building", "stone", [[0, 8], [0, 7], [6, 4]])
 	assert_true(layout.is_hidden(Vector2i(0, 8)))
