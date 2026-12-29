@@ -244,7 +244,7 @@ def override_of(exe: Path | None, project: Path | None = None) -> Path:
 
 
 def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = None,
-                   project: Path | None = None) -> None:
+                   project: Path | None = None, movie: bool = False) -> None:
     """project 는 다른 Godot 프로젝트 폴더(다른 커밋을 풀어 둔 캐시 등). 그때도 드라이버는 이 저장소 파일이다"""
     override = override_of(exe, project)
     if override.exists():
@@ -255,7 +255,10 @@ def prepare_client(ws_port: int, locale: str, dir_name: str, exe: Path | None = 
     override.write_text(
         "[application]\n\nconfig/use_custom_user_dir=true\n"
         f'config/custom_user_dir_name="{dir_name}"\n\n'
-        f'[autoload]\n\nCaptureDriver="*{driver}"\n', encoding="utf-8")
+        f'[autoload]\n\nCaptureDriver="*{driver}"\n'
+        # 녹화(--movie): MJPEG 화질. 소리 48000Hz 는 30fps 로 나누어떨어진다
+        + ('\n[editor]\n\nmovie_writer/video_quality=0.95\nmovie_writer/mix_rate=48000\n' if movie else ''),
+        encoding="utf-8")
     folder = user_dir(dir_name)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "client.cfg").write_text(
@@ -282,12 +285,18 @@ def ensure_import() -> None:
 
 
 def run_client(tmp: Path, scenario: dict, out: Path, timeout: float, exe: Path | None = None,
-               project: Path | None = None) -> tuple[int, list[str]]:
+               project: Path | None = None, movie: Path | None = None, fps: int = 30) -> tuple[int, list[str]]:
     (tmp / "scenario.json").write_text(json.dumps(scenario, ensure_ascii=False), encoding="utf-8")
     env = dict(os.environ, KARNAS_CAPTURE_SCENARIO=str(tmp / "scenario.json"), KARNAS_CAPTURE_OUT=out.as_posix())
     command = [str(exe)] if exe is not None else [GODOT, "--path", str(project or GODOT_PROJECT)]
     if scenario.get("window"):
         command += ["--resolution", "%dx%d" % tuple(scenario["window"])]
+    if movie is not None:
+        # 프레임 단위 녹화. 드라이버가 프레임마다 실제 시계를 기다려 서버와 속도를 맞춘다(capture_movie.gd)
+        movie.parent.mkdir(parents=True, exist_ok=True)
+        command += ["--write-movie", str(movie), "--fixed-fps", str(fps)]
+        env["KARNAS_CAPTURE_FPS"] = str(fps)
+        env.setdefault("KARNAS_CAPTURE_REALTIME", "1")  # 0 이면 기다리지 않는다(속도 비교용)
     command += ["--", "--profile=custom"]
     with open(tmp / "client.log", "wb") as client_log:
         proc = subprocess.Popen(command, env=env, stdout=client_log, stderr=subprocess.STDOUT)
@@ -350,10 +359,13 @@ def run_one(tmp: Path, path: Path, scenario: dict, out: Path, ws_port: int, args
     work.mkdir(exist_ok=True)
     out.mkdir(parents=True, exist_ok=True)
     try:
-        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name, exe)
+        movie = None
+        if args.movie is not None:
+            movie = args.movie.resolve() if len(args.scenario) == 1 else args.movie.resolve().with_stem(f"{args.movie.stem}-{path.stem}")
+        prepare_client(ws_port, scenario.get("locale", "ko"), dir_name, exe, movie=movie is not None)
         started = time.monotonic()
         timeout = args.timeout or float(scenario.get("timeout", 300)) + 60
-        exit_code, lines = run_client(work, scenario, out, timeout, exe)
+        exit_code, lines = run_client(work, scenario, out, timeout, exe, movie=movie, fps=args.fps)
         for line in lines:
             print(f"  {line}")
         shots = [line.split(" ")[2] for line in lines if " saved " in line]
@@ -410,6 +422,8 @@ def main() -> int:
     parser.add_argument("--keep", action="store_true", help="임시 폴더(로그, 시험 DB)를 지우지 않는다")
     parser.add_argument("--timeout", type=float, default=0, help="클라이언트 제한 시간(초, 기본 장면 timeout+60)")
     parser.add_argument("--exe", type=Path, help="편집기 대신 내보낸 Windows 실행 파일(릴리스 빌드 확인). override.cfg 를 그 옆에 둔다")
+    parser.add_argument("--movie", type=Path, help="영상으로도 남긴다(.avi 는 MJPEG+PCM, .ogv 는 Theora+Vorbis, .png 는 그림 묶음+WAV). 장면이 여럿이면 <이름>-<장면>.avi")
+    parser.add_argument("--fps", type=int, default=30, help="--movie 의 초당 프레임(기본 30)")
     args = parser.parse_args()
     # 표준 출력을 파일로 돌리면 콘솔 코드 페이지가 되어 이벤트 문장의 그림 문자에서 print 가 죽는다
     sys.stdout.reconfigure(errors="replace")

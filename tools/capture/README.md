@@ -16,6 +16,8 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `--server` | 서버 작업 트리 폴더, 또는 커밋·브랜치(기본 `origin/mvp`). 커밋이면 `KARNAS_SERVER_REPO`(기본 `C:/Users/USER/src/karnas-server`)를 fetch 해 임시 worktree 로 풀고 끝나면 지운다 |
 | `--python` | 서버 venv python. 기본은 서버 작업 트리 자신의 `.venv`, 없으면(임시 worktree 등) 캐시 venv |
 | `--web` | 웹 서비스도 띄운다(장면에 `"web": true` 도 같다) |
+| `--movie` | 영상으로도 남길 파일(`.avi` MJPEG+PCM, `.ogv` Theora+Vorbis, `.png` 그림 묶음+WAV). 아래 "녹화" |
+| `--fps` | `--movie` 의 초당 프레임(기본 30) |
 | `--keep` | 임시 폴더(local_up·게이트웨이·클라이언트 로그, 시험 DB)를 남긴다. 실패하면 늘 남긴다 |
 
 하는 일
@@ -136,7 +138,27 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"key": "Pad:a"}`, `{"key": "Stick:0.894,0.447:5200"}` | 패드 버튼을 한 번 눌렀다 뗀다(a, b, x, y, lb, rb, back, start, up, down, left, right). `Stick:x,y:ms` 는 왼쪽 스틱을 화면 좌표(아래가 +y)로 ms 동안 기울였다가 놓는다. 스틱은 바로 다음 단계로 넘어가므로 뒤에 `wait` 를 둔다. 실행 기록에 `CAP pad <ms> sent`·`step`·`room` 줄이 남아 걸음 간격을 잴 수 있다. `Hold:start:1300` 은 버튼을 ms 동안 누르고 있기(`Hold:lt:2000`·`Hold:rt:2000` 은 트리거), `LT+B` 는 LT 를 누른 채 B, `PadTarget:Small Rat` 은 그 엔티티가 고른 대상이 될 때까지 RB, `PadFight:90` 은 전투가 끝날 때까지 내 차례마다 X·A, `PadFocus:Club` 은 열린 창에서 그 이름의 물건 칸(없으면 그 이름의 컨트롤, 예 `PadFocus:LogoutButton`)으로 포커스를 옮기고, `Pad:lt`·`Pad:rt` 는 트리거를 당겼다 놓고, `RStick:0.9:700` 은 오른쪽 스틱을 위아래(아래가 +)로 ms 동안 민다(모두 바로 넘어가므로 뒤에 `wait`·`wait_for` 를 둔다) |
 | `{"fake": {"type": "approach", "seq": 1, "state": "started", "target": "Small Rat", "goal": [3, 4]}}` | 서버가 보낸 것처럼 프레임 하나를 디스패처에 넣는다. 아직 서버가 보내지 않는 메시지의 화면을 찍을 때만 쓴다. `target` 이 방 엔티티 이름이면 id 로 바꾼다. 프레임 안 어디든 `"@me"` 는 내 id, `"@Small Rat#2"` 는 그 이름의 방 엔티티 가운데 id 순 둘째의 id 다(가짜 `combat_state`, 예: `scenarios/combat-multi.json`) |
 | `{"market": {"op": "tab", "tab": "sell"}}` | 경매장 창 조작(item 235). `op`: `watch`, `tab`, `select`, `press_key`, `code`(TOTP 비밀이 든 환경 변수 이름과 `offset`), `spin`, `mode`, `log`, `browser_stub`, `code_submit`, `buy_units`, `star`, `filter`. 자세한 표는 `godot/tools/capture/capture_market.gd`. 가짜 메시지는 쓰지 않고 단추를 눌러 서버에 보낸다. 인증 코드는 기록에 남지 않는다 |
+| `{"point": <곳>}`, `{"tap": <곳>, "double": false, "right": false}` | 그린 마우스 커서(장면 `"cursor": true`)를 그곳으로 사람처럼 옮긴다. `tap` 은 멈칫한 뒤 진짜 마우스 입력으로 누른다. 곳은 엔티티 이름, `{"cell": [x, y]}`, `{"exit": "west"}`, `{"text": "글자"}`(그 글자인 단추), `{"choice": n}`(대화 선택지 화면 순번), `{"combatant": "작은 쥐"}`(전투 무대), `{"node": "노드 이름"}`, `{"xy": [x, y]}`. `"seconds"` 로 옮기는 시간 |
+| `{"type": "글자", "into": "DialogueInput", "cps": 4}` | 입력칸에 글자를 하나씩 넣는다(초당 cps 자) |
+| `{"wait_room": [x, y]}` | 방이 그 좌표가 될 때까지 |
+| `{"fight_taps": "작은 쥐", "command": "공격"}` | 전투가 끝날 때까지 내 차례마다 명령 단추와 대상을 마우스로 누른다 |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
+
+### 녹화
+
+```bash
+python tools/capture/run.py --scenario <장면.json> --out <폴더> --movie <폴더>/take.avi --fps 15
+```
+
+Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄운다(Movie Maker, 프레임 단위 저장). 엔진은 프레임마다
+1/fps 초를 흘리지만 서버는 실제 시계로 움직이므로, 드라이버(`capture_movie.gd`)가 프레임마다 실제 시계가 그 프레임 시각에 닿을
+때까지 기다린다(`KARNAS_CAPTURE_REALTIME=0` 이면 기다리지 않는다). 그리는 쪽이 fps 보다 느리면 기다릴 수 없어 서버 쪽 움직임이
+빨라 보인다. 0.5초 넘게 밀리면(로그인·굽기) 따라잡지 않고 그 시각부터 다시 맞춘다. 실행 기록의 `CAP movie rate` 가 실제 초당
+프레임, `CAP movie step|swing video <영상 초> real <실제 초>` 가 내 걸음·공격 알림의 두 시각이다. 둘의 간격이 같으면 속도가 맞다.
+그리는 속도가 fps 보다 넉넉한 값을 고른다(AMD 내장 그래픽 노트북에서 720p 가 녹화 중 초당 약 18 프레임이라 15 를 썼다).
+
+장면의 `"cursor": true` 는 화살표 커서를 그리고(운영체제 커서는 영상에 찍히지 않는다) `point`·`tap`·`fight_taps` 가 그것을 움직인다.
+`"cursor_start": [x, y]` 는 처음 자리다. 소리는 게임이 내는 것만 들어간다.
 
 ### 기다리기 규칙
 

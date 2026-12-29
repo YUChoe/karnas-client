@@ -17,7 +17,7 @@ const KINDS: Array[String] = [
 	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
-	"descend", "advance", "step_on", "market", "fake",
+	"descend", "advance", "step_on", "market", "fake", "point", "tap", "type", "wait_room", "fight_taps",
 ]
 
 var _state: GameStateStore = null
@@ -79,6 +79,7 @@ func _ready() -> void:
 	for changed: Signal in [_state.inventory_changed, _state.dialogue_changed, _state.combat_changed, _state.room_changed]:
 		changed.connect(reset)
 	_state.event_received.connect(_on_event); _input.call("log_approach", _state, func() -> float: return _clock)
+	add_child((load(own.resource_path.get_base_dir().path_join("capture_movie.gd")) as GDScript).new(_state, scenario))  # 녹화·그린 마우스
 	print("CAP start %d steps" % _steps.size())
 
 
@@ -269,6 +270,7 @@ func _poll(delta: float) -> bool:
 		"descend":
 			return _walk.call("poll", _entity_id(str(value), false), _events.slice(_event_mark).has("dungeon.cleared"), delta,
 				_sender().is_pending(_last_seq), _quiet) == true
+		"point", "tap", "type", "wait_room", "fight_taps": return get_node("CaptureMovie").call("poll", _kind, _step, delta) == true
 		"advance", "step_on":
 			return _walk.call("poll_" + _kind, delta, _sender().is_pending(_last_seq), _quiet) == true
 	return true
