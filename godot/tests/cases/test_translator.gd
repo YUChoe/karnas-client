@@ -128,15 +128,24 @@ func test_render_는_키가_없으면_빈_문자열을_돌려준다() -> void:
 	assert_eq(_translator.render({}), "")
 
 
-func test_한국어_조사는_번역_값의_완성형을_그대로_쓴다() -> void:
-	# 종성 판별로 조사를 고르지 않는다. 번역 값이 완성형을 담는다.
+func test_한국어_글에_을를_옛_표기가_없다() -> void:
+	# 조사는 `{name|을}` 표기로 고른다
+	var old := RegEx.create_from_string(r"[가-힣]\([가-힣]\)|\(으\)로")
+	for key: String in _translator._messages:
+		var text := Protocol.as_string(Protocol.as_dict(_translator._messages[key]).get("ko"))
+		var found := old.search(text)
+		var known := found != null and (["을(를)", "를(을)", "이(가)", "가(이)", "은(는)", "는(은)", "과(와)", "와(과)", "(으)로"] as Array[String]).has(found.get_string())
+		assert_false(known, "%s: %s" % [key, text])
+
+
+func test_조사가_값에_맞고_값이_비면_조사와_빈칸이_남지_않는다() -> void:
 	_translator.set_locale("ko")
-	_translator._messages["fixture.particle"] = {
-		"en": "You picked up {item}.",
-		"ko": "{item}을(를) 획득했습니다.",
-	}
-	var text := _translator.t("fixture.particle", {"item": "빵"})
-	assert_eq(text, "빵을(를) 획득했습니다.")
+	assert_eq(_translator.t("obj.get.not_found", {"name": "곤봉"}), "곤봉을 찾을 수 없습니다.")
+	assert_eq(_translator.t("obj.get.not_found", {"name": ""}), "찾을 수 없습니다.")
+	assert_eq(_translator.t("obj.drop.not_in_inv", {"name": "사과"}), "인벤토리에 사과가 없습니다.")
+	assert_eq(_translator.t("obj.drop.not_in_inv", {"name": ""}), "인벤토리에 없습니다.")
+	assert_eq(_translator.t("account.name_changed", {"old_name": "하얀서리", "new_name": "이슬"}),
+		"표시 이름이 하얀서리에서 이슬로 변경되었습니다.")
 
 
 func test_서버_리소스_키도_읽힌다() -> void:
@@ -314,4 +323,4 @@ func test_모르는_방향_값은_받은_그대로_보인다() -> void:
 	assert_eq(_translator.t("movement.no_exit", {"direction": "up"}), "❌ up로는 갈 수 없습니다.")
 	assert_eq(_translator.t("movement.no_exit", {"direction": 3}), "❌ 3으로는 갈 수 없습니다.")
 	# 잘못된 방향 안내는 입력을 그대로 보인다
-	assert_true(_translator.t("go.invalid_direction", {"direction": "north"}).begins_with("'north'"))
+	assert_true(_translator.t("go.invalid_direction", {"direction": "north"}).begins_with("north는"))

@@ -17,7 +17,7 @@
     },
     "npc.talk.not_found": {
         "en": "Cannot find '{target}'.",
-        "ko": "'{target}'을(를) 찾을 수 없습니다."
+        "ko": "{target|을} 찾을 수 없습니다."
     },
     "npc.talk.hostile": {
         "en": "{name} is hostile and cannot be spoken to.",
@@ -93,7 +93,7 @@
     },
     "npc.trade.not_found": {
         "en": "Cannot find '{monster_name}'.",
-        "ko": "'{monster_name}'을(를) 찾을 수 없습니다."
+        "ko": "{monster_name|을} 찾을 수 없습니다."
     },
     "npc.trade.no_trade": {
         "en": "This monster does not trade.",

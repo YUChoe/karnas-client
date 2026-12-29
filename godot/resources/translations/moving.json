@@ -33,7 +33,7 @@
     },
     "go.invalid_direction": {
         "en": "'{direction}' is not a valid direction.\nAvailable directions: north, south, east, west",
-        "ko": "'{direction}'은(는) 올바른 방향이 아닙니다.\n사용 가능한 방향: north, south, east, west"
+        "ko": "{direction|은} 올바른 방향이 아닙니다.\n사용 가능한 방향: north, south, east, west"
     },
     "monster.appears": {
         "en": "🐾 {monster_name} appears.",

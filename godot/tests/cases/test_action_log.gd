@@ -53,7 +53,7 @@ func test_대화_시작과_선택은_대화_기록이_맡아_남기지_않는다
 
 func test_전투_밖_공격은_남긴다() -> void:
 	var line := _log.on_sent(1, "attack", RAT_ID, {}, _state)
-	assert_eq(_text(line), "\"작은 쥐\" 을(를) 공격합니다.")
+	assert_eq(_text(line), "작은 쥐를 공격합니다.")
 
 
 func test_전투_중_공격은_서버_줄이_있어_남기지_않는다() -> void:
@@ -76,9 +76,9 @@ func test_시스템_요청은_남기지_않는다() -> void:
 
 func test_열기와_읽기는_방과_소지품_이름을_찾는다() -> void:
 	assert_eq(_text(_log.on_sent(1, "open", CHEST_ID, {}, _state)),
-		"\"낡은 상자\" 을(를) 엽니다.")
+		"낡은 상자를 엽니다.")
 	assert_eq(_text(_log.on_sent(2, "read", NOTE_ID, {}, _state)),
-		"\"찢어진 쪽지\" 을(를) 읽습니다.")
+		"찢어진 쪽지를 읽습니다.")
 
 
 func test_쪽_넘김은_남기지_않는다() -> void:
@@ -94,7 +94,7 @@ func test_대화_끝내기는_화자_이름으로_남긴다() -> void:
 		"speaker": {"name": {"en": "Brother Marcus", "ko": "마르쿠스 수도사"}},
 	}
 	assert_eq(_text(_log.on_sent(3, "dialogue_end", "", {}, _state)),
-		"\"마르쿠스 수도사\" 와(과)의 대화를 마칩니다.")
+		"마르쿠스 수도사와의 대화를 마칩니다.")
 
 
 func test_턴_넘김을_남긴다() -> void:
