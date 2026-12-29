@@ -105,6 +105,7 @@ func bind(
 	_state.account_changed.connect(_on_account_changed)
 	_state.player_changed.connect(_on_player_changed)
 	_state.room_changed.connect(_on_room_changed)
+	_state.time_of_day_changed.connect(func() -> void: _minimap.show_time(_state.time_of_day))
 	_state.self_walk_stopped.connect(_on_self_stopped)
 	_state.entities_changed.connect(_on_entities_changed)
 	_state.chat_received.connect(_log.add_chat)
@@ -145,6 +146,7 @@ func bind(
 	_popover.item_required.connect(_on_popover_item_required)
 	_popover.closed.connect(_clear_selection)
 	_modal.open_changed.connect(on_overlay_changed)
+	_modal.transcript_opened.connect(_log.begin_transcript)
 	_modal.transcript_closed.connect(_log.add_transcript)
 	_social.verb_requested.connect(_on_social_verb)
 	_social.emote_requested.connect(_on_emote_requested)
@@ -152,8 +154,7 @@ func bind(
 		func(channel: String) -> void: _chat.set_active(EventLog.allows_chat(channel)))
 	_chat.set_active(EventLog.allows_chat(_log.current_filter()))
 	_chat.message_submitted.connect(_on_chat_submitted)
-	_chat.target_missing.connect(
-		func() -> void: notice_requested.emit("ui.chat.pick_target", {}))
+	_chat.target_missing.connect(func() -> void: notice_requested.emit("ui.chat.pick_target", {}))
 
 	apply_texts()
 	_on_player_changed()

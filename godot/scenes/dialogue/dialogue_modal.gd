@@ -24,6 +24,8 @@ extends Control
 ## 열리거나 닫혔다
 signal open_changed(open: bool)
 ## 대화가 끝났다. 기록을 로그 "대화" 탭에 옮긴다
+## 새 대화가 시작됐다. 앞 대화가 있었으면 그 `transcript_closed` 다음에 온다
+signal transcript_opened()
 signal transcript_closed(lines: Array[Dictionary], speaker: Variant)
 
 const VERB_CHOICE := "dialogue_choice"
@@ -179,10 +181,14 @@ func _send_end() -> void:
 
 
 func _on_dialogue_changed() -> void:
+	var was_open := _transcript.is_open()
+	var before := _transcript.dialogue_id
 	var finished := _transcript.apply(_state.dialogue)
 	if not finished.is_empty():
 		transcript_closed.emit(finished, _transcript.finished_speaker)
 	var open := _transcript.is_open()
+	if open and (not was_open or before != _transcript.dialogue_id):
+		transcript_opened.emit()
 	if not open:
 		_confirming_end = false
 	_choice_seq = 0

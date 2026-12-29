@@ -1653,11 +1653,11 @@
     },
     "ui.action_log.dialogue_end": {
         "en": "You end the conversation with \"{name}\".",
-        "ko": "\"{name}\" 와(과)의 대화를 마칩니다."
+        "ko": "{name|과}의 대화를 마칩니다."
     },
     "ui.action_log.attack": {
         "en": "You attack \"{name}\".",
-        "ko": "\"{name}\" 을(를) 공격합니다."
+        "ko": "{name|을} 공격합니다."
     },
     "ui.action_log.end_turn": {
         "en": "You end your turn.",
@@ -1665,11 +1665,11 @@
     },
     "ui.action_log.open": {
         "en": "You open \"{name}\".",
-        "ko": "\"{name}\" 을(를) 엽니다."
+        "ko": "{name|을} 엽니다."
     },
     "ui.action_log.read": {
         "en": "You read \"{name}\".",
-        "ko": "\"{name}\" 을(를) 읽습니다."
+        "ko": "{name|을} 읽습니다."
     },
     "ui.rejection.STR_REQUIRED": {
         "en": "You are not strong enough to equip that.",

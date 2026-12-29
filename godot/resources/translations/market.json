@@ -178,7 +178,7 @@
     "market.reject.ended": {"en": "That listing has ended.", "ko": "마감된 등록입니다."},
     "market.reject.own_listing": {"en": "You can't buy your own listing.", "ko": "내 등록은 살 수 없습니다."},
     "market.reject.wrong_mode": {"en": "That doesn't work for this listing.", "ko": "이 등록에는 쓸 수 없는 방법입니다."},
-    "market.reject.price_changed": {"en": "The price changed to {price}. Please confirm again.", "ko": "가격이 {price}(으)로 바뀌었습니다. 다시 확인하세요."},
+    "market.reject.price_changed": {"en": "The price changed to {price}. Please confirm again.", "ko": "가격이 {price|으로} 바뀌었습니다. 다시 확인하세요."},
     "market.reject.bid_too_low": {"en": "Bid at least {min_bid}.", "ko": "최소 입찰가는 {min_bid}입니다."},
     "market.reject.bid_limit": {"en": "You can lead {limit} bids at most.", "ko": "동시에 이기는 입찰은 최대 {limit}건입니다."},
     "market.reject.has_bids": {"en": "A listing with bids can't be cancelled.", "ko": "입찰이 있는 등록은 취소할 수 없습니다."},

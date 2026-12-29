@@ -30,7 +30,6 @@ var _layout: RoomLayout = null
 var _walls: Array[Dictionary] = []
 ## 지금 그리는 방. 방 전환 효과가 다 덮기 전에는 옛 방을 그린다
 var room_id := ""
-var _night := false
 ## 그릴 엔티티. {id, cell: Vector2i, zone, name, resting, is_me, stack, sprite, texture}
 var _actors: Array[Dictionary] = []
 var _selected_id := ""
@@ -79,6 +78,7 @@ func bind(
 	# 장비를 바꾸면 내 외형 도형의 가린 부위가 바뀐다
 	_state.inventory_changed.connect(refresh_entities)
 	_state.approach.changed.connect(queue_redraw)
+	_state.time_of_day_changed.connect(queue_redraw)
 	_walker.requested.connect(_on_walker_requested)
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -122,7 +122,6 @@ func show_room() -> void:
 	if RoomView.available(_state):
 		_layout = RoomLayout.parse(_state.room.get("layout"))
 		room_id = Protocol.as_string(_state.room.get("id"))
-		_night = _state.time_of_day == "night"
 		RoomArt.warn_floor_blocks(_layout)
 	_walls = RoomArt.sorted_walls(_layout) if _layout != null else ([] as Array[Dictionary])
 	visible = _layout != null
@@ -321,7 +320,7 @@ func _draw() -> void:
 		return
 	_xform = _view_transform()
 	draw_set_transform_matrix(_xform)
-	RoomPainter.draw_floor(self, _layout, _night, _hover_cell)
+	RoomPainter.draw_floor(self, _layout, _state.time_of_day == "night", _hover_cell)
 	if _refused_left > 0.0 and IsoGrid.in_bounds(_refused_cell):
 		RoomPainter.draw_refused(self, _refused_cell, _refused_left / REFUSED_SECONDS)
 	_draw_path()

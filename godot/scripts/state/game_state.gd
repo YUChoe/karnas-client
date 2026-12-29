@@ -17,11 +17,15 @@ extends Node
 const LOG_LIMIT := 500
 ## 기력이 모자라 출구 앞에서 멈췄을 때 서버가 보내는 이벤트(걸음이 멈춘 신호로 쓴다)
 const EVENT_STAMINA_EXHAUSTED := "system.stamina_exhausted"
+## 낮밤이 바뀌는 순간 모두에게 오는 알림 → `room_info.time_of_day` 값
+const TIME_EVENTS: Dictionary[String, String] = {"time.dawn": "day", "time.dusk": "night"}
 
 signal player_changed()
 ## 앞에 들어왔던 계정과 다른 계정으로 로그인했다. 화면이 앞 계정의 기록을 비운다
 signal account_changed()
 signal room_changed()
+## 방에 있는 동안 낮밤이 바뀌었다(`time.dawn`, `time.dusk`). 방 정보가 아직 없으면 내지 않는다(그 정보가 올 때 그린다)
+signal time_of_day_changed()
 signal entities_changed()
 ## 방에 누가 들어왔다. 로그에 남기려면 사본 변화만으로는 알 수 없다
 signal entity_entered(entity: Dictionary)
@@ -445,6 +449,10 @@ func apply_event(payload: Dictionary) -> void:
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))
 	if key == EVENT_STAMINA_EXHAUSTED:
 		self_walk_stopped.emit()
+	elif TIME_EVENTS.has(key):
+		time_of_day = TIME_EVENTS[key]
+		if not room.is_empty():
+			time_of_day_changed.emit()
 
 
 func _append_capped(log_array: Array, entry: Dictionary) -> void:

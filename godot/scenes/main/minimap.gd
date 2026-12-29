@@ -109,11 +109,15 @@ func show_room(
 	visible = _remember
 	if not _remember:
 		_world.hide()
-	_time.text = _translator.t("ui.room.time.%s" % (
-		time_of_day if not time_of_day.is_empty() else "day"))
+	show_time(time_of_day)
 	_position.text = position_text(_nearby, _translator)
 	_merge_memory()
 	_render()
+
+
+func show_time(time_of_day: String) -> void:
+	_time.text = _translator.t("ui.room.time.%s" % (
+		time_of_day if not time_of_day.is_empty() else "day"))
 
 
 func clear_room() -> void:

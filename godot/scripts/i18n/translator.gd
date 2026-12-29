@@ -339,10 +339,13 @@ func _render_placeholders(text: String, params: Dictionary) -> String:
 		var digits := match.get_string(2)
 		var value := format_value(params[name], int(digits) if not digits.is_empty() else -1)
 		var particle := match.get_string(3)
-		if not particle.is_empty():
+		# 값이 비면 조사도, 그 뒤의 빈칸도 뺀다("를 찾을 수 없습니다" 가 되지 않게)
+		if not particle.is_empty() and not value.is_empty():
 			value += Josa.pick(value, particle)
 		out += text.substr(cursor, match.get_start() - cursor) + value
 		cursor = match.get_end()
+		if value.is_empty() and not particle.is_empty() and text.substr(cursor, 1) == " ":
+			cursor += 1
 	return out + text.substr(cursor)
 
 

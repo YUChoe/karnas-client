@@ -49,7 +49,7 @@
     },
     "obj.get.not_found": {
         "en": "'{name}' not found.",
-        "ko": "'{name}'을(를) 찾을 수 없습니다."
+        "ko": "{name|을} 찾을 수 없습니다."
     },
     "obj.get.failed": {
         "en": "Cannot pick up the object.",
@@ -81,7 +81,7 @@
     },
     "obj.drop.not_in_inv": {
         "en": "'{name}' is not in your inventory.",
-        "ko": "인벤토리에 '{name}'이(가) 없습니다."
+        "ko": "인벤토리에 {name|이} 없습니다."
     },
     "obj.drop.failed": {
         "en": "Cannot drop the object.",
@@ -109,7 +109,7 @@
     },
     "obj.equip.not_in_inv": {
         "en": "'{name}' is not in your inventory.",
-        "ko": "인벤토리에 '{name}'이(가) 없습니다."
+        "ko": "인벤토리에 {name|이} 없습니다."
     },
     "obj.equip.not_equippable": {
         "en": "{name} cannot be equipped.",
@@ -125,7 +125,7 @@
     },
     "obj.unequip.not_found": {
         "en": "'{name}' is not currently equipped.",
-        "ko": "착용 중인 '{name}'을(를) 찾을 수 없습니다."
+        "ko": "착용 중인 {name|을} 찾을 수 없습니다."
     },
     "obj.unequip.error": {
         "en": "An error occurred whilst unequipping.",
@@ -133,7 +133,7 @@
     },
     "obj.use.not_in_inv": {
         "en": "'{name}' is not in your inventory.",
-        "ko": "인벤토리에 '{name}'이(가) 없습니다."
+        "ko": "인벤토리에 {name|이} 없습니다."
     },
     "obj.use.not_usable": {
         "en": "{name} cannot be used.",
@@ -161,7 +161,7 @@
     },
     "obj.container.item_not_found": {
         "en": "'{item}' not found in {container}.",
-        "ko": "'{item}'을(를) {container}에서 찾을 수 없습니다."
+        "ko": "{item|을} {container}에서 찾을 수 없습니다."
     },
     "read.usage": {
         "en": "Please specify an item to read.\nUsage: read <item name> [page number]",
@@ -169,7 +169,7 @@
     },
     "read.not_found": {
         "en": "Cannot find '{name}' to read.",
-        "ko": "'{name}'을(를) 찾을 수 없습니다."
+        "ko": "{name|을} 찾을 수 없습니다."
     },
     "read.not_readable": {
         "en": "{name} is not something you can read.",

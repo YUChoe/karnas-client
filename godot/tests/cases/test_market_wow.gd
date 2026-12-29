@@ -209,7 +209,7 @@ func test_가격이_바뀌면_합계로_문구를_만든다() -> void:
 	var payload := MarketFixtures.rejection("market_buy_units", 1, "PRICE_CHANGED", {"total": 22})
 	var message := MarketRules.reject_message(payload, _translator)
 	assert_eq(_translator.t(Protocol.as_string(message.get("key")), Protocol.as_dict(message.get("params"))),
-		"가격이 22(으)로 바뀌었습니다. 다시 확인하세요.")
+		"가격이 22로 바뀌었습니다. 다시 확인하세요.")
 	var wrong := MarketFixtures.rejection("market_post", 2, "WRONG_MODE", {"reason": "has_quality"})
 	assert_eq(MarketRules.reject_message(wrong, _translator).get("key"), "market.reject.wrong_mode.has_quality")
 

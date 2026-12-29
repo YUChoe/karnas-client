@@ -31,6 +31,8 @@ const CHANNEL := "action"
 const VERB_MOVE := "move"
 const VERB_ENTER := "enter"
 const VERB_DIALOGUE_END := "dialogue_end"
+## "대화를 마칩니다" 줄. 기록 창이 대화 뒤로 옮긴다
+const KEY_DIALOGUE_END := KEY_PREFIX + "dialogue_end"
 const VERB_ATTACK := "attack"
 const VERB_END_TURN := "end_turn"
 const VERB_OPEN := "open"
