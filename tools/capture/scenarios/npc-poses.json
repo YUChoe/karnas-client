@@ -1,0 +1,39 @@
+{
+  "description": "설명에 자세가 적힌 NPC 세 방(병영 쉬는 기사단원, 구호소 누운 부상병, 폐허 초소 용병 둘)을 낮으로 찍는다. 자세를 보내는 서버(로컬 사본)에서는 setup.monsters 의 properties.pose 가 들어간다",
+  "locale": "ko",
+  "time_of_day": "day",
+  "timeout": 300,
+  "window": [1280, 720],
+  "setup": {
+    "monsters": [
+      {"room": [-9, -2], "name": "Off-duty Knight", "nth": 0, "cell": [2, 6], "roam": false, "properties": {"pose": "sit"}},
+      {"room": [-5, -3], "name": "Wounded Soldier", "cell": [2, 6], "roam": false, "properties": {"pose": "lie"}},
+      {"room": [-2, -2], "name": "Outpost Mercenary", "nth": 0, "cell": [3, 7], "roam": false, "properties": {"pose": "sit", "seat": "long_bench_1"}},
+      {"room": [-2, -2], "name": "Outpost Mercenary", "nth": 1, "cell": [5, 5], "roam": false, "properties": {"pose": "hone"}}
+    ],
+    "accounts": [
+      {"username": "cappose01", "password": "capposepass01", "display_name": "하얀서리", "room": [-9, -2], "cell": [4, 3], "look": {"body": "body_1"}},
+      {"username": "cappose02", "password": "capposepass01", "display_name": "하얀서리", "room": [-5, -3], "cell": [4, 3], "look": {"body": "body_1"}},
+      {"username": "cappose03", "password": "capposepass01", "display_name": "하얀서리", "room": [-2, -2], "cell": [4, 3], "look": {"body": "body_1"}}
+    ]
+  },
+  "steps": [
+    {"login": {"username": "cappose01", "password": "capposepass01"}},
+    {"wait_for": "baked"},
+    {"shot": "room_m9_m2"},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "cappose02", "password": "capposepass01"}},
+    {"wait_for": "baked"},
+    {"shot": "room_m5_m3"},
+    {"click": "누운 부상병"},
+    {"shot": "m5_selected"},
+    {"talk": "누운 부상병"},
+    {"wait_for": "dialogue"},
+    {"shot": "m5_talk"},
+    {"end_dialogue": true},
+    {"reconnect": true}, {"wait_for": "login"},
+    {"login": {"username": "cappose03", "password": "capposepass01"}},
+    {"wait_for": "baked"},
+    {"shot": "room_m2_m2"}
+  ]
+}

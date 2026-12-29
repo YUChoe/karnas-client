@@ -1,0 +1,112 @@
+{
+  "description": "npc-poses.json 과 같은 세 방을 NPC 칸·자세를 바꾸지 않고 찍는다(고치기 전)",
+  "locale": "ko",
+  "time_of_day": "day",
+  "timeout": 300,
+  "window": [
+    1280,
+    720
+  ],
+  "setup": {
+    "accounts": [
+      {
+        "username": "capposeb01",
+        "password": "capposepass01",
+        "display_name": "하얀서리",
+        "room": [
+          -9,
+          -2
+        ],
+        "cell": [
+          4,
+          3
+        ],
+        "look": {
+          "body": "body_1"
+        }
+      },
+      {
+        "username": "capposeb02",
+        "password": "capposepass01",
+        "display_name": "하얀서리",
+        "room": [
+          -5,
+          -3
+        ],
+        "cell": [
+          4,
+          3
+        ],
+        "look": {
+          "body": "body_1"
+        }
+      },
+      {
+        "username": "capposeb03",
+        "password": "capposepass01",
+        "display_name": "하얀서리",
+        "room": [
+          -2,
+          -2
+        ],
+        "cell": [
+          4,
+          3
+        ],
+        "look": {
+          "body": "body_1"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "login": {
+        "username": "capposeb01",
+        "password": "capposepass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "shot": "room_m9_m2"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login"
+    },
+    {
+      "login": {
+        "username": "capposeb02",
+        "password": "capposepass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "shot": "room_m5_m3"
+    },
+    {
+      "reconnect": true
+    },
+    {
+      "wait_for": "login"
+    },
+    {
+      "login": {
+        "username": "capposeb03",
+        "password": "capposepass01"
+      }
+    },
+    {
+      "wait_for": "baked"
+    },
+    {
+      "shot": "room_m2_m2"
+    }
+  ]
+}

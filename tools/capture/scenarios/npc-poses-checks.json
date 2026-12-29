@@ -1,0 +1,885 @@
+{
+ "description": "자세 NPC 넷에게 방의 모든 출구 칸에서 걸어가 말 걸기, 게임패드 대상 고리, 공격해 전투 화면(선 그림)",
+ "fresh_server": true,
+ "locale": "ko",
+ "time_of_day": "day",
+ "timeout": 900,
+ "window": [
+  1280,
+  720
+ ],
+ "setup": {
+  "monsters": [
+   {
+    "room": [
+     -9,
+     -2
+    ],
+    "name": "Off-duty Knight",
+    "nth": 0,
+    "cell": [
+     2,
+     6
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "sit"
+    }
+   },
+   {
+    "room": [
+     -5,
+     -3
+    ],
+    "name": "Wounded Soldier",
+    "cell": [
+     2,
+     6
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "lie"
+    }
+   },
+   {
+    "room": [
+     -2,
+     -2
+    ],
+    "name": "Outpost Mercenary",
+    "nth": 0,
+    "cell": [
+     3,
+     7
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "sit",
+     "seat": "long_bench_1"
+    }
+   },
+   {
+    "room": [
+     -2,
+     -2
+    ],
+    "name": "Outpost Mercenary",
+    "nth": 1,
+    "cell": [
+     5,
+     5
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "hone"
+    }
+   }
+  ],
+  "accounts": [
+   {
+    "username": "capposx01",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -9,
+     -2
+    ],
+    "cell": [
+     4,
+     8
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx02",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -9,
+     -2
+    ],
+    "cell": [
+     4,
+     0
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx03",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -5,
+     -3
+    ],
+    "cell": [
+     4,
+     8
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx04",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -5,
+     -3
+    ],
+    "cell": [
+     8,
+     4
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx05",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -5,
+     -3
+    ],
+    "cell": [
+     4,
+     0
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx06",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -5,
+     -3
+    ],
+    "cell": [
+     0,
+     4
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx07",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     4,
+     8
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx08",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     4,
+     8
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx09",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     8,
+     4
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx10",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     8,
+     4
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx11",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     4,
+     0
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx12",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     4,
+     0
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx13",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     0,
+     4
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposx14",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     0,
+     4
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposp01",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -5,
+     -3
+    ],
+    "cell": [
+     4,
+     3
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   },
+   {
+    "username": "capposp02",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     4,
+     3
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "login": {
+    "username": "capposx01",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Off-duty Knight#1"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m9m2-n-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx02",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Off-duty Knight#1"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m9m2-s-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx03",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Wounded Soldier"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m5m3-n-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx04",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Wounded Soldier"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m5m3-e-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx05",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Wounded Soldier"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m5m3-s-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx06",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Wounded Soldier"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m5m3-w-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx07",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#1"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-n-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx08",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#2"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-n-2"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx09",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#1"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-e-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx10",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#2"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-e-2"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx11",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#1"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-s-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx12",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#2"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-s-2"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx13",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#1"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-w-1"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposx14",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Outpost Mercenary#2"
+  },
+  {
+   "wait_for": "dialogue",
+   "timeout": 40
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "wait_for": "no_dialogue"
+  },
+  {
+   "shot": "talk-m2m2-w-2"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposp01",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "key": "PadTarget:Wounded Soldier",
+   "settle": 0.3
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "pad-wounded"
+  },
+  {
+   "key": "Pad:x",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:right",
+   "settle": 0.2
+  },
+  {
+   "key": "Pad:right",
+   "settle": 0.2
+  },
+  {
+   "key": "Pad:a",
+   "settle": 0.5
+  },
+  {
+   "key": "Pad:left",
+   "settle": 0.3
+  },
+  {
+   "key": "Pad:a"
+  },
+  {
+   "wait_for": "combat",
+   "timeout": 15,
+   "settle": 0.1
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "shot": "combat-wounded"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposp02",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "key": "PadTarget:Outpost Mercenary#2",
+   "settle": 0.3
+  },
+  {
+   "wait": 1.0
+  },
+  {
+   "shot": "pad-hone"
+  },
+  {
+   "key": "Pad:x",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:right",
+   "settle": 0.2
+  },
+  {
+   "key": "Pad:right",
+   "settle": 0.2
+  },
+  {
+   "key": "Pad:a",
+   "settle": 0.5
+  },
+  {
+   "key": "Pad:left",
+   "settle": 0.3
+  },
+  {
+   "key": "Pad:a"
+  },
+  {
+   "wait_for": "combat",
+   "timeout": 15,
+   "settle": 0.1
+  },
+  {
+   "wait": 1.5
+  },
+  {
+   "shot": "combat-hone"
+  }
+ ]
+}

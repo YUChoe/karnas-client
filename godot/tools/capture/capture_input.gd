@@ -224,10 +224,13 @@ static func _pad_target(entity_name: String) -> void:
 	var pad_node := tree.root.find_child("MainPad", true, false) as MainPad
 	var state := tree.root.get_node("GameState") as GameStateStore
 	var left := [24]
+	var names_of := func(value: Variant) -> Array:
+		var names := Protocol.as_dict(value)
+		return [str(names.get("ko", "")), str(names.get("en", ""))]
+	# "이름#2" 도 받는다(`entity_id`)
+	var wanted := entity_id(state.entities, entity_name, names_of)
 	var step := func(again: Callable) -> void:
-		var entity := Protocol.as_dict(state.entities.get(pad_node.target()))
-		var names := Protocol.as_dict(entity.get("name"))
-		if entity_name in [names.get("en"), names.get("ko")] or left[0] <= 0:
+		if pad_node.target() == wanted or left[0] <= 0:
 			return
 		left[0] -= 1
 		pad("rb")
@@ -289,3 +292,25 @@ static func masked(step: Dictionary) -> Dictionary:
 			form["password"] = "***"
 			out[kind] = form
 	return out
+
+
+## 장면의 엔티티 이름 → id. "A|B" 는 방에 있는 첫 이름, "이름#2" 는 그 이름 엔티티 가운데 id 순 둘째다
+## (같은 이름이 여럿일 때). 이름은 한국어·영어 이름이나 id 다. 없으면 빈 문자열
+static func entity_id(entities: Dictionary, name: String, names_of: Callable) -> String:
+	for alt: String in name.split("|"):
+		var nth := 1
+		var base := alt
+		var mark := alt.rfind("#")
+		if mark > 0 and alt.substr(mark + 1).is_valid_int():
+			nth = alt.substr(mark + 1).to_int()
+			base = alt.substr(0, mark)
+		var ids: Array[String] = []
+		for value: Variant in entities.values():
+			var entity := Protocol.as_dict(value)
+			var names: Array = names_of.call(entity.get("name"))
+			if base in names or str(entity.get("id")) == base:
+				ids.append(str(entity.get("id")))
+		ids.sort()
+		if nth >= 1 and ids.size() >= nth:
+			return ids[nth - 1]
+	return ""

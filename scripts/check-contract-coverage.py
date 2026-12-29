@@ -64,6 +64,8 @@ ENTITY_FIELDS = {
     "object": ("display_name", "group_key", "ench", "pname", "icon",
                # 나가는 빛·회차 획득물·본인 전용 시체(instance-dungeon, 서버 S4 e76f24a)
                "dungeon_leave", "run_loot", "corpse_owner_id"),
+    # NPC 자세와 앉거나 누울 방 배치 사물(posture-text, `NpcPoses`)
+    "monster": ("pose", "seat"),
 }
 LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
 LOOKS_GD = CLIENT_ROOT / "godot" / "scripts" / "rules" / "looks.gd"
@@ -396,6 +398,54 @@ def check_template_sprites(server_repo: Path) -> int:
     return len(missing)
 
 
+NPC_POSES_GD = CLIENT_ROOT / "godot" / "scripts" / "room" / "npc_poses.gd"
+POSE_ROW = re.compile(r'"((?:monster|npc)/[a-z0-9_]+)": \{([^}]*)\}')
+
+
+def _pose_rows(node: object, out: list[dict]) -> None:
+    if isinstance(node, dict):
+        props = node.get("properties") if isinstance(node.get("properties"), dict) else node
+        if isinstance(props.get("pose"), str):
+            out.append({**node, "pose": props["pose"]})
+        for key, value in node.items():
+            if not (key == "properties" and props is value):
+                _pose_rows(value, out)
+    elif isinstance(node, list):
+        for value in node:
+            _pose_rows(value, out)
+
+
+def check_pose_values(server_repo: Path) -> int:
+    """서버 콘텐츠(계획·시험 콘텐츠의 JSON)에 적힌 NPC 자세 `pose` 가 클라이언트 자세 표에 있고, 그 행의 그림 열쇠
+    (`npc/<npc_key>` 또는 `monster/<template_id>`)에 구운 자세 그림이 있는가(posture-text). 없으면 그 NPC 는 선 그림이다"""
+    known = set(GD_CONST.findall(NPC_POSES_GD.read_text(encoding="utf-8")))
+    known = {value for _, value in known}
+    paths_text = NPC_SHEET_PATHS.read_text(encoding="utf-8")
+    poses_block = paths_text.split("const POSES", 1)[1] if "const POSES" in paths_text else ""
+    baked = {key: set(re.findall(r'"([a-z_]+)": "', body)) for key, body in POSE_ROW.findall(poses_block)}
+    rows: list[dict] = []
+    for folder in (server_repo / "scripts", server_repo / "tests" / "fixtures" / "content"):
+        for path in sorted(folder.rglob("*.json")) if folder.is_dir() else []:
+            try:
+                _pose_rows(json.loads(path.read_text(encoding="utf-8")), rows)
+            except (ValueError, UnicodeDecodeError):
+                continue
+    problems: list[str] = []
+    for row in rows:
+        pose = row["pose"]
+        who = row.get("key") or row.get("npc_key") or row.get("template_id") or "?"
+        if pose not in known:
+            problems.append("%s: 클라이언트가 모르는 자세 %s" % (who, pose))
+            continue
+        sprite = "npc/" + row["npc_key"] if row.get("npc_key") else "monster/" + str(row.get("template_id", ""))
+        if pose not in baked.get(sprite, set()):
+            problems.append("%s: %s 에 %s 자세 그림이 없음" % (who, sprite, pose))
+    print("%s NPC 자세: 서버 행 %d개, 어긋남 %d건" % ("OK  " if not problems else "FAIL", len(rows), len(problems)))
+    for problem in problems:
+        print("       -", problem)
+    return len(problems)
+
+
 def main() -> int:
     server_repo = Path(sys.argv[1] if len(sys.argv) > 1
                        else os.environ.get("SERVER_REPO", DEFAULT_SERVER))
@@ -442,6 +492,7 @@ def main() -> int:
     failures += check_looks(server_repo)
     failures += check_server_keys(server_repo)
     failures += check_template_sprites(server_repo)
+    failures += check_pose_values(server_repo)
 
     print()
     print("전체 통과" if failures == 0 else "누락 %d종" % failures)

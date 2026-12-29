@@ -23,7 +23,9 @@ from lib import gltf_math, parts, rig  # noqa: E402
 
 UAL = "ual/Unreal-Godot/UAL1_Standard.glb"
 ANIMS = {"idle": "Idle_Loop", "walk": "Walk_Loop", "rest": "Sitting_Idle_Loop",
-         "attack": "Sword_Attack", "hit": "Hit_Chest", "death": "Death01"}
+         "attack": "Sword_Attack", "hit": "Hit_Chest", "death": "Death01",
+         # NPC 자세 그림(npc_bake 의 자세 묶음)만 쓴다. 플레이어 굽기는 쓰지 않는다
+         "kneel": "Fixing_Kneeling"}
 # 자산 판 이름 앞부분. 뒤에 결과 파일 내용의 해시를 붙여 자산이 바뀌면 rev 도 바뀐다
 REV_LABEL = "s2"
 

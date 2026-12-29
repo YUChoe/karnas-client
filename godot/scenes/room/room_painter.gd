@@ -353,6 +353,9 @@ static func draws_before(a: Dictionary, b: Dictionary) -> bool:
 	var b_order := Protocol.as_int(b.get("order"))
 	if a_order != b_order:
 		return a_order < b_order
+	# 같은 칸의 방 사물은 자세 NPC 보다 먼저 그린다(침상·짚자리 위에 앉거나 누운 NPC). 선 엔티티는 지금 순서 그대로다
+	if (a.has("prop") and b.has("pose")) or (b.has("prop") and a.has("pose")):
+		return a.has("prop")
 	var a_object := Protocol.as_string(a.get("zone")) == EntityGroups.OBJECTS
 	var b_object := Protocol.as_string(b.get("zone")) == EntityGroups.OBJECTS
 	if a_object != b_object:

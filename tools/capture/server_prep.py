@@ -18,7 +18,8 @@ item_quality.create_item)를 그대로 써서 계정과 아이템을 만든다.
 - `items[].properties`: 개체 상태 덮어쓰기(`quality`, `ench`, `k_ench` 등)
 - `skills`: 무기 숙련 `[단계, 연습치]`(nethack-items 서버의 `player_skills`)
 - `look`: 외형을 정한 캐릭터로 만든다(`player_looks`). 빠진 키는 카탈로그 기본값, 없는 키·값은 실패
-- `monsters`: 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸을 고정한다. `roam: false` 면 배회하지 않는다
+- `monsters`: 그 방에서 영어 이름이 같은 몬스터·NPC 의 칸을 고정한다. `roam: false` 면 배회하지 않는다.
+  같은 이름이 여럿이면 `nth`(id 순 0부터)로, 또는 `id` 로 고른다. `properties` 는 행 properties 에 덮어쓴다(예 `{"pose": "sit"}`)
 - `spawn`: `[{"room": [x, y], "template": "template_square_guard", "cell": [x, y]}]` 템플릿 그대로 몬스터 행을 그 방에 더한다(시험 DB 에 서 있는 곳이 없는 템플릿을 찍을 때). `properties.template_id` 가 채워진다. `"aggro": true` 면 템플릿의 감지 거리(`aggro_range`)를 넣어 선공 몬스터로 세운다(기본은 0, 선공 없음). `"pack": "<id>"`(와 우두머리 하나의 `"pack_leader": true`)면 그 무리 표식을 단다(서버 PR 266 이상)
 - `checkpoints`: 서버 저장소의 체크포인트(`qa/checkpoints/<id>.json`, 서버 item 182)로 qa 계정을 만들고 그 상태로 맞춘다.
   비밀번호는 서버의 `scripts.qa.ops.QA_PASSWORD`(`qa-local-pass`). 체크포인트가 없는 서버(PR #161 전)면 실패한다
@@ -154,17 +155,28 @@ async def grant_units(db_path: Path, grants: list[tuple[str, int]]) -> None:
 
 def pin_monster(con: sqlite3.Connection, spec: dict[str, Any]) -> None:
     x, y = spec["room"]
-    rows = con.execute("SELECT id FROM monsters WHERE x = ? AND y = ? AND name_en = ?", (x, y, spec["name"])).fetchall()
-    if not rows:
-        raise SystemExit(f"방 {x},{y} 에 몬스터 {spec['name']} 이 없다")
+    if "id" in spec:
+        rows = con.execute("SELECT id, properties FROM monsters WHERE id = ?", (spec["id"],)).fetchall()
+    else:
+        rows = con.execute("SELECT id, properties FROM monsters WHERE x = ? AND y = ? AND name_en = ? ORDER BY id",
+                           (x, y, spec["name"])).fetchall()
+    nth = int(spec.get("nth", 0))
+    if len(rows) <= nth:
+        raise SystemExit(f"방 {x},{y} 에 몬스터 {spec.get('id') or spec.get('name')} 이 없다")
+    row_id, raw = rows[nth]
     updates: dict[str, Any] = {}
     if "cell" in spec:
         updates["cell_x"], updates["cell_y"] = spec["cell"]
     if spec.get("roam") is False:
         updates["roaming_range"] = 0
+    if "properties" in spec:
+        # 몬스터 행 properties 에 덮어쓴다(자세 `pose` 등 서버가 실어 보내는 값을 시험할 때)
+        merged = json.loads(raw) if raw else {}
+        merged.update(spec["properties"])
+        updates["properties"] = json.dumps(merged, ensure_ascii=False)
     if updates:
         assigns = ", ".join(f"{name} = ?" for name in updates)
-        con.execute(f"UPDATE monsters SET {assigns} WHERE id = ?", (*updates.values(), rows[0][0]))
+        con.execute(f"UPDATE monsters SET {assigns} WHERE id = ?", (*updates.values(), row_id))
 
 
 def spawn_monster(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[str, Any]) -> None:
