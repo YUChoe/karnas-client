@@ -46,3 +46,9 @@ const PATHS: Dictionary = {
 	"npc/wandering_bard": "res://assets/npc_sheets/npc/wandering_bard.png",
 	"npc/weapon_tender_thorin": "res://assets/npc_sheets/npc/weapon_tender_thorin.png",
 }
+
+## 그림 열쇠 → 자세 → 미리 구운 자세 그림(`NpcPoses` 짜임)
+const POSES: Dictionary = {
+	"monster/template_fort_soldier": {"sit": "res://assets/npc_sheets/monster/template_fort_soldier@sit.png", "lie": "res://assets/npc_sheets/monster/template_fort_soldier@lie.png"},
+	"monster/template_mercenary": {"sit": "res://assets/npc_sheets/monster/template_mercenary@sit.png", "hone": "res://assets/npc_sheets/monster/template_mercenary@hone.png"},
+}

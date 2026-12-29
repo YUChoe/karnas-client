@@ -9,6 +9,7 @@ extends SceneTree
 ## 열쇠를 주면 그것만 다시 굽고, 안 주면 데이터의 모두를 굽는다. 3D 자산(`assets/look3d`)이 없으면 실패한다.
 
 const TIMEOUT_FRAMES := 1800
+const PoseBaker := preload("res://tools/npc_bake/pose_baker.gd")
 
 
 func _init() -> void:
@@ -23,8 +24,12 @@ func _run() -> void:
 		quit(1)
 		return
 	var wanted: Array[String] = []
+	var poses_only := false
 	for arg: String in OS.get_cmdline_user_args():
-		wanted.append(arg)
+		if arg == "--poses":
+			poses_only = true
+		else:
+			wanted.append(arg)
 	var keys := NpcLooks.keys()
 	for key: String in wanted:
 		if not keys.has(key):
@@ -37,12 +42,37 @@ func _run() -> void:
 	baker.cache_enabled = false
 	root.add_child(baker)
 	for key: String in wanted:
-		if not await _bake(baker, key):
+		if not poses_only and not await _bake(baker, key):
+			quit(1)
+			return
+		if not await _bake_poses(key):
 			quit(1)
 			return
 	_write_paths(keys)
 	print("경로 표 %d개: %s" % [keys.size(), NpcLooks.PATHS_FILE])
 	quit(0)
+
+
+## 자세 그림(`NpcLooks.poses_of`). 자세마다 한 장(`NpcLooks.pose_path_of`)
+func _bake_poses(key: String) -> bool:
+	var poses := NpcLooks.poses_of(key)
+	if poses.is_empty():
+		return true
+	var spec := Look3DParts.resolve(NpcLooks.figure_of(key))
+	var baker := PoseBaker.new()
+	for value: Variant in poses:
+		var pose := Protocol.as_string(value)
+		var props := Protocol.as_array(Protocol.as_dict(poses[value]).get("props"))
+		var image: Image = await baker.bake(root, spec, pose, props)
+		if image == null:
+			printerr("%s: %s 자세를 굽지 못했다" % [key, pose])
+			return false
+		var path := NpcLooks.pose_path_of(key, pose)
+		if image.save_png(ProjectSettings.globalize_path(path)) != OK:
+			printerr("%s: 저장 실패 %s" % [key, path])
+			return false
+		print("%s@%s → %s (%dx%d)" % [key, pose, path, image.get_width(), image.get_height()])
+	return true
 
 
 func _bake(baker: Look3DBaker, key: String) -> bool:
@@ -93,6 +123,18 @@ func _write_paths(keys: Array[String]) -> void:
 	]
 	for key: String in keys:
 		lines.append("\t\"%s\": \"%s\"," % [key, NpcLooks.path_of(key)])
+	lines.append("}")
+	lines.append("")
+	lines.append("## 그림 열쇠 → 자세 → 미리 구운 자세 그림(`NpcPoses` 짜임)")
+	lines.append("const POSES: Dictionary = {")
+	for key: String in keys:
+		var poses := NpcLooks.poses_of(key)
+		if poses.is_empty():
+			continue
+		var pairs: Array[String] = []
+		for pose: Variant in poses:
+			pairs.append("\"%s\": \"%s\"" % [pose, NpcLooks.pose_path_of(key, Protocol.as_string(pose))])
+		lines.append("\t\"%s\": {%s}," % [key, ", ".join(pairs)])
 	lines.append("}")
 	lines.append("")
 	var file := FileAccess.open(NpcLooks.PATHS_FILE, FileAccess.WRITE)

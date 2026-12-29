@@ -14,6 +14,8 @@ const SHEET_DIR := "res://assets/npc_sheets/"
 const PATHS_FILE := "res://scripts/room/npc_sheet_paths.gd"
 const GEAR_SLOTS: Array[String] = ["head", "chest", "left_arm", "right_arm", "legs", "feet"]
 const MATERIALS: Array[String] = [LookLayers.METAL, LookLayers.LEATHER, LookLayers.CLOTH]
+## 자세 그림에 굽기 도구가 짓는 손에 든 것(`tools/npc_bake/pose_baker.gd`)
+const POSE_PROPS: Array[String] = ["sword_planted", "sword_knees", "axe_hone"]
 
 static var _data: Dictionary = {}
 
@@ -62,6 +64,16 @@ static func gear_of(key: String) -> Dictionary:
 	return Protocol.as_dict(_role(key).get("gear"))
 
 
+## 구울 자세(`NpcPoses.POSES`) → {props: 손에 든 것}. 서버가 이 열쇠에 보낼 수 있는 자세만 적는다
+static func poses_of(key: String) -> Dictionary:
+	return Protocol.as_dict(_entry(key).get("poses"))
+
+
+## 자세 그림 경로
+static func pose_path_of(key: String, pose: String) -> String:
+	return SHEET_DIR + key + "@" + pose + ".png"
+
+
 ## 굽기에 쓰는 그릴 모습(`LookLayers.figure`)
 static func figure_of(key: String) -> Dictionary:
 	return LookLayers.figure(look_of(key), gear_of(key))
@@ -85,6 +97,13 @@ static func errors() -> Array[String]:
 			out.append("%s: 없는 역할 %s" % [name, Protocol.as_string(entry.get("role"))])
 		_check_look(name, Protocol.as_dict(entry.get("look")), false, out)
 		_check_gear(name, Protocol.as_dict(entry.get("gear")), out)
+		var poses := Protocol.as_dict(entry.get("poses"))
+		for pose: Variant in poses:
+			if not NpcPoses.is_known(Protocol.as_string(pose)):
+				out.append("%s: 모르는 자세 %s" % [name, Protocol.as_string(pose)])
+			for prop: Variant in Protocol.as_array(Protocol.as_dict(poses[pose]).get("props")):
+				if not POSE_PROPS.has(Protocol.as_string(prop)):
+					out.append("%s: 모르는 손에 든 것 %s" % [name, Protocol.as_string(prop)])
 	return out
 
 

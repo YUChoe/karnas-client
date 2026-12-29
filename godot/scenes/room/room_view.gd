@@ -195,7 +195,7 @@ func _foot(actor: Dictionary) -> Vector2:
 	var cell: Vector2i = actor.get("cell")
 	if Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS:
 		return RoomPainter.object_foot(cell, Protocol.as_int(actor.get("stack")))
-	return _walks.position_of(Protocol.as_string(actor.get("id")), IsoGrid.cell_to_local(cell))
+	return RoomActors.posed_foot(actor, cell, _walks)
 
 
 func _on_entities_moved(moves: Array, tick_ms: int) -> void:
