@@ -241,10 +241,13 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 | `keys` | `text`, `cps` | 초점이 있는 입력칸에 한 글자씩 친다 |
 | `goto` | `to`, `avoid` | 출구 단추로 그 방까지 걷는다. 싸움이 나면 싸우고 기력이 떨어지면 쉰다 |
 | `talk` | `name` | NPC 를 눌러 말을 걸고 대사를 읽을 만큼 멈춘다 |
-| `pick` | `choice` | 글 키가 정규식과 맞는 선택지를 누른다 |
+| `pick` | `choice`, `optional` | 글 키가 정규식과 맞는 선택지를 누른다. `optional` 이면 없을 때 넘어간다 |
 | `answer` | `text` | 대화 입력칸에 쳐서 보낸다 |
 | `bye` | | 대화를 끝낸다 |
 | `equip` | `template` | 템플릿 접두어가 맞는 소지품을 모두 장착한다 |
 | `hunt` | `name`, `item`, `label`, `count`, `rooms` | 방을 돌며 사냥해 물건을 그 수만큼 모은다. HP 가 70% 아래면 90% 까지 쉰다 |
 | `rest` | `hp` | HP 가 그 비율이 될 때까지 쉰다 |
 | `absorb` | `order` | 상태 창에서 능력치 순서대로 정수를 흡수한다 |
+| `status` | | 위치·HP·능력치·소지품을 기록에만 남긴다 |
+| `loot_hunt` | `name`, `item`, `label`, `count`, `rooms` | 사냥하고 시체를 [열기] 로 열어 그 물건을 꺼내 모은다 |
+| `den` | `keep`, `boss` | 돌상에 재물을 바치고 굴을 지나 우두머리를 쓰러뜨린 뒤 나온다. 쓰러지면 시체에서 되찾아 다시 하고, 세 번째면 실패로 멈춘다. `keep` 은 마지막에야 바칠 템플릿 |

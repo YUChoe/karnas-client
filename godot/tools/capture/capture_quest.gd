@@ -13,7 +13,6 @@ const READ_RATE := 10.0
 const READ_MIN := 1.5
 const READ_MAX := 6.0
 const STEP_WAIT := 25.0
-const STATS: Array[String] = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
 
 var _movie: Node = null
 var _state: GameStateStore = null
@@ -63,7 +62,7 @@ func _run(step: Dictionary) -> void:
 		"keys": await _keys(Protocol.as_string(step.get("text")), Protocol.as_float(step.get("cps"), 6.0))
 		"goto": await _goto(_xy(step.get("to")), Protocol.as_array(step.get("avoid")))
 		"talk": await _talk(Protocol.as_string(step.get("name")))
-		"pick": await _pick(Protocol.as_string(step.get("choice")))
+		"pick": await _pick(Protocol.as_string(step.get("choice")), Protocol.as_bool(step.get("optional")))
 		"answer": await _answer(Protocol.as_string(step.get("text")))
 		"bye":
 			await _tap({"node": "DialogueEnd"})
@@ -71,7 +70,6 @@ func _run(step: Dictionary) -> void:
 		"equip": await _equip(Protocol.as_string(step.get("template")))
 		"hunt": await _hunt(step)
 		"rest": await _rest(Protocol.as_float(step.get("hp"), 0.9), 0.0)
-		"absorb": await _absorb(Protocol.as_array(step.get("order")))
 		_: _fail("모르는 qa 일 %s" % step)
 	_done = true
 
@@ -213,6 +211,8 @@ func _count(template: String) -> int:
 
 ## 이 방에 살아 있는 그 이름의 몬스터·NPC id. 여럿이면 화면에서 나와 가장 가까운 것
 func _entity(name: String) -> String:
+	if _state.entities.has(name):
+		return name
 	var best := ""
 	var nearest := INF
 	for value: Variant in _state.entities.values():
@@ -241,6 +241,7 @@ func _goto(goal: Vector2i, avoid: Array = []) -> void:
 	for _i: int in range(150):
 		if _in_combat():
 			await _fight("걷다가 만난 싸움")
+			if _ratio("hp") < 0.4: await _rest(0.7, 0.0)
 		if _here() == goal:
 			return
 		var steps := _find_route(goal, avoid)
@@ -310,7 +311,7 @@ func _select(name: String) -> bool:
 		if shown.call():
 			return true
 		if attempt < 2:
-			await _tap(id, false)
+			await _tap(id if attempt == 0 else {"entity": id, "lift": 6}, false)
 		else:
 			_note("%s 이 화면에서 눌리지 않아 목록에서 고른다" % name)
 			await _tap({"node": "ListHandle"}, false)
@@ -342,7 +343,9 @@ func _read() -> void:
 	var translator := get_node("/root/Translator") as TranslatorService
 	var speaker: Variant = Protocol.as_dict(_state.dialogue.get("speaker")).get("name")
 	for line: Variant in Protocol.as_array(_state.dialogue.get("lines")):
-		count += DialogueModal.line_text({"who": DialogueTranscript.WHO_NPC, "text": line}, speaker, translator).length()
+		var said := DialogueModal.line_text({"who": DialogueTranscript.WHO_NPC, "text": line}, speaker, translator)
+		count += said.length()
+		print("CAP say %s" % said.replace("\n", " / "))
 		keys.append(Protocol.as_string(Protocol.as_dict(line).get("key")))
 	_note("대사 %d자 %s" % [count, " ".join(keys)])
 	await _pause(clampf(count / READ_RATE, READ_MIN, READ_MAX))
@@ -359,7 +362,7 @@ func _read() -> void:
 
 
 ## 글 키가 정규식과 맞는 선택지를 누르고 다음 대사를 읽는다
-func _pick(pattern: String) -> void:
+func _pick(pattern: String, optional: bool = false) -> void:
 	var regex := RegEx.create_from_string(pattern)
 	var choices := Protocol.as_array(_state.dialogue.get("choices"))
 	for i: int in range(choices.size()):
@@ -374,7 +377,7 @@ func _pick(pattern: String) -> void:
 		await _tap({"choice": i + 1})
 		await _next_lines(before)
 		return
-	_fail("선택지 %s 이 없다: %s" % [pattern, JSON.stringify(choices)])
+	if not optional: _fail("선택지 %s 이 없다: %s" % [pattern, JSON.stringify(choices)])
 
 
 func _next_lines(before: Dictionary) -> void:
@@ -421,10 +424,30 @@ func _equip(prefix: String) -> void:
 	await _tap({"text": "닫기"})
 
 
-func _fight(why: String) -> void:
+func _fight(why: String, first: String = "") -> void:
 	_note("싸움 시작: %s, HP %s" % [why, _state.player.get("hp")])
-	await _do("fight_taps", {"fight_taps": ""})
+	await _do("fight_taps", {"fight_taps": first})
 	_note("싸움 끝, HP %s" % _state.player.get("hp"))
+
+
+## 이름이나 id 로 고른 적을 [공격] 해 끝까지 싸운다. 눌리지 않았으면 그대로 돌아온다
+func _attack(name: String, first: String = "") -> void:
+	if not await _select(name):
+		return
+	await _pause(0.3)
+	_rejected = ""
+	var before := _events.size()
+	if not await _tap({"text": "공격"}, false):
+		return
+	var popover := _shown("ActionPopover")
+	if popover != null and not await _until(func() -> bool: return not popover.is_visible_in_tree(), 0.6):
+		_note("동작 상자가 움직이는 적을 따라가 [공격] 이 빗나갔다")
+		return
+	# 한 번에 쓰러지면 싸움 상태가 보이기 전에 끝난다
+	if not await _until(func() -> bool: return _in_combat() or not _rejected.is_empty() or _events.slice(before).has("combat.victory"), 12.0):
+		_note("공격을 눌렀지만 12초 동안 싸움이 열리지 않는다")
+	elif _in_combat():
+		await _fight(name if not _state.entities.has(name) else "고른 적", first)
 
 
 ## `name` 을 잡아 `item`(템플릿)을 `count` 개 모은다. 방에 없으면 `rooms` 를 차례로 돈다
@@ -437,6 +460,7 @@ func _hunt(step: Dictionary) -> void:
 	var had := _count(template)
 	_gain_item = Protocol.as_string(step.get("label"))
 	_gained = 0
+	var seen := had
 	while had + _gained < need:
 		if _in_combat():
 			await _fight("선공")
@@ -448,50 +472,8 @@ func _hunt(step: Dictionary) -> void:
 			await _goto(_xy(rooms[turn % rooms.size()]))
 			turn += 1
 			continue
-		if not await _select(name):
-			continue
-		await _pause(0.3)
-		_rejected = ""
-		var before := _events.size()
-		if not await _tap({"text": "공격"}, false):
-			continue
-		var popover := _shown("ActionPopover")
-		if popover != null and not await _until(func() -> bool: return not popover.is_visible_in_tree(), 0.6):
-			_note("동작 상자가 움직이는 적을 따라가 [공격] 이 빗나갔다")
-			continue
-		# 한 번에 쓰러지면 싸움 상태가 보이기 전에 끝난다
-		if not await _until(func() -> bool: return _in_combat() or not _rejected.is_empty() or _events.slice(before).has("combat.victory"), 12.0):
-			_note("공격을 눌렀지만 12초 동안 싸움이 열리지 않는다")
-			continue
-		if _in_combat():
-			await _fight(name)
-			_note("%s %d/%d" % [_gain_item, had + _gained, need])
+		await _attack(name)
+		if had + _gained != seen:
+			seen = had + _gained
+			_note("%s %d/%d" % [_gain_item, seen, need])
 	_gain_item = ""
-
-
-## 상태 창에서 능력치 옆 [흡수] 를 차례로 누른다. 누를 수 있는 것이 없으면 끝
-func _absorb(order: Array) -> void:
-	await _tap({"node": "StatusButton"})
-	await _pause(1.5)
-	var stats := order.duplicate()
-	var turn := 0
-	while not stats.is_empty() and turn < 40:
-		var stat := str(stats[turn % stats.size()])
-		var rows := _shown("StatRows")
-		var button := rows.get_child(STATS.find(stat) * 4 + 3) as Button
-		if button == null or button.disabled:
-			stats.erase(stat)
-			continue
-		await _reveal(button)
-		var before := _events.size()
-		_rejected = ""
-		_note("흡수 %s %s" % [stat, button.text])
-		var at := button.get_global_rect().get_center()
-		await _tap({"xy": [at.x, at.y]})
-		if not await _until(func() -> bool:
-			return not _rejected.is_empty() or _events.slice(before).any(func(k: String) -> bool: return k.contains("eol.absorb")), 8.0):
-			_note("흡수 응답이 8초 동안 없다")
-		await _pause(1.0)
-		turn += 1
-	await _pause(2.0)
-	await _tap({"node": "StatusClose"})

@@ -153,7 +153,7 @@ func poll(kind: String, step: Dictionary, delta: float) -> bool:
 	if kind == "qa":
 		if _quest == null:
 			var own: Resource = get_script()
-			_quest = (load(own.resource_path.get_base_dir().path_join("capture_quest.gd")) as GDScript).new(self, _state, _graph)
+			_quest = (load(own.resource_path.get_base_dir().path_join("capture_den.gd")) as GDScript).new(self, _state, _graph)
 			add_child(_quest)
 		return _quest.call("poll", step) == true
 	if not is_same(step, _current):
@@ -282,6 +282,12 @@ func _target(value: Variant) -> Variant:
 		var foot: Vector2 = at
 		return view.get_global_transform_with_canvas() * (foot - Vector2(0, 26))
 	var spec := Protocol.as_dict(value)
+	if spec.has("entity"):  # 엔티티 id. `lift` 만큼 발 위를 가리킨다(눕거나 낮은 것)
+		var spot: Variant = view.actor_position(Protocol.as_string(spec.get("entity"))) if view != null else null
+		if not (spot is Vector2):
+			return null
+		var low: Vector2 = spot
+		return view.get_global_transform_with_canvas() * (low - Vector2(0, Protocol.as_float(spec.get("lift"))))
 	var xy := Protocol.as_array(spec.get("xy"))
 	if xy.size() == 2:
 		return Vector2(Protocol.as_float(xy[0]), Protocol.as_float(xy[1]))
@@ -325,7 +331,7 @@ func _combatant_at(name: String) -> Variant:
 				if at is Vector2:
 					var local: Vector2 = at
 					return stage.get_global_transform_with_canvas() * (local - Vector2(0, 18))
-	return null
+	return null if name.is_empty() else _combatant_at("")  # 고른 적이 쓰러졌으면 남은 적
 
 
 func _names(value: Variant) -> Array[String]:
