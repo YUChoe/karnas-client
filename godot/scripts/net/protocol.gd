@@ -36,8 +36,12 @@ const FEATURE_DIALOGUE_LOG := "dialogue_log"
 const FEATURE_MARKET := "market"
 ## 대화에 끼어드는 능력치·스킬의 목소리 줄(`dialogue.lines[].voice`). 선언한 세션에만 그 줄이 온다
 const FEATURE_DIALOGUE_VOICE := "dialogue_voice"
+## 물러선 몬스터 알림(`monster.holds_back`, `monster.holds_back.pack`). 선언한 세션에만 알림이 온다
+const FEATURE_MONSTER_HOLDS_BACK := "monster_holds_back"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
-const CLIENT_FEATURES: Array[String] = [FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE]
+const CLIENT_FEATURES: Array[String] = [
+	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK,
+]
 
 const CLIENT_TYPES: Array[String] = [
 	REGISTER, LOGIN, LOGOUT, ACTION, CHAT, PING, CLIENT_INFO, CONTENT_FETCH,
