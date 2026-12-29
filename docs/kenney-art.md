@@ -91,7 +91,7 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | sarcophagus_open | library/displayCaseOpen | |
 | records_pile | library/displayCaseBooks | |
 | anvil | dungeon/woodenCrate | |
-| forge, hearth | farm/chimneyBase | 굴뚝 받침 |
+| hearth | farm/chimneyBase | 굴뚝 받침 |
 | banner | dungeon/woodenSupportsBeam | |
 | signpost | library/bookStand | |
 | puddle | dungeon/stoneInset | floor 층 |
@@ -251,6 +251,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | coat_rack | shapes/coatRack | 코드 | 기둥 둘에 가로대를 얹은 나무 옷걸이에 외투 셋(갈색, 푸른 회색, 황토색). 앞면은 _s·_e | chest 1.0 |
 | counter | shapes/counter | 코드 | 널판 앞판에 두꺼운 상판을 얹은 나무 카운터. 폭이 꼭 한 칸이라 옆 칸과 한 줄로 이어진다 | waist 1.0 |
 | cart | shapes/cartUpturned | 코드 | 엎어 놓은 헌 수레. 평평한 바닥 널이 위로 오고 빠진 바퀴 하나가 옆판에 기대어 있음(바퀴는 _s·_e 에서 보임) | low 1.0 |
+| forge | shapes/forge | 코드 | 허리 높이 벽돌 화덕. 위가 열린 불자리에 달아오른 숯과 달군 쇠막대, 그 위에 쇠 연기 갓, 오른쪽에 풀무. 앞면은 _s·_e. 숯이 스스로 빛나게 구워 밤에도 밝다 | tall 1.0 |
 | stall | avramania/stall | Avramania village_stall_01 | 바랜 붉은색과 베 색 줄무늬 천막을 친 나무 좌판. 빈 진열대 앞에 천을 드리움 | chest 1.0 |
 
 - 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
