@@ -360,4 +360,5 @@ def main():
         print("done", job["out"])
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -14,6 +14,7 @@ extends RefCounted
 ## - door: 출구 칸 조각. gate: 마구간처럼 `GATE_FLOORS` 바닥에서 door 대신 쓴다. 둘 다
 ##   없으면 출구 칸을 비운다
 ## - front: 남·동 앞벽 칸에 순환으로 놓는 조각. 없으면 앞벽은 코드로 그린다
+## - rock: 참이면 조각을 `RockWalls` 가 고른다(동굴). 다른 필드는 쓰지 않는다
 ## - low: 참이면 뒤쪽 조각을 `WALL_SCALE` 로 높이지 않는다(울타리)
 ##
 ## 뒤쪽 벽(북·서 변, 모서리 기둥, 문)은 캐릭터 키의 약 1.5배가 되게 `WALL_SCALE` 로 높인다(item 175,
@@ -74,14 +75,8 @@ const SETS := {
 		"gate": "dungeon/stoneWallGate",
 		"front": ["dungeon/stoneWallTop", "dungeon/stoneWallHalf", "dungeon/stoneWallBrokenLeft"],
 	},
-	# 동굴 벽(코볼드 굴, item 173 C5). Dungeon 돌 벽 조각을 바위로 바꾼 것(`tools/den-art.py`).
-	# 출구는 바위 아치, 앞벽은 낮은 바위다
-	"cave": {
-		"back": ["den/caveWall", "den/caveWallAged", "den/caveWall", "den/caveWallBroken"],
-		"corner": "den/caveWallCorner",
-		"door": "den/caveWallArchway",
-		"front": ["den/caveWallLow", "den/caveWallLowB"],
-	},
+	# 동굴의 바위 벽. 조각을 순환하지 않고 `RockWalls` 가 꼭짓점의 단면을 맞춰 고른다
+	"cave": {"rock": true},
 	"sandstone_books": {
 		"back": ["library/wallBooks"],
 		"door": "library/wallDoorway",
@@ -106,6 +101,8 @@ static func code_corner(layout: RoomLayout) -> bool:
 static func refs_of(style: String) -> Array[String]:
 	var refs: Array[String] = []
 	var def := Protocol.as_dict(SETS.get(style))
+	if def.has("rock"):
+		return RockWalls.refs() + RockWalls.ledge_refs()
 	for field: String in ["back", "front"]:
 		for ref: Variant in Protocol.as_array(def.get(field)):
 			refs.append(Protocol.as_string(ref))
@@ -121,6 +118,8 @@ static func back_pieces(layout: RoomLayout) -> Variant:
 	if not SETS.has(layout.wall_style):
 		return null
 	var def := Protocol.as_dict(SETS.get(layout.wall_style))
+	if def.has("rock"):
+		return RockWalls.back_pieces(layout)
 	var back := Protocol.as_array(def.get("back"))
 	var pieces: Array[Dictionary] = []
 	var overrides := _line_overrides(layout)
@@ -143,6 +142,8 @@ static func back_pieces(layout: RoomLayout) -> Variant:
 ## 남·동 앞벽 조각. 세트가 없거나 앞벽 조각이 없으면 null(코드로 그린다).
 static func front_pieces(layout: RoomLayout) -> Variant:
 	var def := Protocol.as_dict(SETS.get(layout.wall_style))
+	if def.has("rock") and layout.has_front_walls():
+		return RockWalls.front_pieces(layout)
 	var front := Protocol.as_array(def.get("front"))
 	if front.is_empty() or not layout.has_front_walls():
 		return null
@@ -152,7 +153,7 @@ static func front_pieces(layout: RoomLayout) -> Variant:
 			continue
 		var name: String = edge.get("edge")
 		var ref := Protocol.as_string(front[Protocol.as_int(edge.get("index")) % front.size()])
-		pieces.append(_piece(edge.get("cell"), name, ref, _dir_of(name), edge.get("inner")))
+		pieces.append(_piece(edge.get("cell"), name, ref, dir_of(name), edge.get("inner")))
 	return pieces
 
 
@@ -163,7 +164,7 @@ static func code_pieces(layout: RoomLayout, front: bool) -> Array[Dictionary]:
 	for edge: Dictionary in RoomShape.edges(layout, kinds):
 		if not edge.get("door"):
 			var name: String = edge.get("edge")
-			pieces.append(_piece(edge.get("cell"), name, "", _dir_of(name), edge.get("inner")))
+			pieces.append(_piece(edge.get("cell"), name, "", dir_of(name), edge.get("inner")))
 	return pieces
 
 
@@ -194,7 +195,7 @@ static func sorted_pieces(layout: RoomLayout) -> Array[Dictionary]:
 					if not edge.get("inner"):
 						continue
 					var name: String = edge.get("edge")
-					pieces.append(_piece(edge.get("cell"), name, FENCE, _dir_of(name), true)
+					pieces.append(_piece(edge.get("cell"), name, FENCE, dir_of(name), true)
 						.merged({"order": 1 if is_front else -1}))
 		RoomShape.FILL_BUSH:
 			for cell: Vector2i in layout.solid:
@@ -207,7 +208,11 @@ static func sorted_pieces(layout: RoomLayout) -> Array[Dictionary]:
 ## 벽 층 사물({cell, ref, dir}) 중 벽 줄 조각을 대신하지 못하는 것. 세트가 없으면 전부.
 static func extra_wall_props(layout: RoomLayout, set_drawn: bool) -> Array[Dictionary]:
 	var extras: Array[Dictionary] = []
+	var rock := Protocol.as_dict(SETS.get(layout.wall_style)).has("rock")
 	for prop: Dictionary in wall_props(layout):
+		# 바위 벽의 새김은 벽 조각에 파여 있다
+		if set_drawn and rock and RockWalls.draws_carving(layout, prop.get("cell")):
+			continue
 		if not set_drawn or Protocol.as_string(prop.get("line")).is_empty():
 			extras.append(prop)
 	return extras
@@ -246,7 +251,7 @@ static func _piece(
 
 
 ## 변 → 조각 방향
-static func _dir_of(edge: String) -> String:
+static func dir_of(edge: String) -> String:
 	return {"w": DIR_WEST_LINE, "n": DIR_NORTH_LINE, "s": DIR_SOUTH_LINE, "e": DIR_EAST_LINE}[edge]
 
 
@@ -256,7 +261,7 @@ static func _line_piece(
 ) -> Dictionary:
 	var cell: Vector2i = edge_info.get("cell")
 	var edge: String = edge_info.get("edge")
-	var dir := _dir_of(edge)
+	var dir := dir_of(edge)
 	var inner: bool = edge_info.get("inner")
 	if edge_info.get("door"):
 		# 포장 길이 지나는 출구는 아치 없이 틔운다(큰길). 대문(`GATE_FLOORS`)은 그대로 둔다

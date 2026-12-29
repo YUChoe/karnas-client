@@ -18,7 +18,10 @@ static var _cell_order: Array[Vector2i] = []
 ## 바닥 타일을 칸마다 깐다. 이 `floor` 값이 등록표에 없거나 그림이 없으면 false.
 ## 칸별 바닥(`layout.ground`)이 있는 칸은 그 타일을 깔고, 포장 길은 북·서 문 칸까지 잇는다.
 static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool) -> bool:
-	var texture := KenneyArt.texture_of(KenneyArt.floor_ref(layout.floor_key))
+	var ref_of_room := KenneyArt.floor_ref(layout.floor_key)
+	# 암반은 칸마다 다른 조각이 이어진 한 장이다
+	var rock := ref_of_room == RockWalls.FLOOR
+	var texture := KenneyArt.texture_of(RockWalls.floor_ref(Vector2i.ZERO) if rock else ref_of_room)
 	if texture == null:
 		return false
 	var shade := NIGHT if night else Color.WHITE
@@ -27,6 +30,8 @@ static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool
 		if layout.is_hidden(cell) and not _shows_ground(layout, cell):
 			continue
 		var foot := IsoGrid.cell_to_local(cell)
+		if rock:
+			texture = KenneyArt.texture_of(RockWalls.floor_ref(cell))
 		if layout.ground.is_empty():
 			KenneyArt.draw(canvas, texture, foot, tint)
 			continue
@@ -81,8 +86,11 @@ static func object_texture(prop: Dictionary) -> Texture2D:
 	var entry := KenneyArt.prop_entry(Protocol.as_string(prop.get("sprite")))
 	if entry.is_empty() or Protocol.as_string(entry.get("layer")) != KenneyArt.LAYER_OBJECT:
 		return null
-	return KenneyArt.texture_of(
-		Protocol.as_string(entry.get("ref")), Protocol.as_string(entry.get("dir")))
+	var dir := Protocol.as_string(entry.get("dir"))
+	var cell: Variant = prop.get("cell")
+	if Protocol.as_bool(entry.get("vary")) and cell is Vector2i:
+		dir = KenneyArt.varied_dir(cell)
+	return KenneyArt.texture_of(Protocol.as_string(entry.get("ref")), dir)
 
 
 ## 깊이 정렬에 넣을 사물. 바닥·벽 층 그림은 따로 그리므로 뺀다.
@@ -223,7 +231,7 @@ static func draw_piece(
 	var flip := Protocol.as_bool(piece.get("flip"))
 	var raise := Protocol.as_float(piece.get("raise"), 1.0)
 	if is_equal_approx(raise, 1.0):
-		KenneyArt.draw(canvas, texture, foot, modulate, flip)
+		KenneyArt.draw(canvas, texture, foot, modulate, flip, 1.0, Protocol.as_int(piece.get("foot_tiles"), 1))
 		return
 	var slope := 0.0
 	if not Protocol.as_bool(piece.get("corner")):

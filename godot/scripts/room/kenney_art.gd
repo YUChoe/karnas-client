@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 아이소 방 그림 등록표. Kenney 아이소 미니어처 팩(서재·농장·Dungeon, CC0)과 야외 팩
 ## (Kenney Isometric Landscape, OpenGameArt rubberduck 의 CC0 자연물), 코볼드 굴 그림(`den`,
-## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
+## `tools/den-art.py` 가 사물을, `tools/prop-render/cave_build.py` 가 바위 벽과 바닥을 만든 것), 들 수 있는 바닥
 ## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것), 3D 모델 팩(Kenney 3D 키트, Poly Haven, KayKit,
 ## OpenGameArt, CC0)을 `tools/prop-render` 가 미니어처와 같은 각도·빛으로 네 방향 구운 그림(`kenney3d`, `polyhaven`,
 ## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다. `shapes` 는 같은 도구가 코드로 만든 모양을 구운 것이다.
@@ -55,6 +55,7 @@ const DEFAULT_DIR := "s"
 const FILE_DIR := {"n": "N", "e": "E", "s": "S", "w": "W"}
 
 ## 사물 키 → {ref, layer}. layer 기본값은 object.
+## vary: 방향 파일이 크기가 다른 그림이고 칸 자리로 고른다.
 ## overlay: 벽 층이지만 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. tiles: 벽·바닥 층 그림의 폭(칸 수).
 ## covers: [x, y, 너비, 높이]. 놓은 칸에서 센 덮인 칸이다. 막혀 있어도 벽 덩어리로 세우지 않는다(`RoomShape`).
 ## floor: 깔개·흙 자국(깊이 정렬 밖, 바닥 바로 위). wall: 벽 줄 칸의 벽 조각 변주.
@@ -167,6 +168,8 @@ const PROPS := {
 	"prop/kobold_snare_sprung": {"ref": "den/koboldSnareSprung", "mirror": true},
 	"prop/alva_table": {"ref": "den/alvaTable"},
 	"prop/claw_marks": {"ref": "den/clawMarks", "mirror": true},
+	# 석순. 크기가 다른 세 벌이 방향 파일(S, E, N)에 들어 있고 칸 자리로 고른다
+	"prop/stalagmite": {"ref": "den/stalagmite", "vary": true},
 	# 들 수 있는 바닥 물건(item 184, `tools/item-art.py`). `ObjectArt.LOOSE` 가 그림 열쇠와 잇는다
 	"prop/dead_rat": {"ref": "items/deadRat", "mirror": true},
 	# 야외 자연물(owner 결정 2026-12-05). 한 방향 그림이라 반전으로 변주한다
@@ -235,8 +238,8 @@ const FLOORS := {
 	"gate": {"ref": "dungeon/stone"},
 	"archive": {"ref": "dungeon/stone"},
 	"crypt": {"ref": "dungeon/stone"},
-	# 동굴 바닥(코볼드 굴, 첫 장 동굴). Dungeon 고르지 않은 돌 바닥을 어두운 바위로 바꾼 것
-	"cave": {"ref": "den/caveFloor"},
+	# 동굴의 암반. 칸마다 다른 조각이라 `RockWalls.floor_ref` 가 파일 이름을 정한다
+	"cave": {"ref": "den/rockFloor"},
 	"ruins": {"ref": "dungeon/stoneUneven"},
 	# 야외(Kenney Isometric Landscape 블록 윗면). tint 는 지형 고유색(`Terrain`)에 가깝게 맞춘다
 	"grassland": {"ref": "landscape/grass"},
@@ -281,6 +284,7 @@ static func prop_entry(sprite: String) -> Dictionary:
 		"layer": Protocol.as_string(entry.get("layer"), LAYER_OBJECT),
 		"dir": parts.get("dir"),
 		"overlay": Protocol.as_bool(entry.get("overlay")),
+		"vary": Protocol.as_bool(entry.get("vary")),
 		"tiles": Protocol.as_int(entry.get("tiles"), 1),
 	}
 
@@ -327,6 +331,11 @@ static func is_flipped(sprite: String, cell: Vector2i) -> bool:
 		"w":
 			return true
 	return posmod(cell.x * 5 + cell.y * 3, 7) % 2 == 1
+
+
+## 크기가 다른 그림을 방향 파일에 담은 사물(`vary`)이 칸 자리로 고르는 파일 방향.
+static func varied_dir(cell: Vector2i) -> String:
+	return ["s", "e", "n"][posmod(cell.x * 3 + cell.y * 5 + cell.x * cell.y, 7) % 3]
 
 
 ## 팩의 그림 폴더. 모르는 팩이면 빈 문자열.
