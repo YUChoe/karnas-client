@@ -143,6 +143,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `{"type": "글자", "into": "DialogueInput", "cps": 4}` | 입력칸에 글자를 하나씩 넣는다(초당 cps 자) |
 | `{"wait_room": [x, y]}` | 방이 그 좌표가 될 때까지 |
 | `{"fight_taps": "작은 쥐", "command": "공격"}` | 전투가 끝날 때까지 내 차례마다 명령 단추와 대상을 마우스로 누른다 |
+| `{"qa": "<일>", ...}` | 의뢰를 화면 조작만으로 진행하는 되풀이 일(`capture_quest.gd`). 아래 "의뢰 진행" |
 | `{"shot": "파일 이름"}` | `<out>/<파일 이름>.png` |
 
 ### 녹화
@@ -229,3 +230,25 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 
 서버 없이 방 레이아웃만 찍는 도구는 `godot/tools/room_capture` 다. 랜딩페이지 그림은 이 도구를 쓰는
 `tools/landing-shots/` 로 만든다(봇·낮밤 고정·언어 전환·자르기까지 한 명령).
+
+## 의뢰 진행(`qa` 단계)
+
+메시지를 바로 보내지 않고 그린 마우스와 키 입력으로만 진행한다. `"cursor": true` 와 장면의 `graph`(방 그래프
+`{"x,y": {"north": [x, y]}}`)가 필요하다. 한 일은 실행 기록에 `CAP qa <영상 초> (<방>) <한 일>` 로 남는다.
+
+| 일 | 매개변수 | 하는 것 |
+|---|---|---|
+| `note` | `text` | 기록만 남긴다 |
+| `keys` | `text`, `cps` | 초점이 있는 입력칸에 한 글자씩 친다 |
+| `goto` | `to`, `avoid` | 출구 단추로 그 방까지 걷는다. 싸움이 나면 싸우고 기력이 떨어지면 쉰다 |
+| `talk` | `name` | NPC 를 눌러 말을 걸고 대사를 읽을 만큼 멈춘다 |
+| `pick` | `choice`, `optional` | 글 키가 정규식과 맞는 선택지를 누른다. `optional` 이면 없을 때 넘어간다 |
+| `answer` | `text` | 대화 입력칸에 쳐서 보낸다 |
+| `bye` | | 대화를 끝낸다 |
+| `equip` | `template` | 템플릿 접두어가 맞는 소지품을 모두 장착한다 |
+| `hunt` | `name`, `item`, `label`, `count`, `rooms` | 방을 돌며 사냥해 물건을 그 수만큼 모은다. HP 가 70% 아래면 90% 까지 쉰다 |
+| `rest` | `hp` | HP 가 그 비율이 될 때까지 쉰다 |
+| `absorb` | `order` | 상태 창에서 능력치 순서대로 정수를 흡수한다 |
+| `status` | | 위치·HP·능력치·소지품을 기록에만 남긴다 |
+| `loot_hunt` | `name`, `item`, `label`, `count`, `rooms` | 사냥하고 시체를 [열기] 로 열어 그 물건을 꺼내 모은다 |
+| `den` | `keep`, `boss` | 돌상에 재물을 바치고 굴을 지나 우두머리를 쓰러뜨린 뒤 나온다. 쓰러지면 시체에서 되찾아 다시 하고, 세 번째면 실패로 멈춘다. `keep` 은 마지막에야 바칠 템플릿 |
