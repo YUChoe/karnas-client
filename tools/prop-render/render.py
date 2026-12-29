@@ -88,7 +88,49 @@ def lights(scene):
     plane.is_shadow_catcher = True
 
 
-def load(glb, scale, blend_object=None, parts=None, wall=None):
+def water_material(color):
+    mat = bpy.data.materials.new("jet")
+    mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = tuple(color) + (1.0,)
+    bsdf.inputs["Roughness"].default_value = 0.3
+    # 가는 줄기가 그늘에서 돌 색에 묻히지 않게 조금 밝힌다
+    bsdf.inputs["Emission Color"].default_value = tuple(color) + (1.0,)
+    bsdf.inputs["Emission Strength"].default_value = 0.25
+    return mat
+
+
+def jet(spec):
+    """분수의 가는 물줄기. 꼭지(0, 0, from)에서 rise 만큼 솟아 reach 밖의 수면(to)으로 떨어지는 포물선과,
+    떨어진 자리의 잔물결을 만든다. 길이는 원본 모델 단위다."""
+    mat = water_material(spec["color"])
+    z0, rise, reach, z1 = spec["from"], spec["rise"], spec["reach"], spec["to"]
+    # 솟는 시간과 떨어지는 시간의 비로 꼭짓점의 자리를 정한다(같은 중력)
+    up, down = math.sqrt(rise), math.sqrt(z0 + rise - z1)
+    for k in range(spec["arcs"]):
+        turn = 2 * math.pi * k / spec["arcs"] + math.radians(spec.get("turn", 0))
+        lines = [([(reach * t * math.cos(turn), reach * t * math.sin(turn),
+                    z0 + rise - (t * (up + down) - up) ** 2) for t in (i / 24 for i in range(25))],
+                  spec["thick"], False)]
+        cx, cy = reach * math.cos(turn), reach * math.sin(turn)
+        lines += [([(cx + r * math.cos(a), cy + r * math.sin(a), z1 + 0.004)
+                    for a in (2 * math.pi * i / 24 for i in range(24))], spec["thick"] * 0.45, True)
+                  for r in spec.get("ripples", ())]
+        for points, thick, closed in lines:
+            data = bpy.data.curves.new("jet", "CURVE")
+            data.dimensions = "3D"
+            data.bevel_depth = thick
+            data.use_fill_caps = True
+            line = data.splines.new("POLY")
+            line.points.add(len(points) - 1)
+            for point, co in zip(line.points, points):
+                point.co = tuple(co) + (1.0,)
+            line.use_cyclic_u = closed
+            data.materials.append(mat)
+            bpy.context.scene.collection.objects.link(bpy.data.objects.new("jet", data))
+
+
+def load(glb, scale, blend_object=None, parts=None, wall=None, jet_spec=None):
     before = set(bpy.data.objects)
     if blend_object:
         # .blend 안의 물체 하나를 덧붙인다. 텍스처 경로(//...)는 원본 .blend 기준으로 고친다.
@@ -116,6 +158,9 @@ def load(glb, scale, blend_object=None, parts=None, wall=None):
                 o.parent = holder
         holder.location = part.get("loc", (0, 0, 0))
         holder.rotation_euler = [math.radians(a) for a in part.get("rot", (0, 0, 0))]
+        holder.scale = part.get("scale", (1, 1, 1))
+    if jet_spec:
+        jet(jet_spec)
     objs = [o for o in bpy.data.objects if o not in before]
     root = bpy.data.objects.new("root", None)
     bpy.context.scene.collection.objects.link(root)
@@ -180,6 +225,33 @@ def grain(objs, strength):
             bsdf.inputs["Roughness"].default_value = 0.85
 
 
+def recolour_stone_water(objs, stone, water):
+    """텍스처가 이어진 재질(돌)에 stone 을 곱하고, 단색 `Water` 재질을 water 로 바꾼다(선형 색)."""
+    done = set()
+    for o in objs:
+        for slot in getattr(o, "material_slots", []):
+            mat = slot.material
+            if mat is None or mat.name in done or not mat.use_nodes:
+                continue
+            done.add(mat.name)
+            nt = mat.node_tree
+            bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf is None:
+                continue
+            base = bsdf.inputs["Base Color"]
+            if mat.name.startswith("Water"):
+                base.default_value = tuple(water) + (1.0,)
+                bsdf.inputs["Roughness"].default_value = 0.35
+            elif base.links:
+                mix = nt.nodes.new("ShaderNodeMix")
+                mix.data_type = "RGBA"
+                mix.blend_type = "MULTIPLY"
+                mix.inputs[0].default_value = 1.0
+                nt.links.new(base.links[0].from_socket, mix.inputs[6])
+                mix.inputs[7].default_value = tuple(stone) + (1.0,)
+                nt.links.new(mix.outputs[2], base)
+
+
 def retexture(objs, path):
     """옛 Blender 재질(노드 없음)이라 색이 빠진 모델에 텍스처 한 장을 바탕색으로 입힌다."""
     image = bpy.data.images.load(path)
@@ -230,11 +302,14 @@ def main():
         scene = reset()
         camera(scene)
         lights(scene)
-        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"))
+        root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"),
+                          job.get("jet"))
         if job.get("texture"):
             retexture(objs, job["texture"])
         if job.get("tone"):
             tone_materials(objs)
+        if job.get("stone"):
+            recolour_stone_water(objs, job["stone"], job["water"])
         if job.get("grain"):
             grain(objs, float(job["grain"]))
         pivot = bpy.data.objects.new("pivot", None)

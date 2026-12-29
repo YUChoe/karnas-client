@@ -83,7 +83,6 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | straw_pallet | farm/hayBales | |
 | flowerbed | farm/cornYoung | |
 | gate_pillar | dungeon/stoneWallColumn | |
-| fountain | dungeon/stoneColumn | |
 | weapon_rack | library/displayCaseSword | |
 | shield_rack | library/displayCase | |
 | tool_rack | farm/ladderStand | |
@@ -228,6 +227,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | fire_pit | polyhaven/firePit | Poly Haven Stone Fire Pit | 돌을 둥글게 두른 불 꺼진 화덕 자리, 바닥에 재 | ground 1.5 |
 | handcart | kenney3d/cart | Kenney Fantasy Town Kit cart | 바퀴 둘에 손잡이 달린 빈 나무 짐수레 | low 2.0 |
 | cart_wheel | kenney3d/cartWheel | Kenney Fantasy Town Kit wheel | 쇠테 두른 나무 수레바퀴 하나(세워 둠) | low 1.5 |
+| fountain | kenney3d/fountain | Kenney Fantasy Town Kit fountain-round-detail + pillar-stone | 물이 담긴 둥근 돌 분수대. 가운데 짧은 기둥 끝에서 가는 물줄기 넷이 흘러내림 | low 1.35 |
 | bedroll | kenney3d/bedroll | Kenney Survival Kit bedroll | 바닥에 편 갈색 천 잠자리와 베개 | ground 1.5 |
 | jar | kenney3d/jar | Kenney Mini Dungeon pot | 손잡이 둘 달린 흙빛 항아리, 회색 띠 | waist 2.0 |
 | long_bench | oga3d/longBench | OGA Medieval Props Pack bench_wood | 등받이 없는 어두운 널판 긴 의자 | low 2.0 |
@@ -258,6 +258,9 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
   낮은 방에는 쓰지 않는다. 배율은 울타리처럼 edge(1 고정)다.
 - itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
+- 분수대는 같은 키트의 모델 둘을 합치고(`kit_parts`) 돌에 사암빛을 곱한다(`stone`). 물 색(`water`)은 키트보다 어둡게
+  낮추고, 키트에 없는 물줄기와 잔물결만 `render.py` `jet` 이 포물선으로 만든다. 막힌 칸은 하나인데 그림 폭은 한 칸을
+  조금 넘으므로 둘레 칸에 선 사람의 발에 닿지 않는 배율로 둔다.
 - KayKit 은 원색이 진해 채도 0.6·밝기 0.85 로 낮춘다. Nature Kit 은 색표가 없어 재질 색을 `recolour.py` 규칙으로 바꾼다(`tone`).
 - OGA 팩은 .blend 안의 물체 하나를 덧붙여 굽는다(`--factory-startup` 이라 파일 안 스크립트는 돌지 않는다). 옛 재질에
   텍스처가 이어져 있지 않아 팩의 텍스처를 바탕색으로 입힌다. 이 팩은 실제의 약 2.7배 크기라 0.15 배로 굽는다.
@@ -282,7 +285,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | waist | 0.35 ~ 0.65 | 통·상자·탁자·진열장·계산대·제단·모루·수레·쌓은 짚·관목 |
 | chest | 0.6 ~ 1.0 | 반 책장·독서대·촛대·횃대·다 자란 작물·덤불·바위·수정 |
 | tall | 1.0 ~ 1.4 | 책장 |
-| pillar | 1.3 ~ 1.8 | 돌기둥·분수 자리·조각 기둥·버섯 기둥 |
+| pillar | 1.3 ~ 1.8 | 돌기둥·조각 기둥·버섯 기둥 |
 | tree | 2.0 ~ 4.0 | 나무 |
 | edge | (배율 1 고정) | 칸 가장자리 조각: 울타리·버팀목·깃대·사다리·굴뚝·화덕·문기둥 |
 | 벽(참고) | 약 1.5 | 뒤쪽 벽 조각 1.03 을 `WallSets.WALL_SCALE` 1.45 로 높인다(item 175). 앞벽은 그대로 |
@@ -319,7 +322,7 @@ godot --headless --path godot --script res://tools/prop_scale/prop_scale.gd   # 
 | bookcase 무리(cloth_bolts 포함) / bookcase_fallen, broken_furniture | 1.35 / 1.2 | 0.86 → 1.16 / 0.35 → 0.42 |
 | candles, candle_stand / torch | 1.4 / 1.5 | 0.51 → 0.71, 0.57 → 0.80 / 0.57 → 0.86 |
 | lectern / signpost | 1.6 / 1.8 | 0.39 → 0.62 / 0.39 → 0.70 |
-| stone_pillar, fountain, wall_carving(mushroom_pillar 는 C5 그림, 배율 1) | 1.5 | 0.97 → 1.46 |
+| stone_pillar, wall_carving(mushroom_pillar 는 C5 그림, 배율 1) | 1.5 | 0.97 → 1.46 |
 | tree | 1.6 | 1.77 → 2.84 |
 | crystal | 1.2 | 0.75 → 0.90 |
 | grass_tuft | 0.5 | 0.89 → 0.45 |
