@@ -110,7 +110,8 @@ func test_바깥_소굴_몹은_서로_다른_도형이다() -> void:
 		var found: String = shape.call(template)
 		assert_false(shapes.has(found), "%s 가 다른 몹과 같은 도형" % template)
 		shapes.append(found)
-	for found: String in [EntitySprites.SHAPE_FERAL_DOG, EntitySprites.SHAPE_WILD_BOAR]:
+	for found: String in [EntitySprites.SHAPE_FERAL_DOG, EntitySprites.SHAPE_WILD_BOAR,
+			EntitySprites.SHAPE_CAVE_LURKER]:
 		assert_true(BeastPainter.has_shape(found))
 		assert_true(RoomPainter.SHAPE_SIZES.has(found) and RoomPainter.SHAPE_COLOURS.has(found))
 
