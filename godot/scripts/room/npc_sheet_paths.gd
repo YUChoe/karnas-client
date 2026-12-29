@@ -43,6 +43,7 @@ const PATHS: Dictionary = {
 	"npc/tailor_britta": "res://assets/npc_sheets/npc/tailor_britta.png",
 	"npc/veteran_guard": "res://assets/npc_sheets/npc/veteran_guard.png",
 	"npc/village_tavern_keeper": "res://assets/npc_sheets/npc/village_tavern_keeper.png",
+	"npc/villager_lark": "res://assets/npc_sheets/npc/villager_lark.png",
 	"npc/wandering_bard": "res://assets/npc_sheets/npc/wandering_bard.png",
 	"npc/weapon_tender_thorin": "res://assets/npc_sheets/npc/weapon_tender_thorin.png",
 }
