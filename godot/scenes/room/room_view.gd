@@ -408,7 +408,7 @@ func _label_items() -> Array[Dictionary]:
 		items.append({
 			"text": Protocol.as_string(actor.get("name")),
 			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),
-			"selected": id == _selected_id, "colour": actor.get("colour"),
+			"selected": id == _selected_id, "colour": actor.get("colour"), "mark": ChaseMark.in_room(_state, id),
 		})
 	return items
 

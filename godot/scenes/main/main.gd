@@ -289,7 +289,7 @@ func _on_entities_changed() -> void:
 		return
 
 	var groups := EntityGroups.list_order(_state.entities, _state.player)
-	_creatures.set_entities(groups["creatures"])
+	_creatures.set_entities(groups["creatures"], Protocol.as_string(_state.player.get("id")))
 	_objects.set_entities(groups["objects"])
 	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨으므로
 	# 선만 남아 떠다니지 않게 한다
