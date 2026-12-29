@@ -50,6 +50,11 @@ const STAGE_KEY_PREFIX := "reputation.stage."
 ## 무기 숙련 알림(`skill.tier_up`, `skill.absorb.success`). 단계 숫자로 오는 param
 const SKILL_KEY_PREFIX := "skill."
 const SKILL_TIER_PARAMS: Array[String] = ["tier", "from", "to"]
+## 방향 값(`north`)을 문장 안에 넣는 키. `direction` 을 방향 이름 메시지로 바꾼다.
+## `go.invalid_direction` 은 잘못 들어온 값을 그대로 보여야 하므로 넣지 않는다
+const DIRECTION_KEYS: Array[String] = ["movement.no_exit", "movement.success"]
+const PARAM_DIRECTION := "direction"
+const DIRECTION_KEY_PREFIX := "movement.direction."
 
 ## 묶음이 없을 때 그 묶음 키 대신 보일 문장 키(R7.3)
 const BUNDLE_FALLBACK_KEYS := {"dialogue": "ui.content.dialogue_unavailable"}
@@ -169,6 +174,8 @@ func t(key: String, params: Dictionary = {}) -> String:
 		params = _with_stage_names(params)
 	elif key.begins_with(SKILL_KEY_PREFIX):
 		params = _with_skill_names(params)
+	elif DIRECTION_KEYS.has(key):
+		params = _with_direction_name(params)
 	return _render_placeholders(text, resolve_params(params))
 
 
@@ -184,6 +191,19 @@ func _with_stage_names(params: Dictionary) -> Dictionary:
 		var value: Variant = params.get(name)
 		if value is String and _messages.has(STAGE_KEY_PREFIX + str(value)):
 			out[name] = {"key": STAGE_KEY_PREFIX + str(value)}
+	return out
+
+
+## 방향 값을 방향 이름 메시지로 바꾼다. 모르는 값은 받은 그대로 둔다.
+func _with_direction_name(params: Dictionary) -> Dictionary:
+	var value: Variant = params.get(PARAM_DIRECTION)
+	if not (value is String):
+		return params
+	var name_key := DIRECTION_KEY_PREFIX + str(value).to_lower()
+	if not _messages.has(name_key):
+		return params
+	var out := params.duplicate()
+	out[PARAM_DIRECTION] = {"key": name_key}
 	return out
 
 

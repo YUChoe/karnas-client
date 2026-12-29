@@ -1,7 +1,23 @@
 {
     "movement.no_exit": {
         "en": "❌ You cannot go {direction}.",
-        "ko": "❌ {direction} 방향으로는 갈 수 없습니다."
+        "ko": "❌ {direction|으로}는 갈 수 없습니다."
+    },
+    "movement.direction.north": {
+        "en": "north",
+        "ko": "북쪽"
+    },
+    "movement.direction.south": {
+        "en": "south",
+        "ko": "남쪽"
+    },
+    "movement.direction.east": {
+        "en": "east",
+        "ko": "동쪽"
+    },
+    "movement.direction.west": {
+        "en": "west",
+        "ko": "서쪽"
     },
     "movement.error": {
         "en": "❌ An error occurred during movement.",
@@ -77,7 +93,7 @@
     },
     "movement.success": {
         "en": "✅ 🚶 You moved {direction}.",
-        "ko": "✅ 🚶 {direction} 방향으로 이동했습니다."
+        "ko": "✅ 🚶 {direction|으로} 이동했습니다."
     },
     "movement.no_room_at": {
         "en": "There is nothing at ({x}, {y}).",
