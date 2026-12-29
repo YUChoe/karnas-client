@@ -288,6 +288,9 @@ func _rest(hp: float, stamina: float) -> void:
 		_note("쉬기 시작 HP %s/%s 기력 %s/%s" % [_state.player.get("hp"), _state.player.get("max_hp"),
 			_state.player.get("stamina"), _state.player.get("max_stamina")])
 		if not Protocol.as_bool(_state.player.get("resting")):
+			if (_shown("RestButton") as Button).disabled:
+				_fail("쉬기 단추가 꺼져 있다")
+				return
 			await _tap({"node": "RestButton"})
 		var rested := await _until(func() -> bool: return enough.call() or _in_combat(), 400.0)
 		if _in_combat():
