@@ -88,6 +88,14 @@ ITEMS = {
                   "wall": {"back": "y", "up": 0.45}},
     "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
                   "turn": -90, "wall": {"back": "y", "gap": 0.12}},
+    # shape: `shapes.py` 가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
+    # join: 옆 칸에 이어 놓는 사물. 그림자가 옆 칸 그림을 덮지 않게 굽는다
+    "counter": {"dir": "shapes", "shape": "counter", "scale": 1.0, "turn": -90, "join": True, "haze": 30},
+    "coatRack": {"dir": "shapes", "shape": "coat_rack", "scale": 1.0, "turn": -90},
+    "flowerbed": {"dir": "shapes", "shape": "flowerbed", "scale": 1.0, "turn": -90},
+    "cartUpturned": {"dir": "shapes", "shape": "cart_upturned", "scale": 1.0, "turn": -90},
+    "stall": {"dir": "avramania", "shape": "stall", "scale": 0.45, "turn": -90, "fade": 30,
+              "models": {"stall": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_stall_01.glb"}}},
 }
 ITCH_ROOTS = {
     "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
@@ -140,10 +148,11 @@ def finish(raw, dest, item):
     image.putalpha(alpha)
     dest.parent.mkdir(parents=True, exist_ok=True)
     target = (TARGET[0] * item.get("tiles", 1), TARGET[1])
-    image = clean_edges(image.resize(target, Image.LANCZOS))
+    image = clean_edges(image.resize(target, Image.LANCZOS), item.get("fade", EDGE_FADE), item.get("haze", HAZE))
     if edge_alpha(image):
         raise SystemExit("%s: 가장자리 알파가 0 이 아니다" % dest)
-    solid = image.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
+    # 짙은 그림자(알파 150 안팎)는 끝에서 흐려져도 되므로 물체만 잰다
+    solid = image.getchannel("A").point(lambda v: 255 if v > SOLID else 0).getbbox()
     if solid and min(solid[0], solid[1], target[0] - solid[2], target[1] - solid[3]) < EDGE_FADE:
         raise SystemExit("%s: 물체가 그림 가장자리에 닿아 흐려진다(배율을 줄인다) %s" % (dest, solid))
     image.save(dest, optimize=True)
@@ -153,9 +162,12 @@ def finish(raw, dest, item):
 # 가장자리로 갈수록 알파를 0 으로 줄여 방 화면에 네모가 보이지 않게 한다. 그림자(알파 수십 이상)는 남는다
 HAZE = 6
 EDGE_FADE = 8
+SOLID = 200
 
 
-def clean_edges(image):
+def clean_edges(image, fade, haze):
+    """fade: 키 큰 사물의 긴 그림자가 그림 끝에서 뚝 끊기지 않게 하는 폭. 물체 자신은 흐리지 않는다.
+    haze: 빼는 옅은 알파. 이어 놓는 사물은 옆 칸 경계에서 잘린 옅은 그림자가 보이지 않게 더 뺀다."""
     w, h = image.size
     alpha = image.getchannel("A")
     px = alpha.load()
@@ -165,10 +177,11 @@ def clean_edges(image):
             a = px[x, y]
             if not a:
                 continue
-            a = max(0, a - HAZE) * 255 // (255 - HAZE)
+            a = max(0, a - haze) * 255 // (255 - haze)
             d = min(dy, x, w - 1 - x)
-            if d < EDGE_FADE:
-                a = a * d // EDGE_FADE
+            width = EDGE_FADE if a > SOLID else fade
+            if d < width:
+                a = a * d // width
             px[x, y] = a
     image.putalpha(alpha)
     return image
@@ -218,14 +231,16 @@ def main():
         jobs = []
         for name in names:
             item = ITEMS[name]
-            model, obj, tex = source_of(item, args.src, tmp)
-            jobs.append({"glb": str(model), "object": obj, "texture": str(tex) if tex else None,
+            model, obj, tex = (None, None, None) if item.get("shape") else source_of(item, args.src, tmp)
+            jobs.append({"glb": str(model or name), "object": obj, "texture": str(tex) if tex else None,
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
                          "tone": item.get("tone", False), "turn": item.get("turn", 0),
                          "wall": item.get("wall")})
-            for key in ("stone", "water", "jet", "tiles", "grain_fine"):
+            for key in ("stone", "water", "jet", "tiles", "grain_fine", "shape", "join"):
                 if key in item:
                     jobs[-1][key] = item[key]
+            if item.get("models"):
+                jobs[-1]["models"] = {key: str(source_of(spec, args.src, tmp)[0]) for key, spec in item["models"].items()}
             if item.get("kit_parts"):
                 # 같은 키트의 다른 모델. 색을 바꾼 색표를 함께 쓰도록 같은 임시 폴더에 둔다
                 jobs[-1]["parts"] = [dict(part, glb=str(source_of(dict(item, model=part["model"]), args.src, tmp)[0]))

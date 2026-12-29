@@ -5,6 +5,7 @@ Blender 헤드리스 진입점이다. `tools/prop-render/build.py` 가 부른다
     blender -b --factory-startup -P render.py -- <jobs.json>
 
 jobs.json: [{"glb": 경로, "out": "<폴더>/<이름>", "scale": 1.0, "turn": 0}, ...]
+glb 대신 "shape" 를 주면 `shapes.py` 의 모양을 만든다("models": 그 모양이 쓰는 모델 파일).
 결과: <out>_N.png, _E.png, _S.png, _W.png (256x512, 투명 배경, 칸 중심 (128, 448)).
 
 카메라: 정사영, 고도 30도(칸 마름모 2:1), 방위 45도. 1 Blender 단위 칸이 256x128 마름모다.
@@ -19,6 +20,9 @@ import sys
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shapes  # noqa: E402
 
 W, H = 256, 512
 # 칸 중심이 그림 아래에서 64px 위(미니어처 원본 (128, 448))
@@ -132,9 +136,12 @@ def jet(spec):
             bpy.context.scene.collection.objects.link(bpy.data.objects.new("jet", data))
 
 
-def load(glb, scale, blend_object=None, parts=None, wall=None, jet_spec=None):
+def load(glb, scale, blend_object=None, parts=None, wall=None, jet_spec=None, shape=None, models=None):
     before = set(bpy.data.objects)
-    if blend_object:
+    if shape:
+        shapes.build(shape, models)
+        bpy.context.view_layer.update()
+    elif blend_object:
         # .blend 안의 물체 하나를 덧붙인다. 텍스처 경로(//...)는 원본 .blend 기준으로 고친다.
         # factory-startup 이라 파일 안 스크립트는 돌지 않는다
         with bpy.data.libraries.load(glb, link=False) as (src, dst):
@@ -189,6 +196,20 @@ def load(glb, scale, blend_object=None, parts=None, wall=None, jet_spec=None):
         root.location = loc
     print("bbox", glb, tuple(round(v, 3) for v in (hi - lo)))
     return root, objs
+
+
+def neighbours(objs):
+    """이어 놓는 사물(카운터)의 양옆 칸 복제. 구멍(holdout)으로 두어 내 그림자가 옆 칸 사물의 앞면을 덮지 않게 한다."""
+    result = {}
+    for side in (-1, 1):
+        result[side] = []
+        for o in objs:
+            twin = o.copy()
+            twin.location.x += side
+            twin.is_holdout = True
+            bpy.context.scene.collection.objects.link(twin)
+            result[side].append(twin)
+    return result
 
 
 def grain(objs, strength, fine=1.0):
@@ -273,7 +294,6 @@ def retexture(objs, path):
 
 def tone_materials(objs):
     """텍스처 없는 재질 색(Kenney Nature Kit 등)을 `recolour.py` 와 같은 규칙으로 바꾼다."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import recolour  # noqa: PLC0415
 
     def to_srgb(c):
@@ -306,7 +326,8 @@ def main():
         camera(scene, tiles)
         lights(scene)
         root, objs = load(job["glb"], float(job.get("scale", 1.0)), job.get("object"), job.get("parts"), job.get("wall"),
-                          job.get("jet"))
+                          job.get("jet"), job.get("shape"), job.get("models"))
+        twins = neighbours(objs) if job.get("join") else {}
         if job.get("texture"):
             retexture(objs, job["texture"])
         if job.get("tone"):
@@ -324,6 +345,10 @@ def main():
         for letter, turn in DIR_TURN.items():
             if letter not in job.get("dirs", "NESW"):
                 continue
+            # 뒤쪽(먼저 그려지는) 옆 칸만 구멍으로 둔다. S 는 서쪽, E 는 북쪽이다
+            for side, copies in twins.items():
+                for o in copies:
+                    o.hide_render = side != (-1 if letter in "SW" else 1)
             pivot.rotation_euler = (0, 0, math.radians(turn + float(job.get("turn", 0))))
             scene.render.filepath = "%s_%s.png" % (job["out"], letter)
             bpy.ops.render.render(write_still=True)

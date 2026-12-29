@@ -76,7 +76,7 @@ func test_키운_폭은_칸을_크게_넘지_않는다() -> void:
 
 func test_잰_값_예시() -> void:
 	# 고치기 전 캡처에서 작아 보이던 것과 커 보이던 것
-	for key: String in ["prop/cart", "prop/straw_pallet", "prop/wooden_crates", "prop/tree", "prop/stone_pillar"]:
+	for key: String in ["prop/barrel", "prop/straw_pallet", "prop/wooden_crates", "prop/tree", "prop/stone_pillar"]:
 		var measured := _measure(key)
 		var before := Protocol.as_float(measured.get("height")) / PropScales.CHARACTER_PX
 		assert_true(Protocol.as_float(measured.get("ratio")) > before, key + " 는 키운다")
