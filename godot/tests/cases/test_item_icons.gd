@@ -80,7 +80,7 @@ func test_장신구_아이콘() -> void:
 
 
 func test_대응표_값은_모두_시트_번호다() -> void:
-	assert_eq(ItemIcons.CELLS.size(), 75, "후보가 있는 템플릿 74(코볼드 굴 보상 넷, 고블린 굴 보상 넷, 찢긴 장부 쪽, 소탕대 게시문 포함) + 시체")
+	assert_eq(ItemIcons.CELLS.size(), 73, "후보가 있는 템플릿 72(코볼드 굴 보상 넷, 고블린 굴 보상 넷, 찢긴 장부 쪽, 소탕대 게시문 포함) + 시체")
 	for key: String in ItemIcons.CELLS:
 		var number := Protocol.as_int(ItemIcons.CELLS[key])
 		assert_true(number >= 1 and number <= IconSheet.count(), key)

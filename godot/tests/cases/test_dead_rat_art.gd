@@ -94,3 +94,12 @@ func test_죽은_쥐_아이콘은_32칸이고_방_그림은_2배다() -> void:
 	var rect := IconSheet.make_rect(IconSheet.DEAD_RAT)
 	assert_true(rect.texture != null)
 	rect.free()
+
+
+func test_리넨_옷은_서버_icon_보다_앞서는_따로_만든_아이콘이다() -> void:
+	# item 271. 상의는 85, 하의는 87 이던 자리다
+	for pair: Array in [["tutorial_linen_shirt", IconSheet.LINEN_SHIRT], ["tutorial_linen_trousers", IconSheet.LINEN_TROUSERS]]:
+		var number: int = pair[1]
+		assert_eq(ItemIcons.number_of("object/%s" % pair[0]), number)
+		assert_eq(ItemIcons.number_of_item({"sprite": "object/%s" % pair[0], "icon": 85}), number)
+		assert_eq(IconSheet.texture_of(number).get_size(), Vector2(IconSheet.CELL, IconSheet.CELL))

@@ -5,8 +5,8 @@ extends Control
 ## 엔티티를 누르면 목록 버튼과 같은 선택 신호를(더블클릭은 기본 동작 `entity_activated`), 빈 칸은 `move_to`, 출구·통로 칸은
 ## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은
 ## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 내 캐릭터를 늘
-## 영역 가운데에 둔다(`RoomCamera`). 끌어 옮기지 않는다. `room_cells` 나 레이아웃이
-## 없으면 숨는다.
+## 오른쪽 `right_inset` 을 뺀 영역의 가운데에 둔다(`RoomCamera`). 끌어 옮기지 않는다. `room_cells` 나
+## 레이아웃이 없으면 숨는다.
 
 signal entity_selected(entity_id: String)
 signal entity_activated(entity_id: String)
@@ -38,8 +38,8 @@ var _hover_cell := Vector2i(-1, -1)
 var _hover_id := ""
 ## 로컬(IsoGrid) → 컨트롤 좌표
 var _xform := Transform2D.IDENTITY
-## 내 캐릭터를 가운데에 두는 화면 위치
-var _camera := RoomCamera.new()
+var _camera := RoomCamera.new()  # 내 캐릭터를 가운데에 두는 화면 위치
+var right_inset := 0.0  # 가운데를 셈할 때 빼는 오른쪽 폭(지도 모서리). 그리기와 누름은 전체 폭이다
 var _pressing := false
 var _double_press := false
 var _sender: ActionSender = null
@@ -180,9 +180,9 @@ func refresh_entities() -> void:
 func _aim_camera(lock := false) -> void:
 	var me := _self_actor()
 	if me.is_empty():
-		_camera.aim(IsoCamera.content_rect().get_center(), size)
+		_camera.aim(IsoCamera.content_rect().get_center(), size - Vector2(right_inset, 0))
 	else:
-		_camera.aim(RoomCamera.body_of(_foot(me)), size, lock or _self_walking())
+		_camera.aim(RoomCamera.body_of(_foot(me)), size - Vector2(right_inset, 0), lock or _self_walking())
 
 
 func _self_walking() -> bool:
@@ -304,7 +304,7 @@ func view_offset() -> Vector2:
 
 
 func _on_resized() -> void:
-	_camera.resized(size)
+	_camera.resized(size - Vector2(right_inset, 0))
 	queue_redraw()
 
 

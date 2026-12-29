@@ -7,7 +7,7 @@ extends RefCounted
 ## 아이콘 번호는 시트 문서의 1~284 이며 분류마다 새 줄에서 시작하므로 줄마다 칸 수가 다르다
 ## (`ROW_LENGTHS`). 번호에서 (줄, 열)을 계산한다. 픽셀 아트라 화면에는 nearest 로 그린다.
 ##
-## 시트에 없는 그림(죽은 쥐 등)은 이 프로젝트가 같은 규격(32x32)으로 그린 낱장 파일이다(`EXTRAS`,
+## 시트에 없는 그림(죽은 쥐, 리넨 옷)은 이 프로젝트가 같은 규격(32x32)으로 만든 낱장 파일이다(`EXTRAS`,
 ## `tools/item-art.py`). 번호는 `EXTRA_BASE` 부터라 시트 번호(서버 정의 `icon` 의 범위)와 겹치지 않는다.
 
 const SHEET := "res://assets/icons/shikashi/icons.png"
@@ -23,8 +23,12 @@ const ROOM_SCALE := 2
 const EXTRA_BASE := 1001
 const EXTRAS: Array[String] = [
 	"res://assets/items/deadRatIcon.png",
+	"res://assets/items/linenShirtIcon.png",
+	"res://assets/items/linenTrousersIcon.png",
 ]
 const DEAD_RAT := EXTRA_BASE
+const LINEN_SHIRT := EXTRA_BASE + 1
+const LINEN_TROUSERS := EXTRA_BASE + 2
 
 static var _sheet: Texture2D = null
 static var _atlas: Dictionary[int, AtlasTexture] = {}
