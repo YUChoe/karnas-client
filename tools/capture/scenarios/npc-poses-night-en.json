@@ -1,0 +1,181 @@
+{
+ "description": "npc-poses.json 과 같은 세 방을 밤·영어로 찍는다",
+ "locale": "en",
+ "time_of_day": "night",
+ "timeout": 300,
+ "window": [
+  1280,
+  720
+ ],
+ "setup": {
+  "monsters": [
+   {
+    "room": [
+     -9,
+     -2
+    ],
+    "name": "Off-duty Knight",
+    "nth": 0,
+    "cell": [
+     2,
+     6
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "sit"
+    }
+   },
+   {
+    "room": [
+     -5,
+     -3
+    ],
+    "name": "Wounded Soldier",
+    "cell": [
+     2,
+     6
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "lie"
+    }
+   },
+   {
+    "room": [
+     -2,
+     -2
+    ],
+    "name": "Outpost Mercenary",
+    "nth": 0,
+    "cell": [
+     3,
+     7
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "sit",
+     "seat": "long_bench_1"
+    }
+   },
+   {
+    "room": [
+     -2,
+     -2
+    ],
+    "name": "Outpost Mercenary",
+    "nth": 1,
+    "cell": [
+     5,
+     5
+    ],
+    "roam": false,
+    "properties": {
+     "pose": "hone"
+    }
+   }
+  ],
+  "accounts": [
+   {
+    "username": "capposen01",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -9,
+     -2
+    ],
+    "cell": [
+     4,
+     3
+    ],
+    "look": {
+     "body": "body_1"
+    },
+    "locale": "en"
+   },
+   {
+    "username": "capposen02",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -5,
+     -3
+    ],
+    "cell": [
+     4,
+     3
+    ],
+    "look": {
+     "body": "body_1"
+    },
+    "locale": "en"
+   },
+   {
+    "username": "capposen03",
+    "password": "capposepass01",
+    "display_name": "하얀서리",
+    "room": [
+     -2,
+     -2
+    ],
+    "cell": [
+     4,
+     3
+    ],
+    "look": {
+     "body": "body_1"
+    },
+    "locale": "en"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "login": {
+    "username": "capposen01",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "shot": "room_m9_m2-night-en"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposen02",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "shot": "room_m5_m3-night-en"
+  },
+  {
+   "reconnect": true
+  },
+  {
+   "wait_for": "login"
+  },
+  {
+   "login": {
+    "username": "capposen03",
+    "password": "capposepass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "shot": "room_m2_m2-night-en"
+  }
+ ]
+}

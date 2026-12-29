@@ -417,11 +417,9 @@ func _names(value: Variant) -> Array[String]:
 
 
 func _entity_id(name: String, required: bool = true) -> String:
-	for alt: String in name.split("|"):  # "A|B": 방에 있는 첫 이름
-		for value: Variant in _state.entities.values():
-			var entity := Protocol.as_dict(value)
-			if alt in _names(entity.get("name")) or str(entity.get("id")) == alt:
-				return str(entity.get("id"))
+	var found := str(_input.call("entity_id", _state.entities, name, _names))
+	if not found.is_empty():
+		return found
 	if required:
 		_fail("방에 %s 이 없다" % name)
 	return ""

@@ -19,11 +19,14 @@ const HONE := "hone"
 ## anim: 동작 역할(`manifest.anims`), times: 장마다 동작 순간(0~1), wide: 칸 너비 배수,
 ## anchor: 굽기에서 발 자리로 옮기는 몸 점(`root` 그대로, `pelvis` 엉덩이, `body` 머리와 발 가운데),
 ## tilt: 몸을 옆 축으로 눕히는 각도(도, 음수면 등이 바닥), raise: 칸 안에서 발 자리를 올리는 높이(화면 px,
-## 누운 몸이 칸 아래로 잘리지 않게), height: 이름표·체력 막대를 둘 높이(발 자리에서 화면 px),
+## 누운 몸이 칸 아래로 잘리지 않게), bend: 뼈 이름 → 동작 위에 더 돌릴 각도(뼈 자기 축 오일러, 도),
+## straight: 바인드 자세(곧게)로 되돌릴 뼈, height: 이름표·체력 막대를 둘 높이(발 자리에서 화면 px),
 ## box: 누름 상자(화면 px, 아래 가운데가 발 자리)
 const POSES := {
 	SIT: {"anim": "rest", "times": [0.0, 0.5], "wide": 1, "anchor": "pelvis", "height": 50.0, "box": Vector2(40, 50)},
 	LIE: {"anim": "idle", "times": [0.0], "wide": 2, "anchor": "body", "tilt": -90.0, "raise": 24.0, "height": 24.0,
+		# 오른팔은 배 위에, 왼팔은 몸 옆에 붙인다
+		"bend": {"upperarm_r": Vector3(60, 0, 0), "lowerarm_r": Vector3(60, 0, 0), "upperarm_l": Vector3(-30, 0, 0)},
 		"box": Vector2(70, 26), "straight": ["thigh_l", "thigh_r", "calf_l", "calf_r", "foot_l", "foot_r"]},
 	KNEEL: {"anim": "kneel", "times": [0.25, 0.5], "wide": 1, "anchor": "root", "height": 46.0, "box": Vector2(40, 46)},
 	HONE: {"anim": "kneel", "times": [0.75, 0.875], "wide": 1, "anchor": "root", "height": 46.0,

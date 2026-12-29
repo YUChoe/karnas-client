@@ -81,6 +81,37 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
 
 그림 한 장은 약 80KB(PNG)입니다. NPC 30명이면 약 2.5MB 입니다.
 
+## 3단계: 앉기·눕기·날 갈기 자세(posture-text)
+
+설명에 앉거나 누웠다고 적힌 NPC 를 그 자세로 그립니다. 서버가 몬스터 엔티티에 `pose`(자세 이름)와, 막는 가구에 앉을 때
+`seat`(같은 방 `layout.props[].id`)를 보냅니다(서버 `docs/protocol/entities.md` monster). 값은 몬스터 행 `properties.pose`·
+`properties.seat` 입니다.
+
+- 자세 표는 `godot/scripts/room/npc_poses.gd`(`NpcPoses.POSES`)입니다. 지금 `sit`(앉기, `Sitting_Idle`), `lie`(눕기, 선 자세를
+  등이 바닥에 닿게 눕히고 오른팔은 배 위에), `hone`(무릎 꿇고 날 갈기, `Fixing_Kneeling`), `kneel`(표에만, 구운 그림 없음)입니다.
+- 그림 열쇠마다 서버가 보낼 수 있는 자세만 `npc_looks.json` 의 `sprites.<열쇠>.poses` 에 적고 굽습니다. 손에 든 것(`props`:
+  `sword_planted`, `sword_knees`, `axe_hone`)은 굽기 도구가 도형으로 짓습니다(무기 3D 자산이 없습니다).
+
+  ```json
+  "monster/template_mercenary": {"role": "soldier", "poses": {"sit": {"props": ["sword_knees"]}, "hone": {"props": ["axe_hone"]}}}
+  ```
+
+  ```bash
+  bash scripts/dev/bake-npc.sh --poses monster/template_mercenary   # 자세 그림만(선 그림은 다시 굽지 않는다)
+  ```
+
+  `assets/npc_sheets/<열쇠>@<자세>.png` 와 `npc_sheet_paths.gd` 의 `POSES` 가 만들어집니다. 한 장은 방 대각선 4줄 x 자세 장 수이고
+  줄은 칸 축(동·남·서·북)으로 굽습니다(가구가 칸 축으로 놓입니다). 한 장 20~40KB 입니다.
+- 가구 위 자리는 `NpcPoses.SEATS`(사물 그림 → 자세 → 화면 px 자리·높이·방향)입니다. 사물은 `seat` 가 있으면 그 사물, 없으면 NPC 칸에
+  놓인 사물이고, 표에 없으면 바닥 자세입니다. 새 가구는 여기에 한 줄을 더하고 `tools/capture` 로 찍어 맞춥니다.
+- 고리·이름표·누름 상자는 가구 자리를 따릅니다. 같은 칸의 방 사물은 자세 NPC 보다 먼저 그립니다.
+- 선 그림으로 그리는 때: `pose` 가 없거나 모르는 이름, 그 열쇠에 구운 자세 그림이 없음, 걷는 중, 전투 화면. 옛 클라이언트는
+  `pose`·`seat` 를 모르므로 지금처럼 선 그림입니다. 걷는 NPC 에는 `pose` 를 주지 않습니다.
+- `python scripts/check-contract-coverage.py` 의 "NPC 자세" 줄이 서버 계획·시험 콘텐츠의 `pose` 값이 이 표에 있고 그 행의 그림 열쇠에
+  구운 자세 그림이 있는지 봅니다.
+- 캡처: `tools/capture/scenarios/npc-poses.json`(세 방), `npc-poses-checks.json`(모든 출구에서 걸어가 말 걸기, 패드 대상, 전투),
+  `npc-poses-night-en.json`. 자세를 보내는 서버가 필요합니다.
+
 ## 2단계: 무명 템플릿 11종(완료)
 
 무명 템플릿(`monster/template_<id>`)도 같은 방식으로 열쇠 한 줄입니다. 열쇠는 서버 `content/monsters/` 의 사람형 11종과

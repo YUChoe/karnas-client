@@ -120,9 +120,34 @@ func _build_room(translator: TranslatorService) -> void:
 	_state.apply_room_info({"room": {"id": ROOM_ID, "x": 0, "y": 7, "room_type": "gate", "layout": {
 		"version": 1, "size": [9, 9], "floor": "gate", "walls": {"style": "stone", "front": "low"},
 		"exits": {"north": [4, 8], "east": [8, 4], "south": [4, 0]}, "blocked": [[0, 4]], "entry": [4, 4],
-		"props": [{"id": "torch_l", "sprite": "prop/torch", "cell": [3, 0], "blocks": false}]}},
-		"self_cell": [4, 4], "time_of_day": "day", "entities": entities})
+		"props": [{"id": "torch_l", "sprite": "prop/torch", "cell": [3, 0], "blocks": false}] + _pose_props()}},
+		"self_cell": [4, 4], "time_of_day": "day", "entities": entities + _pose_npcs()})
 	view.show_room()
+
+
+## poses: 자세 NPC 넷과 그 가구(posture-text). 웹 빌드에서 서버 없이 자세 그림을 볼 때 쓴다
+func _pose_props() -> Array:
+	if not request().split(",").has("poses"):
+		return []
+	return [{"id": "cot_1", "sprite": "prop/cot_s", "cell": [2, 6], "blocks": false},
+		{"id": "straw_mat_1", "sprite": "prop/straw_mat_e", "cell": [6, 6], "blocks": false},
+		{"id": "long_bench_1", "sprite": "prop/long_bench_e", "cell": [2, 7], "blocks": true}]
+
+
+func _pose_npcs() -> Array:
+	if not request().split(",").has("poses"):
+		return []
+	var out: Array = []
+	for row: Array in [["k", "monster/template_fort_soldier", "sit", [2, 6], ""],
+			["w", "monster/template_fort_soldier", "lie", [6, 6], ""],
+			["m1", "monster/template_mercenary", "sit", [3, 7], "long_bench_1"],
+			["m2", "monster/template_mercenary", "hone", [5, 3], ""]]:
+		var npc := {"id": row[0], "kind": "monster", "disposition": "friendly", "name": {"en": row[0], "ko": row[0]},
+			"sprite": row[1], "pose": row[2], "cell": row[3]}
+		if not str(row[4]).is_empty():
+			npc["seat"] = row[4]
+		out.append(npc)
+	return out
 
 
 func _build_combat() -> void:
