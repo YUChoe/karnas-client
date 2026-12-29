@@ -226,3 +226,15 @@ func test_HUD_상태_아이콘은_지금_있는_상태만_보인다() -> void:
 	assert_eq(ItemIcons.STATUS_RESTING, 42, "휴식은 모닥불")
 	for hud: HudVitals in [calm, tired]:
 		hud.free()
+
+
+func test_묶음_개수는_어두운_바탕에_적는다() -> void:
+	var cell := ItemCell.make(Vector2(44, 44))
+	ItemCell.add_count(cell, 1)
+	assert_eq(cell.get_child_count(), 0, "하나면 달지 않는다")
+	ItemCell.add_count(cell, 75)
+	var label := cell.get_child(0) as Label
+	assert_eq(label.text, "×75")
+	var plate := label.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_true(plate != null and plate.bg_color.a >= 0.8, "밝은 아이콘 위에서도 읽힌다")
+	cell.free()

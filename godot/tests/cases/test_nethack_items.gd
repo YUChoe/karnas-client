@@ -101,10 +101,10 @@ func test_강화값이_없는_옛_서버는_강화_줄이_없다() -> void:
 
 
 func test_조립_이름의_수량은_다시_세지_않는다() -> void:
-	var silver := _club({"display_name": {"en": "50 Silver", "ko": "실버 50개"}, "stack_count": 50,
+	var silver := _club({"display_name": {"en": "50 Silver", "ko": "은화 50개"}, "stack_count": 50,
 		"dice": null, "weight": 0.01})
-	assert_eq(ItemCell.tooltip(silver, 50, 0.5, _translator), "실버 50개  (0.5)")
-	assert_eq(TargetDetails.name_text(silver, _translator), "실버 50개")
+	assert_eq(ItemCell.tooltip(silver, 50, 0.5, _translator), "은화 50개  (0.5)")
+	assert_eq(TargetDetails.name_text(silver, _translator), "은화 50개")
 
 
 func test_등급_공개에_강화값이_있으면_강화_문장() -> void:

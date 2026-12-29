@@ -214,3 +214,14 @@ func test_느낌표_자리와_크기() -> void:
 	var top := Rect2(100, 3, 60, 16)
 	var beside := ChaseMark.box_of(font, ChaseMark.ME, 11, top)
 	assert_true(beside.position.x >= top.end.x and beside.position.y >= 0.0, "화면 위로 나가면 오른쪽")
+
+
+func test_이름표_바탕은_글자를_덮고_쌓여도_겹치지_않는다() -> void:
+	var font := ThemeDB.fallback_font
+	var origin := Vector2(100, 200)
+	var plate := RoomLabels.plate_of(font, 11, 60.0, origin)
+	assert_true(absf(plate.get_center().x - (origin.x + RoomLabels.WIDTH * 0.5)) < 0.01, "글자와 같은 가운데")
+	assert_eq(plate.size.x, 60.0 + RoomLabels.PLATE_PAD * 2.0)
+	assert_true(plate.position.y < origin.y and plate.end.y > origin.y, "기준선 위아래")
+	assert_true(plate.size.y <= font.get_height(11), "한 줄 위 이름표의 바탕과 겹치지 않는다")
+	assert_eq(RoomLabels.plate_of(font, 11, 900.0, origin).size.x, RoomLabels.WIDTH + RoomLabels.PLATE_PAD * 2.0)

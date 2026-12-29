@@ -111,7 +111,7 @@ func _row(row: Dictionary, columns: bool) -> Button:
 			var top := maxf(1.0, Protocol.as_float(pair[1], 1.0))
 			var value := clampf(Protocol.as_float(pair[0]), 0.0, top)
 			line.add_child(_bar(value, top, STAMINA_BAR_SIZE, true))
-			line.add_child(_label("%s/%s" % [_amount(value), _amount(top)], VALUE_WIDTH - 14.0))
+			line.add_child(_label("%s/%s" % [Condition.amount_text(value), Condition.amount_text(top)], VALUE_WIDTH - 14.0))
 		else:
 			line.add_child(_spacer(STAMINA_BAR_SIZE.x))
 			line.add_child(_label("—", VALUE_WIDTH - 14.0))
@@ -144,11 +144,6 @@ func _bar(value: float, top: float, bar_size: Vector2, stamina: bool = false) ->
 		fill.bg_color = Color("c9a248")
 		bar.add_theme_stylebox_override("fill", fill)
 	return bar
-
-
-## 기력은 0.5 단위로 회복해 소수가 있다. 정수면 소수점 없이, 아니면 한 자리.
-static func _amount(value: float) -> String:
-	return str(int(value)) if is_equal_approx(value, roundf(value)) else "%.1f" % value
 
 
 func _spacer(width: float) -> Control:

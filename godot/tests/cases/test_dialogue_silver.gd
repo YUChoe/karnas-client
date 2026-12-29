@@ -1,6 +1,6 @@
 extends TestCase
 
-## 대화 창 머리의 실버. 인벤토리와 같은 값·글이고, 거래 뒤 서버가 보내는 상태로 창을 닫지 않고 바뀐다.
+## 대화 창 머리의 은화. 인벤토리와 같은 값·글이고, 거래 뒤 서버가 보내는 상태로 창을 닫지 않고 바뀐다.
 
 const MODAL_SCENE := preload("res://scenes/dialogue/dialogue_modal.tscn")
 const INVENTORY_SCENE := preload("res://scenes/inventory/inventory.tscn")
@@ -60,11 +60,11 @@ func _shown(root: Control = _modal) -> String:
 	return (root.get_node("%SilverLabel") as Label).text
 
 
-func test_대화_머리에_인벤토리와_같은_실버가_보인다() -> void:
+func test_대화_머리에_인벤토리와_같은_은화가_보인다() -> void:
 	_receive({"type": "player_state", "player": {"hp": 15, "max_hp": 15, "silver": 7}})
 	_receive({"type": "inventory", "items": [], "equipped": {}, "silver": 30})
 	_talk()
-	assert_eq(_shown(), "실버 30")
+	assert_eq(_shown(), "은화 30")
 	assert_eq(_shown(), _shown(_inventory), "두 창이 같은 글")
 	assert_true((_modal.get_node("%SilverLabel") as Label).visible)
 	_translator.set_locale("en")
@@ -77,33 +77,33 @@ func test_거래_뒤_소지품이_오면_창을_닫지_않아도_바뀐다() -> 
 	_talk()
 	_receive({"type": "inventory", "items": [], "equipped": {}, "silver": 18})
 	assert_true(_modal.is_open())
-	assert_eq(_shown(), "실버 18")
+	assert_eq(_shown(), "은화 18")
 	_receive({"type": "inventory", "items": [], "equipped": {}, "silver": 0})
-	assert_eq(_shown(), "실버 0")
-	assert_eq(_shown(_inventory), "실버 0")
+	assert_eq(_shown(), "은화 0")
+	assert_eq(_shown(_inventory), "은화 0")
 
 
-func test_소지품을_받기_전에는_플레이어_상태의_실버다() -> void:
+func test_소지품을_받기_전에는_플레이어_상태의_은화다() -> void:
 	_receive({"type": "player_state", "player": {"silver": 12}})
 	_talk()
-	assert_eq(_shown(), "실버 12")
+	assert_eq(_shown(), "은화 12")
 	_receive({"type": "player_state", "player": {"silver": 9}})
-	assert_eq(_shown(), "실버 9")
+	assert_eq(_shown(), "은화 9")
 
 
-func test_실버가_없는_옛_서버_응답도_받는다() -> void:
+func test_은화가_없는_옛_서버_응답도_받는다() -> void:
 	_receive({"type": "player_state", "player": {"hp": 15, "max_hp": 15}})
 	_receive({"type": "inventory", "items": [], "equipped": {}})
 	_talk()
-	assert_eq(_shown(), "실버 0")
-	assert_eq(_shown(_inventory), "실버 0")
-	# 소지품에만 실버가 없으면 플레이어 상태의 값을 본다
+	assert_eq(_shown(), "은화 0")
+	assert_eq(_shown(_inventory), "은화 0")
+	# 소지품에만 은화가 없으면 플레이어 상태의 값을 본다
 	_receive({"type": "player_state", "player": {"silver": 5}})
-	assert_eq(_shown(), "실버 5")
+	assert_eq(_shown(), "은화 5")
 	assert_eq(_state.silver(), 5)
 
 
-func test_여섯_자리_실버와_끝내기_확인에도_화자_자리가_남는다() -> void:
+func test_여섯_자리_은화와_끝내기_확인에도_화자_자리가_남는다() -> void:
 	_receive({"type": "player_state", "player": {"hp": 100, "max_hp": 100, "stamina": 10, "max_stamina": 10}})
 	_receive({"type": "inventory", "items": [], "equipped": {}, "silver": 999999})
 	_talk()
@@ -114,3 +114,20 @@ func test_여섯_자리_실버와_끝내기_확인에도_화자_자리가_남는
 		assert_true(_shown().ends_with("999999"))
 		var width := HudWidth._width(header)
 		assert_true(width + SPEAKER_WIDTH <= HEADER_WIDTH, "%s 머리줄 %.0f" % [locale, width])
+
+
+func test_이름을_묻는_입력칸은_규칙을_적는다() -> void:
+	# 규칙은 서버의 표시 이름 검사(4~12자, 한글·영문·숫자)와 같다
+	var asked := {
+		"dialogue_id": "9c4e1a55-0000-4000-8000-000000000201",
+		"speaker": {"id": "3914fbe8-0000-4000-8000-000000000201", "name": {"en": "Marcus", "ko": "마르쿠스"}},
+		"lines": [{"en": "Your name?", "ko": "이름이 무엇입니까?"}],
+		"choices": [], "is_active": true, "input": {"kind": "display_name", "max_length": 12},
+	}
+	_state.apply_dialogue(asked)
+	var edit := _modal.get_node("%DialogueInput") as LineEdit
+	assert_eq(edit.placeholder_text, "이름 (4~12자, 한글·영문·숫자)")
+	assert_eq(edit.max_length, 12)
+	_translator.set_locale("en")
+	_state.apply_dialogue(asked)
+	assert_contains(edit.placeholder_text, "4–12")

@@ -333,8 +333,8 @@ func apply_inventory(payload: Dictionary) -> void:
 	snapshot_received.emit(Protocol.INVENTORY)
 
 
-## 내가 가진 실버. 인벤토리·대화 창·외형 창이 모두 이 값을 쓴다.
-## 실버는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다. 둘 다 없으면 0 이다.
+## 내가 가진 은화. 인벤토리·대화 창·외형 창이 모두 이 값을 쓴다.
+## 은화는 인벤토리와 플레이어 상태 양쪽에 온다. 인벤토리 쪽이 더 최신이다. 둘 다 없으면 0 이다.
 func silver() -> int:
 	return Protocol.as_int(inventory.get("silver", player.get("silver")))
 

@@ -313,7 +313,7 @@ func _on_entities_changed() -> void:
 		if _popover.visible:
 			var entity: Dictionary = Protocol.as_dict(_state.entities.get(_selected_id))
 			_popover.refresh_target(entity, verbs_for(entity))
-			_area.place_popover(_selected_id)
+			_area.keep_popover(_selected_id)
 
 
 ## 방에 누가 들어왔다. 플레이어만 남긴다. 몬스터 로밍까지 남기면 읽을 수 없다.

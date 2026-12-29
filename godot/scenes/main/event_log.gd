@@ -42,6 +42,8 @@ const COMPACT_HEIGHT := 96.0
 const MIN_VIEW_HEIGHT := 24.0
 
 @onready var _tabs: HFlowContainer = %LogTabs
+## 본문에 내준 자리. 본문은 이 안에서 아래에 붙고, 높이는 온전한 줄만큼이다(`_fit_lines`)
+@onready var _room: Control = %LogRoom
 @onready var _view: RichTextLabel = %LogView
 
 var _translator: TranslatorService = null
@@ -57,6 +59,7 @@ func _ready() -> void:
 	_view.add_theme_font_size_override("normal_font_size", RoomLabels.font_size_of(_view))
 	# 채팅 보낸 이의 이름 색(스킨)만 BBCode 로 칠한다. 다른 글자는 모두 이스케이프한다
 	_view.bbcode_enabled = true
+	_room.resized.connect(_fit_lines)
 
 
 ## 채널을 하나로 고정하고 탭을 숨긴다. 전투 화면이 전투 기록만 보일 때 쓴다.
@@ -145,7 +148,7 @@ func entry_count() -> int:
 
 ## 본문 최소 높이를 바꾼다. 하한(`MIN_VIEW_HEIGHT`) 아래로는 줄이지 않는다.
 func set_view_height(height: float) -> void:
-	_view.custom_minimum_size.y = maxf(MIN_VIEW_HEIGHT, height)
+	_room.custom_minimum_size.y = maxf(MIN_VIEW_HEIGHT, height)
 
 
 ## 탐험 화면 4분할. 빠른 대화 줄이 한 줄보다 높아진 만큼 본문(`COMPACT_HEIGHT`)을
@@ -163,7 +166,7 @@ func yield_height_to(bar: SocialBar, chat: ChatBar = null, modal: DialogueModal 
 
 
 func view_height() -> float:
-	return _view.custom_minimum_size.y
+	return _room.custom_minimum_size.y
 
 
 func view_font_size() -> int:
@@ -221,6 +224,31 @@ func _render() -> void:
 	_view.text = "\n".join(lines)
 	# 새 줄이 보이도록 끝으로 내린다
 	_view.scroll_to_line(maxi(0, _view.get_line_count() - 1))
+	_fit_lines()
+
+
+## 맨 아래로 내렸을 때 맨 윗줄이 잘리지 않게 본문 높이를 온전한 줄까지로 줄인다. 이모지가 든 줄은 높이가
+## 달라 글자 크기로 셈하지 않고 줄마다 잰다. 줄 높이는 다음 프레임에 정해진다.
+func _fit_lines() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	var tops: Array[float] = []
+	for line: int in range(_view.get_line_count()):
+		tops.append(_view.get_line_offset(line))
+	_view.offset_top = _room.size.y - EventLog.whole_height(tops, _view.get_content_height(), _room.size.y)
+	_view.scroll_to_line(maxi(0, _view.get_line_count() - 1))
+
+
+## 높이 `room` 안에 아래부터 온전히 들어가는 줄들의 높이. `tops` 는 줄마다 윗변, `total` 은 전체 높이다.
+## 다 들어가면 `room` 그대로다. 한 줄도 들어가지 않으면 잘리더라도 `room` 을 쓴다.
+static func whole_height(tops: Array[float], total: float, room: float) -> float:
+	if total <= room:
+		return room
+	for top: float in tops:
+		if total - top <= room:
+			return total - top
+	return room
 
 
 ## 화면에 넣을 BBCode 한 줄. 채팅이면 보낸 이 이름만 색을 입히고 나머지는 이스케이프한다
