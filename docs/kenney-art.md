@@ -227,7 +227,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | fire_pit | polyhaven/firePit | Poly Haven Stone Fire Pit | 돌을 둥글게 두른 불 꺼진 화덕 자리, 바닥에 재 | ground 1.5 |
 | handcart | kenney3d/cart | Kenney Fantasy Town Kit cart | 바퀴 둘에 손잡이 달린 빈 나무 짐수레 | low 2.0 |
 | cart_wheel | kenney3d/cartWheel | Kenney Fantasy Town Kit wheel | 쇠테 두른 나무 수레바퀴 하나(세워 둠) | low 1.5 |
-| fountain | kenney3d/fountain | Kenney Fantasy Town Kit fountain-round-detail + pillar-stone | 물이 담긴 둥근 돌 분수대. 가운데 짧은 기둥 끝에서 가는 물줄기 넷이 흘러내림 | low 1.35 |
+| fountain | kenney3d/fountain | Kenney Fantasy Town Kit fountain-round-detail + pillar-stone | 물이 담긴 둥근 돌 분수대. 가운데 짧은 기둥 끝에서 가는 물줄기 넷이 흘러내림. 3x3 칸을 덮는다 | low 1.0, 덮는 칸 3 |
 | bedroll | kenney3d/bedroll | Kenney Survival Kit bedroll | 바닥에 편 갈색 천 잠자리와 베개 | ground 1.5 |
 | jar | kenney3d/jar | Kenney Mini Dungeon pot | 손잡이 둘 달린 흙빛 항아리, 회색 띠 | waist 2.0 |
 | long_bench | oga3d/longBench | OGA Medieval Props Pack bench_wood | 등받이 없는 어두운 널판 긴 의자 | low 2.0 |
@@ -259,8 +259,8 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 - itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
 - 분수대는 같은 키트의 모델 둘을 합치고(`kit_parts`) 돌에 사암빛을 곱한다(`stone`). 물 색(`water`)은 키트보다 어둡게
-  낮추고, 키트에 없는 물줄기와 잔물결만 `render.py` `jet` 이 포물선으로 만든다. 막힌 칸은 하나인데 그림 폭은 한 칸을
-  조금 넘으므로 둘레 칸에 선 사람의 발에 닿지 않는 배율로 둔다.
+  낮추고, 키트에 없는 물줄기와 잔물결만 `render.py` `jet` 이 포물선으로 만든다. 3x3 칸을 덮으므로 576x384 로 넓게 굽고
+  (`tiles`), 돌 무늬는 크게 구운 만큼 잘게 한다(`grain_fine`).
 - KayKit 은 원색이 진해 채도 0.6·밝기 0.85 로 낮춘다. Nature Kit 은 색표가 없어 재질 색을 `recolour.py` 규칙으로 바꾼다(`tone`).
 - OGA 팩은 .blend 안의 물체 하나를 덧붙여 굽는다(`--factory-startup` 이라 파일 안 스크립트는 돌지 않는다). 옛 재질에
   텍스처가 이어져 있지 않아 팩의 텍스처를 바탕색으로 입힌다. 이 팩은 실제의 약 2.7배 크기라 0.15 배로 굽는다.
@@ -271,6 +271,18 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 `KenneyArt.draw` 에 키별 배율을 넘기고, 그림 속 칸 중심(발 기준점)이 칸 중심에 머물도록 키운다.
 클릭 판정·막힘 칸은 그대로다. 바닥 층(깔개)·벽 층 그림과 벽 조각은 배율을 쓰지 않는다(늘 1).
 위의 야외 자연물 표 배율(x0.45 등)은 원본 → 192 칸 그림으로 굽는 배율이고, 화면 크기는 이 표가 정한다.
+
+여러 칸을 덮는 사물: 배율표 줄의 셋째 값이 덮는 칸 수 n 이다(사물 칸을 가운데로 한 n x n, 홀수. 없으면 1).
+지금은 분수대(3)뿐이다. 다른 사물의 폭 상한은 1.1칸인데 이런 사물만 n 칸까지다. 둘레 칸을 서버가 `blocked` 로 막아
+사람이 서지 않으므로 옆 칸을 덮어도 몸을 가리지 않는다. 이 값 하나(`PropScales.tiles_of`)를 다음이 함께 쓴다.
+
+- `KenneyArt.draw_rect`: 그림 폭이 192 x n 이고 칸 중심은 그림 아래에서 24 x n(그린 크기) 위다. 그리기와 누름 영역이 같다
+- `RoomShape`: 덮인 칸(`RoomLayout.footprint`)은 막혀 있어도 덩어리에 넣지 않고 어둡게 하지 않는다. 보통 바닥(칸별 돌길
+  포함)이 깔리고 벽·덤불·울타리가 서지 않는다. 덮개 밖의 막힌 칸은 그대로다. 걷기 규칙(`is_blocked`)은 바뀌지 않는다
+- 굽기 도구 `build.py` 의 `tiles` 는 같은 값이어야 한다. `test_prop_scales.gd` 가 그림 폭으로 본다
+
+앞뒤 순서는 사물 칸(가운데)의 깊이 그대로다. 덮개 바깥에 바로 붙은 칸 가운데 북·서쪽은 분수대보다 먼저, 남·동쪽은 나중에
+그려진다. 가운데와 깊이가 같은 북동·남서 모서리 칸은 화면 옆으로 떨어져 겹치지 않는다.
 
 기준은 캐릭터 키(1.75m) = 1.0 = 화면 60px(외형 3D 굽기 `Look3DStudio.HEIGHT_PX` 120 의 절반)이다.
 투영은 2:1(고도 30도)이라 세로 1m 가 34.3px 이고, 바닥 칸(96x48 마름모)의 한 변은 1.71m(키의 0.98배),
@@ -292,7 +304,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 
 높이 재기: Kenney 미니어처는 칸에 놓인 상자로 보고 (불투명 높이 - 폭/2) 다(바닥 면이 화면에서 폭의 절반 높이를
 차지한다). 한 방향 자연물(`mirror`)은 발에서 맨 위까지다. 알파 0.5 이하(옆 그림자)는 뺀다.
-`test_prop_scales.gd` 가 모든 키를 재서 종류 범위 안인지, 키운 폭이 1.1칸을 넘지 않는지(나무 제외) 본다.
+`test_prop_scales.gd` 가 모든 키를 재서 종류 범위 안인지, 키운 폭이 1.1칸(여러 칸 사물은 덮는 칸 수)을 넘지 않는지(나무 제외) 본다.
 
 새 그림(예: 코볼드 굴 C5)을 넣을 때: `KenneyArt.PROPS` 에 등록하고 `PropScales.PROPS` 에 종류와 배율을 넣은 뒤
 아래 도구로 재서 범위 안에 드는 배율을 고른다. 배율 2 가 원본 해상도(그림을 절반으로 그리므로)의 끝이다.

@@ -239,3 +239,53 @@ func test_뒤쪽_벽은_높이고_앞벽과_울타리는_그대로다() -> void:
 	assert_eq(corner.get("ref"), "farm/woodWallCorner")
 	assert_eq(corner.get("raise"), WallSets.WALL_SCALE)
 	assert_true(Protocol.as_bool(corner.get("corner")))
+
+
+# 여러 칸을 덮는 장식물(광장 분수대)
+
+## 가운데 [4,4] 에 분수대, 둘레 여덟 칸이 막힌 방. extra 는 더 막는 칸이다
+static func _fountain_room(floor_key: String, style: String, extra: Array = []) -> RoomLayout:
+	var blocked: Array = extra.duplicate()
+	for cy: int in range(3, 6):
+		for cx: int in range(3, 6):
+			if Vector2i(cx, cy) != Vector2i(4, 4):
+				blocked.append([cx, cy])
+	return RoomLayout.parse({
+		"version": 1, "size": [9, 9], "floor": floor_key, "walls": {"style": style, "front": "low"},
+		"exits": {"south": [4, 0]}, "blocked": blocked, "passage": null, "entry": [4, 1],
+		"props": [{"id": "f", "sprite": "prop/fountain", "cell": [4, 4], "blocks": true}],
+	})
+
+
+func test_분수대_밑의_막힌_칸은_덩어리가_아니고_둘레에_벽이_서지_않는다() -> void:
+	for room: Array in [["town", "none"], ["building", "stone"], ["forest", "none"], ["pasture", "none"]]:
+		var layout := _fountain_room(room[0], room[1])
+		assert_eq(layout.footprint.size(), 9, room[0])
+		assert_true(layout.solid.is_empty(), room[0])
+		for cell: Vector2i in layout.footprint:
+			assert_false(layout.is_hidden(cell), "%s 바닥을 그린다" % cell)
+			assert_true(layout.is_blocked(cell), "%s 서버 칸 규칙은 그대로" % cell)
+	var walled := _fountain_room("building", "stone")
+	for kinds: Array[String] in [RoomShape.BACK_EDGES, RoomShape.FRONT_EDGES]:
+		for edge: Dictionary in RoomShape.edges(walled, kinds):
+			assert_false(edge.get("inner"), "안쪽 벽이 없다")
+
+
+func test_덮개_밖의_막힌_칸은_지금처럼_그린다() -> void:
+	var layout := _fountain_room("building", "stone", [[0, 8], [0, 7], [6, 4]])
+	assert_true(layout.is_hidden(Vector2i(0, 8)))
+	assert_true(layout.solid.has(Vector2i(0, 7)))
+	assert_false(layout.footprint.has(Vector2i(6, 4)))
+	assert_false(layout.solid.has(Vector2i(6, 4)), "덮개에 붙은 한 칸은 외따로 막힌 칸이다")
+	var bare := RoomLayout.parse({"version": 1, "size": [9, 9], "floor": "building", "walls": {"style": "stone"},
+		"blocked": [[3, 3], [3, 4]], "props": [{"id": "p", "sprite": "prop/stone_pillar", "cell": [4, 4], "blocks": true}]})
+	assert_true(bare.footprint.is_empty(), "한 칸짜리 사물은 덮개가 없다")
+	assert_eq(bare.solid.size(), 2)
+
+
+func test_길_찾기는_분수대를_돌아간다() -> void:
+	var layout := _fountain_room("town", "none")
+	var path := RoomWalker.find_path(layout, Vector2i(4, 2), Vector2i(4, 6), {})
+	assert_false(path.is_empty())
+	for cell: Vector2i in path:
+		assert_false(layout.footprint.has(cell), str(cell))

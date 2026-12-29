@@ -43,10 +43,11 @@ const KINDS := {
 }
 const KIND_EDGE := "edge"
 const KIND_TREE := "tree"
-## 그린 폭이 이 칸 수를 넘지 않는다(나무 제외). 넘으면 옆 칸을 덮는다
+## 그린 폭이 이 칸 수를 넘지 않는다(나무 제외). 넘으면 옆 칸을 덮는다. 여러 칸을 덮는 사물(`tiles_of`)은 그 칸 수까지다
 const MAX_WIDTH_TILES := 1.1
 
-## 사물 키(방향 접미사 없이) → [종류, 배율]. object 층 사물만 둔다
+## 사물 키(방향 접미사 없이) → [종류, 배율] 또는 [종류, 배율, 덮는 칸]. object 층 사물만 둔다.
+## 덮는 칸 n 은 사물 칸을 가운데로 한 n x n 칸이다(홀수, 없으면 1). 여러 칸짜리 사물은 여기 한 곳에만 적는다
 const PROPS := {
 	# 서재 팩
 	"prop/shelf": ["chest", 1.35],
@@ -154,8 +155,8 @@ const PROPS := {
 	"prop/fire_pit": ["ground", 1.5],
 	"prop/handcart": ["low", 2.0],
 	"prop/cart_wheel": ["low", 1.5],
-	# 막힌 한 칸보다 조금 넓다. 더 키우면 둘레 칸에 선 사람의 발에 돌 테두리가 닿는다
-	"prop/fountain": ["low", 1.35],
+	# 광장 한가운데의 큰 분수대. 서버가 둘레 여덟 칸을 `blocked` 로 막는다
+	"prop/fountain": ["low", 1.0, 3],
 	"prop/bedroll": ["ground", 1.5],
 	"prop/jar": ["waist", 2.0],
 	"prop/fingerpost": ["chest", 1.6],
@@ -193,13 +194,31 @@ const PROPS := {
 ## sprite 키(방향 접미사 포함)의 배율. 표에 없으면 1.
 static func scale_of(sprite: String) -> float:
 	var row := _row(sprite)
-	return float(row[1]) if row.size() == 2 else 1.0
+	return float(row[1]) if row.size() >= 2 else 1.0
 
 
 ## sprite 키의 종류. 표에 없으면 빈 문자열.
 static func kind_of(sprite: String) -> String:
 	var row := _row(sprite)
-	return Protocol.as_string(row[0]) if row.size() == 2 else ""
+	return Protocol.as_string(row[0]) if row.size() >= 2 else ""
+
+
+## 그림이 덮는 칸 수 n(n x n). 그림의 발 기준점(`KenneyArt.draw_rect`), 막힌 칸 그리기(`RoomShape`), 폭 상한이 쓴다.
+static func tiles_of(sprite: String) -> int:
+	var row := _row(sprite)
+	return Protocol.as_int(row[2], 1) if row.size() >= 3 else 1
+
+
+## 사물이 덮는 칸 → true. 사물 칸이 가운데이고 격자 밖은 뺀다.
+static func footprint_of(sprite: String, cell: Vector2i) -> Dictionary:
+	var result: Dictionary = {}
+	var reach := tiles_of(sprite) / 2
+	for dy: int in range(-reach, reach + 1):
+		for dx: int in range(-reach, reach + 1):
+			var at := cell + Vector2i(dx, dy)
+			if IsoGrid.in_bounds(at):
+				result[at] = true
+	return result
 
 
 ## sprite 키의 잰 크기 {height, width: 배율 1 화면 px, ratio: 배율을 곱한 키 대비 높이}.

@@ -32,6 +32,8 @@ var ground: Dictionary = {}
 var fill := RoomShape.FILL_NONE
 ## 벽·덤불·울타리로 그릴 막힌 칸 덩어리 → true(`RoomShape`)
 var solid: Dictionary = {}
+## 여러 칸을 덮는 장식물(`PropScales.tiles_of`) 밑의 칸 → true. 막힌 칸이어도 보통 바닥으로 그린다(`RoomShape`)
+var footprint: Dictionary = {}
 ## 문 칸 → 출구 방향. 양옆이 덩어리인 출구 칸이다(`RoomShape`)
 var doors: Dictionary = {}
 

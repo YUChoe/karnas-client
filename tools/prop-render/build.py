@@ -52,12 +52,13 @@ ITEMS = {
     "rockSpire": {"dir": "kenney3d", "kit": "nature-kit", "model": "stone_tallB", "scale": 0.5, "grain": 0.4,
                   "tone": True, "saturation": 0.3, "brightness": 0.72},
     # 둥근 분수(가운데 작은 물확 포함)에 짧은 돌기둥을 세우고 그 끝에서 가는 물줄기를 떨어뜨린다. 물줄기만 코드로 만든다.
+    # tiles: 덮는 칸 수. 그림 폭이 192 의 그 배다. 클라이언트의 `PropScales` 표와 같아야 한다(시험이 본다)
     # stone: 회색으로 뺀 돌에 곱하는 색(광장·성벽의 사암빛), water: 고인 물 색. 둘 다 선형 색
-    "fountain": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "fountain-round-detail", "scale": 0.56,
-                 "grain": 0.35, "stone": [2.3, 1.85, 1.4], "water": [0.10, 0.30, 0.36],
+    "fountain": {"dir": "kenney3d", "kit": "fantasy-town-kit", "model": "fountain-round-detail", "scale": 1.4,
+                 "tiles": 3, "grain": 0.35, "grain_fine": 1.8, "stone": [2.3, 1.85, 1.4], "water": [0.10, 0.30, 0.36],
                  "kit_parts": [{"model": "pillar-stone", "loc": [0, 0, 0.3], "scale": [1.3, 1.3, 0.54]}],
-                 "jet": {"from": 0.83, "rise": 0.04, "reach": 0.46, "to": 0.14, "arcs": 4, "turn": 0, "thick": 0.013,
-                         "ripples": [0.06], "color": [0.62, 0.82, 0.88]}},
+                 "jet": {"from": 0.83, "rise": 0.04, "reach": 0.46, "to": 0.14, "arcs": 4, "turn": 0, "thick": 0.008,
+                         "ripples": [0.04, 0.075], "color": [0.62, 0.82, 0.88]}},
     "hangingBanner": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "banner_red", "scale": 0.27,
                       "grain": 0.3, "saturation": 0.6, "brightness": 0.85, "turn": -90, "wall": {"back": "y", "up": 0.15, "gap": 0.06}},
     "strawMat": {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": "bed_floor", "scale": 0.28,
@@ -138,11 +139,12 @@ def finish(raw, dest, item):
     image = rgb.convert("RGBA")
     image.putalpha(alpha)
     dest.parent.mkdir(parents=True, exist_ok=True)
-    image = clean_edges(image.resize(TARGET, Image.LANCZOS))
+    target = (TARGET[0] * item.get("tiles", 1), TARGET[1])
+    image = clean_edges(image.resize(target, Image.LANCZOS))
     if edge_alpha(image):
         raise SystemExit("%s: 가장자리 알파가 0 이 아니다" % dest)
     solid = image.getchannel("A").point(lambda v: 255 if v > 100 else 0).getbbox()
-    if solid and min(solid[0], solid[1], TARGET[0] - solid[2], TARGET[1] - solid[3]) < EDGE_FADE:
+    if solid and min(solid[0], solid[1], target[0] - solid[2], target[1] - solid[3]) < EDGE_FADE:
         raise SystemExit("%s: 물체가 그림 가장자리에 닿아 흐려진다(배율을 줄인다) %s" % (dest, solid))
     image.save(dest, optimize=True)
 
@@ -182,15 +184,25 @@ def edge_alpha(image):
 
 
 def preview(names, path):
-    """미니어처 Dungeon 돌 바닥 위에 네 방향을 한 줄씩 놓는다."""
+    """미니어처 Dungeon 돌 바닥 위에 네 방향을 한 줄씩 놓는다. 여러 칸을 덮는 그림은 그만큼 넓은 바닥에 놓는다."""
     floor = Image.open(ASSETS / "kenney" / "dungeon" / "stone_S.png").convert("RGBA")
-    sheet = Image.new("RGBA", (TARGET[0] * 4, 230 * len(names)), (58, 58, 68, 255))
+    tiles = max(ITEMS[name].get("tiles", 1) for name in names)
+    sheet = Image.new("RGBA", (TARGET[0] * tiles * 4, 384 * len(names)), (58, 58, 68, 255))
     for row, name in enumerate(names):
         folder = ASSETS / ITEMS[name]["dir"]
         for col, letter in enumerate("NESW"):
-            cell = floor.copy()
-            cell.alpha_composite(Image.open(folder / ("%s_%s.png" % (name, letter))).convert("RGBA"))
-            sheet.alpha_composite(cell.crop((0, 154, 192, 384)), (col * TARGET[0], row * 230))
+            art = Image.open(folder / ("%s_%s.png" % (name, letter))).convert("RGBA")
+            n = ITEMS[name].get("tiles", 1)
+            cell = Image.new("RGBA", (art.width, art.height + 48))
+            for line in range(2 * n - 1):
+                for i in range(n):
+                    j = line - i
+                    if 0 <= j < n:
+                        # 칸 중심은 그림 아래에서 48 x n 위다
+                        x, y = (art.width // 2 + (i - j) * 96 - 96, art.height + (line - 2 * n + 2) * 48 - 384)
+                        cell.alpha_composite(floor.crop((0, 192, 192, 384)), (x, y + 192))
+            cell.alpha_composite(art)
+            sheet.alpha_composite(cell.crop((0, 0, art.width, 384)), (col * TARGET[0] * tiles, row * 384))
     sheet.save(path)
 
 
@@ -211,7 +223,7 @@ def main():
                          "out": str(tmp / name), "scale": item["scale"], "grain": item.get("grain", 0),
                          "tone": item.get("tone", False), "turn": item.get("turn", 0),
                          "wall": item.get("wall")})
-            for key in ("stone", "water", "jet"):
+            for key in ("stone", "water", "jet", "tiles", "grain_fine"):
                 if key in item:
                     jobs[-1][key] = item[key]
             if item.get("kit_parts"):
