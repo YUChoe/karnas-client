@@ -129,6 +129,8 @@ static func back_pieces(layout: RoomLayout) -> Variant:
 	for edge: Dictionary in RoomShape.edges(layout, RoomShape.BACK_EDGES):
 		if skip and edge.get("cell") == CORNER and not edge.get("inner"):
 			continue
+		if _open_road(layout, edge):
+			continue
 		var piece := _line_piece(layout, def, back, edge, overrides)
 		if not piece.is_empty():
 			piece["raise"] = raise
@@ -148,7 +150,7 @@ static func front_pieces(layout: RoomLayout) -> Variant:
 		return null
 	var pieces: Array[Dictionary] = []
 	for edge: Dictionary in RoomShape.edges(layout, RoomShape.FRONT_EDGES):
-		if edge.get("door"):
+		if edge.get("door") or _open_road(layout, edge):
 			continue
 		var name: String = edge.get("edge")
 		var ref := Protocol.as_string(front[Protocol.as_int(edge.get("index")) % front.size()])
@@ -270,13 +272,18 @@ static func _line_piece(
 	return _piece(cell, edge, Protocol.as_string(back[index % back.size()]), dir, inner)
 
 
+## 돌길 칸의 격자 둘레 변인가. 큰길이 방 밖으로 이어지므로 벽을 세우지 않는다.
+static func _open_road(layout: RoomLayout, edge: Dictionary) -> bool:
+	return not edge.get("inner") and GroundTiles.is_road_cell(layout.ground, edge.get("cell"))
+
+
 ## 문 변의 출구 칸이 포장 칸인가. 둘레 변이면 그 칸, 안쪽 변이면 이웃 문 칸이 출구다.
 static func _paved_exit(layout: RoomLayout, cell: Vector2i, edge: String, inner: bool) -> bool:
 	var exit_cell := cell
 	if inner:
 		var step: Vector2i = Protocol.as_dict(RoomShape.EDGES.get(edge)).get("step")
 		exit_cell += step
-	return GroundTiles.is_road(Protocol.as_string(layout.ground.get(exit_cell, "")))
+	return GroundTiles.is_road_cell(layout.ground, exit_cell)
 
 
 static func _door_ref(def: Dictionary, layout: RoomLayout) -> String:

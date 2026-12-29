@@ -7,6 +7,8 @@ extends RefCounted
 
 ## 밤에 바닥을 어둡게 하는 정도. 코드 바닥의 `darkened(0.35)` 와 같다
 const NIGHT := Color(0.65, 0.65, 0.65)
+## 밤의 노란 큰길(`GroundTiles.YELLOW`). 길가보다 덜 어둡게 해 밤에도 길이 보인다
+const ROAD_NIGHT := Color(0.82, 0.8, 0.74)
 ## 뒤에 엔티티가 가려진 덩어리 뒤쪽 벽의 불투명도(`fade_walls`)
 const FADE_ALPHA := 0.45
 
@@ -28,22 +30,26 @@ static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool
 		if layout.ground.is_empty():
 			KenneyArt.draw(canvas, texture, foot, tint)
 			continue
-		for layer: Dictionary in GroundTiles.layers_of(layout.ground, cell):
-			var ref := Protocol.as_string(layer.get("ref"))
-			var layer_texture: Texture2D = null
-			if not ref.is_empty():
-				layer_texture = KenneyArt.texture_of(ref, Protocol.as_string(layer.get("dir")))
-			if layer_texture != null:
-				var layer_tint: Color = layer.get("tint")
-				KenneyArt.draw(canvas, layer_texture, foot, layer_tint * shade)
-			elif ref.is_empty():
-				KenneyArt.draw(canvas, texture, foot, tint)
+		var tile := GroundTiles.tile_of(layout.ground, cell)
+		var ref := Protocol.as_string(tile.get("ref"))
+		var tile_texture: Texture2D = null
+		if not ref.is_empty():
+			tile_texture = KenneyArt.texture_of(ref, Protocol.as_string(tile.get("dir")))
+		if tile_texture == null:
+			KenneyArt.draw(canvas, texture, foot, tint)
+			continue
+		var tile_tint: Color = tile.get("tint")
+		var tile_shade := shade
+		# 노란 큰길은 밤에도 길가와 갈리게 덜 어둡게 한다
+		if night and layout.ground.get(cell, "") == GroundTiles.YELLOW:
+			tile_shade = ROAD_NIGHT
+		KenneyArt.draw(canvas, tile_texture, foot, tile_tint * tile_shade)
 	return true
 
 
 ## 바닥을 그리지 않는 문 칸이라도 돌길이면 깐다(길이 문 너머 방 경계까지 이어진다).
 static func _shows_ground(layout: RoomLayout, cell: Vector2i) -> bool:
-	return not layout.solid.has(cell) and GroundTiles.is_road(Protocol.as_string(layout.ground.get(cell, "")))
+	return not layout.solid.has(cell) and GroundTiles.is_road_cell(layout.ground, cell)
 
 
 ## `floor` 층 사물(깔개·흙 자국). 깊이 정렬 밖이고 바닥 바로 위에 그린다.
