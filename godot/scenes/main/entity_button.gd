@@ -36,6 +36,8 @@ var _skip_press := false
 
 var _entity: Dictionary = {}
 var _translator: TranslatorService = null
+## 내 엔티티 id. 나를 쫓는 몹(`ChaseMark`)을 가린다
+var _my_id := ""
 
 
 func _ready() -> void:
@@ -80,8 +82,9 @@ func set_approaching(value: bool) -> void:
 
 
 ## 엔티티를 담는다. 트리에 넣은 뒤 부른다.
-func setup(entity: Dictionary, translator: TranslatorService) -> void:
+func setup(entity: Dictionary, translator: TranslatorService, my_id: String = "") -> void:
 	_entity = entity
+	_my_id = my_id
 	_translator = translator
 	entity_id = Protocol.as_string(entity.get("id"))
 	refresh()
@@ -124,6 +127,10 @@ func refresh() -> void:
 
 	if approaching:
 		label = "%s · %s" % [label, _translator.t("ui.entity.approaching")]
+
+	var mark := ChaseMark.of(_entity, _my_id)
+	if mark != ChaseMark.NONE:
+		label = "%s · %s" % [label, _translator.t(Protocol.as_string(ChaseMark.TEXT_KEYS[mark]))]
 
 	text = "%s %s" % [_icon(), label]
 

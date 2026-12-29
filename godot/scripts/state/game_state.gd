@@ -371,6 +371,10 @@ func apply_container_contents(payload: Dictionary) -> void:
 
 func apply_combat_state(payload: Dictionary) -> void:
 	combat = payload.duplicate(true)
+	# 서버가 끝(`chasing` null)을 먼저 보내지만, 놓쳐도 전투가 열리면 나를 쫓던 표시를 남기지 않는다
+	if not Protocol.as_bool(combat.get("is_over")) \
+			and ChaseMark.clear_mine(entities, Protocol.as_string(player.get("id"))):
+		entities_changed.emit()
 	combat_changed.emit()
 	snapshot_received.emit(Protocol.COMBAT_STATE)
 

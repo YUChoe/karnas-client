@@ -95,6 +95,9 @@ const SELF_RING := Color("f2c14e")
 const RING_BACK := Color(0.12, 0.08, 0.02, 0.7)
 ## 서버가 걸어가게 하는 접근의 대상(`approach`). 선택 고리 바깥에 겹쳐 그린다
 const APPROACH_RING := Color("ff9f43")
+## 다가오는 몹의 느낌표(`ChaseMark`): 나를 쫓음, 남을 쫓음
+const CHASE_ME := Color("ff5252")
+const CHASE_OTHER := Color("cfd8dc")
 const HOVER := Color(1, 1, 1, 0.45)
 const PATH := Color(0.95, 0.85, 0.45, 0.8)
 const REFUSED := Color("ef5350")
