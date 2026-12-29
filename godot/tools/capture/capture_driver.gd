@@ -14,7 +14,7 @@ const TURN_GAP := 0.8
 ## `wait_for: baked` 가 굽기 대기열이 비어 있기를 바라는 연속 시간(초)
 const BAKED_QUIET := 0.6
 const KINDS: Array[String] = [
-	"register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
+	"qa", "register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
 	"descend", "advance", "step_on", "market", "fake", "point", "tap", "type", "wait_room", "fight_taps",
@@ -270,7 +270,7 @@ func _poll(delta: float) -> bool:
 		"descend":
 			return _walk.call("poll", _entity_id(str(value), false), _events.slice(_event_mark).has("dungeon.cleared"), delta,
 				_sender().is_pending(_last_seq), _quiet) == true
-		"point", "tap", "type", "wait_room", "fight_taps": return get_node("CaptureMovie").call("poll", _kind, _step, delta) == true
+		"point", "tap", "type", "wait_room", "fight_taps", "qa": return get_node("CaptureMovie").call("poll", _kind, _step, delta) == true
 		"advance", "step_on":
 			return _walk.call("poll_" + _kind, delta, _sender().is_pending(_last_seq), _quiet) == true
 	return true

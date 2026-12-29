@@ -44,6 +44,9 @@ var _waiting := false
 var _view: RoomView = null
 ## 지금 단계(드라이버의 `_step`). 바뀌면 새 단계다
 var _current: Dictionary = {}
+## 의뢰 진행 단계(`{"qa": ...}`) 도우미(capture_quest.gd). 처음 쓸 때 만든다
+var _quest: Node = null
+var _graph: Dictionary = {}
 
 
 func _init(state: GameStateStore, scenario: Dictionary) -> void:
@@ -53,6 +56,7 @@ func _init(state: GameStateStore, scenario: Dictionary) -> void:
 	_input = load(own.resource_path.get_base_dir().path_join("capture_input.gd")) as GDScript
 	_fps = maxf(OS.get_environment("KARNAS_CAPTURE_FPS").to_float(), 1.0) if OS.has_environment("KARNAS_CAPTURE_FPS") else 30.0
 	_realtime = OS.get_environment("KARNAS_CAPTURE_REALTIME") == "1"
+	_graph = Protocol.as_dict(scenario.get("graph"))
 	_log_timing()
 	if not Protocol.as_bool(scenario.get("cursor")):
 		return
@@ -146,6 +150,12 @@ func _begin(spec: Variant, step: Dictionary) -> bool:
 
 ## 단계가 끝났으면 참. 새 단계를 처음 받으면 시작한다
 func poll(kind: String, step: Dictionary, delta: float) -> bool:
+	if kind == "qa":
+		if _quest == null:
+			var own: Resource = get_script()
+			_quest = (load(own.resource_path.get_base_dir().path_join("capture_quest.gd")) as GDScript).new(self, _state, _graph)
+			add_child(_quest)
+		return _quest.call("poll", step) == true
 	if not is_same(step, _current):
 		_current = step
 		if not _start(kind, step):
@@ -162,7 +172,7 @@ func poll(kind: String, step: Dictionary, delta: float) -> bool:
 	return _poll_glide(kind, step)
 
 
-## 전투가 끝날 때까지 내 차례마다 명령 단추(`command`, 기본 "공격")와 대상 이름(roster 줄)을 마우스로 누른다
+## 전투가 끝날 때까지 내 차례마다 명령 단추(`command`, 기본 "공격")와 대상을 마우스로 누른다. 이름이 비면 살아 있는 첫 적
 func _poll_fight(step: Dictionary, delta: float) -> bool:
 	var in_combat := not _state.combat.is_empty() and not Protocol.as_bool(_state.combat.get("is_over"))
 	var mine := in_combat and Protocol.as_bool(_state.combat.get("is_my_turn"))
@@ -173,6 +183,7 @@ func _poll_fight(step: Dictionary, delta: float) -> bool:
 				return false
 			_part = -1
 			_waiting = true
+			_turn = 0.0
 		return false
 	if in_combat:
 		_seen = true
@@ -185,7 +196,8 @@ func _poll_fight(step: Dictionary, delta: float) -> bool:
 		_turn = 0.0
 		return false
 	_turn += delta
-	if not _waiting and _turn >= Protocol.as_float(step.get("think"), 0.6) \
+	# 상대가 곧바로 마쳐 누르는 사이에 내 차례가 돌아왔으면 차례가 바뀐 것을 못 보므로, 2초 뒤에도 내 차례면 다시 누른다
+	if (not _waiting or _turn >= 2.0) and _turn >= Protocol.as_float(step.get("think"), 0.6) \
 			and _begin({"text": Protocol.as_string(step.get("command"), "공격")}, step):
 		_part = 0
 	return false
@@ -285,6 +297,10 @@ func _target(value: Variant) -> Variant:
 		var box := _visible_named("ChoiceButtons")
 		var n := Protocol.as_int(spec.get("choice")) - 1
 		control = box.get_child(n) as Control if box != null and n < box.get_child_count() else null
+	elif spec.has("meta"):  # 소지품 칸(`item:<id>`)
+		control = _first(func(n: Node) -> bool: return n is Control and n.get_meta("pad_key", "") == spec.get("meta") and (n as Control).is_visible_in_tree()) as Control
+	elif spec.has("entity_row"):  # 목록 패널의 그 엔티티 줄
+		control = _first(func(n: Node) -> bool: return n is EntityButton and (n as EntityButton).entity_id == spec.get("entity_row") and (n as Control).is_visible_in_tree()) as Control
 	elif spec.has("node"):
 		control = _visible_named(Protocol.as_string(spec.get("node")))
 	elif spec.has("text"):
@@ -300,7 +316,9 @@ func _combatant_at(name: String) -> Variant:
 		for value: Variant in Protocol.as_array(_state.combat.get(side)):
 			var combatant := Protocol.as_dict(value)
 			var label: Variant = combatant.get("name")
-			if name in (_names(label) if label is Dictionary else [str(label)]):
+			if side == "enemies" and Protocol.as_int(combatant.get("hp"), 1) <= 0:
+				continue
+			if name.is_empty() or name in (_names(label) if label is Dictionary else [str(label)]):
 				var at: Variant = stage.actor_position(Protocol.as_string(combatant.get("id")))
 				if at is Vector2:
 					var local: Vector2 = at
