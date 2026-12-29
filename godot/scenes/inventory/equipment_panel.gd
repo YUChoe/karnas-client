@@ -13,7 +13,7 @@ signal slot_selected(item_id: String)
 ## 판 아래 줄 칸 한 변
 const EXTRA_EDGE := 40
 ## 내 초상(온몸)을 칸 뒤에 그리는 자리와, 그때 칸 바탕의 불투명도(초상이 칸 사이로 비친다)
-const PORTRAIT_RECT := Rect2(76, 0, 160, 296)
+const PORTRAIT_RECT := Rect2(88, 0, 160, 296)
 const CELL_ALPHA_OVER_PORTRAIT := 0.6
 
 @onready var _title: Label = %EquipmentTitle

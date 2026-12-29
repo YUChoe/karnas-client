@@ -365,6 +365,25 @@ func test_감정_표현_줄이_감싸이면_로그_본문이_그만큼_줄어든
 	bar.free()
 
 
+## 대화 창이 열려 있는 동안만 채팅 줄 몫을 로그 본문이 내준다. 채팅 줄은 접지 않는다
+func test_대화_중의_채팅_줄_높이는_로그_본문이_내준다() -> void:
+	_enter_room(["room_cells"])
+	var log: EventLog = _main.get_node("%EventLog")
+	var chat: ChatBar = _main.get_node("%ChatBar")
+	log.select_filter(EventLog.CHANNEL_CHAT)
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT, "대화 창이 없으면 그대로")
+	_send(_dialogue(TranscriptCase.two_choices()))
+	assert_true(chat.visible, "대화하면서도 채팅을 쓴다")
+	assert_true(chat.row_height() > 0.0)
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT - chat.row_height())
+	log.select_filter(EventLog.CHANNEL_ALL)
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT, "채팅 줄이 없으면 내줄 것도 없다")
+	log.select_filter(EventLog.CHANNEL_CHAT)
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT - chat.row_height(), "대화 중에 탭을 바꿔도")
+	_send(_dialogue([], false))
+	assert_eq(log.view_height(), EventLog.COMPACT_HEIGHT, "대화가 끝나면 돌아온다")
+
+
 func test_로그_본문은_이름표와_같은_글자_크기다() -> void:
 	_enter_room(["room_cells"])
 	var log: EventLog = _main.get_node("%EventLog")

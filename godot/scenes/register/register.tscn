@@ -31,7 +31,7 @@ theme_override_constants/separation = 8
 
 [node name="UsernameLabel" type="Label" parent="Form/UsernameRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "Username"
 
@@ -54,7 +54,7 @@ theme_override_constants/separation = 8
 
 [node name="PasswordLabel" type="Label" parent="Form/PasswordRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "Password"
 
@@ -77,7 +77,7 @@ theme_override_constants/separation = 8
 
 [node name="ConfirmLabel" type="Label" parent="Form/ConfirmRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "Confirm"
 
@@ -94,7 +94,7 @@ theme_override_constants/separation = 8
 
 [node name="EmailLabel" type="Label" parent="Form/EmailRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "Email (optional)"
 

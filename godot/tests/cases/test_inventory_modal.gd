@@ -96,6 +96,23 @@ func test_몸_부위_슬롯은_모두_판_안의_칸이고_겹치지_않는다()
 					"%s 와 %s 가 겹친다" % [slot, other])
 
 
+## 빈 칸에 적는 부위 이름은 두 언어 모두 낱말 가운데에서 꺾이지 않는다(영어 Shoulders)
+func test_부위_이름의_낱말은_칸_폭_안이다() -> void:
+	for locale: String in ["en", "ko"]:
+		_translator.set_locale(locale)
+		for slot: String in Items.SLOTS:
+			var label := ItemCell.caption(_translator.t("ui.slot.%s" % slot))
+			# 글자는 칸 안쪽 여백만큼 들어가 있다
+			var room := Paperdoll.cell_of(slot).size.x - label.offset_left + label.offset_right
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			label.clip_text = false
+			for word: String in label.text.split(" "):
+				label.text = word
+				var width := label.get_combined_minimum_size().x
+				assert_true(width <= room, "%s %s %.0f > %.0f" % [locale, slot, width, room])
+			label.free()
+
+
 func test_무기와_몸통은_반지보다_크다() -> void:
 	var ring := Paperdoll.cell_of("ring").get_area()
 	for slot: String in ["right_hand", "left_hand", "chest"]:

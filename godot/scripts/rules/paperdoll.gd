@@ -12,24 +12,25 @@ extends RefCounted
 ## 등·다리·발 이다. 화면 왼쪽이 오른손이다(인물을 마주 본다).
 
 ## 판 크기
-const BOARD := Vector2(312, 296)
+const BOARD := Vector2(336, 296)
 
-## 슬롯 → 판 안의 칸. 무기·몸통은 크고 반지는 작다. 등(망토)은 발 맞은편
+## 슬롯 → 판 안의 칸. 무기·몸통은 크고 반지는 작다. 등(망토)은 발 맞은편.
+## 폭은 빈 칸에 적는 부위 이름의 가장 긴 낱말(영어 Shoulders)이 꺾이지 않을 만큼이다
 const CELLS := {
-	"shoulder": Rect2(72, 12, 44, 44),
-	"head": Rect2(124, 0, 64, 64),
-	"neck": Rect2(196, 12, 44, 44),
+	"shoulder": Rect2(72, 12, 56, 44),
+	"head": Rect2(136, 0, 64, 64),
+	"neck": Rect2(208, 12, 56, 44),
 	"right_hand": Rect2(0, 40, 64, 128),
-	"chest": Rect2(116, 72, 80, 112),
-	"left_hand": Rect2(248, 40, 64, 128),
+	"chest": Rect2(128, 72, 80, 112),
+	"left_hand": Rect2(272, 40, 64, 128),
 	"right_arm": Rect2(0, 176, 64, 56),
-	"ring": Rect2(76, 192, 32, 32),
-	"waist": Rect2(116, 192, 80, 32),
-	"ring2": Rect2(204, 192, 32, 32),
-	"left_arm": Rect2(248, 176, 64, 56),
+	"ring": Rect2(88, 192, 32, 32),
+	"waist": Rect2(128, 192, 80, 32),
+	"ring2": Rect2(216, 192, 32, 32),
+	"left_arm": Rect2(272, 176, 64, 56),
 	"back": Rect2(0, 240, 64, 56),
-	"legs": Rect2(116, 232, 80, 64),
-	"feet": Rect2(248, 240, 64, 56),
+	"legs": Rect2(128, 232, 80, 64),
+	"feet": Rect2(272, 240, 64, 56),
 }
 
 

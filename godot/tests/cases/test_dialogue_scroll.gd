@@ -182,16 +182,23 @@ func test_내_말이_붙으면_맨_아래() -> void:
 
 # 모달
 
-func test_모달은_끝을_따라가지_않고_표시를_둔다() -> void:
+## 표시는 구분선과 그 위아래 간격 안에 들어간다. 대사 칸 안에 있으면 글자를 덮는다
+func test_모달은_끝을_따라가지_않고_표시는_대사를_덮지_않는다() -> void:
 	var modal: DialogueModal = MODAL_SCENE.instantiate()
 	_notify_ready(modal)
 	var lines: RichTextLabel = modal.get_node("%DialogueLines")
 	assert_false(lines.scroll_following, "자리는 DialogueScroll 이 정한다")
-	var more := lines.get_node_or_null("MoreBelow")
+	assert_true(lines.get_node_or_null("MoreBelow") == null, "대사 칸 안에 있다")
+	var separator: HSeparator = modal.get_node("%ChoiceSeparator")
+	assert_true(separator.get_index() > lines.get_index(), "대사 칸 아래")
+	var more := separator.get_node_or_null("MoreBelow")
 	assert_true(more is Label)
 	if more is Label:
 		var label: Label = more
 		assert_false(label.visible, "처음엔 숨김")
+		var gap := (separator.get_parent() as BoxContainer).get_theme_constant(&"separation")
+		var room := separator.get_combined_minimum_size().y + gap * 2
+		assert_true(label.get_combined_minimum_size().y <= room, "표시가 간격보다 높다")
 	modal.free()
 
 

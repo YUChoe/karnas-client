@@ -19,6 +19,8 @@ const LOG_LIMIT := 500
 const EVENT_STAMINA_EXHAUSTED := "system.stamina_exhausted"
 
 signal player_changed()
+## 앞에 들어왔던 계정과 다른 계정으로 로그인했다. 화면이 앞 계정의 기록을 비운다
+signal account_changed()
 signal room_changed()
 signal entities_changed()
 ## 방에 누가 들어왔다. 로그에 남기려면 사본 변화만으로는 알 수 없다
@@ -65,6 +67,8 @@ var move_tick_ms := 0
 ## `login_result` 와 `player_state` 가 채운다
 var player: Dictionary = {}
 var authenticated := false
+## 마지막으로 로그인한 플레이어 id. 로그아웃하거나 끊겨도 남겨 같은 계정의 재접속을 가린다
+var _last_player_id := ""
 
 ## `room_info.room`
 var room: Dictionary = {}
@@ -173,9 +177,20 @@ func apply_login_result(payload: Dictionary) -> void:
 	authenticated = Protocol.as_bool(payload.get("success"))
 	if authenticated:
 		player = Protocol.as_dict(payload.get("player"))
+		_note_account(Protocol.as_string(player.get("id")))
 	else:
 		player = {}
 	player_changed.emit()
+
+
+## 다른 계정이면 `reset_session` 이 남겨 둔 기록을 비운다. 같은 계정의 재접속이면 그대로 둔다.
+func _note_account(id: String) -> void:
+	var changed := not _last_player_id.is_empty() and id != _last_player_id
+	_last_player_id = id
+	if changed:
+		chat_log.clear()
+		event_log.clear()
+		account_changed.emit()
 
 
 func apply_logout_result(_payload: Dictionary) -> void:
