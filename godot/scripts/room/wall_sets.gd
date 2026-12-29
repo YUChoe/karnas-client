@@ -256,6 +256,9 @@ static func _line_piece(
 	var dir := _dir_of(edge)
 	var inner: bool = edge_info.get("inner")
 	if edge_info.get("door"):
+		# 포장 길이 지나는 출구는 아치 없이 틔운다(큰길). 대문(`GATE_FLOORS`)은 그대로 둔다
+		if not GATE_FLOORS.has(layout.floor_key) and _paved_exit(layout, cell, edge, inner):
+			return {}
 		var door := _door_ref(def, layout)
 		return _piece(cell, edge, door, dir, inner) if not door.is_empty() else {}
 	var key := "%s:%d:%d" % [edge, cell.x, cell.y]
@@ -265,6 +268,15 @@ static func _line_piece(
 		return {}
 	var index := Protocol.as_int(edge_info.get("index"))
 	return _piece(cell, edge, Protocol.as_string(back[index % back.size()]), dir, inner)
+
+
+## 문 변의 출구 칸이 포장 칸인가. 둘레 변이면 그 칸, 안쪽 변이면 이웃 문 칸이 출구다.
+static func _paved_exit(layout: RoomLayout, cell: Vector2i, edge: String, inner: bool) -> bool:
+	var exit_cell := cell
+	if inner:
+		var step: Vector2i = Protocol.as_dict(RoomShape.EDGES.get(edge)).get("step")
+		exit_cell += step
+	return layout.ground.get(exit_cell, "") == GroundTiles.PAVING
 
 
 static func _door_ref(def: Dictionary, layout: RoomLayout) -> String:

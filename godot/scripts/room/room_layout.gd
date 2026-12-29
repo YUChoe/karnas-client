@@ -26,6 +26,8 @@ var passage: Variant = null
 var entry := Vector2i(4, 4)
 ## 장식물. {id, sprite, cell: Vector2i, blocks}
 var props: Array[Dictionary] = []
+## 칸별 바닥. 칸 → 재질(`GroundTiles`). 없으면 모든 칸이 `floor_key` 다
+var ground: Dictionary = {}
 ## 막힌 칸을 그리는 방식(`RoomShape.FILL_*`). 빈 값이면 어두운 바닥이다
 var fill := RoomShape.FILL_NONE
 ## 벽·덤불·울타리로 그릴 막힌 칸 덩어리 → true(`RoomShape`)
@@ -76,6 +78,7 @@ static func parse(value: Variant) -> RoomLayout:
 			"cell": cell,
 			"blocks": Protocol.as_bool(prop.get("blocks")),
 		})
+	layout.ground = GroundTiles.parse(doc.get("ground"))
 	RoomShape.classify(layout)
 	return layout
 
