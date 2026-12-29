@@ -67,6 +67,8 @@ func _ready() -> void:
 	_panel.visible = false
 	_handle.visible = false
 	_corner.visible = false
+	# 접거나 숨겨도 같은 값이라 방 화면이 좌우로 튀지 않는다
+	_room_view.right_inset = -_corner.offset_left
 
 
 func bind(translator: TranslatorService) -> void:

@@ -106,6 +106,22 @@
   },
   {
    "kind": "art",
+   "asset": "Linen shirt and trousers inventory icons (cells 86 and 87 of Shikashi's Fantasy Icons Pack v2)",
+   "author": "Shikashi (Matt Firth), recoloured by noizze games",
+   "license": "Commercial use and remixing allowed by the author (assets/icons/shikashi/pack-readme.txt)",
+   "license_url": "",
+   "source": "https://shikashiassets.itch.io/shikashis-fantasy-icons-pack",
+   "changes": "Two 32x32 cells cut from the sheet and recoloured to linen; shapes unchanged",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/icons/shikashi/LICENSE.txt",
+    "assets/icons/shikashi/pack-readme.txt"
+   ],
+   "credits": "assets/items/CREDITS.md"
+  },
+  {
+   "kind": "art",
    "asset": "KayKit Dungeon Remastered 1.0 (banner_red, bed_floor)",
    "author": "Kay Lousberg (www.kaylousberg.com)",
    "license": "CC0 1.0",

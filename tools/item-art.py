@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""들 수 있는 물건의 바닥 그림과 시트 밖 아이콘을 코드로 그린다(item 184). 외부 그림을 받지 않는다.
+"""들 수 있는 물건의 바닥 그림과 시트 밖 아이콘을 만든다(item 184, 271).
 
 - 죽은 쥐 바닥 그림(`deadRat_S.png`): 코볼드 굴 사물과 같은 규격(192x384, 칸 중심 (96, 336),
   `KenneyArt.draw` 가 절반으로 그린다)이다. 그리기 도구는 `tools/den-art.py` 의 것을 빌린다.
@@ -8,6 +8,8 @@
   비슷하게 둔다.
 - 죽은 쥐 아이콘(`deadRatIcon.png`): Shikashi's Fantasy Icons Pack 시트(`IconSheet`)에 쥐가 없어 32x32
   픽셀 그림으로 그린다. 시트처럼 앤티에일리어싱 없는 평면 색에 1px 어두운 테두리다.
+- 리넨 상의·하의 아이콘(`linenShirtIcon.png`, `linenTrousersIcon.png`): 시트에 리넨 옷이 없어 86(초록 웃옷)과
+  87(바지) 칸의 색만 리넨색으로 바꾼다. 모양은 원본 그대로다.
 
 결과는 godot/assets/items/ 이다. 같은 입력이면 같은 결과다.
 
@@ -17,6 +19,7 @@
 """
 
 import argparse
+import colorsys
 import importlib.util
 import sys
 from pathlib import Path
@@ -25,6 +28,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "godot/assets/items"
+SHEET = ROOT / "godot/assets/icons/shikashi/icons.png"
 
 
 def _den_art():
@@ -142,11 +146,52 @@ def dead_rat_icon() -> Image.Image:
     return out
 
 
+LINEN_HUE = 0.115
+
+
+def _recolour(column: int, row: int, tone) -> Image.Image:
+    """시트 칸의 색을 바꾼다. tone(r, g, b) 은 (채도, 명도) 이고 None 이면 그 화소를 그대로 둔다(외곽선)."""
+    box = (column * ICON, row * ICON, (column + 1) * ICON, (row + 1) * ICON)
+    image = Image.open(SHEET).convert("RGBA").crop(box)
+    px = image.load()
+    for y in range(ICON):
+        for x in range(ICON):
+            r, g, b, a = px[x, y]
+            new = tone(r, g, b) if a else None
+            if new:
+                px[x, y] = tuple(int(c * 255) for c in colorsys.hsv_to_rgb(LINEN_HUE, *new)) + (a,)
+    return image
+
+
+def linen_shirt_icon() -> Image.Image:
+    """시트 86(초록 웃옷)을 리넨색으로."""
+    def tone(r, g, b):
+        if max(r, g, b) <= 70:
+            return None
+        t = min(1, max(0, ((0.299 * r + 0.587 * g + 0.114 * b) / 255 - 0.2) / 0.65))
+        return 0.20 * (1.15 - 0.4 * t), 0.52 + 0.44 * t
+    return _recolour(9, 7, tone)
+
+
+def linen_trousers_icon() -> Image.Image:
+    """시트 87(어두운 바지)을 리넨색으로. 가장 어두운 색이 외곽선이다."""
+    sums: list = []
+    _recolour(10, 7, lambda r, g, b: sums.append(r + g + b))
+    low, high = min(sums), max(sums)
+
+    def tone(r, g, b):
+        total = r + g + b
+        return None if total <= low + 12 else (0.24, 0.55 + 0.35 * (total - low) / (high - low))
+    return _recolour(10, 7, tone)
+
+
 # --- 저장 -------------------------------------------------------------------------------------
 
 ITEMS = {
     "deadRat_S": dead_rat,
     "deadRatIcon": dead_rat_icon,
+    "linenShirtIcon": linen_shirt_icon,
+    "linenTrousersIcon": linen_trousers_icon,
 }
 
 

@@ -220,6 +220,23 @@ func test_팝오버는_미니맵과_목록_손잡이를_덮지_않는다() -> vo
 	assert_eq(area._inside(Vector2(0, 100), box).x, ListPanel.WIDTH + 48.0 + MainArea.FLOAT_MARGIN)
 
 
+func test_방_화면은_지도_모서리를_뺀_가운데이고_미니맵을_접어도_그대로다() -> void:
+	# item 271. 던전처럼 미니맵이 숨어도 같은 값이라 좌우로 튀지 않는다
+	_enter_room(["room_cells"])
+	var view: RoomView = _main.get_node("%RoomView")
+	var corner := _ctl("MapCorner")
+	assert_eq(view.right_inset, 232.0)
+	assert_eq(view.right_inset, -corner.offset_left)
+	view.size = Vector2(1232, 429)
+	view._on_resized()
+	var before := view.view_offset()
+	var me := view.cell_position(Vector2i(4, 1))
+	assert_true(absf(me.x - 500.0) < 0.01, "%s" % me)
+	_ctl("Minimap").visible = false
+	view._on_resized()
+	assert_eq(view.view_offset(), before)
+
+
 func test_Esc_는_팝오버_다음_패널_순으로_닫는다() -> void:
 	_enter_room(["room_cells"])
 	var area := _area()
