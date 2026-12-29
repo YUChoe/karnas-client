@@ -54,6 +54,8 @@ var _filter := CHANNEL_ALL
 var _buttons: Dictionary = {}
 ## 본문에 그린 항목마다 문단(줄바꿈으로 나뉜 줄) 수. 상한을 넘은 앞 항목을 지울 때 이만큼 지운다
 var _paragraphs: Array[int] = []
+## 지금 대화가 시작될 때의 기록 수. 닫히면 대사를 이 자리에 끼운다. 대화가 없으면 -1
+var _dialogue_from := -1
 ## 숨은 동안 바뀌어 보일 때 다시 그려야 한다
 var _stale := false
 ## 다음 프레임에 `_fit_lines` 가 잡혀 있다
@@ -111,13 +113,43 @@ func add_event(payload: Dictionary) -> void:
 	})
 
 
-## 끝난 대화의 기록을 "대화" 탭으로 옮긴다(UI/UX R3.4). 모달과 같은 모양으로 그린다.
+## 대화가 시작됐다. 대화하는 동안 온 줄은 바로 보이다가, 닫히면 대사 뒤로 간다.
+func begin_transcript() -> void:
+	_dialogue_from = _entries.size()
+
+
+## 끝난 대화의 기록을 "대화" 탭으로 옮긴다(UI/UX R3.4). 모달과 같은 모양으로 그린다. 순서는 대사, 대화하는
+## 동안 온 줄, "대화를 마칩니다" 다. 그래야 대화로 받은 것이 창을 닫은 뒤에도 끝에 보인다(item 271).
 func add_transcript(lines: Array[Dictionary], speaker: Variant) -> void:
+	var during: Array[Dictionary] = []
+	if _dialogue_from >= 0:
+		during = _entries.slice(_dialogue_from)
+		_entries.resize(mini(_dialogue_from, _entries.size()))
+		_dialogue_from = -1
+	var added: Array[Dictionary] = []
 	for line: Dictionary in lines:
-		_append({
+		added.append({
 			"channel": CHANNEL_DIALOGUE, "kind": "transcript",
 			"line": line, "speaker": speaker,
 		})
+	if during.is_empty():
+		for entry: Dictionary in added:
+			_append(entry)
+		return
+	added.append_array(during.filter(func(entry: Dictionary) -> bool: return not _ends_dialogue(entry)))
+	added.append_array(during.filter(_ends_dialogue))
+	_entries.append_array(added)
+	if _entries.size() > LIMIT:
+		_entries = _entries.slice(-LIMIT)
+	# 이미 그린 줄 앞에 끼우므로 다시 그린다. 대화가 끝날 때 한 번이다
+	if _hidden():
+		_stale = true
+	else:
+		_render()
+
+
+static func _ends_dialogue(entry: Dictionary) -> bool:
+	return Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key")) == ActionLog.KEY_DIALOGUE_END
 
 
 ## 서버 문장 그대로의 줄(언어별 dict). 입장 때 방 설명 등.
@@ -149,6 +181,7 @@ func current_filter() -> String:
 ## 기록을 비운다. 다른 계정으로 들어왔을 때 부른다.
 func clear() -> void:
 	_entries.clear()
+	_dialogue_from = -1
 	_render()
 
 
@@ -218,10 +251,14 @@ static func accepts(filter: String, channel: String) -> bool:
 ## 붙이고, 상한을 넘으면 맨 앞 항목만 지운다. 숨은 창은 보일 때 한 번에 그린다.
 func _append(entry: Dictionary) -> void:
 	_entries.append(entry)
-	var removed: Dictionary = _entries.pop_front() if _entries.size() > LIMIT else {}
+	var removed: Dictionary = {}
+	if _entries.size() > LIMIT:
+		removed = _entries.pop_front()
+		if _dialogue_from > 0:
+			_dialogue_from -= 1
 	if _translator == null:
 		return
-	if _stale or (is_inside_tree() and not is_visible_in_tree()):
+	if _stale or _hidden():
 		_stale = true
 		return
 	var changed := false
@@ -240,11 +277,17 @@ func _append(entry: Dictionary) -> void:
 		_fit_lines()
 
 
+## 화면에 보이지 않는가. 트리에 들기 전에는 숨은 것으로 보지 않는다
+func _hidden() -> bool:
+	return is_inside_tree() and not is_visible_in_tree()
+
+
 func _shows(entry: Dictionary) -> bool:
 	return EventLog.accepts(_filter, Protocol.as_string(entry.get("channel")))
 
 
-## 본문을 처음부터 다시 그린다. 언어·탭이 바뀌거나, 기록을 비우거나, 숨었다가 보일 때만 부른다.
+## 본문을 처음부터 다시 그린다. 언어·탭이 바뀌거나, 기록을 비우거나, 대화가 끝나 대사를
+## 끼우거나, 숨었다가 보일 때만 부른다.
 func _render() -> void:
 	if _translator == null:
 		return
