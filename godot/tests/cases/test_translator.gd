@@ -287,3 +287,31 @@ func test_대사_묶음이_없으면_대사_키에_대체_문장을_보인다() 
 	# 시스템 문구와 퀘스트 키는 대체 문장 대상이 아니다
 	assert_eq(_translator.t("npc.talk.no_such"), "npc.talk.no_such")
 	assert_eq(_translator.t("quest.no_such.title"), "quest.no_such.title")
+
+
+func test_막힌_방향_안내의_방향_이름을_번역한다() -> void:
+	var message := {"key": "movement.no_exit", "params": {"direction": "north"}}
+	assert_eq(_translator.render(message), "❌ You cannot go north.")
+	assert_true(_translator.set_locale("ko"))
+	assert_eq(_translator.render(message), "❌ 북쪽으로는 갈 수 없습니다.")
+	assert_eq(_translator.t("movement.no_exit", {"direction": "West"}), "❌ 서쪽으로는 갈 수 없습니다.")
+
+
+func test_네_방향_이름이_모두_있다() -> void:
+	assert_true(_translator.set_locale("ko"))
+	var expected := {"north": "북쪽", "south": "남쪽", "east": "동쪽", "west": "서쪽"}
+	for direction: String in expected:
+		assert_eq(_translator.t("movement.no_exit", {"direction": direction}),
+			"❌ %s으로는 갈 수 없습니다." % str(expected[direction]))
+	assert_eq(_translator.t("movement.success", {"direction": "east"}), "✅ 🚶 동쪽으로 이동했습니다.")
+	assert_true(_translator.set_locale("en"))
+	assert_eq(_translator.t("movement.success", {"direction": "east"}), "✅ 🚶 You moved east.")
+
+
+func test_모르는_방향_값은_받은_그대로_보인다() -> void:
+	assert_eq(_translator.t("movement.no_exit", {"direction": "up"}), "❌ You cannot go up.")
+	assert_true(_translator.set_locale("ko"))
+	assert_eq(_translator.t("movement.no_exit", {"direction": "up"}), "❌ up로는 갈 수 없습니다.")
+	assert_eq(_translator.t("movement.no_exit", {"direction": 3}), "❌ 3으로는 갈 수 없습니다.")
+	# 잘못된 방향 안내는 입력을 그대로 보인다
+	assert_true(_translator.t("go.invalid_direction", {"direction": "north"}).begins_with("'north'"))
