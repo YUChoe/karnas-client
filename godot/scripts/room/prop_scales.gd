@@ -169,7 +169,6 @@ const PROPS := {
 	"prop/sleeper_mat_a": ["ground", 1.5],
 	"prop/sleeper_mat_b": ["ground", 1.5],
 	"prop/sleeper_mat_c": ["ground", 1.5],
-	"prop/sleeper_wall_a": ["seat", 1.0],
 	"prop/sleeper_wall_b": ["seat", 1.0],
 	"prop/sleeper_wall_c": ["seat", 1.0],
 	"prop/plank_screen": ["chest", 1.0],

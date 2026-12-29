@@ -114,7 +114,7 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
 - 캡처: `tools/capture/scenarios/npc-poses.json`(세 방), `npc-poses-checks.json`(모든 출구에서 걸어가 말 걸기, 패드 대상, 전투),
   `npc-poses-night-en.json`. 자세를 보내는 서버가 필요합니다.
 - 배경 인물(말을 걸 수 없는 방 사물): `resources/looks/figure_props.json` 의 외형을 자세로 구워 `assets/figures/` 에 둡니다.
-  `prop/sleeper_mat_<a|b|c>_<e|s>`(짚자리에 누운 사람), `prop/sleeper_wall_<a|b|c>_<e|s>`(벽에 기대어 잠든 사람), 같은 도구가
+  `prop/sleeper_mat_<a|b|c>_<e|s>`(짚자리에 누운 사람), `prop/sleeper_wall_<b|c>_<e|s>`(벽에 기대어 잠든 사람), 같은 도구가
   도형으로 짓는 `prop/plank_screen_<e|s>`(판자 가림막)입니다. 방 배치(`layout.props`)에 다른 사물처럼 넣습니다.
 
   ```bash

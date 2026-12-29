@@ -53,7 +53,7 @@ func test_벽에_기대어_잠들기는_벽_쪽_바닥_자리다() -> void:
 func test_배경_인물은_굽기와_그리기_배율이_같다() -> void:
 	var data := Protocol.as_dict(JSON.parse_string(FileAccess.get_file_as_string("res://resources/looks/figure_props.json")))
 	var props := Protocol.as_dict(data.get("props"))
-	assert_true(props.size() >= 6)
+	assert_true(props.size() >= 5)
 	for name: Variant in props:
 		var entry := Protocol.as_dict(props[name])
 		assert_true(NpcPoses.POSES.has(Protocol.as_string(entry.get("pose"))), str(name))

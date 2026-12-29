@@ -204,7 +204,6 @@ const PROPS := {
 	"prop/sleeper_mat_a": {"ref": "figures/sleeperMatA"},
 	"prop/sleeper_mat_b": {"ref": "figures/sleeperMatB"},
 	"prop/sleeper_mat_c": {"ref": "figures/sleeperMatC"},
-	"prop/sleeper_wall_a": {"ref": "figures/sleeperWallA"},
 	"prop/sleeper_wall_b": {"ref": "figures/sleeperWallB"},
 	"prop/sleeper_wall_c": {"ref": "figures/sleeperWallC"},
 	# 판자 가림막(폐허 초소). 굽기 도구가 판자 도형으로 만든 그림이다
