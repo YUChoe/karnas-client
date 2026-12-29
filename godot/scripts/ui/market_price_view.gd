@@ -3,7 +3,7 @@ extends RefCounted
 
 ## 시세 줄(2차 `price`, 서버 `market_price`). 상세와 팔기 양식이 함께 쓴다.
 ##
-## 경매장 값은 유료 재화(`premium.name`)이고 상인 값(`npc_buy`, `npc_sell`)은 실버다. 한 줄에 섞지 않고
+## 경매장 값은 유료 재화(`premium.name`)이고 상인 값(`npc_buy`, `npc_sell`)은 은화다. 한 줄에 섞지 않고
 ## 단위를 적는다. 거래가 없으면 "거래 기록 없음". 서버가 `price` 기능을 알리지 않으면 아무것도 그리지 않는다.
 
 

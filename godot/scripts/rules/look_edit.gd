@@ -4,7 +4,7 @@ extends RefCounted
 ## 만들기·바꾸기 화면이 고치는 외형 초안(spec.client.char-appearance design 3장).
 ##
 ## 처음 값(`original`)은 서버가 보낸 지금 보이는 모습(13키, 입은 옷 포함)이다. 신체 5키만 고치고
-## 보낸다(`Looks.CHOICE_KEYS`). 비용은 바뀐 신체 키 수 × 항목당 실버이고
+## 보낸다(`Looks.CHOICE_KEYS`). 비용은 바뀐 신체 키 수 × 항목당 은화이고
 ## 튜토리얼 전·처음 정하기는 항목당 0 이다. 서버가 `COST_CHANGED` 로 다른 값을 알리면 그 값을
 ## 확인받을 비용으로 쓴다(`server_cost`). 초안을 다시 고치면 서버 값은 버린다.
 
@@ -54,7 +54,7 @@ func is_changed(key: String) -> bool:
 	return original.get(key) != draft.get(key)
 
 
-## 확인받을 비용(실버)
+## 확인받을 비용(은화)
 func cost() -> int:
 	return server_cost if server_cost >= 0 else changed().size() * per_item
 

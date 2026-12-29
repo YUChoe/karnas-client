@@ -74,7 +74,7 @@ func open_create(look: Variant) -> void:
 	_open(LookEdit.new(look, LookEdit.Mode.CREATE))
 
 
-## 바꾸기. per_item: 바뀐 항목 하나의 실버(재단사 대화의 `cost_per_item.silver`)
+## 바꾸기. per_item: 바뀐 항목 하나의 은화(재단사 대화의 `cost_per_item.silver`)
 func open_change(look: Variant, edit_mode: LookEdit.Mode, per_item: int = 0) -> void:
 	_open(LookEdit.new(look, edit_mode, per_item))
 

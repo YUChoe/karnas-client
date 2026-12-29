@@ -7,6 +7,9 @@ extends RefCounted
 
 const WIDTH := 160.0
 const OUTLINE := Color(0, 0, 0, 0.8)
+## 글자 뒤 바탕. 이름표가 다른 인물의 몸이나 사물 위에 놓여도 읽힌다
+const PLATE := Color(0, 0, 0, 0.5)
+const PLATE_PAD := 4.0
 const SELECTED := Color("fff176")
 
 
@@ -17,13 +20,14 @@ static func font_size_of(control: Control) -> int:
 
 
 ## items: {text, anchor: Vector2(로컬, 머리 위), selected: bool, mark: `ChaseMark`}. 앞에서 뒤 순서다.
-## 느낌표는 이름표를 다 그린 뒤에 그려 다른 이름표가 덮지 않는다.
+## 바탕을 모두 그린 뒤 글자를, 느낌표는 맨 나중에 그려 이웃 이름표가 글자와 느낌표를 덮지 않는다.
 static func draw(canvas: Control, items: Array[Dictionary], xform: Transform2D) -> void:
 	var font := canvas.get_theme_font("font", "Label")
 	var font_size := RoomLabels.font_size_of(canvas)
 	var line := font.get_height(font_size)
 	var taken: Array[Rect2] = []
 	var marks: Array[Dictionary] = []
+	var texts: Array[Dictionary] = []
 	for item: Dictionary in items:
 		var text := Protocol.as_string(item.get("text"))
 		if text.is_empty():
@@ -42,14 +46,26 @@ static func draw(canvas: Control, items: Array[Dictionary], xform: Transform2D) 
 			var mark_box := ChaseMark.box_of(font, mark, font_size, box)
 			taken.append(mark_box)
 			marks.append({"mark": mark, "box": mark_box})
-		var origin := Vector2(anchor.x - WIDTH * 0.5, box.end.y - 2.0)
 		var skin: Variant = item.get("colour")
 		var colour: Color = SELECTED if Protocol.as_bool(item.get("selected")) else (
 			skin if skin is Color else Color.WHITE)
+		var origin := Vector2(anchor.x - WIDTH * 0.5, box.end.y - 2.0)
+		canvas.draw_rect(plate_of(font, font_size, text_width, origin), PLATE)
+		texts.append({"text": text, "origin": origin, "colour": colour})
+	for entry: Dictionary in texts:
+		var origin: Vector2 = entry.get("origin")
+		var text := Protocol.as_string(entry.get("text"))
 		canvas.draw_string_outline(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
 			WIDTH, font_size, 4, OUTLINE)
 		canvas.draw_string(font, origin, text, HORIZONTAL_ALIGNMENT_CENTER,
-			WIDTH, font_size, colour)
+			WIDTH, font_size, entry.get("colour"))
 	for entry: Dictionary in marks:
 		var at: Rect2 = entry.get("box")
 		ChaseMark.draw(canvas, font, Protocol.as_int(entry.get("mark")), font_size, at)
+
+
+## 이름표 바탕. `origin` 은 폭 `WIDTH` 글줄의 왼쪽 끝 기준선이다. 글자 높이만 덮어 위아래로 쌓인 이름표가 맞닿지 않는다
+static func plate_of(font: Font, font_size: int, text_width: float, origin: Vector2) -> Rect2:
+	var width := minf(text_width, WIDTH) + PLATE_PAD * 2.0
+	var top := origin.y - font_size
+	return Rect2(origin.x + (WIDTH - width) * 0.5, top, width, origin.y + font.get_descent(font_size) - 1.0 - top)

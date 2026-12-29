@@ -14,6 +14,8 @@ const SELECTED := Color(0.83, 0.66, 0.29)
 const PAD := 4
 ## 칸 안의 작은 글자(빈 칸 부위 이름, 개수). 로그·아이소 이름표와 같은 규칙이다
 const SMALL_FONT := 11
+## 개수 글자 뒤 바탕. 밝은 아이콘 위에서도 읽힌다
+const COUNT_BG := Color(0.055, 0.048, 0.042, 0.85)
 const DIM := Color(0.91, 0.867, 0.784, 0.35)
 
 
@@ -62,12 +64,17 @@ static func caption(text: String, colour: Color = DIM) -> Label:
 	return label
 
 
-## 묶음 개수를 오른쪽 아래에 단다. 하나면 달지 않는다.
+## 묶음 개수를 어두운 바탕과 함께 오른쪽 아래에 단다. 하나면 달지 않는다.
 static func add_count(button: Button, count: int) -> void:
 	if count <= 1:
 		return
 	var label := Label.new()
 	label.text = "×%d" % count
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = COUNT_BG
+	plate.content_margin_left = 2
+	plate.content_margin_right = 2
+	label.add_theme_stylebox_override("normal", plate)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", SMALL_FONT)
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 3)

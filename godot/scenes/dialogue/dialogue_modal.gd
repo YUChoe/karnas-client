@@ -404,7 +404,7 @@ func _render_end() -> void:
 			"ui.dialogue.end_confirm" if _confirming_end else "ui.dialogue.end")
 
 
-## 머리의 실버. 값과 글은 인벤토리와 같다. 값을 치르는 대화가 상점만이 아니라 늘 보인다.
+## 머리의 은화. 값과 글은 인벤토리와 같다. 값을 치르는 대화가 상점만이 아니라 늘 보인다.
 func _render_silver() -> void:
 	if _state != null and _translator != null:
 		_silver.text = _translator.t("ui.inventory.silver", {"silver": _state.silver()})

@@ -313,7 +313,7 @@
     },
     "ui.rejection.INSUFFICIENT_FUNDS": {
         "en": "You do not have enough silver.",
-        "ko": "실버가 부족합니다."
+        "ko": "은화가 부족합니다."
     },
     "ui.rejection.INSUFFICIENT_QUANTITY": {
         "en": "You do not have that many.",
@@ -813,7 +813,7 @@
     },
     "ui.inventory.silver": {
         "en": "Silver {silver}",
-        "ko": "실버 {silver}"
+        "ko": "은화 {silver}"
     },
     "ui.inventory.empty": {
         "en": "Nothing here.",
@@ -1172,8 +1172,8 @@
         "ko": "한 번 더 누르면 대화를 끝낸다"
     },
     "ui.dialogue.input.display_name": {
-        "en": "Your name",
-        "ko": "이름"
+        "en": "Your name (4–12 characters: Korean or English letters, numbers)",
+        "ko": "이름 (4~12자, 한글·영문·숫자)"
     },
     "ui.dialogue.input.submit": {
         "en": "OK",
@@ -1793,7 +1793,7 @@
     },
     "ui.dungeon.reward_name.silver_coin": {
         "en": "Silver",
-        "ko": "실버"
+        "ko": "은화"
     },
     "ui.dungeon.reward_name.essence_of_life": {
         "en": "Essence of Life",

@@ -2,7 +2,7 @@ extends TestCase
 
 ## 던전 클리어·보상 패널·실패 문구·이어 하기(item 173 C4, instance-dungeon R9.6·R9.11, design 10장)와
 ## 서버 S5 계약(e7d8f44): `dungeon.cleared` 는 `inventory`·`player_state`(`state: cleared`) 뒤에 오고
-## `rewards` 는 템플릿별로 합쳐 실버는 `silver_coin`, EoL 은 `essence_of_life` 로 온다.
+## `rewards` 는 템플릿별로 합쳐 은화는 `silver_coin`, EoL 은 `essence_of_life` 로 온다.
 ## `dungeon.failed` 는 사유와 상관없이 한 문장이라 사유별 문구는 클라이언트가 고른다.
 
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
@@ -140,13 +140,13 @@ func test_보상_줄은_수량이_있는_템플릿만_받은_순서대로다() -
 	assert_eq(DungeonView.rewards_of({}), [] as Array[Dictionary], "받은 것이 없으면 빈 배열")
 
 
-func test_보상_이름은_소지품에서_찾고_없으면_실버와_EoL_은_번역_키_그_밖은_템플릿_id() -> void:
+func test_보상_이름은_소지품에서_찾고_없으면_은화와_EoL_은_번역_키_그_밖은_템플릿_id() -> void:
 	var items := [{"id": "a", "template_id": "kobold_trinket", "name": {"ko": "코볼드 장신구"}}]
 	assert_eq(DungeonView.reward_item("kobold_trinket", items, _translator).get("id"), "a")
 	var eol := DungeonView.reward_item("essence_of_life", items, _translator)
 	assert_eq(_translator.pick(eol.get("name")), "생명의 정수")
 	assert_eq(ItemIcons.key_of(eol), "object/essence_of_life", "그림은 템플릿 열쇠")
-	assert_eq(_translator.pick(DungeonView.reward_item("silver_coin", [], _translator).get("name")), "실버")
+	assert_eq(_translator.pick(DungeonView.reward_item("silver_coin", [], _translator).get("name")), "은화")
 	assert_eq(_translator.pick(DungeonView.reward_item("odd_thing", [], _translator).get("name")), "odd_thing")
 
 

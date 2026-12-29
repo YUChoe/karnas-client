@@ -92,7 +92,7 @@ func test_열면_컨테이너가_왼쪽_내_소지품이_오른쪽이다() -> vo
 	assert_false(_node("EquipmentColumn").visible, "장착 칸이 남아 있음")
 	assert_true(main.is_ancestor_of(_node("ItemGrid")), "소지품 격자가 오른쪽 열 밖")
 	assert_true(main.is_ancestor_of(_node("WeightLabel")), "무게가 오른쪽 열 밖")
-	assert_true(main.is_ancestor_of(_node("SilverLabel")), "실버가 오른쪽 열 밖")
+	assert_true(main.is_ancestor_of(_node("SilverLabel")), "은화가 오른쪽 열 밖")
 
 
 func test_컨테이너_제목은_시체_이름이다() -> void:
