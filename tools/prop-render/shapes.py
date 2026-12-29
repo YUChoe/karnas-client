@@ -347,8 +347,107 @@ def fade_palette(objs):
 
 
 # 외부 모델을 쓰는 모양은 {이름: 경로} 를 받는다
+def bricks(x0, x1, y0, y1, z0, courses, mat, height=0.085, length=0.20):
+    """네모난 기둥의 둘레를 켜마다 반 장씩 어긋나게 벽돌로 쌓는다. 속과 줄눈은 상자 하나다."""
+    joint, deep = 0.012, 0.07
+    box((x1 - x0 - 0.02, y1 - y0 - 0.02, courses * height), ((x0 + x1) / 2, (y0 + y1) / 2, z0 + courses * height / 2),
+        material("6e665c", 0.2), bevel=0)
+    for k in range(courses):
+        z = z0 + (k + 0.5) * height
+        for axis, lo, hi, sides in (("x", x0, x1, (y0, y1)), ("y", y0, y1, (x0, x1))):
+            cuts = [lo] + [c for c in (lo + length * (i + (0.5 if k % 2 else 1.0)) for i in range(20)) if c < hi - 0.05] + [hi]
+            for a, b in zip(cuts, cuts[1:]):
+                for n, side in enumerate(sides):
+                    mid, inset = (a + b) / 2, side + (deep / 2 if n == 0 else -deep / 2)
+                    size = (b - a - joint, deep, height - joint) if axis == "x" else (deep, b - a - joint, height - joint)
+                    box(size, (mid, inset, z) if axis == "x" else (inset, mid, z), mat, bevel=0.007)
+
+
+def glowing(colour, strength):
+    """스스로 빛나는 재질(달군 숯과 쇠)."""
+    mat = bpy.data.materials.new("glow")
+    mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = linear(colour)
+    bsdf.inputs["Emission Color"].default_value = linear(colour)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    return mat
+
+
+def forge():
+    """대장간 화덕: 허리 높이 벽돌 단 위의 열린 숯불, 뒷벽에 단 쇠 연기 갓과 굴뚝, 옆의 풀무."""
+    rng = random.Random(4)
+    brick = material("7d4f3e", 0.35, (12, 12, 12), vary=0.16)
+    stone = material("8a8378", 0.3, (12, 12, 12), vary=0.08)
+    iron = material("45464a", 0.3, (14, 14, 14), rough=0.55, metal=0.3)
+    x0, x1, y0, y1, top = -0.48, 0.20, -0.36, 0.40, 0.425
+    cx = (x0 + x1) / 2
+    bricks(x0, x1, y0, y1, 0.0, 5, brick)
+    # 불자리를 두른 돌 테. 뒤쪽은 연기 갓을 받치는 벽이다
+    for y in (y0 + 0.045, y1 - 0.20):
+        box((x1 - x0 + 0.03, 0.10, 0.07), (cx, y, top + 0.035), stone, bevel=0.012)
+    for x in (x0 + 0.04, x1 - 0.04):
+        box((0.10, y1 - y0 - 0.345, 0.07), (x, (y0 + y1 - 0.155) / 2, top + 0.035), stone, bevel=0.012)
+    bricks(x0, x1, y1 - 0.17, y1, top, 6, brick)
+    # 숯: 달아오른 바닥 위에 검은 숯과 붉은 숯을 섞어 얹는다
+    bed = (cx, (y0 + y1 - 0.17) / 2)
+    box((x1 - x0 - 0.14, y1 - y0 - 0.32, 0.03), (bed[0], bed[1], top + 0.02), glowing("ff5a14", 2.2), bevel=0)
+    coals = [material("241d1a", 0.3), glowing("d8330c", 1.4), glowing("ff6a1a", 2.4), glowing("ffa53a", 3.0)]
+    for _ in range(110):
+        u, v = rng.uniform(-1, 1), rng.uniform(-1, 1)
+        mound = 0.075 * max(0.0, 1 - u * u) * max(0.0, 1 - v * v)
+        size = rng.uniform(0.035, 0.062)
+        heat = 1.2 - math.hypot(u, v) + rng.uniform(-0.45, 0.35)
+        box((size, size * 0.85, size * 0.8), (bed[0] + u * 0.24, bed[1] + v * 0.19, top + 0.04 + mound),
+            coals[0 if heat < 0.35 else 1 if heat < 0.6 else 2 if heat < 1.0 else 3],
+            tuple(rng.uniform(0, 90) for _ in range(3)), bevel=0.012)
+    # 연기 갓: 앞으로 내민 쇠 갓이 위로 좁아져 굴뚝에 붙는다
+
+    def ring(half, front, z):
+        return [(cx - half, front, z), (cx + half, front, z), (cx + half, y1, z), (cx - half, y1, z)]
+
+    hood = top + 6 * 0.085
+    loft([ring(0.35, -0.20, hood), ring(0.35, -0.20, hood + 0.06), ring(0.13, 0.17, hood + 0.32), ring(0.13, 0.17, hood + 0.50)],
+         iron, smooth=False)
+    box((0.31, 0.28, 0.05), (cx, y1 - 0.12, hood + 0.50), iron, bevel=0.008)
+    for x in (cx - 0.325, cx + 0.325):
+        rod((x, -0.17, top + 0.07), (x, -0.17, hood), 0.014, iron)
+    # 불에 꽂아 달구는 쇠막대와 앞면에 건 집게
+    rod((cx + 0.02, bed[1], top + 0.13), (cx + 0.07, y0 + 0.08, top + 0.10), 0.016, glowing("ff8a2a", 2.2))
+    rod((cx + 0.07, y0 + 0.08, top + 0.10), (cx + 0.12, y0 - 0.12, top + 0.075), 0.016, iron)
+    box((0.22, 0.02, 0.02), (cx - 0.12, y0 - 0.02, top - 0.03), iron, bevel=0.004)
+    for side in (-1, 1):
+        rod((cx - 0.12 + side * 0.030, y0 - 0.035, top - 0.03), (cx - 0.12 - side * 0.012, y0 - 0.035, 0.14), 0.010, iron)
+        rod((cx - 0.12 - side * 0.012, y0 - 0.035, 0.14), (cx - 0.12 + side * 0.022, y0 - 0.035, 0.06), 0.012, iron)
+    # 풀무: 넓은 쪽이 앞, 좁은 쪽의 쇠관이 불자리 옆으로 들어간다
+    bx = 0.36
+    leather, plank = material("4c3024", 0.4, (30, 8, 30), rough=0.9), wood(WOOD, "y")
+
+    def leaf_shape(grow, z):
+        half = [(0.030, 0.24), (0.070, 0.12), (0.115, -0.04), (0.125, -0.18), (0.085, -0.29)]
+        right = [(bx + w * grow, y, z) for w, y in half]
+        return right + [(bx - w * grow, y, z) for w, y in reversed(half)]
+
+    for z in (0.30, 0.50):
+        loft([leaf_shape(1.0, z - 0.014), leaf_shape(1.0, z + 0.014)], plank, smooth=False)
+    loft([leaf_shape(k, z) for k, z in ((0.92, 0.314), (0.76, 0.345), (0.92, 0.376), (0.76, 0.407), (0.92, 0.438), (0.90, 0.486))],
+         leather, smooth=False)
+    box((0.045, 0.16, 0.03), (bx, -0.35, 0.515), plank, bevel=0.008)
+    rod((bx, 0.22, 0.40), (bx, 0.30, 0.40), 0.026, iron)
+    rod((bx, 0.29, 0.40), (x1 - 0.02, 0.29, 0.40), 0.024, iron)
+    for x in (bx - 0.09, bx + 0.09):
+        for y in (-0.20, 0.10):
+            box((0.035, 0.035, 0.29), (x * 0.96 + bx * 0.04, y, 0.145), wood(WOOD_DARK, "z"), bevel=0.004)
+    # 숯불이 뒷벽과 갓 아래를 비춘다
+    lamp = bpy.data.lights.new("fire", "POINT")
+    lamp.energy, lamp.color, lamp.shadow_soft_size = 9.0, (1.0, 0.38, 0.10), 0.12
+    fire = bpy.data.objects.new("fire", lamp)
+    fire.location = (bed[0], bed[1] - 0.02, top + 0.26)
+    bpy.context.scene.collection.objects.link(fire)
+
+
 SHAPES = {"counter": counter, "coat_rack": coat_rack, "flowerbed": flowerbed, "cart_upturned": cart_upturned,
-          "stall": stall}
+          "stall": stall, "forge": forge}
 
 
 def build(name, models):

@@ -9,9 +9,10 @@
 | coatRack | 외투 셋이 걸린 나무 옷걸이 |
 | flowerbed | 작은 꽃이 핀 낮은 관목 셋 |
 | cartUpturned | 엎어 놓은 헌 수레와 기대어 둔 바퀴 |
+| forge | 달아오른 숯을 담은 벽돌 화덕, 쇠 연기 갓, 풀무 |
 
 ## Summary
 
 | Asset | Author | License | Source | Changes |
 |---|---|---|---|---|
-| Room props modelled in code (counter, coat rack, flower bed, upturned cart) | noizze games | Own work | https://github.com/YUChoe/karnas-client | |
+| Room props modelled in code (counter, coat rack, flower bed, upturned cart, forge) | noizze games | Own work | https://github.com/YUChoe/karnas-client | |

@@ -94,6 +94,7 @@ ITEMS = {
     "coatRack": {"dir": "shapes", "shape": "coat_rack", "scale": 1.0, "turn": -90},
     "flowerbed": {"dir": "shapes", "shape": "flowerbed", "scale": 1.0, "turn": -90},
     "cartUpturned": {"dir": "shapes", "shape": "cart_upturned", "scale": 1.0, "turn": -90},
+    "forge": {"dir": "shapes", "shape": "forge", "scale": 0.93, "turn": -90},
     "stall": {"dir": "avramania", "shape": "stall", "scale": 0.45, "turn": -90, "fade": 30,
               "models": {"stall": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_stall_01.glb"}}},
 }

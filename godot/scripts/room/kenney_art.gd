@@ -146,7 +146,7 @@ const PROPS := {
 	"prop/sarcophagus_open": {"ref": "library/displayCaseOpen"},
 	"prop/records_pile": {"ref": "library/displayCaseBooks"},
 	"prop/anvil": {"ref": "dungeon/woodenCrate"},
-	"prop/forge": {"ref": "farm/chimneyBase"},
+	"prop/forge": {"ref": "shapes/forge"},
 	"prop/hearth": {"ref": "farm/chimneyBase"},
 	"prop/banner": {"ref": "dungeon/woodenSupportsBeam"},
 	"prop/signpost": {"ref": "library/bookStand"},

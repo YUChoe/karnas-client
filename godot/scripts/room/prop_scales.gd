@@ -32,7 +32,7 @@ const KINDS := {
 	"waist": [0.35, 0.65],
 	# 가슴: 반 책장·독서대·촛대·횃대·다 자란 작물·덤불·바위·수정
 	"chest": [0.6, 1.0],
-	# 키보다 큰 것: 책장
+	# 키보다 큰 것: 책장·대장로
 	"tall": [1.0, 1.4],
 	# 기둥: 돌기둥·조각 기둥·버섯 기둥
 	"pillar": [1.3, 1.8],
@@ -100,7 +100,7 @@ const PROPS := {
 	"prop/ladder": [KIND_EDGE, 1.0],
 	"prop/tool_rack": [KIND_EDGE, 1.0],
 	"prop/chimney": [KIND_EDGE, 1.0],
-	"prop/forge": [KIND_EDGE, 1.0],
+	"prop/forge": ["tall", 1.0],
 	"prop/hearth": [KIND_EDGE, 1.0],
 	# Dungeon 팩
 	"prop/barrel": ["waist", 1.5],
