@@ -38,6 +38,7 @@ const PACK_DIRS := {
 	"oga3d": "res://assets/oga3d/",
 	"avramania": "res://assets/avramania/",
 	"foolsfoundry": "res://assets/foolsfoundry/",
+	"road": "res://assets/road/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5

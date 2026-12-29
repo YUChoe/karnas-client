@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REGISTRY_FILES = [
     ROOT / "godot/scripts/room/kenney_art.gd",
     ROOT / "godot/scripts/room/wall_sets.gd",
+    ROOT / "godot/scripts/room/ground_tiles.gd",
+    ROOT / "tools/road-art.py",
 ]
 OUT = ROOT / "godot/assets/kenney"
 TARGET = (192, 384)
