@@ -13,6 +13,8 @@ const ROW_HEIGHT := 32.0
 const CURSOR_WIDTH := 18.0
 const NAME_WIDTH := 132.0
 const BAR_SIZE := Vector2(100, 14)
+## 긴 이름에 자리를 내줄 때 HP 막대가 줄어드는 하한
+const BAR_MIN_WIDTH := 40.0
 const STAMINA_BAR_SIZE := Vector2(64, 14)
 const VALUE_WIDTH := 58.0
 const FALLEN := Color(1, 1, 1, 0.45)
@@ -50,6 +52,18 @@ static func build_rows(combatants: Array, marks: Dictionary, names: Dictionary, 
 	return rows
 
 
+## 이름 칸이 `NAME_WIDTH` 보다 더 쓸 폭. 가장 긴 이름에 맞추고 그만큼 목록의 HP 막대를 모두 같이 줄여, 줄 폭과
+## 막대의 세로 줄이 그대로다. 막대가 하한에 닿고도 모자라는 이름은 줄임표로 자른다.
+func _name_extra(rows: Array[Dictionary]) -> float:
+	var font := get_theme_font("font", "Label")
+	var font_size := get_theme_font_size("font_size", "Label")
+	var longest := 0.0
+	for row: Dictionary in rows:
+		longest = maxf(longest, font.get_string_size(
+			Protocol.as_string(row.get("name")), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return clampf(ceilf(longest) - NAME_WIDTH, 0.0, BAR_SIZE.x - BAR_MIN_WIDTH)
+
+
 ## 행을 다시 만든다. `rows` 의 항목은 {"id", "name", "hp", "max_hp", "alive", "cursor",
 ## "current", "stamina"(null 또는 [값, 최대], 실수), "status"}. `columns` 가 참이면 기력·상태 칸을 둔다.
 func show_rows(rows: Array[Dictionary], columns: bool) -> void:
@@ -58,8 +72,9 @@ func show_rows(rows: Array[Dictionary], columns: bool) -> void:
 		child.queue_free()
 	row_ids.clear()
 	var focus: Control = null
+	var extra := _name_extra(rows)
 	for row: Dictionary in rows:
-		var button := _row(row, columns)
+		var button := _row(row, columns, extra)
 		add_child(button)
 		row_ids.append(Protocol.as_string(row.get("id")))
 		if Protocol.as_bool(row.get("cursor")) or (focus == null and Protocol.as_bool(row.get("current"))):
@@ -73,7 +88,7 @@ func show_rows(rows: Array[Dictionary], columns: bool) -> void:
 				scroll.ensure_control_visible(shown)).call_deferred()
 
 
-func _row(row: Dictionary, columns: bool) -> Button:
+func _row(row: Dictionary, columns: bool, extra: float) -> Button:
 	var id := Protocol.as_string(row.get("id"))
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
@@ -95,14 +110,14 @@ func _row(row: Dictionary, columns: bool) -> Button:
 	var cursor := _label("▶" if Protocol.as_bool(row.get("cursor")) else "", CURSOR_WIDTH)
 	cursor.add_theme_color_override("font_color", CURSOR_COLOUR)
 	line.add_child(cursor)
-	var name_label := _label(Protocol.as_string(row.get("name")), NAME_WIDTH)
+	var name_label := _label(Protocol.as_string(row.get("name")), NAME_WIDTH + extra)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not columns else Control.SIZE_FILL
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	line.add_child(name_label)
 
 	var hp := Protocol.as_int(row.get("hp"))
 	var max_hp := maxi(1, Protocol.as_int(row.get("max_hp"), 1))
-	line.add_child(_bar(hp, max_hp, BAR_SIZE))
+	line.add_child(_bar(hp, max_hp, BAR_SIZE - Vector2(extra, 0)))
 	line.add_child(_label("%d/%d" % [hp, max_hp], VALUE_WIDTH))
 
 	if columns:
