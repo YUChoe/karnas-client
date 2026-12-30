@@ -42,9 +42,11 @@ const SHAPE_KOBOLD_TRAPPER := "kobold_trapper"
 const SHAPE_KOBOLD_CHIEF := "kobold_chief"
 const SHAPE_BEAST := "beast"
 const SHAPE_SMALL_BEAST := "small_beast"
-## 바깥 소굴의 짐승 둘(BeastPainter). 작은 쥐·동굴 잠복자와 실루엣으로 가른다
+## 바깥 소굴의 짐승 둘(BeastPainter). 작은 쥐와 실루엣으로 가른다
 const SHAPE_FERAL_DOG := "feral_dog"
 const SHAPE_WILD_BOAR := "wild_boar"
+## 굴에 숨은 짐승(BeastPainter)
+const SHAPE_CAVE_LURKER := "cave_lurker"
 ## 이 소속의 몬스터는 표에 없어도 짐승으로 그린다
 const BEAST_FACTION := "animals"
 ## 이 도형의 몬스터가 적대면 무기 표식을 더한다(owner 결정 2026-12-04)
@@ -58,7 +60,7 @@ const ARMED_DISPOSITION := "hostile"
 ## 표에 없는 몬스터는 소속이 `BEAST_FACTION` 이면 짐승, 아니면 사람형이다.
 const SHAPES: Dictionary = {
 	"monster/template_small_rat": SHAPE_SMALL_BEAST,
-	"monster/template_cave_lurker": SHAPE_BEAST,
+	"monster/template_cave_lurker": SHAPE_CAVE_LURKER,
 	"monster/template_forest_goblin": SHAPE_GOBLIN,
 	# 코볼드 굴(design-kobold-den 4장)
 	"monster/template_kobold_scavenger": SHAPE_KOBOLD_SCAVENGER,

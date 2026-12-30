@@ -51,6 +51,9 @@ func test_등록표의_모든_그림_파일이_있고_미니어처는_네_방향
 	for ref: String in _refs():
 		var parts := ref.split("/")
 		assert_eq(parts.size(), 2, ref)
+		# 동굴의 바위는 변마다 한 방향만 굽는다(`test_kobold_den_art` 가 본다)
+		if ref.begins_with(RockWalls.PACK + "rock"):
+			continue
 		assert_false(KenneyArt.pack_dir(parts[0]).is_empty(), ref)
 		# 미니어처 팩은 네 방향, 야외 팩은 한 방향(S)뿐이다
 		var letters := ["N", "E", "S", "W"] if MINIATURE_PACKS.has(parts[0]) else ["S"]
@@ -129,14 +132,14 @@ func test_방향_파일이_없으면_S_파일이다() -> void:
 # fallback
 
 func test_등록표에_없으면_빈_정보다() -> void:
-	assert_eq(KenneyArt.prop_entry("prop/stalagmite"), {})
-	assert_eq(KenneyArt.prop_entry("prop/stalagmite_e"), {})
+	assert_eq(KenneyArt.prop_entry("prop/없는사물"), {})
+	assert_eq(KenneyArt.prop_entry("prop/없는사물_e"), {})
 	assert_eq(KenneyArt.floor_ref("cliff"), "")
 	assert_eq(KenneyArt.floor_ref("unknown"), "")
 	assert_eq(KenneyArt.texture_of("library/없는그림"), null)
 	assert_eq(KenneyArt.path_of("없는팩/그림", "s"), "")
-	assert_eq(RoomArt.object_texture(_prop("prop/stalagmite", [1, 1])), null)
-	assert_false(RoomArt.is_separate_layer(_prop("prop/stalagmite", [1, 1])))
+	assert_eq(RoomArt.object_texture(_prop("prop/없는사물", [1, 1])), null)
+	assert_false(RoomArt.is_separate_layer(_prop("prop/없는사물", [1, 1])))
 
 
 func test_등록표에_없는_벽은_세트가_없다() -> void:

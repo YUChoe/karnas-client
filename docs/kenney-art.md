@@ -27,6 +27,7 @@ python tools/outdoor-resize.py --src <받은 팩을 압축 푼 폴더들의 부�
 | stone | stoneWall / 모서리 stoneWallCorner / 출구 stoneWallArchway / 성문 바닥(`gate`)의 출구 stoneWallGate / 앞벽 stoneWallHalf | 서버가 이미 보내는 `stone`. 서버 데이터 변경 없음 |
 | stone_ruin | stoneWallAged·Broken·Hole 등을 섞음 / 앞벽 stoneWallTop·Half·BrokenLeft | 폐허용 새 값 |
 | sandstone_books | 책장 벽 + 모서리 stoneWallCorner | 모서리 칸은 돌 모서리 조각을 책장 벽 위에 얹는다 |
+| cave | 바위 벽 rockWall, 굴 입구 rockMouth, 앞턱 rockLedge | 자연 굴. 조각은 `RockWalls` 가 고른다(아래 "동굴의 바위") |
 | wood, wood_old, fence | 농장 판자·울타리 | 기존 |
 
 벽 층 사물(`prop/stone_window`, `stone_window_bars`, `stone_hole`, `stone_column`)은 벽 줄(북 `_s`, 서 `_e`)의 같은 칸 조각을 대신한다.
@@ -34,7 +35,7 @@ python tools/outdoor-resize.py --src <받은 팩을 압축 푼 폴더들의 부�
 ## 바닥(`KenneyArt.FLOORS`)
 
 building, stone, castle, gate, archive, crypt → dungeon/stone. ruins → dungeon/stoneUneven.
-cave → den/caveFloor(아래 "코볼드 굴 그림", 첫 장 동굴 (8,-2)·(8,-3) 도 같은 바닥이다).
+cave → den/rockFloor(아래 "동굴의 바위". 칸마다 다른 조각이라 `RockWalls.floor_ref` 가 파일을 정한다).
 
 야외 값은 Kenney Isometric Landscape 블록의 윗면(192x96)이다. 블록이 단색이라 `tint` 를 곱해
 지형 고유색(`Terrain`, 미니맵 색)에 가깝게 맞춘다.
@@ -93,9 +94,36 @@ cliff, harbour, unknown 은 코드 그리기 그대로. 그림 타일 위에서�
 | puddle | dungeon/stoneInset | floor 층 |
 | barrel | dungeon/barrel | |
 
+## 동굴의 바위(`RockWalls`)
+
+동굴 같은 자연 지형은 사람이 쌓은 벽과 다르게 그린다(owner 결정 2026-12-29). 돌 벽 조각을 쓰지 않고 바위 면을 코드로
+빚어 굽는다. 모양은 `tools/prop-render/cave_shapes.py`, 굽기는 `cave_render.py`, 진입점은 `cave_build.py` 다. 각도와 빛은
+아래 "3D 모델 팩을 구운 그림"과 같고 외부 모델을 쓰지 않는다.
+
+```bash
+BLENDER_BIN=<blender> python tools/prop-render/cave_build.py [--only rockWall,stalagmite] [--out <폴더>]   # 전체 약 10분
+```
+
+- 이음매: 바위 면을 벽에 수직이 아니라 보는 방향으로만 내밀고 들인다. 그러면 얼마나 튀어나오든 화면의 세로줄이 그대로라
+  조각을 세로줄에서 잘라도 틈이 없다. 칸 꼭짓점마다 단면의 종류(0..2, 벽이 끝나면 3)를 자리로 정하고 양 끝의 종류가 맞는
+  조각을 고른다. 곧은 벽, 안팎 모서리, 한 칸 통로가 모두 같은 규칙이다. 모서리 기둥 조각은 없다
+- 높이: 뒤쪽 벽은 다 자란 높이(키의 약 1.3 ~ 1.7배)로 구워 `WALL_SCALE` 로 늘리지 않는다. 벽이 끝나는 칸은 바닥까지
+  낮아진다. 앞턱은 칸 한 변을 세운 높이의 0.27 이하다
+- 앞턱 그림은 칸 중심이 그림 아래에서 96px 위다(`foot_tiles` 2). 칸 변 아래로 내려간 바위가 잘리지 않게 한다
+- 벽 새김(`prop/wall_carving`)은 양옆이 곧은 바위 벽이면 세 칸짜리 새김 조각이 벽을 대신한다. 도안은 돌판 새김
+  (`shapes_more.py` `carving_marks`)과 같다. 양옆이 문이나 모서리이면 돌판을 겹쳐 그린다
+- 바닥은 5x5 칸을 한 장으로 구워 자른 25 조각이고 5칸마다 되풀이한다
+
+| 키 | 그림 | 보이는 모습 | 종류(키 대비) |
+|---|---|---|---|
+| 벽 `cave` | rockWall(25벌), rockMouth(4), rockCarving(3). _S 북쪽 줄, _E 서쪽 줄 | 깨진 면이 드러난 바위. 위는 뒤로 물러나 어둠에 묻힌다. 출구는 바위에 난 굴 | 벽 |
+| 앞벽 `cave` | rockLedge(16). _N 남쪽 줄, _W 동쪽 줄 | 낮은 바위 턱 | 벽 |
+| 바닥 `cave` | rockFloor00 ~ 44 | 이어진 울퉁불퉁한 암반 | 바닥 |
+| stalagmite | stalagmite_S, _E, _N | 젖은 밝은 회색 석순. 큰 것에 작은 것이 붙은 세 벌. 칸 자리로 고른다(`vary`) | chest 1.0 |
+
 ## 코볼드 굴 그림(item 173 C5)
 
-`godot/assets/den/` 의 그림은 `tools/den-art.py` 가 만든다(외부에서 새로 받은 그림 없음, 출처 `den/CREDITS.md`).
+`godot/assets/den/` 의 사물 그림은 `tools/den-art.py` 가 만든다(외부에서 새로 받은 그림 없음, 출처 `den/CREDITS.md`).
 같은 입력이면 같은 결과다. 고치면 스크립트를 다시 돌리고 `--preview <png>` 로 한 장에 모아 본다.
 
 ```bash
@@ -104,8 +132,6 @@ python tools/den-art.py --preview <png>
 
 | 키 | 그림 | 만든 방법 | 종류(키 대비) |
 |---|---|---|---|
-| 벽 `cave` | den/caveWall, caveWallAged, caveWallBroken / 모서리 caveWallCorner / 출구 caveWallArchway / 앞벽 caveWallLow, caveWallLowB | Dungeon 돌 벽 조각(stoneWall, Aged, Broken, Corner, Archway, Half, Top)의 줄눈을 지우고 바위 색·얼룩·깎은 윗선·금. 네 방향 | 벽 |
-| 바닥 `cave` | den/caveFloor | Dungeon stoneUneven 을 어두운 바위로 | 바닥 |
 | bone_pile | den/bonePile | 코드 그리기: 뼈 일곱과 주둥이 긴 해골 | low 0.31 |
 | mushroom_pillar | den/mushroomPillar | 코드 그리기: 굵은 대, 보랏빛 갓, 밑동 작은 버섯 | pillar 1.55 |
 | dawn_shaft | den/dawnShaft | 코드 그리기: 반투명 빛줄기, 바닥 빛 웅덩이, 먼지 | pillar 1.78 |
@@ -177,7 +203,7 @@ python tools/den-art.py --preview <png>
 
 배율은 원본 → 192 칸 그림 기준이다(128x64 칸 팩은 x1.5 가 같은 칸).
 
-코드 그리기로 남기는 키(owner 결정): stalagmite. 그루터기는 등록 키가 없어 서버가 쓰면 회색 자리표시다.
+그루터기는 등록 키가 없어 서버가 쓰면 회색 자리표시다.
 
 ## 새 키(Dungeon·서재 변종)
 
@@ -255,6 +281,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | safe | shapes/safe | 코드 | 띠쇠와 못을 박은 짙은 철제 금고. 문에 놋쇠 손잡이와 열쇠 구멍 | chest 1.0 |
 | cloth_bolts | shapes/clothBolts | 코드 | 천 두루마리를 두 층에 쌓고 위에 개킨 옷을 얹은 나무 선반 | chest 1.0 |
 | cloth_pile | shapes/clothPile | 코드 | 바닥에 쌓은 천 두루마리와 헌 옷더미 | waist 1.0 |
+| map_table | shapes/mapTable | `longTable` 에 코드(`map_table.py`)로 그린 지도를 얹음 | 지도를 펼친 긴 탁자. 읽을 수 있는 글자는 없다. 긴 변이 _s·_n 은 x 축, _e·_w 는 y 축을 따른다. 바다가 _s 는 왼쪽, _n 은 오른쪽 | waist 1.8 |
 | stall | avramania/stall | Avramania village_stall_01 | 바랜 붉은색과 베 색 줄무늬 천막을 친 나무 좌판. 빈 진열대 앞에 천을 드리움 | chest 1.0 |
 | rat_trap | shapes/ratTrap | 코드(`shapes_town.py`) | 한쪽 끝의 미닫이 문을 들어 올린 작은 나무 상자 덫, 문 앞에 치즈 한 조각. 문은 _s·_w 에서 보인다 | low 1.0 |
 | banner_pole | quaternius/bannerPole | itch Quaternius LowPoly Modular Dungeon Pack Banner | 쇠 받침에 세운 나무 장대. 가로대에 폭이 좁고 긴 붉은 깃발(무늬 없음, 끝이 갈라짐)을 늘어뜨림. 앞면은 _s·_e 이고 _n·_w 에서는 장대가 깃발 앞에 온다 | tall 1.0 |

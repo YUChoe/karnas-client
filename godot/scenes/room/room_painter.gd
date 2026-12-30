@@ -37,6 +37,7 @@ const SHAPE_SCALES := {
 	EntitySprites.SHAPE_BEAST: 1.7,
 	EntitySprites.SHAPE_FERAL_DOG: 1.5,
 	EntitySprites.SHAPE_WILD_BOAR: 1.8,
+	EntitySprites.SHAPE_CAVE_LURKER: 1.8,
 }
 ## 기본 도형의 크기(너비, 높이). 이름표 높이와 누름 영역이 쓴다. 없으면 사람 크기
 ## 도형 고유 색. 묶음 색보다 먼저 쓴다. 적대는 무기 표식으로 보인다
@@ -53,6 +54,7 @@ const SHAPE_COLOURS := {
 	EntitySprites.SHAPE_KOBOLD_CHIEF: Color("9c4a2c"),
 	EntitySprites.SHAPE_FERAL_DOG: Color("9a8462"),
 	EntitySprites.SHAPE_WILD_BOAR: Color("5e4636"),
+	EntitySprites.SHAPE_CAVE_LURKER: Color("7f7788"),
 }
 const WEAPON_BLADE := Color("dfe3e8")
 const WEAPON_HILT := Color("6d4c41")
@@ -72,6 +74,7 @@ const SHAPE_SIZES := {
 	EntitySprites.SHAPE_BEAST: Vector2(50, 34),
 	EntitySprites.SHAPE_FERAL_DOG: Vector2(45, 36),
 	EntitySprites.SHAPE_WILD_BOAR: Vector2(52, 32),
+	EntitySprites.SHAPE_CAVE_LURKER: Vector2(76, 28),
 }
 
 ## `unknown` 과 모르는 바닥 키의 임시 중립 바닥(owner 결정: 따로 강조하지 않는다)

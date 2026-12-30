@@ -1,11 +1,11 @@
 # Credits
 
-코볼드 굴(item 173 C5) 그림. `tools/den-art.py` 가 만든다(외부에서 새로 받은 그림 없음).
+동굴과 코볼드 굴 그림. 모두 이 프로젝트에서 코드로 만들었고 외부 그림이나 모델을 쓰지 않는다.
 
-- 동굴 벽 조각(`caveWall*`)과 동굴 바닥(`caveFloor`): Kenney Isometric Miniature Dungeon 2.3(CC0)의
-  돌 벽·고르지 않은 돌 바닥(`godot/assets/kenney/dungeon/`)을 바위 색·얼룩·깎은 윗선·금으로 바꾼 것
-- 사물(`alvaTable`, `bonePile`, `clawMarks`, `dawnShaft`, `koboldSnare`, `koboldSnareSprung`,
-  `mushroomPillar`): 이 프로젝트에서 코드로 그린 것
+- 바위 벽, 굴 입구, 벽 새김, 앞턱, 암반 바닥(`rock*`)과 석순(`stalagmite`): `tools/prop-render/cave_shapes.py` 가 모양을
+  계산하고 `tools/prop-render/cave_build.py` 가 Blender 로 굽는다
+- 사물(`alvaTable`, `bonePile`, `clawMarks`, `dawnShaft`, `koboldSnare`, `koboldSnareSprung`, `mushroomPillar`):
+  `tools/den-art.py` 가 그린다
 
 ## Summary
 
@@ -13,5 +13,5 @@
 
 | Asset | Author | License | Source | Changes |
 |---|---|---|---|---|
-| Isometric Miniature Dungeon 2.3 (cave walls and floor derived from stone pieces) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/isometric-miniature-dungeon | Stone walls and floor recoloured and reshaped into rock |
+| Cave walls, floor and stalagmites | noizze games | Own work | https://github.com/YUChoe/karnas-client | |
 | Kobold den props (table, bone pile, claw marks, light shaft, snare, mushroom pillar) | noizze games | Own work | https://github.com/YUChoe/karnas-client | |

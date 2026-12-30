@@ -1,13 +1,8 @@
 #!/usr/bin/env python3
-"""코볼드 굴(item 173 C5) 그림을 만든다. 외부 그림을 받지 않고 저장소 안 그림만 쓴다.
+"""코볼드 굴(item 173 C5) 사물 그림(버섯 기둥, 뼈 무더기, 올무 둘, 새벽빛 기둥, 알바 돌상, 발톱 자국)을 코드로 그린다.
+외부 그림을 쓰지 않는다. 동굴의 벽, 바닥, 석순은 `tools/prop-render/cave_build.py` 가 굽는다.
 
-- 동굴 벽 조각: Kenney Isometric Miniature Dungeon(CC0)의 돌 벽 조각(godot/assets/kenney/dungeon/)
-  을 바위로 바꾼다. 벽돌 줄눈을 지우고(중앙값 흐림), 바위 색과 얼룩을 입히고, 윗선을 들쭉날쭉하게
-  깎고, 금을 긋는다. 네 방향 파일을 그대로 따라 만든다.
-- 동굴 바닥: 같은 팩의 고르지 않은 돌 바닥(stoneUneven)을 같은 방식으로 어두운 바위 바닥으로 바꾼다.
-- 사물(버섯 기둥, 뼈 무더기, 올무 둘, 새벽빛 기둥, 알바 돌상, 발톱 자국): 코드로 그린다.
-
-결과는 godot/assets/den/<이름>_<N|E|S|W>.png 이다(사물은 _S 하나). 그림 규격은 Kenney 미니어처와 같다.
+결과는 godot/assets/den/<이름>_S.png 이다. 그림 규격은 Kenney 미니어처와 같다.
 192x384, 칸 중심은 (96, 336), 칸 마름모 폭 192·높이 96, 캐릭터 키(화면 60px)는 그림에서 120px 다
 (`KenneyArt.draw` 가 절반으로 그린다). 크기는 `PropScales` 기준 표에 맞춘다.
 같은 입력이면 같은 결과다(난수 씨앗 고정).
@@ -26,35 +21,13 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-DUNGEON = ROOT / "godot/assets/kenney/dungeon"
 OUT = ROOT / "godot/assets/den"
 SIZE = (192, 384)
-DIRS = "NESW"
 # 2배로 그려 줄인다(가장자리 부드럽게)
 SS = 2
 FOOT = (96 * SS, 336 * SS)
 # 칸 한 변을 세운 높이(그림 px). 화면 58.8px 의 두 배
 EDGE_H = 117.6 * SS
-
-# 동굴 벽 조각: 결과 이름 → (원본 Dungeon 조각, 씨앗, 윗선 깎기 깊이)
-WALLS = {
-    "caveWall": ("stoneWall", 11, 16),
-    "caveWallAged": ("stoneWallAged", 12, 20),
-    "caveWallBroken": ("stoneWallBroken", 13, 10),
-    "caveWallCorner": ("stoneWallCorner", 14, 14),
-    "caveWallArchway": ("stoneWallArchway", 15, 10),
-    "caveWallLow": ("stoneWallHalf", 16, 8),
-    "caveWallLowB": ("stoneWallTop", 17, 8),
-}
-FLOORS = {
-    "caveFloor": ("stoneUneven", 21),
-}
-# 바위 색 두 가지(얼룩으로 섞는다). 원본 사암 밝기 170 을 1 로 본다
-ROCK_A = (104, 96, 90)
-ROCK_B = (86, 84, 88)
-FLOOR_A = (92, 84, 76)
-FLOOR_B = (76, 72, 70)
-SANDSTONE_REF = 170.0
 
 
 def value_noise(size: tuple[int, int], cell: int, rng: random.Random) -> Image.Image:
@@ -66,87 +39,8 @@ def value_noise(size: tuple[int, int], cell: int, rng: random.Random) -> Image.I
     return big.crop((cell, cell, cell + w, cell + h))
 
 
-def lerp(a: tuple, b: tuple, t: float) -> tuple:
-    return tuple(a[i] + (b[i] - a[i]) * t for i in range(len(a)))
-
-
 def clamp8(value: float) -> int:
     return max(0, min(255, int(round(value))))
-
-
-def rockify(src: Image.Image, seed: int, rough: int, colours: tuple, floor: bool) -> Image.Image:
-    """사암 조각을 바위로 바꾼다. 면의 밝기(빛 방향)는 남기고 벽돌 줄눈을 지운다."""
-    rng = random.Random(seed)
-    src = src.convert("RGBA")
-    w, h = src.size
-    alpha = src.getchannel("A")
-    smooth = src.convert("L").filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.GaussianBlur(1.2))
-    fine = value_noise(src.size, 7, rng)
-    blot = value_noise(src.size, 22, rng)
-    cracks = _crack_mask(src.size, alpha, rng, 3 if floor else 5)
-    a_px, s_px, f_px, b_px, c_px = alpha.load(), smooth.load(), fine.load(), blot.load(), cracks.load()
-    # 열마다 맨 위 불투명 줄. 윗선을 잡음만큼 깎는다(바닥은 깎지 않는다)
-    tops = [next((y for y in range(h) if a_px[x, y] > 128), h) for x in range(w)]
-    edge = [0.0] * w
-    if not floor:
-        line = value_noise((w, 1), 9, rng).load()
-        bumps = value_noise((w, 1), 3, rng).load()
-        edge = [rough * (0.65 * line[x, 0] + 0.35 * bumps[x, 0]) / 255.0 for x in range(w)]
-    out = Image.new("RGBA", src.size)
-    o_px = out.load()
-    for y in range(h):
-        for x in range(w):
-            a = a_px[x, y]
-            if a == 0:
-                continue
-            cut = tops[x] + edge[x]
-            if y < cut:
-                continue
-            shade = s_px[x, y] / SANDSTONE_REF
-            grain = 0.86 + 0.26 * f_px[x, y] / 255.0
-            base = lerp(colours[0], colours[1], b_px[x, y] / 255.0)
-            k = shade * grain
-            # 깎인 윗선 바로 아래는 밝게(바위 모서리), 금은 어둡게
-            if not floor and y < cut + 3:
-                k *= 1.18
-            if c_px[x, y] > 0:
-                k *= 0.55
-            o_px[x, y] = (clamp8(base[0] * k), clamp8(base[1] * k), clamp8(base[2] * k), a)
-    return out
-
-
-def _crack_mask(size: tuple[int, int], alpha: Image.Image, rng: random.Random, count: int) -> Image.Image:
-    """불투명한 곳을 지나는 가는 금 몇 줄."""
-    mask = Image.new("L", size)
-    draw = ImageDraw.Draw(mask)
-    box = alpha.point(lambda v: 255 if v > 128 else 0).getbbox()
-    if box is None:
-        return mask
-    left, top, right, bottom = box
-    for _ in range(count):
-        x = rng.uniform(left + 8, right - 8)
-        y = rng.uniform(top + 20, bottom - 20)
-        points = [(x, y)]
-        for _ in range(rng.randint(3, 6)):
-            x += rng.uniform(-7, 7)
-            y += rng.uniform(4, 10)
-            points.append((x, y))
-        draw.line(points, fill=255, width=1)
-    return ImageChops.multiply(mask, alpha.point(lambda v: 255 if v > 200 else 0))
-
-
-def make_walls() -> list[Path]:
-    paths = []
-    for name, (source, seed, rough) in WALLS.items():
-        for i, letter in enumerate(DIRS):
-            src = Image.open(DUNGEON / f"{source}_{letter}.png")
-            out = rockify(src, seed * 10 + i, rough, (ROCK_A, ROCK_B), floor=False)
-            paths.append(save(out, f"{name}_{letter}"))
-    for name, (source, seed) in FLOORS.items():
-        src = Image.open(DUNGEON / f"{source}_S.png")
-        out = rockify(src, seed, 0, (FLOOR_A, FLOOR_B), floor=True)
-        paths.append(save(out, f"{name}_S"))
-    return paths
 
 
 # --- 코드 그리기 사물 ---------------------------------------------------------------------
@@ -497,7 +391,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--preview", type=Path)
     args = parser.parse_args()
-    paths = make_walls() + make_props()
+    paths = make_props()
     print("%d 장을 %s 에 만들었습니다" % (len(paths), OUT.relative_to(ROOT).as_posix()))
     if args.preview:
         preview(args.preview)

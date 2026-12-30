@@ -61,7 +61,7 @@ func _compact() -> void:
 	if total <= size.x:
 		return
 	for child: Node in get_children():
-		(child as Control).add_theme_font_size_override("font_size", COMPACT_SIZE)
+		TextSize.apply(child as Control, COMPACT_SIZE)
 
 
 ## 칩 글자가 줄었는지. 시험이 쓴다.
@@ -106,7 +106,7 @@ func _show_time(seconds: int) -> void:
 	if _time_chip == null:
 		_time_chip = _chip("", STRIP_NOW, false, false)
 		if is_compact():
-			_time_chip.add_theme_font_size_override("font_size", COMPACT_SIZE)
+			TextSize.apply(_time_chip, COMPACT_SIZE)
 		add_child(_time_chip)
 		move_child(_time_chip, 1)
 	var urgent := CombatTurnClock.is_urgent(seconds)

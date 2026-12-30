@@ -45,7 +45,6 @@ max_length = 20
 [node name="UsernameNote" type="Label" parent="Form"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
 [node name="PasswordRow" type="HBoxContainer" parent="Form"]
@@ -68,7 +67,6 @@ secret = true
 [node name="PasswordNote" type="Label" parent="Form"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 
 [node name="ConfirmRow" type="HBoxContainer" parent="Form"]

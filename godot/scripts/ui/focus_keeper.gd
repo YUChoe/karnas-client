@@ -441,7 +441,7 @@ func _draw() -> void:
 	if text.is_empty():
 		return
 	var font := get_theme_default_font()
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 20.0
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE)).x + 20.0
 	var area := _window.get_global_rect()
 	var top := area.end.y + 2.0
 	if top + 26.0 > get_viewport_rect().size.y:
@@ -453,7 +453,7 @@ func _draw() -> void:
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	draw_style_box(style, box)
-	draw_string(font, box.position + Vector2(10, 17), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+	draw_string(font, box.position + Vector2(10, 17), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE), Color.WHITE)
 
 
 func _now() -> int:

@@ -78,10 +78,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(_fit)
 	_fit()
+	TextSize.apply(%RenameNote as Label, 13)
 	_close.pressed.connect(close)
-	_look.pressed.connect(func() -> void:
-		close()
-		look_requested.emit())
+	_look.pressed.connect(close)
+	_look.pressed.connect(look_requested.emit)
 	_rename_button.pressed.connect(_on_rename_pressed)
 	_rename_edit.text_submitted.connect(func(_text: String) -> void: _on_rename_pressed())
 	_rename_edit.text_changed.connect(_on_rename_changed)

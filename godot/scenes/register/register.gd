@@ -53,6 +53,8 @@ var _server_keys: Dictionary = {}
 
 
 func _ready() -> void:
+	for note: Label in [%UsernameNote, %PasswordNote]:
+		TextSize.apply(note, 13)
 	_submit.pressed.connect(_on_submit_pressed)
 	_cancel.pressed.connect(_on_cancel_pressed)
 	_username.text_submitted.connect(_on_text_submitted)

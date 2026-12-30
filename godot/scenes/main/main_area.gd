@@ -169,7 +169,7 @@ func place_popover(entity_id: String) -> void:
 				_panel.reveal(_popover)
 				return
 	_adopt(_popover, _popover_layer)
-	_popover.custom_minimum_size.x = FLOAT_WIDTH
+	_popover.custom_minimum_size.x = TextSize.px(FLOAT_WIDTH)
 	_float_popover(entity_id)
 
 
