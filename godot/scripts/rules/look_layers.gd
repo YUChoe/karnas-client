@@ -67,7 +67,10 @@ static func figure(look: Variant, gear_look: Dictionary = {}, tint: Variant = nu
 static func of_entity(entity: Dictionary) -> Dictionary:
 	if not (entity.get("look") is Dictionary):
 		return {}
-	return figure(entity.get("look"), Protocol.as_dict(entity.get("gear_look")), Appearance.tint_colour(entity))
+	var out := figure(entity.get("look"), Protocol.as_dict(entity.get("gear_look")), Appearance.tint_colour(entity))
+	if not RoomLight.held_by(entity).is_empty():
+		out["held"] = Look3DTorch.KIND
+	return out
 
 
 ## 내 그릴 모습(초상·전투 화면): `player_state.player` 의 `look`·`gear_look`. 외형이 없으면 빈 Dictionary

@@ -38,9 +38,11 @@ const FEATURE_MARKET := "market"
 const FEATURE_DIALOGUE_VOICE := "dialogue_voice"
 ## 물러선 몬스터 알림(`monster.holds_back`, `monster.holds_back.pack`). 선언한 세션에만 알림이 온다
 const FEATURE_MONSTER_HOLDS_BACK := "monster_holds_back"
+## 밤과 지하의 어둠, 들고 다니는 광원(`room.light`, 엔티티 `light`). 서버가 알릴 때만 어둡게 그린다
+const FEATURE_LIGHT := "light"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
 const CLIENT_FEATURES: Array[String] = [
-	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK,
+	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK, FEATURE_LIGHT,
 ]
 
 const CLIENT_TYPES: Array[String] = [

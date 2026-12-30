@@ -217,7 +217,7 @@ func walk_ready() -> bool:
 func confirm() -> void:
 	if _now() < _hold_until:
 		return
-	var candidate := RoomTargets.find(RoomTargets.candidates(_state, _layout), _target)
+	var candidate := RoomTargets.find(RoomTargets.candidates(_state, _layout, _room_view.sight), _target)
 	match Protocol.as_string(candidate.get("kind")):
 		RoomTargets.KIND_EXIT:
 			_room_view.exit_requested.emit(Protocol.as_string(candidate.get("direction")))
@@ -234,7 +234,7 @@ func confirm() -> void:
 func cycle(step: int) -> void:
 	if not (_state.self_cell is Vector2i):
 		return
-	var next := RoomTargets.cycle(RoomTargets.candidates(_state, _layout), _state.self_cell, _target, step)
+	var next := RoomTargets.cycle(RoomTargets.candidates(_state, _layout, _room_view.sight), _state.self_cell, _target, step)
 	_set_target(next, false)
 	_manual = not next.is_empty()
 	_suppressed = false
@@ -247,7 +247,7 @@ func _more() -> void:
 
 
 func _update_target(stick_held: bool) -> void:
-	var candidates_list := RoomTargets.candidates(_state, _layout)
+	var candidates_list := RoomTargets.candidates(_state, _layout, _room_view.sight)
 	if not _target.is_empty() and RoomTargets.find(candidates_list, _target).is_empty():
 		_set_target("", false)
 		_manual = false
@@ -283,7 +283,7 @@ func _select(entity_id: String) -> void:
 
 
 func _update_hint() -> void:
-	var candidate := RoomTargets.find(RoomTargets.candidates(_state, _layout), _target)
+	var candidate := RoomTargets.find(RoomTargets.candidates(_state, _layout, _room_view.sight), _target)
 	if candidate.is_empty() or _translator == null:
 		_hint.clear()
 		return

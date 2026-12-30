@@ -52,6 +52,9 @@ var _refused_left := 0.0
 var keys_enabled := true
 ## 외형 인물: 3D 굽기 그림, 굽기 전·자산 없음이면 모습별로 구운 도형(웹 20명 성능)
 var _looks := Look3DSprites.new()
+var _dark := RoomDark.new()  # 어둠 막과 그 위의 이름표
+## 어두운 방에서 무엇이 보이는가. 탐험 화면의 목록과 패드도 이 판단을 쓴다
+var sight := RoomSight.new()
 
 
 func _ready() -> void:
@@ -61,6 +64,9 @@ func _ready() -> void:
 	resized.connect(_on_resized)
 	add_child(_looks)
 	_looks.changed.connect(queue_redraw)
+	add_child(_dark)
+	_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dark.top.draw.connect(_draw_top)
 	set_process(false)
 
 
@@ -71,14 +77,15 @@ func bind(
 	_state = state
 	_translator = translator
 	_sender = sender
+	sight.bind(state)
 	_state.entities_moved.connect(_on_entities_moved)
 	_exits.connect_to(_state, _walks, func() -> RoomLayout: return _layout, _on_exit_walk)
 	# 걸음이 멈췄다(경로 포기·기력 부족). 목표와 미리보기 선을 지운다
 	_state.self_walk_stopped.connect(_walker.clear)
 	# 장비를 바꾸면 내 외형 도형의 가린 부위가 바뀐다
 	_state.inventory_changed.connect(refresh_entities)
-	_state.approach.changed.connect(queue_redraw)
-	_state.time_of_day_changed.connect(queue_redraw)
+	_state.approach.changed.connect(refresh_entities)
+	_state.time_of_day_changed.connect(set_process.bind(true))  # `advance` 가 밝기를 옮기고 다시 그린다
 	_walker.requested.connect(_on_walker_requested)
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -100,8 +107,10 @@ func advance(delta: float) -> void:
 	_walker.tick()
 	_refused_left = maxf(0.0, _refused_left - delta)
 	queue_redraw()
-	set_process(_walks.is_active() or _walker.has_pending() or _refused_left > 0.0
-		or _camera.is_moving() or _exits.is_active())
+	var more := _walks.is_active() or _walker.has_pending() or _refused_left > 0.0 \
+		or _camera.is_moving() or _exits.is_active()
+	sight.advance(delta, _actors, _foot, more)
+	set_process(more or sight.is_fading())
 
 
 func is_walking(entity_id: String) -> bool:
@@ -132,6 +141,7 @@ func show_room() -> void:
 	_exits.clear()  # 옛 방에서 나가던 엔티티
 	_walker.clear()
 	_refused_left = 0.0
+	sight.reset(_layout)
 	refresh_entities()
 
 
@@ -139,6 +149,7 @@ func show_room() -> void:
 func refresh_entities() -> void:
 	_actors.clear()
 	if _layout == null or room_id != Protocol.as_string(_state.room.get("id")):
+		sight.hold()
 		queue_redraw()
 		return
 
@@ -169,6 +180,7 @@ func refresh_entities() -> void:
 		cells[Protocol.as_string(actor.get("id"))] = actor.get("cell")
 	_walks.keep_matching(cells)
 	_walker.arrive(self_cell)
+	sight.update(_actors, _foot)
 	_aim_camera()
 	if _camera.is_moving():
 		set_process(true)
@@ -320,7 +332,7 @@ func _draw() -> void:
 		return
 	_xform = _view_transform()
 	draw_set_transform_matrix(_xform)
-	RoomPainter.draw_floor(self, _layout, _state.time_of_day == "night", _hover_cell)
+	RoomPainter.draw_floor(self, _layout, _state.time_of_day == "night" and not sight.enabled(), _hover_cell)
 	if _refused_left > 0.0 and IsoGrid.in_bounds(_refused_cell):
 		RoomPainter.draw_refused(self, _refused_cell, _refused_left / REFUSED_SECONDS)
 	_draw_path()
@@ -329,10 +341,21 @@ func _draw() -> void:
 	for actor: Dictionary in _actors:
 		RoomActors.draw_rings(self, actor, _foot(actor), _selected_id, _state.approach.target)
 
-	_draw_sprites()
+	RoomActors.draw_all(self, _actors, _foot, _walls, _layout, _looks, _walks)
 	RoomPainter.draw_front_walls(self, _layout)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	RoomLabels.draw(self, _label_items(), _xform)
+	_dark.show_lights(sight.darkness, sight.lights(_actors, _foot) if sight.darkness > 0.0 else ([] as Array[Dictionary]), _xform)
+
+
+## 어둠 막 위에 그리는 것: 어두운 방의 출구 테두리와 이름표
+func _draw_top() -> void:
+	if _layout == null:
+		return
+	if sight.darkness > 0.0:
+		_dark.top.draw_set_transform_matrix(_xform)
+		RoomPainter.draw_exit_edges(_dark.top, _layout, sight.darkness)
+		_dark.top.draw_set_transform_matrix(Transform2D.IDENTITY)
+	RoomLabels.draw(_dark.top, _label_items(), _xform)
 
 
 ## 내 자리에서 목표 칸까지 미리보기 선. 실제 경로는 서버가 정한다.
@@ -367,33 +390,6 @@ func _self_actor() -> Dictionary:
 	return {}
 
 
-## 장식물·덩어리 경계 벽과 엔티티를 깊이 순서로 섞어 그린다.
-func _draw_sprites() -> void:
-	var boxes: Array[Dictionary] = []
-	for actor: Dictionary in _actors:
-		var body := RoomPainter.actor_size(actor.get("shape"))
-		boxes.append({"cell": actor.get("cell"), "rect": Rect2(_foot(actor) - Vector2(body.x * 0.5, body.y), body)})
-	var items: Array[Dictionary] = RoomArt.fade_walls(_walls, boxes)
-	for prop: Dictionary in RoomArt.sorted_props(_layout):
-		items.append({"prop": prop, "cell": prop.get("cell"), "zone": "", "stack": 0})
-	for actor: Dictionary in _actors:
-		items.append(actor)
-	items.sort_custom(RoomPainter.draws_before)
-
-	for item: Dictionary in items:
-		var cell: Vector2i = item.get("cell")
-		var texture: Texture2D = item.get("texture")
-		var icon: Texture2D = item.get("icon")
-		if item.has("wall"):
-			RoomArt.draw_sorted_wall(self, item)
-		elif item.has("prop"):
-			RoomPainter.draw_prop(self, Protocol.as_dict(item.get("prop")))
-		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
-			RoomPainter.draw_object(self, cell, Protocol.as_int(item.get("stack")), texture, icon)
-		else:
-			RoomActors.draw(self, item, _foot(item), _walks.bob_of(Protocol.as_string(item.get("id"))), _looks, _walks)
-
-
 ## 이름표. 생물은 늘, 물건은 가리키거나 골랐을 때만.
 func _label_items() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
@@ -401,7 +397,7 @@ func _label_items() -> Array[Dictionary]:
 		var actor := _actors[i]
 		var id := Protocol.as_string(actor.get("id"))
 		var is_object := Protocol.as_string(actor.get("zone")) == EntityGroups.OBJECTS
-		if is_object and id != _hover_id and id != _selected_id:
+		if sight.is_unseen(id) or (is_object and id != _hover_id and id != _selected_id):
 			continue
 		var height := RoomActors.label_height(actor, _foot(actor), _looks)
 		items.append({
@@ -481,6 +477,7 @@ func entity_at(point: Vector2) -> String:
 		for i: int in range(_actors.size() - 1, -1, -1):
 			var actor := _actors[i]
 			if PropBounds.of_actor(actor).has_area() == art_pass and not Protocol.as_bool(actor.get("leaving")) \
+					and not sight.is_unseen(Protocol.as_string(actor.get("id"))) \
 					and RoomActors.hit_box(actor, _foot(actor), pad).has_point(local):
 				return Protocol.as_string(actor.get("id"))
 	return ""
