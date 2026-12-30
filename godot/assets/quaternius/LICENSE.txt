@@ -1,0 +1,20 @@
+Quaternius, LowPoly Modular Dungeon Pack (Updated Modular Dungeon - May 2019)
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The images in this folder are renders of a model from this pack (Blender, tools/prop-render/build.py),
+192x384, four directions.
+
+The download contains this License.txt:
+
+------------------------------------------------------
+LowPoly Models by @Quaternius
+Consider supporting me on Patreon, even $1 helps me a lot!
+
+https://www.patreon.com/quaternius
+-------------------------------------------------------
+
+License:
+CC0 1.0 Universal (CC0 1.0) 
+Public Domain Dedication
+https://creativecommons.org/publicdomain/zero/1.0/

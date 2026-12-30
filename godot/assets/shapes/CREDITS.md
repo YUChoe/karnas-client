@@ -1,7 +1,7 @@
 # Credits
 
 이 프로젝트에서 코드로 만든 모양을 `tools/prop-render/build.py` 가 Blender 로 아이소 미니어처와 같은 각도·빛에서
-네 방향(N/E/S/W) 구운 그림이다. 모양은 `tools/prop-render/shapes.py` 와 `shapes_more.py` 에 있다. 외부 모델과 텍스처를 쓰지 않는다.
+네 방향(N/E/S/W) 구운 그림이다. 모양은 `tools/prop-render/shapes.py`, `shapes_more.py`, `shapes_town.py` 에 있다. 외부 모델과 텍스처를 쓰지 않는다.
 
 | 그림 | 모양 |
 |---|---|
@@ -15,9 +15,12 @@
 | sarcophagus, sarcophagusOpen | 돌 석관(닫힌 것, 뚜껑이 비껴 열린 것) |
 | safe | 띠쇠와 못을 박은 철제 금고 |
 | clothBolts, clothPile | 천 두루마리를 쌓은 선반, 바닥에 쌓은 천 두루마리와 헌 옷더미 |
+| ratTrap | 한쪽 끝의 문을 들어 올린 나무 상자 덫 |
+| washtub | 빨래판을 꽂고 빨래를 걸친 낮은 나무 통 |
+| innSignPost | 기둥의 가로대에 매단 간판. 양면에 맥주잔과 침대 |
 
 ## Summary
 
 | Asset | Author | License | Source | Changes |
 |---|---|---|---|---|
-| Room props modelled in code (counter, coat rack, flower bed, upturned cart, forge, wall carving, water puddles, sarcophagi, safe, cloth bolts) | noizze games | Own work | https://github.com/YUChoe/karnas-client | |
+| Room props modelled in code (counter, coat rack, flower bed, upturned cart, forge, wall carving, water puddles, sarcophagi, safe, cloth bolts, rat trap, washtub, inn sign post) | noizze games | Own work | https://github.com/YUChoe/karnas-client | |

@@ -3,7 +3,7 @@ extends TestCase
 ## Kenney 그림 등록표(`KenneyArt`)와 벽 조각 세트(`WallSets`). 그림 그리기는 캡처로 본다.
 
 const TOP := 8
-const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry", "shapes"]
+const MINIATURE_PACKS: Array[String] = ["library", "farm", "dungeon", "kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry", "quaternius", "shapes"]
 
 
 static func layout(style: String, floor_key: String = "building", front: String = "low",
@@ -61,7 +61,7 @@ func test_등록표의_모든_그림_파일이_있고_미니어처는_네_방향
 
 ## 3D 모델을 구운 팩(`tools/prop-render`)은 그림자 받이 바닥의 옅은 알파가 그림 끝에 남지 않아야 한다.
 ## 남으면 방 화면에서 그림 둘레에 옅은 네모가 보인다
-const RENDERED_PACKS: Array[String] = ["kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry", "shapes"]
+const RENDERED_PACKS: Array[String] = ["kenney3d", "polyhaven", "kaykit", "oga3d", "avramania", "foolsfoundry", "quaternius", "shapes"]
 
 
 func test_구운_그림의_네_가장자리_알파는_0_이다() -> void:

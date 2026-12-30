@@ -189,6 +189,12 @@ const PROPS := {
 	"prop/inn_sign": [KIND_EDGE, 1.0],
 	"prop/wall_torch": [KIND_EDGE, 1.0],
 	"prop/fireplace": [KIND_EDGE, 1.0],
+	# 방 채우기에서 고른 사물(item 281). tavern_table 은 table 과 배율이 같아야 이어진다
+	"prop/rat_trap": ["low", 1.0],
+	"prop/banner_pole": ["tall", 1.0],
+	"prop/washtub": ["low", 1.0],
+	"prop/tavern_table": ["waist", 1.8],
+	"prop/inn_sign_post": ["tall", 1.0],
 }
 
 

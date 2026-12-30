@@ -6,7 +6,7 @@ extends RefCounted
 ## `tools/den-art.py` 가 Dungeon 돌 벽을 바위로 바꾸고 사물을 코드로 그린 것), 들 수 있는 바닥
 ## 물건 그림(`items`, `tools/item-art.py` 가 코드로 그린 것), 3D 모델 팩(Kenney 3D 키트, Poly Haven, KayKit,
 ## OpenGameArt, CC0)을 `tools/prop-render` 가 미니어처와 같은 각도·빛으로 네 방향 구운 그림(`kenney3d`, `polyhaven`,
-## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`)이다. `shapes` 는 같은 도구가 코드로 만든 모양을 구운 것이다.
+## `kaykit`, `oga3d`, itch.io 의 `avramania`, `foolsfoundry`, `quaternius`)이다. `shapes` 는 같은 도구가 코드로 만든 모양을 구운 것이다.
 ##
 ## 사물·바닥의 그림을 이 표에서 찾는다. 표에 없거나 파일을 못 읽으면 `RoomPainter`
 ## 가 지금의 코드 그리기로 떨어진다. 벽 조각 세트는 `WallSets` 가 갖는다.
@@ -38,6 +38,7 @@ const PACK_DIRS := {
 	"oga3d": "res://assets/oga3d/",
 	"avramania": "res://assets/avramania/",
 	"foolsfoundry": "res://assets/foolsfoundry/",
+	"quaternius": "res://assets/quaternius/",
 	"figures": "res://assets/figures/",
 	"shapes": "res://assets/shapes/",
 	"road": "res://assets/road/",
@@ -219,6 +220,12 @@ const PROPS := {
 	"prop/inn_sign": {"ref": "foolsfoundry/hangingSign"},
 	"prop/wall_torch": {"ref": "foolsfoundry/wallTorch"},
 	"prop/fireplace": {"ref": "foolsfoundry/fireplace"},
+	# 방 채우기에서 고른 사물(item 281). tavern_table 은 긴 탁자 그림 위에 식기를 얹어 구워 옆 칸의 table 과 이어진다
+	"prop/rat_trap": {"ref": "shapes/ratTrap"},
+	"prop/banner_pole": {"ref": "quaternius/bannerPole"},
+	"prop/washtub": {"ref": "shapes/washtub"},
+	"prop/tavern_table": {"ref": "foolsfoundry/tavernTable"},
+	"prop/inn_sign_post": {"ref": "shapes/innSignPost"},
 }
 
 ## `floor` 값 → 바닥 타일. 없는 값은 코드로 그린다. tint 는 타일에 곱하는 색이다.
