@@ -126,6 +126,7 @@ const PROPS := {
 	"prop/stool": ["seat", 1.7],
 	"prop/stone_pillar": ["pillar", 1.5],
 	"prop/mushroom_pillar": ["pillar", 1.0],
+	"prop/stalagmite": ["chest", 1.0],
 	"prop/wooden_posts": [KIND_EDGE, 1.0],
 	"prop/wooden_frame": [KIND_EDGE, 1.0],
 	"prop/banner": [KIND_EDGE, 1.0],

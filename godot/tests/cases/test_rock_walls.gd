@@ -1,0 +1,132 @@
+extends TestCase
+
+## 동굴의 바위 벽(`RockWalls`): 이웃한 조각의 단면이 꼭짓점에서 맞는지, 벽이 끝나는 자리, 굴 입구, 벽 새김, 바닥 조각.
+
+const CARVED := [{"id": "c", "sprite": "prop/wall_carving_e", "cell": [0, 5], "blocks": false}]
+## 여러 번 꺾이는 방: 가운데 기둥, 한 칸 통로, 안팎 모서리
+const BENT := [
+	"####.####",
+	"##.....##",
+	"#..##...#",
+	"#..##..##",
+	"#.....###",
+	"##...#..#",
+	"##......#",
+	"###..####",
+	"####.####",
+]
+
+
+static func _layout(rows: Array = [], props: Array = [], style: String = "cave") -> RoomLayout:
+	var blocked: Array = []
+	for r: int in range(rows.size()):
+		var row: String = rows[r]
+		for x: int in range(row.length()):
+			if row[x] == "#":
+				blocked.append([x, 8 - r])
+	return RoomLayout.parse({
+		"version": 1, "size": [9, 9], "floor": "cave", "walls": {"style": style, "front": "low"},
+		"exits": {"north": [4, 8], "south": [4, 0]}, "blocked": blocked, "passage": null, "entry": [4, 1],
+		"props": props,
+	})
+
+
+## 조각 이름의 양 끝 종류. 새김은 늘 0 이다
+static func _ends(ref: String) -> Array[int]:
+	var name := ref.get_slice("/", 1)
+	if name.begins_with("rockCarving"):
+		return [0, 0]
+	var digits := name.trim_prefix("rockWall").trim_prefix("rockMouth").trim_prefix("rockLedge")
+	return [digits[0].to_int(), digits[1].to_int()]
+
+
+static func _corners(piece: Dictionary) -> Array[Vector2i]:
+	var cell: Vector2i = piece.get("cell")
+	var offsets: Array = RockWalls.CORNERS[piece.get("edge")]
+	return [cell + offsets[0], cell + offsets[1]]
+
+
+func _assert_joined(pieces: Array[Dictionary], label: String) -> void:
+	var kinds: Dictionary = {}
+	for piece: Dictionary in pieces:
+		var ends := _ends(piece.get("ref"))
+		var corners := _corners(piece)
+		for i: int in range(2):
+			if kinds.has(corners[i]):
+				assert_eq(ends[i], kinds[corners[i]], "%s %s %s" % [label, corners[i], piece])
+			kinds[corners[i]] = ends[i]
+
+
+func test_이웃한_조각은_꼭짓점에서_단면이_같다() -> void:
+	for rows: Array in [[], BENT]:
+		for props: Array in [[], CARVED]:
+			var layout := _layout(rows, props)
+			_assert_joined(RockWalls.back_pieces(layout), "뒤쪽 벽")
+			_assert_joined(RockWalls.front_pieces(layout), "앞턱")
+
+
+func test_모든_변에_조각이_하나씩_있고_그림이_있다() -> void:
+	var layout := _layout(BENT)
+	var back := RockWalls.back_pieces(layout)
+	assert_eq(back.size(), RoomShape.edges(layout, RoomShape.BACK_EDGES).size())
+	for piece: Dictionary in back + RockWalls.front_pieces(layout):
+		assert_true(KenneyArt.texture_of(piece.get("ref"), piece.get("dir")) != null, str(piece))
+
+
+func test_벽은_끝나는_꼭짓점에서만_낮아진다() -> void:
+	for piece: Dictionary in RockWalls.back_pieces(_layout()):
+		var ends := _ends(piece.get("ref"))
+		var corners := _corners(piece)
+		for i: int in range(2):
+			var last := corners[i] == Vector2i(0, 0) or corners[i] == Vector2i(9, 9)
+			assert_eq(ends[i] == RockWalls.END, last, str(piece))
+
+
+func test_앞턱은_출구_옆에서_낮아지고_출구를_비운다() -> void:
+	var low: Array[Vector2i] = []
+	for piece: Dictionary in RockWalls.front_pieces(_layout()):
+		assert_ne(piece.get("cell"), Vector2i(4, 0) if piece.get("edge") == "s" else Vector2i(-1, -1))
+		var ends := _ends(piece.get("ref"))
+		var corners := _corners(piece)
+		for i: int in range(2):
+			if ends[i] == RockWalls.END:
+				low.append(corners[i])
+	assert_eq(low, [Vector2i(4, 0), Vector2i(5, 0)] as Array[Vector2i])
+
+
+func test_벽_새김은_바위_벽에_세_칸으로_파인다() -> void:
+	var layout := _layout([], CARVED)
+	var found: Dictionary = {}
+	for piece: Dictionary in RockWalls.back_pieces(layout):
+		if Protocol.as_string(piece.get("ref")).contains("rockCarving"):
+			found[piece.get("cell")] = piece.get("ref")
+	assert_eq(found, {Vector2i(0, 4): "den/rockCarving0", Vector2i(0, 5): "den/rockCarving1",
+		Vector2i(0, 6): "den/rockCarving2"})
+	assert_eq(WallSets.extra_wall_props(layout, true), [] as Array[Dictionary], "돌판을 겹쳐 그리지 않는다")
+	# 벽돌 벽에서는 지금처럼 돌판을 겹친다
+	assert_eq(WallSets.extra_wall_props(_layout([], CARVED, "stone"), true).size(), 1)
+
+
+func test_새김_옆이_곧은_벽이_아니면_돌판을_겹쳐_그린다() -> void:
+	var props := [{"id": "c", "sprite": "prop/wall_carving_e", "cell": [0, 8], "blocks": false}]
+	var layout := _layout([], props)
+	for piece: Dictionary in RockWalls.back_pieces(layout):
+		assert_false(Protocol.as_string(piece.get("ref")).contains("rockCarving"), str(piece))
+	assert_eq(WallSets.extra_wall_props(layout, true).size(), 1)
+
+
+func test_암반_조각은_모두_있고_이웃_칸마다_다르다() -> void:
+	for x: int in range(RockWalls.FLOOR_CELLS):
+		for y: int in range(RockWalls.FLOOR_CELLS):
+			assert_true(KenneyArt.texture_of(RockWalls.floor_ref(Vector2i(x, y))) != null, "%d %d" % [x, y])
+	assert_ne(RockWalls.floor_ref(Vector2i(0, 0)), RockWalls.floor_ref(Vector2i(1, 0)))
+	assert_eq(RockWalls.floor_ref(Vector2i(0, 0)), RockWalls.floor_ref(Vector2i(5, 5)))
+
+
+func test_석순은_칸마다_크기가_다르고_키보다_높지_않다() -> void:
+	var seen: Dictionary = {}
+	for cell: Vector2i in [Vector2i(2, 6), Vector2i(1, 2), Vector2i(6, 3)]:
+		var prop := {"sprite": "prop/stalagmite", "cell": cell}
+		seen[RoomArt.object_texture(prop)] = true
+		assert_true(PropBounds.of_prop(prop).size.y < PropScales.CHARACTER_PX * 1.2)
+	assert_eq(seen.size(), 3)

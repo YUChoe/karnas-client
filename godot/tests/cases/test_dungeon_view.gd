@@ -181,7 +181,7 @@ func test_코볼드_넷은_고유_색의_작은_사람형이고_우두머리가_
 
 func test_동굴_벽과_바닥과_사물은_그림으로_그린다() -> void:
 	assert_true(WallSets.has_set("cave"))
-	assert_eq(KenneyArt.floor_ref("cave"), "den/caveFloor")
+	assert_eq(KenneyArt.floor_ref("cave"), RockWalls.FLOOR)
 	for key: String in KOBOLD_PROPS:
 		var entry := KenneyArt.prop_entry(key)
 		assert_false(entry.is_empty(), key)

@@ -3,7 +3,6 @@ extends TestCase
 ## 코볼드 굴 그림(item 173 C5): 동굴 벽 세트, 새 사물 그림, 고정 사물 그림(`ObjectArt`),
 ## 올무 무장·풀림, 보상·고정 사물 아이콘, 코볼드 넷 도형. 그림 자체는 캡처로 본다.
 
-const DEN_DIRS: Array[String] = ["N", "E", "S", "W"]
 ## C5 에서 그림을 붙인 사물 키
 const DEN_PROPS: Array[String] = [
 	"prop/bone_pile", "prop/mushroom_pillar", "prop/dawn_shaft", "prop/kobold_snare",
@@ -38,25 +37,27 @@ static func _object(template: String, extra: Dictionary = {}) -> Dictionary:
 
 # 벽과 바닥
 
-func test_동굴_벽_세트는_den_조각이고_네_방향_파일이_있다() -> void:
+func test_동굴_벽_세트는_den_조각이고_쓰는_방향_파일이_있다() -> void:
 	var refs := WallSets.refs_of("cave")
 	assert_false(refs.is_empty())
+	var ledges := RockWalls.ledge_refs()
 	for ref: String in refs:
-		assert_true(ref.begins_with("den/"), ref)
-		for letter: String in DEN_DIRS:
+		assert_true(ref.begins_with("den/rock"), ref)
+		# 뒤쪽 벽은 북·서 줄(S, E), 앞턱은 남·동 줄(N, W) 방향만 쓴다
+		for letter: String in (["N", "W"] if ledges.has(ref) else ["S", "E"]):
 			var path := "%s%s_%s.png" % [KenneyArt.pack_dir("den"), ref.get_slice("/", 1), letter]
 			assert_true(FileAccess.file_exists(path), path)
 
 
-func test_동굴_벽은_출구에_바위_아치를_세우고_앞벽은_낮은_바위다() -> void:
+func test_동굴_벽은_출구에_굴_입구를_내고_앞벽은_낮은_바위다() -> void:
 	var layout := _layout()
 	var door := {}
 	for piece: Dictionary in Protocol.as_array(WallSets.back_pieces(layout)):
 		if piece.get("cell") == Vector2i(4, 8):
 			door = piece
-	assert_eq(door.get("ref"), "den/caveWallArchway")
+	assert_true(Protocol.as_string(door.get("ref")).begins_with("den/rockMouth"), str(door))
 	for piece: Dictionary in Protocol.as_array(WallSets.front_pieces(layout)):
-		assert_true(Protocol.as_string(piece.get("ref")).begins_with("den/caveWallLow"), str(piece))
+		assert_true(Protocol.as_string(piece.get("ref")).begins_with("den/rockLedge"), str(piece))
 		assert_ne(piece.get("cell"), Vector2i(4, 0), "남쪽 출구 칸은 비운다")
 
 

@@ -3,10 +3,8 @@ extends TestCase
 ## Dungeon 팩 돌 벽 세트, 돌 바닥, 그림이 없던 서버 키의 대용품 등록.
 
 const TOP := 8
-## 서버 plan.json 이 쓰는데 그림이 없던 키 중 코드 그리기로 남기는 것(석순, owner 결정
-## 2026-12-05). 바위·관목·수정은 야외 팩 그림이 붙었다(`test_outdoor_art`)
-const CODE_DRAWN: Array[String] = ["prop/stalagmite"]
-## 그림이 없던 서버 키 35종(조사 survey 3.2). 석순을 뺀 나머지는 모두 등록돼 있어야 한다
+## 그림이 없던 서버 키 35종(조사 survey 3.2). 모두 등록돼 있어야 한다. 석순은 자연 지형을 바위로
+## 그리면서(2026-12-29) 마지막으로 그림이 붙었다
 const FORMER_GREY: Array[String] = [
 	"prop/torch", "prop/counter", "prop/pew", "prop/straw_pallet", "prop/flowerbed",
 	"prop/gate_pillar", "prop/shrub", "prop/weapon_rack", "prop/junk_pile", "prop/sarcophagus",
@@ -103,8 +101,8 @@ func test_stone_ruin_은_부서진_조각을_섞는다() -> void:
 func test_돌_바닥_값은_Dungeon_타일이다() -> void:
 	for key: String in ["building", "stone", "castle", "gate", "archive", "crypt"]:
 		assert_eq(KenneyArt.floor_ref(key), "dungeon/stone", key)
-	# 동굴 바닥은 코볼드 굴 그림(item 173 C5)
-	assert_eq(KenneyArt.floor_ref("cave"), "den/caveFloor")
+	# 동굴 바닥은 칸마다 다른 암반 조각이다
+	assert_eq(KenneyArt.floor_ref("cave"), RockWalls.FLOOR)
 	assert_eq(KenneyArt.floor_ref("ruins"), "dungeon/stoneUneven")
 	assert_true(KenneyArt.texture_of(KenneyArt.floor_ref("building")) != null)
 
@@ -116,13 +114,10 @@ func test_야외_팩이_없는_바닥은_코드로_그린다() -> void:
 
 # 대용품
 
-func test_그림이_없던_키는_석순을_빼고_모두_그림이_있다() -> void:
+func test_그림이_없던_키는_모두_그림이_있다() -> void:
 	assert_eq(FORMER_GREY.size(), 35)
 	for key: String in FORMER_GREY:
 		var entry := KenneyArt.prop_entry(key)
-		if CODE_DRAWN.has(key):
-			assert_eq(entry, {}, key + " 은 코드 그리기로 남는다")
-			continue
 		assert_false(entry.is_empty(), key)
 		assert_true(KenneyArt.texture_of(entry.get("ref"), "s") != null, key)
 
