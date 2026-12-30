@@ -1253,7 +1253,7 @@
     },
     "ui.status.stamina": {
         "en": "Stamina {stamina:.1f} / {max_stamina:.1f}",
-        "ko": "스태미나 {stamina:.1f} / {max_stamina:.1f}"
+        "ko": "기력 {stamina:.1f} / {max_stamina:.1f}"
     },
     "ui.status.stats": {
         "en": "Abilities",
