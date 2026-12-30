@@ -27,3 +27,12 @@ func test_자산이_없으면_도형으로_그린다() -> void:
 	portrait.set_figure(LookLayers.figure({}))
 	assert_true(not portrait.is_baked())
 	portrait.free()
+
+
+## 앞으로 내디딘 오른발은 칸 위에서 376px 까지 내려온다(체형 둘, 맨발·장화·신발·천 감개를 구워 잰 값)
+func test_온몸_초상은_발끝까지_담고_늘이지_않는다() -> void:
+	assert_true(LookPortrait.FULL_REGION.end.y >= 376.0, "오른발이 잘린다")
+	assert_true(LookPortrait.FULL_REGION.position.y <= 104.0, "머리가 잘린다")
+	assert_true(LookPortrait.FULL_REGION.end.y <= Look3DBaker.cell_size(Look3DBaker.PORTRAIT).y)
+	assert_eq(LookPortrait.FULL_REGION.size, EquipmentPanel.PORTRAIT_RECT.size)
+	assert_eq(LookPortrait.BUST_REGION, Rect2(84, 86, 120, 120), "상태 창은 그대로")
