@@ -24,3 +24,15 @@ static func link(choices: VBoxContainer, scroll: ScrollContainer) -> void:
 static func _show(button: Button, scroll: ScrollContainer) -> void:
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		scroll.ensure_control_visible(button)
+
+
+## 대화 위에 다른 창이 열린 동안 대화 안의 컨트롤이 포커스를 받지 않게 한다. 포커스가 남거나 방향키로
+## 넘어오면 Enter 가 가려진 선택지를 고른다. 패드는 닫을 때 그 자리로 돌아가야 해서 `FocusKeeper` 에 맡긴다.
+static func cover(modal: Control, covered: bool) -> void:
+	var off := covered and not PadInput.using_pad
+	if off and modal.is_inside_tree():
+		var focus := modal.get_viewport().gui_get_focus_owner()
+		if focus != null and modal.is_ancestor_of(focus):
+			focus.release_focus()
+	modal.focus_behavior_recursive = (Control.FOCUS_BEHAVIOR_DISABLED if off
+		else Control.FOCUS_BEHAVIOR_INHERITED)

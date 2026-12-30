@@ -225,6 +225,7 @@ func on_overlay_changed(open: bool) -> void:
 		_clear_selection()
 	_room_view.keys_enabled = not _area.overlay_open() and not status_open and not journal_open
 	_minimap.keys_enabled = _room_view.keys_enabled
+	DialogueFocus.cover(_modal, _area.overlay_open(_modal) or status_open or journal_open)
 
 
 ## 다른 계정으로 들어왔다. 앞 계정의 기록, 쓰다 만 채팅, 도착을 기다리던 이동을 버린다.
@@ -239,8 +240,7 @@ func _on_player_changed() -> void:
 	if _state == null:
 		return
 
-	_social.set_following(
-		not Protocol.as_string(_state.player.get("following")).is_empty())
+	_social.set_following(not Protocol.as_string(_state.player.get("following")).is_empty())
 	_minimap.set_account(Protocol.as_string(_state.player.get("id")))
 	_refresh_rest()
 	# 자신의 칸은 room_info 와 player_state 가 바꾼다

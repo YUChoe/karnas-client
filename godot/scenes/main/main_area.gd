@@ -95,9 +95,9 @@ func is_iso() -> bool:
 
 
 ## 막을 덮는 모달이 하나라도 열려 있는가.
-func overlay_open() -> bool:
+func overlay_open(except: Control = null) -> bool:
 	for child: Node in get_children():
-		if child.is_in_group(OVERLAY_GROUP) and (child as Control).visible:
+		if child != except and child.is_in_group(OVERLAY_GROUP) and (child as Control).visible:
 			return true
 	return false
 

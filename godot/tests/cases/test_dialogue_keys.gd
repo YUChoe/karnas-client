@@ -261,3 +261,81 @@ func test_소지품_창이_위에_있으면_방향키를_대화로_넘기지_않
 	_press(KEY_DOWN)
 	assert_eq(_focused(), 0)
 	_free_all()
+
+
+# 대화 위에 열린 창
+
+## 소지품, 상태, 기록 창. 앞의 둘과 달리 소지품은 가운데 영역 안에 뜬다
+func _windows() -> Array[Control]:
+	var act := func(_verb: String, _target: String, _params: Dictionary) -> void: pass
+	var inventory := InventoryEntry.create(_main)
+	InventoryEntry.wire(inventory, _main, _state, _translator, act, func(_key: String, _params: Dictionary) -> void: pass)
+	var journal := JournalEntry.create(_main)
+	JournalEntry.wire(journal, _main, _state, _translator, act)
+	journal.set_gate(true)
+	var status := StatusEntry.create(_main)
+	StatusEntry.wire(status, _main, _state, _translator, act, inventory, journal)
+	status.set_gate(true)
+	return [inventory, status, journal]
+
+
+func _tick_keepers(window: Control) -> void:
+	for node: Node in window.find_children("FocusKeeper", "", true, false):
+		var keeper: FocusKeeper = node
+		keeper.tick()
+
+
+func test_위에_창이_열리면_뒤의_선택지가_골라지지_않는다() -> void:
+	for window: Control in _windows():
+		_talk(_goods())
+		_connection.sent.clear()
+		_press(KEY_DOWN)
+		_press(KEY_DOWN)
+		assert_eq(_focused(), 2)
+		window.call("open")
+		_tick_keepers(window)
+		for key: Key in [KEY_DOWN, KEY_UP, KEY_SPACE, KEY_ENTER]:
+			_press(key)
+			assert_eq(_focused(), 0, "%s 키 %d" % [window.name, key])
+		assert_eq(_sent_choices().size(), 0, window.name)
+		window.call("close")
+		_tick_keepers(window)
+		# 소지품 창에서 누른 Enter 는 전처럼 채팅 칸을 연다. 그 포커스를 치운다
+		_root().gui_release_focus()
+		_press(KEY_DOWN)
+		assert_eq(_focused(), 1, "%s 을 닫으면 첫 줄부터" % window.name)
+	_free_all()
+
+
+## 창 안의 컨트롤에서 방향키로 옮겨도 가려진 선택지로 나가지 않는다
+func test_창_안의_포커스가_뒤의_선택지로_새지_않는다() -> void:
+	for window: Control in _windows():
+		_talk(_goods(12))
+		window.call("open")
+		_settle()
+		for node: Node in window.find_children("*", "Button", true, false):
+			var button: Button = node
+			if not button.is_visible_in_tree() or button.focus_mode == Control.FOCUS_NONE:
+				continue
+			for key: Key in [KEY_DOWN, KEY_UP, KEY_LEFT, KEY_RIGHT]:
+				button.grab_focus()
+				_press(key)
+				assert_eq(_focused(), 0, "%s/%s 키 %d" % [window.name, button.name, key])
+		window.call("close")
+		_root().gui_release_focus()
+	_free_all()
+
+
+func test_패드로_열고_닫으면_고르던_줄로_돌아온다() -> void:
+	for window: Control in _windows():
+		_talk(_goods())
+		PadInput.using_pad = true
+		_buttons()[1].grab_focus()
+		window.call("open")
+		_tick_keepers(window)
+		assert_true(window.is_ancestor_of(_root().gui_get_focus_owner()), "%s 안으로" % window.name)
+		window.call("close")
+		_tick_keepers(window)
+		assert_eq(_focused(), 2, window.name)
+	PadInput.using_pad = false
+	_free_all()
