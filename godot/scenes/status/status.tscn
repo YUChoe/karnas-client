@@ -56,6 +56,15 @@ visible = false
 layout_mode = 2
 text = "Change look"
 
+[node name="LookGuide" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(216, 0)
+layout_mode = 2
+size_flags_vertical = 4
+horizontal_alignment = 2
+autowrap_mode = 3
+
 [node name="StatusClose" type="Button" parent="Frame/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -180,7 +189,7 @@ layout_mode = 2
 
 [node name="RenameEdit" type="LineEdit" parent="Frame/Box/Scroll/Body/RenameRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(216, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
