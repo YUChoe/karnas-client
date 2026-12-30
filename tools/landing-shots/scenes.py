@@ -57,6 +57,10 @@ class Cast:
         for person in self.people:
             acc = {"username": person["username"], "password": person["password"], "display_name": person["name"]}
             acc.update({key: person[key] for key in PERSON_KEYS if key in person})
+            outfit = person.get("outfit")
+            if outfit:
+                worn = [{"template": template, "equipped": True} for template in self.conf["outfits"][outfit]]
+                acc["items"] = worn + acc.get("items", [])
             look = self._look(person)
             if look:
                 acc["look"] = look
