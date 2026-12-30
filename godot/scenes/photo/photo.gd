@@ -8,6 +8,7 @@ const PANEL := preload("res://scenes/photo/photo_panel.gd")
 const FIGURE := preload("res://scenes/photo/photo_figure.gd")
 const ADD_LIST := preload("res://scenes/photo/photo_add_list.gd")
 const FILES := preload("res://scripts/photo/photo_files.gd")
+const SHOOTER := preload("res://scenes/photo/photo_shooter.gd")
 const LAYOUT := preload("res://scripts/photo/photo_layout.gd")
 ## 게임의 설정·저장 로그인·지도 기억과 섞이지 않는 `user://`
 const PROP_NAMES := preload("res://scripts/photo/photo_prop_names.gd")
@@ -37,7 +38,7 @@ func _ready() -> void:
 	add_child(_stage)
 	var request := OS.get_environment(FILES.SHOOT_ENV)
 	if not request.is_empty():
-		_shoot_list(Protocol.as_dict(JSON.parse_string(request)))
+		get_tree().quit(await SHOOTER.shoot_list(_stage, Protocol.as_dict(JSON.parse_string(request))))
 		return
 	_catalog = FILES.catalog()
 	_crops = FILES.crops()
@@ -104,18 +105,12 @@ func _open_scene(scene: String, layout_name := "") -> void:
 
 func _load_layout(layout_name: String) -> void:
 	_layout_name = layout_name
-	_layout = _layout_of(_scene, layout_name, _doc)
+	_layout = SHOOTER.layout_of(_scene, layout_name, _doc)
 	_saved = _layout.duplicate(true)
 	_undo = []
 	_redo = []
 	_selection = {}
 	_apply()
-
-
-static func _layout_of(scene: String, layout_name: String, doc: Dictionary) -> Dictionary:
-	if layout_name.is_empty():
-		return LAYOUT.empty(scene, Protocol.as_dict(doc.get("view")))
-	return LAYOUT.complete(FILES.read(FILES.layout_path(scene, layout_name)))
 
 
 func _apply() -> void:
@@ -125,20 +120,31 @@ func _apply() -> void:
 
 func _refresh() -> void:
 	var id := Protocol.as_string(_selection.get("id"))
-	if _stage.entity(id).is_empty() and _stage.prop(id).is_empty():
+	var row := _stage.windows().row(id)
+	if row.is_empty() and _stage.entity(id).is_empty() and _stage.prop(id).is_empty():
 		_selection = {}
 	_canvas.selection = _selection
 	var entity := {} if Protocol.as_bool(_selection.get("prop")) else _stage.entity(id)
+	entity.merge(row)
 	_panel.refresh({
 		"scene": _scene, "layout_name": _layout_name, "layouts": FILES.layouts(_scene), "layout": _layout,
 		"locale": _stage.locale, "dirty": _layout != _saved, "can_undo": not _undo.is_empty(),
 		"can_redo": not _redo.is_empty(), "selection": _selection, "entity": entity,
-		"facing": _stage.facing_of(_layout, id), "items": _items(),
+		"facing": _stage.facing_of(_layout, id), "items": _items(), "row": row, "covered": _stage.covers_room(),
+		"numbers": {} if _selection.is_empty() else _stage.windows().numbers(id, _layout),
 	})
 
 
 func _items() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var rows := _stage.windows().rows()
+	if not rows.is_empty() and not _stage.windows().in_combat():
+		out.append({"label": "내 캐릭터", "target": {"id": _stage.my_id(), "prop": false}})
+	for value: Variant in rows:
+		out.append({"label": _row_label(Protocol.as_dict(value)),
+			"target": {"id": Protocol.as_string(Protocol.as_dict(value).get("id")), "prop": false}})
+	if not rows.is_empty():
+		return out
 	for entity: Dictionary in _stage.entities():
 		var name := Protocol.as_dict(entity.get(LAYOUT.SHOWN_NAME, entity.get("name")))
 		out.append({"label": Protocol.as_string(name.get("ko")),
@@ -148,6 +154,15 @@ func _items() -> Array[Dictionary]:
 		out.append({"label": "장식: " + PROP_NAMES.of(Protocol.as_string(prop.get("sprite"))),
 			"target": {"id": Protocol.as_string(prop.get("id")), "prop": true}})
 	return out
+
+
+static func _row_label(row: Dictionary) -> String:
+	var label := Protocol.as_string(Protocol.as_dict(row.get("name")).get("ko"))
+	if row.has("mode"):
+		return "%s  %d" % [label, MarketRules.shown_price(row)]
+	if Protocol.as_bool(row.get("is_equipped")):
+		return label + " (입음)"
+	return label if Items.stack_count(row) == 1 else "%s ×%d" % [label, Items.stack_count(row)]
 
 
 ## 배치를 바꾸고 되돌리기에 남긴다.
@@ -228,12 +243,37 @@ func _edit_selection(name: String, value: Variant, id: String) -> void:
 		_change(func() -> void:
 			if Protocol.as_bool(_selection.get("prop")):
 				LAYOUT.remove_prop(_layout, id)
-			elif id != _stage.my_id():
+			elif id != _stage.my_id() and _removable(id):
 				LAYOUT.remove(_layout, id))
 		return
 	if name == "turn":
 		_change(func() -> void: LAYOUT.prop_edit_of(_layout, id)["sprite"] = _turned(_stage.prop(id)))
 		return
+	var row := _stage.windows().row(id)
+	match name:
+		"number":
+			var pair := Protocol.as_array(value)
+			var market := Protocol.as_dict(Protocol.as_dict(_layout["view"]).get("market"))
+			_change(func() -> void:
+				if pair[0] == "price" and not row.has("mode"):
+					market["price"] = pair[1]
+				else:
+					LAYOUT.edit_of(_layout, id)[pair[0]] = pair[1])
+			return
+		"species":
+			var kind := Protocol.as_dict(value)
+			_change(func() -> void: LAYOUT.edit_of(_layout, id).merge({"name": kind.get("name"), "sprite": kind.get("sprite"),
+				"hp": kind.get("max_hp"), "max_hp": kind.get("max_hp")}, true))
+			return
+		"goods":
+			_change(func() -> void: LAYOUT.edit_of(_layout, id)["item"] = value)
+			return
+		"pick":
+			_change(func() -> void: Protocol.as_dict(Protocol.as_dict(_layout["view"])["market"])["pick"] = id)
+			return
+		"worn":
+			_change(_wear.bind(row, Protocol.as_bool(value)))
+			return
 	var entity := _stage.entity(id)
 	if entity.is_empty():
 		return
@@ -255,6 +295,32 @@ func _edit_selection(name: String, value: Variant, id: String) -> void:
 			var pair := Protocol.as_array(value)
 			_change(func() -> void: LAYOUT.edit_of(_layout, id).merge(FIGURE.dressed(
 				_catalog, Protocol.as_string(pair[0]), Protocol.as_int(pair[1]), look, gear), true))
+
+
+## 전투 참가자와 경매장 줄은 빼지 않는다
+func _removable(id: String) -> bool:
+	var row := _stage.windows().row(id)
+	return row.is_empty() or row.has("is_equipped")
+
+
+## 소지품을 입거나 벗는다. 같은 칸에 입고 있던 것은 벗고, 겉모습도 그 옷으로 바꾼다.
+func _wear(item: Dictionary, on: bool) -> void:
+	var slot := Protocol.as_string(item.get("equipment_slot"))
+	for value: Variant in _stage.windows().rows():
+		var other := Protocol.as_dict(value)
+		if other.get("equipment_slot") == slot and Protocol.as_bool(other.get("is_equipped")):
+			LAYOUT.edit_of(_layout, Protocol.as_string(other.get("id")))["is_equipped"] = false
+	LAYOUT.edit_of(_layout, Protocol.as_string(item.get("id")))["is_equipped"] = on
+	if not FIGURE.WEAR_KEYS.has(slot):
+		return
+	var index := 0
+	var outfits := Protocol.as_array(Protocol.as_dict(_catalog.get("outfits")).get(slot))
+	for i: int in outfits.size():
+		if on and Protocol.as_dict(outfits[i]).get("name") == item.get("name"):
+			index = i + 1
+	var me := _stage.entity(_stage.my_id())
+	LAYOUT.edit_of(_layout, _stage.my_id()).merge(FIGURE.dressed(_catalog, slot, index,
+		Looks.normalize(me.get("look")), Protocol.as_dict(me.get("gear_look"))), true)
 
 
 static func _toggle(list: Array, pair: Array) -> void:
@@ -309,6 +375,8 @@ func _add(entry: Dictionary) -> void:
 		entity = {"kind": ActionRules.KIND_PLAYER, "name": {"ko": "새 사람", "en": "Newcomer"},
 			"sprite": "default/player", "look": look, "gear_look": {}}
 	var id := LAYOUT.new_id(added.map(_id_of), Protocol.as_string(entry.get("kind")))
+	if entry.get("kind") == ADD_LIST.KIND_ITEM:
+		entity[LAYOUT.VALUES.OWNED] = true
 	entity["id"] = id
 	entity["cell"] = at
 	_selection = {"id": id, "prop": false}
@@ -377,47 +445,10 @@ func _shoot() -> void:
 	var stamp := Time.get_datetime_string_from_system().replace("T", "-").replace(":", "")
 	var stem := "-".join([_scene, _layout_name, stamp] if not _layout_name.is_empty() else [_scene, stamp])
 	_canvas.visible = false
-	var failed := await _shoot_locales(FILES.shots_folder(), stem, _layout, LOCALES)
+	var failed := await SHOOTER.shoot(_stage, FILES.shots_folder(), stem, _layout, LOCALES)
 	_canvas.visible = true
 	_stage.set_locale(before)
 	_busy = false
 	_apply()
 	_panel.say("그림을 저장하지 못했습니다: %s" % ", ".join(failed) if not failed.is_empty()
 		else "그림 두 장을 저장했습니다: %s-ko.png, %s-en.png" % [stem, stem])
-
-
-## 언어마다 한 장씩 찍는다. 저장하지 못한 파일 이름을 돌려준다.
-func _shoot_locales(folder: String, stem: String, layout: Dictionary, locales: Array) -> PackedStringArray:
-	var failed := PackedStringArray()
-	DirAccess.make_dir_recursive_absolute(folder)
-	for locale: String in locales:
-		_stage.set_locale(locale)
-		_stage.apply(layout)
-		await _stage.settle()
-		await RenderingServer.frame_post_draw
-		var file := "%s-%s.png" % [stem, locale]
-		var image := get_viewport().get_texture().get_image()
-		if image.get_size() != WindowPolicy.FIXED_SIZE or image.save_png(folder.path_join(file)) != OK:
-			failed.append(file)
-	return failed
-
-
-## 명령으로 찍기. {names: [`장면` 또는 `장면/배치`], out, locales}. 이름이 없으면 모든 장면이다.
-func _shoot_list(request: Dictionary) -> void:
-	var names := Protocol.as_array(request.get("names"))
-	var failed := PackedStringArray()
-	for name: String in names if not names.is_empty() else FILES.scenes().keys():
-		var scene := name.get_slice("/", 0)
-		var layout_name := name.trim_prefix(scene).trim_prefix("/")
-		var doc := FILES.read(FILES.scene_path(scene))
-		if doc.is_empty() or not layout_name.is_empty() and not FILES.layouts(scene).has(layout_name):
-			failed.append(name)
-			continue
-		_stage.locale = Protocol.as_string(Protocol.as_array(request.get("locales"))[0])
-		await _stage.open(doc)
-		failed.append_array(await _shoot_locales(Protocol.as_string(request.get("out")), name.replace("/", "-"),
-			_layout_of(scene, layout_name, doc), Protocol.as_array(request.get("locales"))))
-	for name: String in failed:
-		printerr("PHOTO FAIL ", name)
-	print("PHOTO DONE ", failed.size())
-	get_tree().quit(0 if failed.is_empty() else 1)

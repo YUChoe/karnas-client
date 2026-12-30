@@ -16,6 +16,7 @@ func test_소켓_없이_기록을_넣고_응답을_짝짓는다() -> void:
 	sender.set_dispatcher(dispatcher)
 	connection.sender = sender
 	connection.entered = func() -> bool: return true
+	connection.open_window = func(_verb: String, _target: String) -> bool: return false
 	connection.set_dispatcher(dispatcher)
 	dispatcher.response_received.connect(func(seq: int, type: String, _payload: Dictionary) -> void:
 		_seen.append({"seq": seq, "type": type}))
@@ -63,3 +64,37 @@ func test_콘텐츠_요청에_저장한_조각으로_답한다() -> void:
 	assert_eq(Protocol.as_int(chunks[0].get("seq")), 7)
 	connection.free()
 	store.free()
+
+
+func test_사람이_연_창의_요청은_창이_보내고_전투_전에는_방을_먼저_그린다() -> void:
+	var store := GameStateStore.new()
+	var dispatcher := Dispatcher.new()
+	dispatcher.state = store
+	var connection := PHOTO_CONNECTION.new()
+	var sender := ActionSender.new()
+	sender.connection = connection
+	connection.sender = sender
+	connection.set_dispatcher(dispatcher)
+	var opened: Array[String] = []
+	connection.entered = func() -> bool: return true
+	connection.open_window = func(verb: String, _target: String) -> bool:
+		opened.append(verb)
+		return sender.send_action(verb) != 0
+	var combat_before: Array[bool] = []
+	connection.before_combat = func() -> void: combat_before.append(store.combat.is_empty())
+	connection.frames = [
+		{"d": "in", "m": {"type": "welcome", "protocol_version": Protocol.SUPPORTED_VERSIONS[0], "channel": "game"}},
+		{"d": "out", "m": {"type": "action", "seq": 3, "verb": "request_inventory"}},
+		{"d": "in", "m": {"type": "inventory", "seq": 3, "items": []}},
+		{"d": "in", "m": {"type": "combat_state", "combat_id": "c", "enemies": [], "allies": []}},
+	]
+
+	connection.open("ws://127.0.0.1:1/none")
+	for i: int in range(PHOTO_CONNECTION.ECHO_FRAMES + 5):
+		connection._process(0.016)
+
+	assert_eq(opened, ["request_inventory"])
+	assert_eq(combat_before, [true])
+	assert_eq(store.combat.get("combat_id"), "c")
+	for node: Node in [connection, sender, store]:
+		node.free()

@@ -93,7 +93,7 @@ func _draw_area() -> void:
 		_area.draw_rect(Rect2(from, to - from), CROP_COLOUR, false, 2.0)
 	if not stage.ready_scene:
 		return
-	var at: Variant = _cell_of_selection()
+	var at: Variant = null if stage.covers_room() else _cell_of_selection()
 	if at is Vector2i:
 		_outline(at, SELECT_COLOUR)
 	if _dragging and _target is Vector2i:

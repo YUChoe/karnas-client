@@ -6,9 +6,12 @@ extends Node
 const BOOT := "res://scenes/boot/boot.tscn"
 const FILES := preload("res://scripts/photo/photo_files.gd")
 const LAYOUT := preload("res://scripts/photo/photo_layout.gd")
+const WINDOWS := preload("res://scenes/photo/photo_windows.gd")
 const PHOTO_CONNECTION := preload("res://scripts/photo/photo_connection.gd")
 ## 외형 굽기가 끝난 뒤 이만큼 조용하면 다 그린 것으로 본다(초)
 const QUIET := 0.6
+## 차례 알림과 떠오르는 숫자가 다 나타날 시간(초)
+const MOMENT := 0.2
 ## 화면 방향(`Look3DStudio.DIAGONALS`) → 그 방향의 걸음
 const FACING_STEPS: Array[Vector2] = [Vector2(48, 24), Vector2(-48, 24), Vector2(-48, -24), Vector2(48, -24)]
 
@@ -18,6 +21,7 @@ var ready_scene := false
 
 var _boot: Node = null
 var _main: MainScreen = null
+var _windows: WINDOWS = null
 var _room: RoomView = null
 var _store: GameStateStore = null
 var _base: Dictionary = {}
@@ -44,14 +48,24 @@ func open(doc: Dictionary) -> void:
 	connection.content = FILES.content
 	connection.sender = _boot.get_node("ActionSender") as ActionSender
 	connection.entered = func() -> bool: return Protocol.as_bool(_boot.get("_in_game"))
+	_windows = WINDOWS.new(_boot, _store)
+	_windows.allowed = Protocol.as_array(doc.get("windows"))
+	connection.open_window = _windows.open_for
+	connection.before_combat = _draw_room
 	add_child(_boot)
 	_main = _boot.get("_main")
 	_room = _main.get_node("%RoomView") as RoomView
 	await connection.replayed
-	while _walks().is_active():
+	while _walks().is_active() and _room.is_visible_in_tree():
 		await get_tree().process_frame
 	_capture_base()
 	ready_scene = true
+
+
+func _draw_room() -> void:
+	(_main.get_node("%RoomWipe") as RoomWipe).finish()
+	await settle()
+	await RenderingServer.frame_post_draw
 
 
 func _renew(node_name: String, node: Node) -> void:
@@ -73,6 +87,7 @@ func close() -> void:
 func _capture_base() -> void:
 	# 잠깐 떴다가 스스로 사라지는 알림은 기다리지 않고 거둔다
 	(_main.get_node("MainArea/DungeonNotice") as Control).hide()
+	_windows.capture()
 	_player = _store.player.duplicate(true)
 	var me: Variant = _store.self_cell
 	_base = {
@@ -81,6 +96,8 @@ func _capture_base() -> void:
 		"time_of_day": _store.time_of_day, "entities": _store.entities.values().duplicate(true),
 		"nearby_rooms": _store.nearby_rooms.duplicate(true), "nearby_radius": _store.nearby_radius,
 	}
+	# `player_state` 의 칸은 받을 때의 것이라 그 뒤에 걸은 자리로 바꾼다
+	_player["cell"] = _base["self_cell"]
 	_facings = {}
 	for id: String in _room.actor_ids():
 		var facing := _walks().facing_of(id)
@@ -105,6 +122,22 @@ func apply(layout: Dictionary) -> void:
 	if not selected.is_empty():
 		_room.entity_selected.emit(selected)
 	_show_parts(Protocol.as_array(layout["hide"]))
+	_windows.apply(layout, my_id(), func(message: Dictionary) -> void: dispatcher.handle_frame(JSON.stringify(message)))
+
+
+## 그린 뒤 찍기 직전에 부른다. 시간에 따라 바뀌는 것을 찍을 순간에 맞춘다
+func show_moment(layout: Dictionary) -> void:
+	_windows.show_moment(layout)
+	await get_tree().create_timer(MOMENT).timeout
+
+
+func windows() -> WINDOWS:
+	return _windows
+
+
+## 창이나 전투 화면이 방을 가리는가
+func covers_room() -> bool:
+	return _windows.covers_room()
 
 
 func set_locale(value: String) -> void:
@@ -215,7 +248,7 @@ func cell_at(point: Vector2) -> Variant:
 
 ## 화면 좌표에 그린 것. {id, prop: 장식이면 참}. 없으면 빈 사전
 func hit(point: Vector2) -> Dictionary:
-	if not _room.get_global_rect().has_point(point):
+	if not _room.get_global_rect().has_point(point) or covers_room():
 		return {}
 	var id := _room.entity_at(point - _room.global_position)
 	if not id.is_empty():

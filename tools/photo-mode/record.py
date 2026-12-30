@@ -5,14 +5,16 @@
 게임 서버 사이에 중계(`relay.py`)만 끼운다. 같은 실행에서 지금 방식의 그림(`refs`)도 나온다.
 """
 
+import base64
 import json
 import os
 import re
+import secrets
 import shutil
 import sys
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -75,7 +77,7 @@ def stable_ids(messages: list[dict[str, Any]]) -> dict[str, str]:
 
     def note(entity: Any, kind: str = "") -> None:
         if isinstance(entity, dict) and entity.get("id") and str(entity["id"]) not in found:
-            kind = str(entity.get("kind") or kind)
+            kind = kind or str(entity.get("kind") or "")
             cell = entity.get("cell")
             found[str(entity["id"])] = (f"{kind}/{slug(name_en(entity))}", tuple(cell) if isinstance(cell, list) else (9, 9))
 
@@ -84,6 +86,10 @@ def stable_ids(messages: list[dict[str, Any]]) -> dict[str, str]:
         note(message.get("entity"))
         for entity in message.get("entities") or []:
             note(entity)
+        for item in message.get("items") or [] if message["type"] == "inventory" else []:
+            note(item, "item")
+        for listing in message.get("listings") or []:
+            note(listing, "listing")
     groups: dict[str, list[str]] = {}
     for old, (base, _cell) in sorted(found.items(), key=lambda item: (item[1][1], item[0])):
         groups.setdefault(base, []).append(old)
@@ -91,9 +97,13 @@ def stable_ids(messages: list[dict[str, Any]]) -> dict[str, str]:
             for base, olds in groups.items() for n, old in enumerate(olds)}
 
 
-def view_of(steps: list[dict[str, Any]], shot: str) -> dict[str, str]:
-    """메시지에 없는 화면 상태(기록 탭, 고른 대상, 열린 창)를 장면 단계에서 읽는다"""
-    view: dict[str, str] = {}
+def view_of(steps: list[dict[str, Any]], shot: str) -> dict[str, Any]:
+    """메시지에 없는 화면 상태를 장면 단계에서 읽는다.
+
+    log 기록 탭, select 고른 대상, moment 차례 알림이 떠 있는 순간인가,
+    market {tab, pick 고른 물건, mode 와 price 는 팔기 양식}. 열린 창은 메시지(열 때 보내는 요청)로 안다
+    """
+    view: dict[str, Any] = {}
     for step in steps:
         if step.get("shot") == shot:
             return view
@@ -103,10 +113,42 @@ def view_of(steps: list[dict[str, Any]], shot: str) -> dict[str, str]:
             view["select"] = step["click"]
         elif "verb" in step or "attack" in step or "talk" in step or "action" in step:
             view.pop("select", None)
-        for window in ("inventory", "status"):
-            if window in step:
-                view["open"] = window if step[window] else ""
+        if "wait_for" in step or step.get("wait", 0) >= 1:
+            view.pop("moment", None)
+        if step.get("wait_for") == "combat":
+            view["moment"] = True
+        market = step.get("market", {})
+        if market.get("op") == "tab":
+            view["market"] = {"tab": market["tab"]}
+        elif market.get("op") in ("select", "mode", "spin"):
+            key = {"select": "pick", "spin": market.get("field")}.get(market["op"], market["op"])
+            view.setdefault("market", {"tab": "browse"})[key] = market.get("name") or market.get("mode") or market.get("value")
     raise ValueError(f"장면 단계에 shot {shot} 이 없다")
+
+
+def windows_of(steps: list[dict[str, Any]]) -> list[str]:
+    """장면이 여는 창의 요청. 다른 창(바치기 등)도 같은 요청을 보내므로 단계로 구별한다"""
+    asks = {"inventory": "request_inventory", "status": "request_state"}
+    return [ask for window, ask in asks.items() if any(step.get(window) for step in steps)] + ["market_open"]
+
+
+def keep_clock(frames: list[dict[str, Any]], cut: float) -> None:
+    """언제 열어도 찍은 순간의 시간으로 보이게, 경매 마감(`ends_at`)은 남은 초(`ends_in`)로 바꾸고
+    차례의 남은 시간은 찍은 순간까지 지난 만큼 뺀다"""
+    for frame in frames:
+        message = frame["m"]
+        if str(message["type"]).startswith("market_"):
+            for row in [message, *(message.get("listings") or [])]:
+                if row.get("ends_at"):
+                    ends = datetime.strptime(row["ends_at"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+                    row["ends_in"] = round(ends.timestamp() - cut)
+        if message.get("turn_time_left") is not None:
+            message["turn_time_left"] = max(0.0, round(message["turn_time_left"] - (cut - frame["t"]), 1))
+
+
+def strangers(frames: list[dict[str, Any]], cast: landing.Cast) -> bool:
+    """장면에 없는 사람이 같은 편으로 싸웠는가"""
+    return any(len(f["m"].get("allies") or []) > len(cast.people) for f in frames if f["m"]["type"] == "combat_state")
 
 
 def build(entry: dict[str, Any], cast: landing.Cast, frames: list[dict[str, Any]], cut: float,
@@ -121,19 +163,32 @@ def build(entry: dict[str, Any], cast: landing.Cast, frames: list[dict[str, Any]
     kept = [f for f in frames if f["t"] <= cut
             and not (f["d"] == "in" and f["m"]["type"] in CONTENT_TYPES)
             and not (f["d"] == "out" and f["m"]["type"] in SKIP_OUT)]
+    kept = json.loads(json.dumps(kept))
+    keep_clock(kept, cut)
+    view = view_of(cast.scene["steps"], entry["shot"])
+    if view.get("moment"):
+        # 화면은 차례마다 잠깐 붙잡으며 늦게 그리므로 찍힌 것은 상대 차례다. 그 뒤에 온 것은 버린다
+        me = next(f["m"]["player"]["id"] for f in kept if f["m"]["type"] == "login_result")
+        last = max(n for n, f in enumerate(kept) if f["m"]["type"] == "combat_state" and f["m"]["current_turn"] != me)
+        kept = kept[:last + 1]
     ids = stable_ids([f["m"] for f in kept if f["d"] == "in"])
     text = json.dumps([{"d": f["d"], "m": f["m"]} for f in kept], ensure_ascii=False)
     for old, new in ids.items():
         text = text.replace(old, new)
     player = cast.people[0]
-    text = text.replace(json.dumps(player["username"]), json.dumps(player["name"]))
+    if "username" not in cast.scene["player"]:
+        text = text.replace(json.dumps(player["username"]), json.dumps(player["name"]))
 
-    view = view_of(cast.scene["steps"], entry["shot"])
     if "select" in view:
         names = {new: name_en(e) for f in kept if f["d"] == "in" for e in f["m"].get("entities") or []
                  for new in [ids.get(str(e.get("id")), "")]}
         view["select"] = next((i for i, name in names.items() if name == view["select"]), "")
+    if view.get("market", {}).get("pick"):
+        rows = ("inventory", "items") if view["market"]["tab"] == "sell" else ("market_results", "listings")
+        view["market"]["pick"] = next(ids[str(row["id"])] for f in kept if f["m"]["type"] == rows[0]
+                                      for row in f["m"][rows[1]] if name_en(row) == view["market"]["pick"])
     scene = {"format": FORMAT, "name": entry["name"], "title": entry["title"], **meta, "view": view,
+             "windows": windows_of(cast.scene["steps"]),
              "frames": json.loads(text)}
     return scene, bundles
 
@@ -154,7 +209,8 @@ def record(folder: Path, only: list[str], declared: Path, client: str, server: s
     conf["scenes"] += table.get("extra", [])
     wanted = list(dict.fromkeys(e["scene"] for e in entries))
     casts = [landing.Cast(conf, scene, conf["scenes"].index(scene)) for scene in landing.select(conf, wanted)]
-    casts.sort(key=lambda c: c.scene.get("time_of_day", conf["time_of_day"]))
+    # 같은 방에서 싸우는 장면이 잇달으면 앞 장면의 캐릭터가 전투에 남아 섞인다. 선언한 순서로 떼어 놓는다
+    casts.sort(key=lambda c: (c.scene.get("time_of_day", conf["time_of_day"]), conf["scenes"].index(c.scene)))
 
     out = folder / "scenes"
     work = Path(run.tempfile.mkdtemp(prefix="karnas-photo-"))
@@ -164,7 +220,11 @@ def record(folder: Path, only: list[str], declared: Path, client: str, server: s
     project, client_desc = trees.client_project(client)
     tree, server_desc = trees.server_tree(server)
     # local_up 은 같은 인자를 두 번 받으면 뒤의 것을 쓴다. 시험 DB 준비 뒤에 목록 뽑기를 더한 스크립트로 바꾼다
-    stack = RelayStack(tree, run.server_python(tree, None), landing.setup(casts), True)
+    setup = landing.setup(casts)
+    setup["market"] = next((c.scene["market"] for c in casts if "market" in c.scene), {})
+    # 경매장 장면의 2단계 인증 비밀. 실행마다 새로 만들고 어디에도 남기지 않는다
+    os.environ["PHOTO_MFA_SECRET"] = base64.b32encode(secrets.token_bytes(20)).decode()
+    stack = RelayStack(tree, run.server_python(tree, None), setup, True)
     real_start = run.start_server
     run.start_server = lambda *args: real_start(*args[:-1], (*args[-1], "--pre-start", str(HERE / "prepare.py")))
     dir_name = f"karnas-photo-{uuid.uuid4().hex[:8]}"
@@ -181,6 +241,8 @@ def record(folder: Path, only: list[str], declared: Path, client: str, server: s
                 stack.relay.take()
                 reason = shots.run_scene(stack, cast, project, raw, dir_name, attempt)
                 frames = stack.relay.take()
+                if not reason and strangers(frames, cast):
+                    reason = "앞 장면의 캐릭터가 전투에 섞였다"
                 if not reason and frames:
                     break
                 reason = reason or "오간 메시지를 적지 못했다"

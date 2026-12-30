@@ -5,8 +5,8 @@
 | 곳 | 하는 일 |
 | --- | --- |
 | `tools/photo-mode/` | 장면 기록(`record`)과 명령으로 찍기(`shoot`) |
-| `godot/scripts/photo/` | 기록한 메시지를 넣는 연결(`photo_connection.gd`), 배치 합치기(`photo_layout.gd`), 파일(`photo_files.gd`) |
-| `godot/scenes/photo/` | 무대(`photo_stage.gd`), 화면 위 덮개(`photo_canvas.gd`), 조작 창(`photo_panel.gd`) |
+| `godot/scripts/photo/` | 기록한 메시지를 넣는 연결(`photo_connection.gd`), 방과 인물에 배치 합치기(`photo_layout.gd`), 창에 보이는 값에 배치 합치기(`photo_values.gd`), 파일(`photo_files.gd`) |
+| `godot/scenes/photo/` | 무대(`photo_stage.gd`), 창과 전투 화면(`photo_windows.gd`), 찍기(`photo_shooter.gd`), 화면 위 덮개(`photo_canvas.gd`), 조작 창(`photo_panel.gd`) |
 | `scripts/check-photo-private.py` | 저장소와 산출물에 비공개 자료가 없는지 검사. `check.sh` 와 `godot-build.sh` 가 돌린다 |
 
 ## 장면 기록
@@ -20,12 +20,29 @@ python tools/photo-mode/photo.py record --only square  # 하나만
 
 엔티티 id 는 `kind/이름` 으로 바꿔 저장한다. 그래서 장면을 다시 기록해도 저장한 배치가 이어진다. 이름이나 수가 바뀐 엔티티의 배치만 적용되지 않는다.
 
+창(소지품, 상태, 경매장)이 열린 장면은 그 창을 연 요청의 이름을 장면 파일의 `windows` 에 남긴다. 열 때 그 요청이 나오면 게임의 창을 열고, 요청은 창이 스스로 보낸다. 대화, 전투, 외형 만들기는 받은 메시지로 열린다. 고른 탭과 물건, 차례 알림의 순간은 `view` 에 담는다. 시간 값은 남은 초로 남겨 찍는 때에 맞춘다.
+
+## 고칠 수 있는 것
+
+| 화면 | 고칠 것 |
+| --- | --- |
+| 방 | 자리, 방향, 이름, 외형, 옷, 더하기와 빼기, 장식 |
+| 내 캐릭터 | HP, 기력, 은화 |
+| 전투 | 참가자의 HP 와 기력, 몹의 종류. 사람은 이름, 외형, 옷 |
+| 소지품 | 더하기와 빼기, 개수, 입은 것 |
+| 경매장 | 줄의 물건과 값, 고른 줄 |
+
+서버가 셈한 글(전투 기록, 짐 단계, 시세, 올릴 수 있는 수)은 기록한 그대로다.
+
 ## 명령으로 찍기
 
 ```sh
 python tools/photo-mode/photo.py shoot                       # 모든 장면, 한국어와 영어
 python tools/photo-mode/photo.py shoot square square/모인자리  # 장면, 장면/배치
+python tools/photo-mode/photo.py shoot itch website           # 묶음
 ```
+
+묶음은 `bundles.json` 에 적는다. 파일 이름, 언어, 자르는 영역이 정해져 있어 저장한 폴더(`shots/auto/<묶음>/`)의 그림을 그대로 갈아 끼울 수 있다. 자르는 영역과 압축 값은 `tools/landing-shots/scenes.json` 의 것을 쓴다. 게임은 한 번만 띄우고, 같은 화면은 한 번만 찍는다.
 
 끝나면 저장한 파일을 적고, 하나라도 실패하면 1 로 끝난다.
 

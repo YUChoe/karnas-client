@@ -19,10 +19,15 @@ var content: Callable
 var sender: ActionSender = null
 ## 게임 화면에 들어왔는가
 var entered: Callable
+## 사람이 연 창의 요청이면 그 창을 열고 참을 돌려준다. (동작, 대상)
+var open_window: Callable
+## 전투가 시작되기 직전에 기다릴 일. 전투 화면은 마지막으로 그린 방을 배경으로 쓴다
+var before_combat: Callable
 
 var _next := 0
 var _waited := 0
 var _playing := false
+var _fighting := false
 var _replies: Array[Dictionary] = []
 var _sent: Array[Dictionary] = []
 ## 기록한 seq → 이번 실행의 seq
@@ -67,6 +72,11 @@ func _process(_delta: float) -> void:
 		if frame.get("d") == "out" and not _match_sent(message):
 			return
 		if frame.get("d") == "in":
+			if message.get("type") == Protocol.COMBAT_STATE and not _fighting:
+				_fighting = true
+				_playing = false
+				await before_combat.call()
+				_playing = true
 			_deliver(_with_live_seq(message))
 		_next += 1
 		if not _replies.is_empty():
@@ -89,6 +99,8 @@ func _match_sent(message: Dictionary) -> bool:
 		_waited += 1
 	if _waited > ECHO_FRAMES:
 		_waited = 0
+		if message.get("type") == Protocol.ACTION and bool(open_window.call(message.get("verb"), message.get("target", ""))):
+			return false
 		if message.get("type") == Protocol.ACTION:
 			sender.send_action(Protocol.as_string(message.get("verb")), Protocol.as_string(message.get("target")),
 				Protocol.as_dict(message.get("params")))

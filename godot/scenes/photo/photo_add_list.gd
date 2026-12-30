@@ -4,8 +4,11 @@ extends VBoxContainer
 
 const PROP_NAMES := preload("res://scripts/photo/photo_prop_names.gd")
 const KIND_PROP := "prop"
+## 방이 아니라 내 소지품에 넣는 물건
+const KIND_ITEM := "item"
 const KINDS := {
-	ActionRules.KIND_PLAYER: "사람", ActionRules.KIND_MONSTER: "몬스터·NPC", ActionRules.KIND_OBJECT: "물건", KIND_PROP: "장식",
+	ActionRules.KIND_PLAYER: "사람", ActionRules.KIND_MONSTER: "몬스터·NPC", ActionRules.KIND_OBJECT: "방에 놓인 물건", KIND_PROP: "장식",
+	KIND_ITEM: "내 소지품",
 }
 const ICON := Vector2i(40, 40)
 
@@ -34,7 +37,7 @@ func build(catalog: Dictionary) -> void:
 	_list.item_activated.connect(func(_i: int) -> void: _emit_chosen())
 	add_child(_list)
 	var button := Button.new()
-	button.text = "고른 것 방에 넣기"
+	button.text = "고른 것 넣기"
 	button.pressed.connect(_emit_chosen)
 	add_child(button)
 	_refill()
@@ -58,7 +61,7 @@ func _refill() -> void:
 				if texture != null:
 					_add(PROP_NAMES.of(sprite), texture, {"kind": kind, "sprite": sprite})
 		_:
-			var key := "monsters" if kind == ActionRules.KIND_MONSTER else "objects"
+			var key := Protocol.as_string({ActionRules.KIND_MONSTER: "monsters", KIND_ITEM: "items"}.get(kind), "objects")
 			for value: Variant in Protocol.as_array(_catalog.get(key)):
 				var entity := Protocol.as_dict(value)
 				var name := Protocol.as_dict(entity.get("name"))

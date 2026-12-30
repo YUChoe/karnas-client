@@ -4,12 +4,13 @@ extends RefCounted
 ##
 ##   time      "" 이면 기록대로, "day", "night"
 ##   hide      숨길 화면 요소(`HIDE_*`)
-##   view      {log: 기록 탭, select: 고른 대상}
-##   edit      엔티티 id → {cell, facing, name: {ko, en}, look, gear_look, sprite}
+##   view      {log: 기록 탭, select: 고른 대상, moment: 차례 알림이 뜬 순간, market: {tab, pick, mode, price}}
+##   edit      엔티티 id → {cell, facing, name: {ko, en}, look, gear_look, sprite}. 창의 값은 `photo_values.gd`
 ##   removed   뺀 엔티티 id
 ##   added     더한 엔티티(목록의 엔티티에 id 를 붙인 것)
 ##   props     {edit: 장식 id → {cell, sprite}, removed: [], added: [{id, sprite, cell, blocks}]}
 
+const VALUES := preload("res://scripts/photo/photo_values.gd")
 const FORMAT := 1
 const HIDE_HUD := "hud"
 const HIDE_MAP := "map"
@@ -92,6 +93,8 @@ static func room_info(base: Dictionary, layout: Dictionary, my_id: String) -> Di
 	var entities: Array = []
 	for value: Variant in Protocol.as_array(out.get("entities")) + Protocol.as_array(layout["added"]).duplicate(true):
 		var entity := Protocol.as_dict(value)
+		if entity.has(VALUES.OWNED):
+			continue
 		if Protocol.as_array(layout["removed"]).has(entity.get("id")):
 			continue
 		var edit := Protocol.as_dict(edits.get(entity.get("id")))
@@ -119,7 +122,7 @@ static func room_info(base: Dictionary, layout: Dictionary, my_id: String) -> Di
 static func player(base: Dictionary, layout: Dictionary, locale: String) -> Dictionary:
 	var out := base.duplicate(true)
 	var edit := Protocol.as_dict(Protocol.as_dict(layout["edit"]).get(base.get("id")))
-	for key: String in ["cell", "look", "gear_look"]:
+	for key: String in VALUES.VITALS + ["cell", "look", "gear_look", "silver"]:
 		if edit.has(key):
 			out[key] = edit[key]
 	if edit.has("name"):

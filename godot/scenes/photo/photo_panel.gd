@@ -92,7 +92,7 @@ func build(scenes: Dictionary, catalog: Dictionary, crops: Array) -> void:
 	var left := _column(columns, "이 방에 있는 것")
 	_items.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_items.item_selected.connect(func(i: int) -> void: command.emit("select", _items.get_item_metadata(i)))
-	_items.custom_minimum_size.y = 90
+	_items.custom_minimum_size.y = 180
 	left.add_child(_items)
 	_figure.command.connect(command.emit)
 	left.add_child(_figure)
@@ -142,8 +142,7 @@ func refresh(state: Dictionary) -> void:
 		if item["target"] == state["selection"]:
 			_items.select(index)
 			_items.ensure_current_is_visible.call_deferred()
-	_figure.refresh(Protocol.as_dict(state["entity"]), Protocol.as_dict(state["selection"]), Protocol.as_int(state["facing"]),
-		Protocol.as_string(Protocol.as_dict(layout["view"]).get("select")))
+	_figure.refresh(state)
 
 
 func say(text: String) -> void:
