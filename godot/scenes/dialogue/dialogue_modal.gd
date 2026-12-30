@@ -15,7 +15,8 @@ extends Control
 ## 나머지는 대사 칸이 갖는다. 상점 목록(40줄 넘음)이면 대사 칸은 최근 두세 줄만
 ## 보이고 1280x720 에서 선택지가 한 번에 7줄 이상 보인다. 선택지가 두세 개인 대화는
 ## 대사 칸이 넓다. 창 크기가 바뀌면 다시 맞춘다. 선택지 버튼은 위아래 안쪽 여백만
-## 줄인 테마 스타일을 쓴다.
+## 줄인 테마 스타일을 쓴다. 대사 칸 높이는 글줄 높이의 배수로 맞추고 한 줄이 안 되는 나머지는 선택지 칸이
+## 가져간다. 맨 아래로 내렸을 때 맨 윗줄이, 응답 첫 줄부터 보일 때 맨 아랫줄이 잘리지 않는다.
 ##
 ## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄
 ## 입력칸과 확인 버튼을 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에
@@ -33,6 +34,8 @@ const VERB_END := "dialogue_end"
 const VERB_INPUT := "dialogue_input"
 ## 대사·선택지가 나눠 쓰는 높이 중 선택지 칸의 상한(대사 : 선택지 = 1 : 4)
 const CHOICE_SHARE := 0.8
+## 대사 칸에 늘 남기는 줄 수
+const MIN_ROWS := 2
 ## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
 const CHOICE_PADDING_Y := 3.0
 ## 상점 목록 줄의 아이템 아이콘 한 변. 선택지 줄 높이에 맞춘다
@@ -88,6 +91,7 @@ func _ready() -> void:
 		style.content_margin_top = CHOICE_PADDING_Y
 		style.content_margin_bottom = CHOICE_PADDING_Y
 		_choice_styles[state] = style
+	_lines.custom_minimum_size.y = MIN_ROWS * row_height()
 	# 줄바꿈 버튼은 폭이 정해진 뒤에야 높이가 맞으므로 목록의 최소 크기가 바뀔
 	# 때마다 다시 맞춘다
 	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
@@ -304,10 +308,18 @@ func _fit_choices() -> void:
 	var fixed := (_frame.get_combined_minimum_size().y
 		- _lines.get_combined_minimum_size().y
 		- _choice_scroll.get_combined_minimum_size().y)
-	var shared := size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed
+	var shared := floorf(size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed)
 	var wanted := _choices.get_combined_minimum_size().y
 	var limit := maxf(0.0, shared - _lines.custom_minimum_size.y)
-	_choice_scroll.custom_minimum_size.y = minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
+	var height := minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
+	_choice_scroll.custom_minimum_size.y = height + fmod(maxf(0.0, shared - height), row_height())
+
+
+## 대사 한 줄의 높이
+func row_height() -> float:
+	var font := _lines.get_theme_font("normal_font")
+	return (font.get_height(_lines.get_theme_font_size("normal_font_size"))
+		+ _lines.get_theme_constant("line_separation"))
 
 
 ## 대사 칸을 한 쪽 넘긴다(PageUp -1, PageDown 1)
