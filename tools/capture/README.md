@@ -84,7 +84,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | `cell` | 방 안 로그인 칸 `[x, y]`(`players.last_cell_x/y`). 걸을 수 없거나 차 있으면 서버가 가까운 빈 칸에 둔다 |
 | `look` | 외형(`player_looks`, 정한 캐릭터가 되어 만들기 화면이 뜨지 않는다). 빠진 키는 카탈로그 기본값 |
 | `stats` | `{"strength": 3}` → `players.stat_strength` |
-| `items` | `[{"template": "club"}, {"template": "silver_coin", "quantity": 30}]` 소지품에 넣는다. `properties` 로 개체 상태를 덮어쓴다(예 `{"quality": 4, "ench": 1, "k_ench": true}`) |
+| `items` | `[{"template": "club"}, {"template": "silver_coin", "quantity": 30}]` 소지품에 넣는다. `properties` 로 개체 상태를 덮어쓴다(예 `{"quality": 4, "ench": 1, "k_ench": true}`), `"equipped": true` 면 입은 채로 시작한다(힘 요구를 채우지 못하면 서버가 벗긴다) |
 | `quests` | `[{"id": "...", "status": "completed", "stage": "done", "rewards_granted": 1}]` |
 | `flags` | `{"unlock.eol_stat_raise": "1"}` |
 | `skills` | `{"weapon:club": [1, 25]}` 무기 숙련 [단계, 연습치](nethack-items 서버의 `player_skills`) |
