@@ -9,8 +9,8 @@ extends RefCounted
 ## 방의 밝기(`room_info.room.light`). 모르는 값이나 없는 값은 늘 밝은 방으로 본다
 const SKY := "sky"
 const DARK := "dark"
-## 가장 어두울 때 빛이 닿지 않는 곳에 곱하는 색
-const AMBIENT := Color(0.028, 0.032, 0.048)
+## 가장 어두울 때 빛이 닿지 않는 곳에 곱하는 색. 설정 "어두운 곳의 밝기" 의 단계 순서다
+const AMBIENT: Array[Color] = [Color(0.028, 0.032, 0.048), Color(0.056, 0.064, 0.096), Color(0.095, 0.108, 0.16)]
 const FIRE := Color(1.0, 0.86, 0.62)
 const CANDLE := Color(1.0, 0.88, 0.68)
 const DAWN := Color(0.92, 0.95, 1.0)
@@ -41,8 +41,8 @@ static func darkness(room_light: String, night: bool) -> float:
 	return 1.0 if room_light == DARK or (room_light == SKY and night) else 0.0
 
 
-static func ambient(amount: float) -> Color:
-	return Color.WHITE.lerp(AMBIENT, clampf(amount, 0.0, 1.0))
+static func ambient(amount: float, brightness: int = 0) -> Color:
+	return Color.WHITE.lerp(AMBIENT[clampi(brightness, 0, AMBIENT.size() - 1)], clampf(amount, 0.0, 1.0))
 
 
 ## 엔티티가 든 빛 {radius}. 서버 필드 `light` 가 없거나 null 이면 빈 사전이다.

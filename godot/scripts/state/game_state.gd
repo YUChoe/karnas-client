@@ -77,6 +77,8 @@ var _last_player_id := ""
 ## `room_info.room`
 var room: Dictionary = {}
 var time_of_day := ""
+## `player_state` 를 받은 때(ms). 켜 둔 횃불의 남은 시간을 여기서부터 줄인다
+var player_received_ms := 0
 ## 자신의 방 안 칸(Vector2i). `room_info.self_cell` 과 `player_state.player.cell`
 ## 이 채운다. 칸을 모르면 null
 var self_cell: Variant = null
@@ -203,6 +205,7 @@ func apply_logout_result(_payload: Dictionary) -> void:
 
 func apply_player_state(payload: Dictionary) -> void:
 	player = Protocol.as_dict(payload.get("player"))
+	player_received_ms = Time.get_ticks_msec()
 	if player.has("cell"):
 		self_cell = IsoGrid.parse_cell(player.get("cell"))
 	player_changed.emit()
@@ -444,6 +447,7 @@ func apply_event(payload: Dictionary) -> void:
 		entry["message"] = DungeonView.event_message(Protocol.as_dict(entry.get("message")))
 		# 무리를 잡은 승리는 쓰러뜨린 수를 말한다(monsters, 없는 서버는 그대로)
 		entry["message"] = MonsterPacks.victory_message(Protocol.as_dict(entry.get("message")))
+		entry["message"] = TorchRules.event_message(Protocol.as_dict(entry.get("message")))
 	_append_capped(event_log, entry)
 	event_received.emit(entry)
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))

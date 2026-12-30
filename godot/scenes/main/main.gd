@@ -135,6 +135,7 @@ func bind(
 		zone.entity_selected.connect(_on_entity_selected)
 		zone.entity_activated.connect(_on_entity_activated)
 	_room_view.bind(_state, _translator, _sender)
+	(%TorchButton as TorchButton).bind(_state, _translator, _sender, func() -> bool: return _room_view.keys_enabled)
 	_room_view.sight.changed.connect(_refresh_lists)
 	_room_view.notice_requested.connect(log_movement_notice)
 	_room_view.entity_selected.connect(_on_entity_selected)
@@ -150,8 +151,7 @@ func bind(
 	_modal.transcript_closed.connect(_log.add_transcript)
 	_social.verb_requested.connect(_on_social_verb)
 	_social.emote_requested.connect(_on_emote_requested)
-	_log.filter_changed.connect(
-		func(channel: String) -> void: _chat.set_active(EventLog.allows_chat(channel)))
+	_log.filter_changed.connect(func(channel: String) -> void: _chat.set_active(EventLog.allows_chat(channel)))
 	_chat.set_active(EventLog.allows_chat(_log.current_filter()))
 	_chat.message_submitted.connect(_on_chat_submitted)
 	_chat.target_missing.connect(func() -> void: notice_requested.emit("ui.chat.pick_target", {}))

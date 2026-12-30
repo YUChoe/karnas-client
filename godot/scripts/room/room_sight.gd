@@ -40,6 +40,12 @@ func enabled() -> bool:
 	return _state != null and _state.has_feature(Protocol.FEATURE_LIGHT)
 
 
+## 지금 있는 방이 어두운가(기능, 방의 밝기 값, 낮밤). 빛이 있는지는 보지 않는다
+static func is_dark_room(state: GameStateStore) -> bool:
+	return state.has_feature(Protocol.FEATURE_LIGHT) and RoomView.available(state) \
+		and RoomLight.darkness(Protocol.as_string(state.room.get("light")), state.time_of_day == "night") > 0.0
+
+
 ## 새 방. 낮밤을 바꾸는 동안의 밝기를 잇지 않고 바로 그 방의 밝기로 시작한다
 func reset(layout: RoomLayout) -> void:
 	_layout = layout
@@ -102,8 +108,7 @@ func update(actors: Array[Dictionary], foot: Callable) -> void:
 ## 새 방을 받았으나 아직 옛 방을 그리는 동안. 새 방이 어두우면 빛을 볼 때까지 목록에 내지 않는다
 func hold() -> void:
 	var next: Dictionary = {}
-	if enabled() and RoomView.available(_state) and RoomLight.darkness(
-			Protocol.as_string(_state.room.get("light")), _state.time_of_day == "night") > 0.0:
+	if is_dark_room(_state):
 		for id: Variant in _state.entities:
 			if IsoGrid.parse_cell(Protocol.as_dict(_state.entities[id]).get("cell")) != null:
 				next[str(id)] = _always_seen(str(id))

@@ -82,6 +82,8 @@ var auto_login := false
 var minimap_pulse := true
 ## 방을 옮길 때 가운데 칸 전환 효과. 접근성 설정에서 끌 수 있다
 var room_transition := true
+## 어두운 곳의 밝기(0 기본, 1 조금 밝게, 2 밝게). 화면만 밝아진다
+var dark_brightness := 0
 ## 다른 플레이어의 치장(스킨)을 그리지 않는다(서버 wallet tasks W2.5)
 var hide_skins := false
 ## 게임패드 설정(게임패드 design 7절 첫 판). PadSettings 가 PadInput·PadGlyphs 에 건다
@@ -179,6 +181,7 @@ static func load_or_create(path: String = CONFIG_PATH) -> ClientConfig:
 			file.get_value(SECTION_UI, "minimap_pulse", true))
 		config.room_transition = Protocol.as_bool(
 			file.get_value(SECTION_UI, "room_transition", true))
+		config.dark_brightness = clampi(Protocol.as_int(file.get_value(SECTION_UI, "dark_brightness", 0)), 0, 2)
 		config.hide_skins = Protocol.as_bool(file.get_value(SECTION_UI, "hide_skins", false))
 		config.pad_swap = Protocol.as_bool(file.get_value(SECTION_PAD, "swap", false))
 		config.pad_glyphs = Protocol.as_string(file.get_value(SECTION_PAD, "glyphs", "auto"), "auto")
@@ -248,6 +251,7 @@ func save() -> void:
 	file.set_value(SECTION_NETWORK, "secure", secure)
 	file.set_value(SECTION_UI, "minimap_pulse", minimap_pulse)
 	file.set_value(SECTION_UI, "room_transition", room_transition)
+	file.set_value(SECTION_UI, "dark_brightness", dark_brightness)
 	file.set_value(SECTION_UI, "hide_skins", hide_skins)
 	file.set_value(SECTION_AUTH, "auto_login", auto_login)
 	file.set_value(SECTION_PAD, "swap", pad_swap)

@@ -5,6 +5,8 @@ extends Control
 
 const SHADER := preload("res://scenes/room/room_dark.gdshader")
 
+## 설정 "어두운 곳의 밝기"(0~2). `DarkSettings` 가 건다. 막의 색만 바꾼다
+static var brightness := 0
 ## 이름표와 출구 표시를 그리는 자식
 var top := Control.new()
 var _veil := ColorRect.new()
@@ -39,7 +41,7 @@ func show_lights(amount: float, lights: Array[Dictionary], xform: Transform2D) -
 		var colour: Color = lights[i].get("colour")
 		shapes[i] = Vector4(at.x, at.y, half.x, half.y)
 		colours[i] = Vector4(colour.r, colour.g, colour.b, 1.0) * Protocol.as_float(lights[i].get("power"))
-	var dark := RoomLight.ambient(amount)
+	var dark := RoomLight.ambient(amount, brightness)
 	_material.set_shader_parameter("ambient", Vector3(dark.r, dark.g, dark.b))
 	_material.set_shader_parameter("count", lights.size())
 	_material.set_shader_parameter("shape", shapes)

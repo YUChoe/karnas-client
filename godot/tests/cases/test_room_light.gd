@@ -87,5 +87,6 @@ func test_횃불을_든_모습은_굽기_열쇠가_다르고_들지_않으면_�
 	look["light"] = {"kind": "lantern", "radius": 2}
 	var held := LookLayers.of_entity(look)
 	assert_eq(held.get("held"), Look3DTorch.KIND)
+	assert_false(LookLayers.self_figure(look.merged({"id": "me"})).has("held"), "초상에는 그리지 않는다")
 	look["light"] = null
 	assert_eq(LookLayers.of_entity(look), plain)

@@ -170,6 +170,7 @@
     "market.reject.service_unavailable": {"en": "The auction house is closed.", "ko": "경매장이 닫혀 있습니다."},
     "market.reject.equipped": {"en": "Take it off first.", "ko": "먼저 벗으세요."},
     "market.reject.bound": {"en": "Bound items can't be sold.", "ko": "귀속 물건은 올릴 수 없습니다."},
+    "market.reject.light_used": {"en": "You cannot list one that has already been lit.", "ko": "타다 남은 것은 경매에 올릴 수 없습니다."},
     "market.reject.not_tradable": {"en": "This can't be sold here.", "ko": "올릴 수 없는 물건입니다."},
     "market.reject.price_too_low": {"en": "The lowest price is {min_price}.", "ko": "최소 가격은 {min_price}입니다."},
     "market.reject.bad_duration": {"en": "Pick one of the listed durations.", "ko": "정해진 기간 중에서 고르세요."},
