@@ -186,14 +186,14 @@ func _draw() -> void:
 	draw_arc(centre, RADIUS + 46.0, 0.0, TAU, 64, GOLD, 2.0)
 	var font := get_theme_default_font()
 	var hint := PadGlyphs.text(_t("ui.pad.hint.wheel" if not held.is_empty() else "ui.pad.hint.wheel_a"))
-	var hint_w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_CENTER, -1, FONT_SIZE - 1).x
-	draw_string(font, centre + Vector2(-hint_w / 2.0, 5), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE - 1, GOLD)
+	var hint_w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_CENTER, -1, TextSize.of(FONT_SIZE - 1)).x
+	draw_string(font, centre + Vector2(-hint_w / 2.0, 5), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE - 1), GOLD)
 	for i: int in _items.size():
 		var item := _items[i]
 		var angle := TAU * i / _items.size()
 		var at := centre + Vector2(sin(angle), -cos(angle)) * RADIUS
 		var text := str(item.get("text"))
-		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 16.0
+		var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE)).x + 16.0
 		var box := Rect2(at - Vector2(width / 2.0, 14), Vector2(width, 28))
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.2, 0.16, 0.1, 0.95) if i == _selected else Color(0.12, 0.1, 0.08, 0.9)
@@ -202,4 +202,4 @@ func _draw() -> void:
 		style.set_corner_radius_all(6)
 		draw_style_box(style, box)
 		var colour := Color.WHITE if bool(item.get("enabled")) else Color(0.5, 0.5, 0.5)
-		draw_string(font, box.position + Vector2(8, 19), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, colour)
+		draw_string(font, box.position + Vector2(8, 19), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE), colour)

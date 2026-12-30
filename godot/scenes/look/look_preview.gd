@@ -124,7 +124,7 @@ func _figure(foot: Vector2, figure: Dictionary, scale: float, live: bool = false
 
 func _caption(rect: Rect2, text: String) -> void:
 	var font := get_theme_default_font()
-	var font_size := get_theme_font_size("font_size", "Label") - 2
+	var font_size := TextSize.of(13)
 	draw_string(font, Vector2(rect.position.x, rect.position.y + font_size), text,
 		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, CAPTION)
 

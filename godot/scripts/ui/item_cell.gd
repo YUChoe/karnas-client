@@ -58,7 +58,7 @@ static func caption(text: String, colour: Color = DIM) -> Label:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.clip_text = true
-	label.add_theme_font_size_override("font_size", SMALL_FONT)
+	TextSize.apply(label, SMALL_FONT)
 	label.add_theme_color_override("font_color", colour)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
 	return label
@@ -76,7 +76,7 @@ static func add_count(button: Button, count: int) -> void:
 	plate.content_margin_right = 2
 	label.add_theme_stylebox_override("normal", plate)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", SMALL_FONT)
+	TextSize.apply(label, SMALL_FONT)
 	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 3)
 	label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	label.grow_vertical = Control.GROW_DIRECTION_BEGIN

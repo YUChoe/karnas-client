@@ -91,7 +91,7 @@ func show_rows(rows: Array[Dictionary], columns: bool) -> void:
 func _row(row: Dictionary, columns: bool, extra: float) -> Button:
 	var id := Protocol.as_string(row.get("id"))
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	button.custom_minimum_size = Vector2(0, TextSize.row(ROW_HEIGHT))
 	button.focus_mode = Control.FOCUS_NONE
 	button.flat = not Protocol.as_bool(row.get("cursor")) and not Protocol.as_bool(row.get("current"))
 	button.pressed.connect(func() -> void: row_pressed.emit(id))

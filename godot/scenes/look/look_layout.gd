@@ -44,7 +44,7 @@ static func label(colour: Color = Color.WHITE, font_size: int = 0, wrap: bool = 
 	if colour != Color.WHITE:
 		node.add_theme_color_override("font_color", colour)
 	if font_size > 0:
-		node.add_theme_font_size_override("font_size", font_size)
+		TextSize.apply(node, font_size)
 	if wrap:
 		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return node

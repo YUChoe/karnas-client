@@ -37,6 +37,9 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", HINT_COLOUR)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_hint)
+	# 제목, 명령 넷, 안내 한 줄이 늘 들어가는 높이. 남의 차례에 목록이 비어도 아래 창 높이가 그대로다
+	var line := ceilf(get_theme_default_font().get_height(TextSize.base()))
+	custom_minimum_size.y = CombatKeys.ORDER.size() * (TextSize.row(ROW_HEIGHT) + 2.0) + line * 2.0 + 8.0
 
 
 ## 상태 기계의 단계에 맞춰 그린다. `groups` 는 `Items.group` 결과, `turn_name` 은 지금 차례 이름이다.
@@ -152,7 +155,7 @@ func _clear(title: String, hint: String) -> void:
 
 func _row(text: String, key: String, cursor: bool) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+	button.custom_minimum_size = Vector2(0, TextSize.row(ROW_HEIGHT))
 	button.focus_mode = Control.FOCUS_NONE
 	button.flat = not cursor
 	var line := HBoxContainer.new()

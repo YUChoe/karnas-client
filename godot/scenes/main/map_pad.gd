@@ -87,20 +87,20 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	if _canvas.translator != null:
 		var hint := PadGlyphs.text(_canvas.translator.t("ui.pad.hint.map"))
-		var hint_w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 16
+		var hint_w := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE)).x + 16
 		_box(Rect2((size.x - hint_w) / 2.0, 6, hint_w, 22))
-		draw_string(font, Vector2((size.x - hint_w) / 2.0 + 8, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, Color.WHITE)
+		draw_string(font, Vector2((size.x - hint_w) / 2.0 + 8, 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE), Color.WHITE)
 	if _detail.is_empty():
 		return
 	var lines := _detail.split("\n")
 	var width := 0.0
 	for line: String in lines:
-		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
+		width = maxf(width, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, TextSize.of(FONT_SIZE)).x)
 	var box := Rect2(8, size.y - 12 - lines.size() * 18.0, width + 16, lines.size() * 18.0 + 6)
 	_box(box)
 	for i: int in lines.size():
 		draw_string(font, box.position + Vector2(8, 16 + i * 18.0), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1,
-			FONT_SIZE, Color.WHITE)
+			TextSize.of(FONT_SIZE), Color.WHITE)
 
 
 func _box(rect: Rect2) -> void:

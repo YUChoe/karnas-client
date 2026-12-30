@@ -26,6 +26,7 @@ var _visited_count := 0
 
 
 func _ready() -> void:
+	TextSize.apply(%MapLegend as Label, 12)
 	_canvas.interactive = true
 	_zoom_in.pressed.connect(func() -> void: _canvas.zoom_by(ZOOM_STEP))
 	_zoom_out.pressed.connect(func() -> void: _canvas.zoom_by(1.0 / ZOOM_STEP))
