@@ -122,3 +122,32 @@ func test_채팅의_태그는_글자_그대로_보인다() -> void:
 	assert_contains(shown, text)
 	assert_contains(shown, "[i]길손")
 	_assert_same_as_fresh("태그")
+
+
+## 전투 기록 창: 넘친 기록이 온전한 줄만 보이고, 한 줄이 안 되는 나머지는 창이 줄어 없어진다
+func test_넘친_기록은_창을_줄에_맞춘다() -> void:
+	const ROOM := 130.0
+	var panel := Control.new()
+	var room: Control = _log.get_node("%LogRoom")
+	_log.set_fixed_filter("combat")
+	_log.trim_panel(panel)
+	assert_eq(room.custom_minimum_size.y, EventLog.MIN_VIEW_HEIGHT, "최소 높이가 창을 떠받치지 않는다")
+	room.size = Vector2(480, ROOM)
+	_log.add_text("combat", {"ko": "한 줄"})
+	_log._fit_now()
+	assert_eq(panel.offset_top, 0.0, "넘치지 않으면 그대로")
+	for i: int in 12:
+		_log.add_text("combat", {"ko": "🎲 굴림 %d" % i})
+	_log._fit_now()
+	var view := _view(_log)
+	var spare := panel.offset_top
+	assert_true(spare > 0.0 and spare < view.get_line_offset(1), "나머지는 한 줄보다 작다: %s" % spare)
+	var top := view.get_content_height() - (ROOM - spare)
+	var tops := range(view.get_line_count()).map(func(line: int) -> float: return view.get_line_offset(line))
+	assert_true(tops.has(top), "맨 윗줄이 온전하다")
+	# 창이 줄어든 뒤 다시 재도 같다
+	room.size = Vector2(480, ROOM - spare)
+	_log._fit_now()
+	assert_eq(panel.offset_top, spare)
+	assert_eq(view.offset_top, 0.0, "맨 위에 빈 자리가 없다")
+	panel.free()
