@@ -18,7 +18,8 @@ set -uo pipefail
 
 GODOT_BIN="${GODOT_BIN:-/c/Users/USER/Documents/Godot_v4.7.1-stable_win64/Godot_v4.7.1-stable_win64_console.exe}"
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../godot" && pwd)"
-TEST_TIMEOUT="${TEST_TIMEOUT:-120}"
+# 다른 시험이나 빌드와 함께 돌면 120초를 넘길 때가 있어 넉넉히 둔다. 멈춘 프로세스는 이 제한이 거둔다
+TEST_TIMEOUT="${TEST_TIMEOUT:-400}"
 
 if [ ! -x "$GODOT_BIN" ]; then
   echo "Godot 실행 파일을 찾을 수 없습니다: $GODOT_BIN" >&2
