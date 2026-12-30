@@ -232,13 +232,12 @@ func test_설정이_가려지면_게임_종료_확인_창은_누르지_않고_�
 	PadInput.using_pad = false
 
 
+## 정보 창은 실제 조립처럼 트리 안에 붙인다. 트리 밖이면 _ready 보다 bind 가 먼저 불린다. 쓴 시험이 free 한다
 func _about() -> AboutScreen:
 	var login: LoginScreen = LOGIN_SCENE.instantiate()
 	_root.add_child(login)
 	_notify_ready(login)
-	var about := AboutEntry.build(_root, _translator, login, _settings, _state)
-	_notify_ready(about)
-	return about
+	return AboutEntry.build((Engine.get_main_loop() as SceneTree).root, _translator, login, _settings, _state)
 
 
 func test_패드로_연_정보_창은_전투가_시작되면_닫힌다() -> void:
@@ -247,6 +246,7 @@ func test_패드로_연_정보_창은_전투가_시작되면_닫힌다() -> void
 	_keeper(about.get_node("%Frame")).tick()
 	_state.apply_combat_state(COMBAT_START)
 	assert_false(about.visible, "전투를 가리고 A 가 양쪽에 가지 않게")
+	about.free()
 	PadInput.using_pad = false
 
 
@@ -257,6 +257,7 @@ func test_마우스로_연_정보_창은_전투가_시작되어도_지금처럼_
 	_keeper(about.get_node("%Frame")).tick()
 	_state.apply_combat_state(COMBAT_START)
 	assert_true(about.visible)
+	about.free()
 
 
 func _map_pad() -> MainPad:
