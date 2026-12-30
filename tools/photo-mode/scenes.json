@@ -1,0 +1,19 @@
+{
+ "_comment": "포토 모드 장면 이름표. scene·shot 은 tools/landing-shots/scenes.json 의 장면과 shot 이름이다. extra 는 그 파일에 없는 장면을 같은 형식으로 더한다. 방 글과 대사는 여기 적지 않는다",
+ "scenes": [
+  {"name": "square", "title": "요새 광장(밤)", "scene": "v21-square", "shot": "v21-square"},
+  {"name": "church", "title": "교회", "scene": "church", "shot": "church"},
+  {"name": "osric", "title": "시장 입구의 경매인 오스릭", "scene": "v21-osric", "shot": "v21-osric"},
+  {"name": "bran", "title": "병장 브란", "scene": "v21-bran", "shot": "v21-bran"},
+  {"name": "owin", "title": "사냥터지기 오윈", "scene": "v21-owin", "shot": "v21-owin"},
+  {"name": "walls", "title": "벽으로 나뉜 방", "scene": "v21-walls", "shot": "v21-walls"},
+  {"name": "cave", "title": "어두운 동굴", "scene": "photo-cave", "shot": "photo-cave"},
+  {"name": "den", "title": "코볼드 굴 입구", "scene": "v21-den", "shot": "v21-den-entry"}
+ ],
+ "extra": [
+  {"name": "photo-cave", "description": "어두운 동굴에 선 둘(전투 전)", "locales": ["en"],
+   "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "room": [8, -4]},
+   "others": [{"name": "Serin", "look": "serin", "outfit": "serin", "stats": {"strength": 4}, "room": [8, -4]}],
+   "steps": [{"press": "Talk"}, {"wait": 1.0}, {"shot": "photo-cave"}]}
+ ]
+}
