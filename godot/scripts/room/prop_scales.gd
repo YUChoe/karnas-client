@@ -70,6 +70,7 @@ const PROPS := {
 	"prop/sarcophagus_open": ["low", 1.0],
 	"prop/records_pile": ["waist", 1.25],
 	"prop/table": ["waist", 1.8],
+	"prop/map_table": ["waist", 1.8],
 	"prop/table_decorated": ["waist", 1.8],
 	"prop/altar": ["waist", 1.8],
 	"prop/altar_stone": ["waist", 1.8],

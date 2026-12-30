@@ -63,6 +63,7 @@ const PROPS := {
 	"prop/shelf": {"ref": "library/bookcaseHalfBooks"},
 	"prop/display_case": {"ref": "library/displayCase"},
 	"prop/table": {"ref": "library/longTable"},
+	"prop/map_table": {"ref": "shapes/mapTable"},
 	"prop/candles": {"ref": "library/candleStandDouble"},
 	"prop/broken_furniture": {"ref": "library/bookcaseFallen"},
 	"prop/hay": {"ref": "farm/hayBalesStacked"},

@@ -23,9 +23,9 @@ extends Control
 
 ## 열리거나 닫혔다
 signal open_changed(open: bool)
-## 대화가 끝났다. 기록을 로그 "대화" 탭에 옮긴다
 ## 새 대화가 시작됐다. 앞 대화가 있었으면 그 `transcript_closed` 다음에 온다
 signal transcript_opened()
+## 대화가 끝났다. 기록을 로그 "대화" 탭에 옮긴다
 signal transcript_closed(lines: Array[Dictionary], speaker: Variant)
 
 const VERB_CHOICE := "dialogue_choice"
