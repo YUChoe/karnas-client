@@ -88,7 +88,7 @@ ITEMS = {
                   "wall": {"back": "y", "up": 0.45}},
     "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
                   "turn": -90, "wall": {"back": "y", "gap": 0.12}},
-    # shape: `shapes.py` 가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
+    # shape: `shapes.py`(와 `shapes_more.py`, `shapes_town.py`)가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
     # join: 옆 칸에 이어 놓는 사물. 그림자가 옆 칸 그림을 덮지 않게 굽는다
     "counter": {"dir": "shapes", "shape": "counter", "scale": 1.0, "turn": -90, "join": True, "haze": 30},
     "coatRack": {"dir": "shapes", "shape": "coat_rack", "scale": 1.0, "turn": -90},
@@ -108,10 +108,21 @@ ITEMS = {
     "clothPile": {"dir": "shapes", "shape": "cloth_pile", "scale": 1.0, "turn": -90},
     "stall": {"dir": "avramania", "shape": "stall", "scale": 0.45, "turn": -90, "fade": 30,
               "models": {"stall": {"dir": "avramania", "file": "Village_Builder/glTF/mdvl_village_stall_01.glb"}}},
+    "ratTrap": {"dir": "shapes", "shape": "rat_trap", "scale": 1.0, "turn": -90},
+    "washtub": {"dir": "shapes", "shape": "washtub", "scale": 1.0, "turn": -90},
+    "innSignPost": {"dir": "shapes", "shape": "inn_sign_post", "scale": 1.0, "turn": -90, "fade": 30},
+    "bannerPole": {"dir": "quaternius", "shape": "banner_pole", "scale": 1.0, "turn": -90,
+                   "models": {"banner": {"dir": "quaternius", "file": "OBJ/Banner.obj"}}},
+    # under: 이미 있는 그림(같은 방향) 위에 얹는다. 옆 칸의 탁자와 이어지도록 미니어처 탁자를 그대로 깐다
+    "tavernTable": {"dir": "foolsfoundry", "shape": "tavern_table", "scale": 1.0, "turn": -90, "saturation": 0.8,
+                    "under": "kenney/library/longTable",
+                    "models": {name: {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_%s.gltf" % model} for name, model in
+                               (("tankard", "Tankard"), ("mug", "Mug_Clay"), ("plate", "Plate_Empty"), ("meal", "Plate_Meal"))}},
 }
 ITCH_ROOTS = {
     "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
     "foolsfoundry": "itch/fools-foundry-tavern-kit/x/FF_Tavern_Kit_1.0",
+    "quaternius": "itch/quaternius-modular-dungeon-pack/x/.Updated Modular Dungeon - May 2019",
 }
 # OGA 팩의 .blend 와 텍스처 폴더. 텍스처는 tex_<물체>.png 이거나 아래 이름이다
 OGA_BLENDS = {
@@ -148,7 +159,7 @@ def source_of(item, src, tmp):
     return glb, None, None
 
 
-def finish(raw, dest, item):
+def finish(raw, dest, item, letter):
     image = Image.open(raw).convert("RGBA")
     alpha = image.getchannel("A")
     rgb = image.convert("RGB")
@@ -167,6 +178,10 @@ def finish(raw, dest, item):
     solid = image.getchannel("A").point(lambda v: 255 if v > SOLID else 0).getbbox()
     if solid and min(solid[0], solid[1], target[0] - solid[2], target[1] - solid[3]) < EDGE_FADE:
         raise SystemExit("%s: 물체가 그림 가장자리에 닿아 흐려진다(배율을 줄인다) %s" % (dest, solid))
+    if item.get("under"):
+        base = Image.open(ASSETS / ("%s_%s.png" % (item["under"], letter))).convert("RGBA")
+        base.alpha_composite(image)
+        image = base
     image.save(dest, optimize=True)
 
 
@@ -271,7 +286,7 @@ def main():
         for name in names:
             for letter in "NESW":
                 finish(tmp / ("%s_%s.png" % (name, letter)),
-                       ASSETS / ITEMS[name]["dir"] / ("%s_%s.png" % (name, letter)), ITEMS[name])
+                       ASSETS / ITEMS[name]["dir"] / ("%s_%s.png" % (name, letter)), ITEMS[name], letter)
             print("그림", ITEMS[name]["dir"], name)
     if args.preview:
         preview(names, args.preview)

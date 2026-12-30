@@ -217,7 +217,7 @@ display_case_open, display_case_books, bookcase_glass, bookcase_destroyed.
 
 미니어처 팩에 없는 사물을 3D 모델(CC0)에서 미니어처와 같은 각도·크기·빛으로 네 방향 구워 넣는다.
 결과는 `godot/assets/kenney3d/`(Kenney 3D 키트), `godot/assets/polyhaven/`(Poly Haven), `godot/assets/kaykit/`(KayKit),
-`godot/assets/oga3d/`(OpenGameArt), `godot/assets/shapes/`(코드로 만든 모양)이고 출처·라이선스는 각 폴더의
+`godot/assets/oga3d/`(OpenGameArt), `godot/assets/avramania/`·`foolsfoundry/`·`quaternius/`(itch.io), `godot/assets/shapes/`(코드로 만든 모양)이고 출처·라이선스는 각 폴더의
 `CREDITS.md`, `LICENSE.txt` 다. 받은 팩은 저장소 밖에 두고 `--src` 로 준다(OpenGameArt 의 Kenney 키트 zip 을
 `kenney/<키트>/x/` 에 푼 것, Poly Haven 1k glTF 를 `polyhaven/<모델>/` 에, KayKit glb 를 `kaykit/<저장소>/` 에,
 OpenGameArt 팩을 `oga/<페이지>/x/` 에 푼 것).
@@ -283,18 +283,25 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | cloth_pile | shapes/clothPile | 코드 | 바닥에 쌓은 천 두루마리와 헌 옷더미 | waist 1.0 |
 | map_table | shapes/mapTable | `longTable` 에 코드(`map_table.py`)로 그린 지도를 얹음 | 지도를 펼친 긴 탁자. 읽을 수 있는 글자는 없다. 긴 변이 _s·_n 은 x 축, _e·_w 는 y 축을 따른다. 바다가 _s 는 왼쪽, _n 은 오른쪽 | waist 1.8 |
 | stall | avramania/stall | Avramania village_stall_01 | 바랜 붉은색과 베 색 줄무늬 천막을 친 나무 좌판. 빈 진열대 앞에 천을 드리움 | chest 1.0 |
+| rat_trap | shapes/ratTrap | 코드(`shapes_town.py`) | 한쪽 끝의 미닫이 문을 들어 올린 작은 나무 상자 덫, 문 앞에 치즈 한 조각. 문은 _s·_w 에서 보인다 | low 1.0 |
+| banner_pole | quaternius/bannerPole | itch Quaternius LowPoly Modular Dungeon Pack Banner | 쇠 받침에 세운 나무 장대. 가로대에 폭이 좁고 긴 붉은 깃발(무늬 없음, 끝이 갈라짐)을 늘어뜨림. 앞면은 _s·_e 이고 _n·_w 에서는 장대가 깃발 앞에 온다 | tall 1.0 |
+| washtub | shapes/washtub | 코드 | 쇠테 두른 낮고 둥근 나무 통. 거품 뜬 물에 빨래가 잠겨 있고, 빨래판이 비스듬히 꽂혀 있고, 테두리에 흰 천이 걸쳐 있음. 빨래판 앞면은 _s·_e | low 1.0 |
+| tavern_table | foolsfoundry/tavernTable | `library/longTable` 에 Fool's Foundry Tankard 둘, Mug_Clay, Plate_Empty, Plate_Meal 을 얹음 | 긴 나무 탁자 위에 맥주잔 둘, 잔 하나, 빈 접시, 음식 담긴 접시. `table` 과 같은 방향으로 놓으면 한 줄로 이어진다 | waist 1.8 |
+| inn_sign_post | shapes/innSignPost | 코드 | 돌로 밑동을 괸 기둥의 가로대에 매단 나무 간판. 양면에 거품 넘치는 맥주잔과 침대(글자 없음). 가로대는 _s 가 화면 오른쪽 아래, _e 가 오른쪽 위로 뻗는다 | tall 1.0 |
 
 - 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
   벽 높이에 맞게 올려 굽는다(`build.py` 의 `wall`). 북쪽 벽 바로 안쪽 칸(y 끝 행)에 `_s`, 서쪽 벽 바로 안쪽 칸(x=0 열)에
   `_e` 로 둘 때만 벽에 붙어 보인다. 다른 칸·다른 방향이면 공중에 뜬다. 벽이 없는 방(`walls.style` none)이나 북·서 벽이
   낮은 방에는 쓰지 않는다. 배율은 울타리처럼 edge(1 고정)다.
-- itch 팩 두 곳은 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
+- itch 팩 가운데 Avramania 와 The Fool's Foundry 는 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
 - `overlay` 가 붙은 벽 층 사물은 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. 칸 하나보다 넓은 벽 층·바닥 층 그림은
   `KenneyArt.PROPS` 의 `tiles` 에 폭(칸 수)을 적는다. `covers` 를 적으면 그 칸이 막혀 있어도 벽 덩어리로 세우지 않는다.
 - 코드로 만든 모양(`shapes.py`)은 칸 한 변을 1 로 하고 화면 크기 그대로 구워 배율이 1 이다. 카운터처럼 이어 놓는
   사물은 `join` 을 켠다. 폭이 꼭 한 칸이고, 뒤쪽(먼저 그려지는) 옆 칸 자리를 비워 구워 그림자가 옆 칸의 앞면을 덮지 않는다.
   그래서 이어지는 줄에는 같은 방향(`_s` 는 동서로, `_e` 는 남북으로)만 쓴다. 배율을 바꾸면 틈이 생긴다.
+- 이미 있는 그림에 물건을 얹을 때는 `under` 에 그 그림을 적는다(`tavern_table`). 밑의 사물은 그림자만 받게 굽고, 화면 배율은
+  밑의 그림과 같게 둔다.
 - 키 큰 사물의 긴 그림자가 그림 끝에 닿으면 `fade` 로 흐려지는 폭을 넓힌다. 물체 자신이 8px 안에 닿으면 여전히 멈춘다.
 - 분수대는 같은 키트의 모델 둘을 합치고(`kit_parts`) 돌에 사암빛을 곱한다(`stone`). 물 색(`water`)은 키트보다 어둡게
   낮추고, 키트에 없는 물줄기와 잔물결만 `render.py` `jet` 이 포물선으로 만든다. 3x3 칸을 덮으므로 576x384 로 넓게 굽고

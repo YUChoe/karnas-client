@@ -249,9 +249,12 @@ def flowerbed():
 
 
 def imported(path):
-    """모델 파일을 불러와 새로 생긴 물체를 돌려준다."""
+    """모델 파일(glTF 나 OBJ)을 불러와 새로 생긴 물체를 돌려준다."""
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=path)
+    if path.lower().endswith(".obj"):
+        bpy.ops.wm.obj_import(filepath=path)
+    else:
+        bpy.ops.import_scene.gltf(filepath=path)
     return [o for o in bpy.data.objects if o not in before]
 
 
