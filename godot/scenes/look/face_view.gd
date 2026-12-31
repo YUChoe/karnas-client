@@ -50,6 +50,13 @@ func face() -> Dictionary:
 	return _face
 
 
+## `Faces` 를 거치지 않고 밖에서 그리는 얼굴(만들기 화면의 실시간 얼굴)
+func show_texture(texture: Texture2D) -> void:
+	_face = {}
+	_texture = texture
+	queue_redraw()
+
+
 ## 얼굴 그림을 그리는가(시험·캡처)
 func is_baked() -> bool:
 	return _texture != null
@@ -60,15 +67,14 @@ func _draw() -> void:
 	var low := back.darkened(BACK_FADE)
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
 		PackedColorArray([back, back, low, low]))
-	if not _face.is_empty():
-		if _face.has(Faces.NPC) or Look3DAssets.available():
-			var texture := Faces.shared(get_tree()).texture_of(_face)
-			if texture != null:
-				_texture = texture
-			if _texture != null:
-				draw_texture_rect(_texture, rect, false)
-		else:
-			_draw_figure()
+	if _face.has(Faces.NPC) or (not _face.is_empty() and Look3DAssets.available()):
+		var texture := Faces.shared(get_tree()).texture_of(_face)
+		if texture != null:
+			_texture = texture
+	elif not _face.is_empty():
+		_draw_figure()
+	if _texture != null:
+		draw_texture_rect(_texture, rect, false)
 	draw_rect(rect.grow(-1.0), frame, false, 2.0)
 
 
