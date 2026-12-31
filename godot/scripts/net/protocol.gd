@@ -38,9 +38,12 @@ const FEATURE_MARKET := "market"
 const FEATURE_DIALOGUE_VOICE := "dialogue_voice"
 ## 물러선 몬스터 알림(`monster.holds_back`, `monster.holds_back.pack`). 선언한 세션에만 알림이 온다
 const FEATURE_MONSTER_HOLDS_BACK := "monster_holds_back"
+## 따라가던 플레이어를 놓쳤다는 알림(`follow.lost`). 선언한 세션에만 알림이 온다
+const FEATURE_FOLLOW_LOST := "follow_lost"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
 const CLIENT_FEATURES: Array[String] = [
 	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK,
+	FEATURE_FOLLOW_LOST,
 ]
 
 const CLIENT_TYPES: Array[String] = [

@@ -7,6 +7,10 @@
         "en": "You stop following.",
         "ko": "따라가기를 중단했습니다."
     },
+    "follow.lost": {
+        "en": "You lost sight of {username} and stop following.",
+        "ko": "{username}님을 놓쳐 따라가기를 멈춥니다."
+    },
     "follow.broadcast": {
         "en": "{username} starts following {target}.",
         "ko": "{username}님이 {target}님을 따라가기 시작했습니다."
