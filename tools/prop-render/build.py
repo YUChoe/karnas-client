@@ -88,7 +88,7 @@ ITEMS = {
                   "wall": {"back": "y", "up": 0.45}},
     "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
                   "turn": -90, "wall": {"back": "y", "gap": 0.12}},
-    # shape: `shapes.py`(와 `shapes_more.py`, `shapes_town.py`)가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
+    # shape: `shapes.py`(와 `shapes_more.py`, `shapes_town.py`, `shapes_outdoor.py`)가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
     # join: 옆 칸에 이어 놓는 사물. 그림자가 옆 칸 그림을 덮지 않게 굽는다
     "counter": {"dir": "shapes", "shape": "counter", "scale": 1.0, "turn": -90, "join": True, "haze": 30},
     "coatRack": {"dir": "shapes", "shape": "coat_rack", "scale": 1.0, "turn": -90},
@@ -118,6 +118,20 @@ ITEMS = {
                     "under": "kenney/library/longTable",
                     "models": {name: {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_%s.gltf" % model} for name, model in
                                (("tankard", "Tankard"), ("mug", "Mug_Clay"), ("plate", "Plate_Empty"), ("meal", "Plate_Meal"))}},
+    "cliffLip": {"dir": "shapes", "shape": "cliff_lip", "scale": 1.0, "turn": -90},
+    "cliffLipB": {"dir": "shapes", "shape": "cliff_lip_b", "scale": 1.0, "turn": -90},
+    "cliffLipC": {"dir": "shapes", "shape": "cliff_lip_c", "scale": 1.0, "turn": -90},
+    "fallenLog": {"dir": "shapes", "shape": "fallen_log", "scale": 1.0, "turn": -90},
+    "wildflowers": {"dir": "shapes", "shape": "wildflowers", "scale": 1.0, "turn": -90},
+    "reeds": {"dir": "shapes", "shape": "reeds", "scale": 1.0, "turn": -90},
+    "bramble": {"dir": "shapes", "shape": "bramble", "scale": 1.0, "turn": -90},
+    "hangingHerbs": {"dir": "shapes", "shape": "hanging_herbs", "scale": 1.0, "turn": -90, "shadow": False,
+                     "wall": {"back": "y", "up": 0.55}},
+    "firewood": {"dir": "foolsfoundry", "shape": "firewood", "scale": 1.0, "turn": -90, "saturation": 0.75,
+                 "models": {"pile": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Woodpile.gltf"}}},
+    "debrisHeap": {"dir": "kenney3d", "shape": "debris_heap", "scale": 1.0, "turn": -90,
+                   "models": {"stone": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "debris"},
+                              "wood": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "debris-wood"}}},
 }
 ITCH_ROOTS = {
     "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",

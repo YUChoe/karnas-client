@@ -290,11 +290,21 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | washtub | shapes/washtub | 코드 | 쇠테 두른 낮고 둥근 나무 통. 거품 뜬 물에 빨래가 잠겨 있고, 빨래판이 비스듬히 꽂혀 있고, 테두리에 흰 천이 걸쳐 있음. 빨래판 앞면은 _s·_e | low 1.0 |
 | tavern_table | foolsfoundry/tavernTable | `library/longTable` 에 Fool's Foundry Tankard 둘, Mug_Clay, Plate_Empty, Plate_Meal 을 얹음 | 긴 나무 탁자 위에 맥주잔 둘, 잔 하나, 빈 접시, 음식 담긴 접시. `table` 과 같은 방향으로 놓으면 한 줄로 이어진다 | waist 1.8 |
 | inn_sign_post | shapes/innSignPost | 코드 | 돌로 밑동을 괸 기둥의 가로대에 매단 나무 간판. 양면에 거품 넘치는 맥주잔과 침대(글자 없음). 가로대는 _s 가 화면 오른쪽 아래, _e 가 오른쪽 위로 뻗는다 | tall 1.0 |
+| cliff_lip, cliff_lip_b, cliff_lip_c | shapes/cliffLip, cliffLipB, cliffLipC | 코드(`shapes_outdoor.py`) | 땅이 끝나는 변을 따라 선 발목 높이의 부서진 잿빛 바위 턱. 방향은 물이 있는 쪽이고(서쪽이 물이면 _w), 모양 셋을 섞어 이어 놓는다. 한 칸에 두 변이 물이면 둘을 겹쳐 놓는다 | ground 1.0 |
+| fallen_log | shapes/fallenLog | 코드 | 이끼와 선반버섯이 붙은 쓰러진 통나무. _s·_n 은 동서로, _e·_w 는 남북으로 눕는다. 나이테가 보이는 잘린 끝은 _n·_e, 찢긴 끝은 _s·_w 에서 보인다 | low 1.0 |
+| wildflowers | shapes/wildflowers | 코드 | 가는 줄기에 핀 흰 데이지, 붉은 양귀비, 푸른 수레국화와 풀잎. 앞뒤가 없다 | low 1.0 |
+| reeds | shapes/reeds | 코드 | 누런 풀빛 줄기와 잎이 빽빽하고 갈색 이삭이 달린 갈대. 가슴 높이. 앞뒤가 없다 | chest 1.0 |
+| bramble | shapes/bramble | 코드 | 붉은 갈색 줄기가 활처럼 휘어 얽히고 작은 잎이 성긴 가시덤불. 앞뒤가 없다 | low 1.0 |
+| hanging_herbs | shapes/hangingHerbs | 코드 | 벽의 짧은 가로대에 거꾸로 매단 초록 약초 다발 넷. 벽에 붙여 굽는다 | low 1.0 |
+| low_wall, low_wall_broken | dungeon/stoneWallHalf, stoneWallBrokenLeft | Kenney Dungeon 벽 조각 그대로 | 폐허 벽과 돌결이 같은 허리 높이 돌담과, 한쪽 끝이 가슴 높이이고 다른 쪽으로 비스듬히 무너진 돌담. 폭이 꼭 한 칸이라 같은 방향으로 이어진다(_s·_n 은 동서, _e·_w 는 남북) | waist 1.0 / chest 1.0 |
+| ruin_arch_left, ruin_arch_middle, ruin_arch_right | ruin/archLeft, archMiddle, archRight | Dungeon 벽 조각의 높이를 1.45배로 늘림(`tools/ruin-art.py`) | 양 끝이 무너진 돌 아치. 세 칸에 나란히 놓는다: _s 는 서쪽부터 left, middle, right. 가운데 칸만 비워 지나가게 한다 | edge 1 |
+| firewood | foolsfoundry/firewood | Fool's Foundry Woodpile | 쪼갠 장작과 통나무를 쌓은 더미 | low 1.0 |
+| debris_heap | kenney3d/debrisHeap | Graveyard Kit debris, debris-wood | 깨진 회색 돌과 부러진 널 | low 1.0 |
 
-- 벽에 붙는 넷(hanging_banner, inn_sign, wall_torch, fireplace)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
+- 벽에 붙는 다섯(hanging_banner, inn_sign, wall_torch, fireplace, hanging_herbs)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
   벽 높이에 맞게 올려 굽는다(`build.py` 의 `wall`). 북쪽 벽 바로 안쪽 칸(y 끝 행)에 `_s`, 서쪽 벽 바로 안쪽 칸(x=0 열)에
   `_e` 로 둘 때만 벽에 붙어 보인다. 다른 칸·다른 방향이면 공중에 뜬다. 벽이 없는 방(`walls.style` none)이나 북·서 벽이
-  낮은 방에는 쓰지 않는다. 배율은 울타리처럼 edge(1 고정)다.
+  낮은 방에는 쓰지 않는다. 배율은 늘 1 이다.
 - itch 팩 가운데 Avramania 와 The Fool's Foundry 는 AI 코딩 도우미로 짠 코드 모델이다(이미지·3D 생성 없음). 페이지 문구는 각 폴더 CREDITS.md.
 
 - `overlay` 가 붙은 벽 층 사물은 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. 칸 하나보다 넓은 벽 층·바닥 층 그림은
