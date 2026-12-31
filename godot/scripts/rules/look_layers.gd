@@ -73,7 +73,8 @@ static func of_entity(entity: Dictionary) -> Dictionary:
 	return out
 
 
-## 내 그릴 모습(소지품·상태 창의 초상): `player_state.player` 의 `look`·`gear_look`. 외형이 없으면 빈 Dictionary.
+## 내 그릴 모습(소지품·상태 창의 초상): `player_state.player` 의 `look`·`gear_look` 과 장착한 색조.
+## 외형이 없으면 빈 Dictionary.
 ## 초상 틀이 좁아 불꽃이 잘리므로 든 횃불은 그리지 않는다
 static func self_figure(player: Dictionary) -> Dictionary:
 	var out := of_entity(EntityGroups.self_entity(player))

@@ -189,7 +189,7 @@ func refresh() -> void:
 	else:
 		var skin_toggle: CheckButton = _refs.get("skin")
 		if skin_toggle.button_pressed:
-			tint = Appearance.tint_colour(_state.player)
+			tint = Appearance.tint_colour(EntityGroups.self_entity(_state.player))
 		var rows: LookRows = _refs.get("rows")
 		rows.refresh(_edit)
 		preview.show_figures(LookLayers.figure(_edit.original, gear, tint), LookLayers.figure(_edit.draft, gear, tint))

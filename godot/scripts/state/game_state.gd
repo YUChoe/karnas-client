@@ -118,6 +118,10 @@ var connection_state: int = 0
 var reconnect_attempt := 0
 
 
+func _init() -> void:
+	wallet.skins_changed.connect(_on_skins_changed)
+
+
 ## 로그아웃과 재접속에서 게임 상태만 비운다. 연결 상태는 그대로 둔다.
 func reset_session() -> void:
 	player = {}
@@ -184,6 +188,7 @@ func apply_login_result(payload: Dictionary) -> void:
 	if authenticated:
 		player = Protocol.as_dict(payload.get("player"))
 		_note_account(Protocol.as_string(player.get("id")))
+		_wear_tint()
 	else:
 		player = {}
 	player_changed.emit()
@@ -203,8 +208,23 @@ func apply_logout_result(_payload: Dictionary) -> void:
 	reset_session()
 
 
+## 서버는 내가 장착한 스킨을 `player_state` 가 아니라 `skin_state` 로만 보낸다. 색조를 다른 플레이어의
+## 엔티티와 같은 자리(`appearance`)에 두어 방·전투·초상·외형 고치기가 같은 규칙으로 그리게 한다
+func _wear_tint() -> void:
+	if not player.is_empty() and not wallet.equipped.is_empty():
+		player["appearance"] = {"tint": wallet.equipped.get("tint")}
+
+
+func _on_skins_changed() -> void:
+	if player.is_empty():
+		return
+	_wear_tint()
+	player_changed.emit()
+
+
 func apply_player_state(payload: Dictionary) -> void:
 	player = Protocol.as_dict(payload.get("player"))
+	_wear_tint()
 	player_received_ms = Time.get_ticks_msec()
 	if player.has("cell"):
 		self_cell = IsoGrid.parse_cell(player.get("cell"))

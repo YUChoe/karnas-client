@@ -1,11 +1,11 @@
 class_name Appearance
 extends RefCounted
 
-## 다른 플레이어의 외형(스킨) 그리기 규칙(서버 wallet R5.7, R8.2, entities.md "player").
+## 플레이어의 외형(스킨) 그리기 규칙(서버 wallet R5.7, R8.2, entities.md "player").
 ##
 ## `player.appearance` 는 슬롯 → 카탈로그 스킨 id 다. 값은 `store_catalog` 로 그린다:
 ## 이름 색·색조는 `#rrggbb`, 칭호는 언어별 문구, 입장·퇴장 문구는 `{arrive, leave}` 언어별
-## 문구다. 모르는 id 는 무시한다. 스킨 숨기기(`hidden`)를 켜면 아무것도 그리지 않는다.
+## 문구다. 모르는 id 는 무시한다. 스킨 숨기기(`hidden`)를 켜면 다른 플레이어의 것은 그리지 않는다.
 ## 판정에는 쓰지 않는다. 표시만 바꾼다.
 
 ## 카탈로그 스킨 id → 항목. `WalletStore.apply_catalog` 가 채운다
@@ -15,7 +15,7 @@ static var hidden := false
 
 
 static func of(entity: Dictionary) -> Dictionary:
-	if hidden:
+	if hidden and not Protocol.as_bool(entity.get("is_me")):
 		return {}
 	return Protocol.as_dict(entity.get("appearance"))
 
