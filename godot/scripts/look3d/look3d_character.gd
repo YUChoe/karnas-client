@@ -10,6 +10,9 @@ const SHADER := "res://scripts/look3d/look3d.gdshader"
 const BLEND := 0.15
 ## 얼굴 초상에만 더하는 목·가슴 위쪽 살갗(몸 메시는 옷이 덮는 면이 없어 목 아래 끝이 톱니다)
 const BUST := "bust"
+## 화면 밖인지 가릴 때 쓰는 범위(어느 자세든 담는 크기). 정해 두지 않으면 엔진이 같은 메시를 쓰는 다른 인물의 자세로
+## 잰 범위를 돌려줄 때가 있어(GLES3 `mesh_get_aabb` 는 뼈대의 판 번호만 견준다) 얼굴 카메라에서 몸이 빠진다
+const BOUNDS := AABB(Vector3(-3.0, -3.0, -3.0), Vector3(6.0, 6.0, 6.0))
 ## 얼굴 초상에서 살갗에 파묻히는 머리·수염과 옷깃을 밖으로 미는 거리(m)
 const FACE_GROW := {"hair": 0.006, "beard": 0.003, "torso": 0.01}
 
@@ -62,6 +65,7 @@ static func build(spec: Dictionary, close_up: bool = false) -> Look3DCharacter:
 				mi.mesh = piece["mesh"]
 				mi.skin = piece["skin"]
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.custom_aabb = BOUNDS
 				character.skeleton.add_child(mi)
 				mi.skeleton = NodePath("..")
 				var names: Array[String] = []
