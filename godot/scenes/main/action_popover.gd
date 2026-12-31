@@ -230,6 +230,9 @@ func _on_verb_pressed(verb: String) -> void:
 		item_required.emit(verb)
 		return
 	action_requested.emit(verb, target_id())
+	# 따라가면 걷는 길을 봐야 한다. 메뉴가 화면을 가리지 않게 닫는다
+	if verb == ActionRules.FOLLOW:
+		closed.emit()
 
 
 ## 확인 창을 띄운다. 트리 밖(단위 테스트)에서는 묻는 상태만 남긴다.

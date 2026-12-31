@@ -58,6 +58,8 @@ var _notice_params: Dictionary = {}
 
 
 func _ready() -> void:
+	if LaunchGate.divert(self):
+		return
 	# 창모드만 지원한다. 크기 범위를 좁혀 레이아웃이 깨지는 폭을 줄인다
 	WindowPolicy.attach(self)
 	LegacyUserData.migrate()

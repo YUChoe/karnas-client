@@ -213,12 +213,15 @@ def spawn_monster(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[st
 
 
 def set_layout(con: sqlite3.Connection, spec: dict[str, Any]) -> None:
-    """방 레이아웃(`rooms.layout`, 서버 migration_v3)을 바꾼다. 새 사물 그림을 실제 방 화면에 찍을 때 쓴다."""
+    """방 레이아웃(`rooms.layout`, 서버 migration_v3)을 바꾼다. `text`(`{"ko", "en"}`)를 주면 방 글도 바꾼다."""
     x, y = spec["room"]
     done = con.execute("UPDATE rooms SET layout = ? WHERE x = ? AND y = ?",
                        (json.dumps(spec["layout"], ensure_ascii=False), x, y))
     if done.rowcount != 1:
         raise SystemExit(f"방 {x},{y} 이 없다")
+    if "text" in spec:
+        con.execute("UPDATE rooms SET description_ko = ?, description_en = ? WHERE x = ? AND y = ?",
+                    (spec["text"]["ko"], spec["text"]["en"], x, y))
 
 
 def place_object(con: sqlite3.Connection, loader: TemplateLoader, spec: dict[str, Any]) -> None:

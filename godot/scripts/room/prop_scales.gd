@@ -197,6 +197,22 @@ const PROPS := {
 	"prop/washtub": ["low", 1.0],
 	"prop/tavern_table": ["waist", 1.8],
 	"prop/inn_sign_post": ["tall", 1.0],
+	# 방 채우기에서 고른 사물 둘째 묶음(item 281, 294). 벼랑 턱과 담, 아치는 칸 변에 닿는 조각이라 배율을 바꾸면 틈이 생긴다
+	"prop/cliff_lip": ["ground", 1.0],
+	"prop/cliff_lip_b": ["ground", 1.0],
+	"prop/cliff_lip_c": ["ground", 1.0],
+	"prop/fallen_log": ["low", 1.0],
+	"prop/wildflowers": ["low", 1.0],
+	"prop/reeds": ["chest", 1.0],
+	"prop/bramble": ["low", 1.0],
+	"prop/hanging_herbs": ["low", 1.0],
+	"prop/low_wall": ["waist", 1.0],
+	"prop/low_wall_broken": ["chest", 1.0],
+	"prop/ruin_arch_left": [KIND_EDGE, 1.0],
+	"prop/ruin_arch_middle": [KIND_EDGE, 1.0],
+	"prop/ruin_arch_right": [KIND_EDGE, 1.0],
+	"prop/firewood": ["low", 1.0],
+	"prop/debris_heap": ["low", 1.0],
 }
 
 

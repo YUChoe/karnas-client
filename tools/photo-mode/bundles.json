@@ -1,0 +1,26 @@
+{
+ "_comment": "한 번에 찍는 묶음. name 은 `장면` 이나 `장면/배치`, file 은 언어마다 저장할 이름, view 는 덮어쓸 화면 상태. crop 의 영역과 압축 값은 tools/landing-shots/scenes.json 의 것이다",
+ "itch": [
+  {"name": "square", "file": {"en": "01-square-en.png"}},
+  {"name": "osric", "file": {"en": "02-osric-en.png"}},
+  {"name": "market-browse", "file": {"en": "03-market-browse-en.png"}},
+  {"name": "market-sell", "file": {"en": "04-market-sell-en.png"}},
+  {"name": "turn", "file": {"en": "05-turn-en.png"}},
+  {"name": "den-fight", "file": {"en": "06-den-fight-en.png"}},
+  {"name": "bran", "file": {"en": "07-bran-en.png"}},
+  {"name": "owin", "file": {"en": "08-owin-en.png"}},
+  {"name": "walls", "file": {"en": "09-walls-en.png"}},
+  {"name": "den", "file": {"en": "10-den-entry-en.png"}},
+  {"name": "status", "file": {"en": "11-status-en.png"}},
+  {"name": "look", "file": {"en": "12-look-en.png"}}
+ ],
+ "website": [
+  {"name": "church", "crop": "iso", "file": {"ko": "key-church.webp", "en": "key-church-en.webp"}},
+  {"name": "church", "crop": "iso", "file": {"en": "og-church.jpg"}},
+  {"name": "dialogue", "crop": "dialogue", "file": {"ko": "world-dialogue.webp", "en": "world-dialogue-en.webp"}},
+  {"name": "square", "crop": "iso", "view": {"log": "all"}, "file": {"ko": "mmo-square.webp", "en": "mmo-square-en.webp"}},
+  {"name": "inventory", "crop": "inventory", "file": {"ko": "growth-inventory.webp", "en": "growth-inventory-en.webp"}},
+  {"name": "combat", "crop": "combat", "file": {"ko": "combat.webp", "en": "combat-en.webp"}},
+  {"name": "dungeon", "crop": "combat", "file": {"ko": "dungeon-duo.webp", "en": "dungeon-duo-en.webp"}}
+ ]
+}

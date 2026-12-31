@@ -158,14 +158,15 @@ func handle_escape() -> bool:
 
 
 ## `I` 로 열고 닫는다. 탐험 화면이 떠 있고 문자 입력 중이 아닐 때만 받는다. 열려 있는
-## 동안 숫자키는 창 뒤 대화 모달의 선택지로 넘기지 않는다.
+## 동안 숫자키와 위아래 방향키는 창 뒤 대화 모달의 선택지로 넘기지 않는다.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var host := get_parent_control()
 	if host == null or not host.is_visible_in_tree() or KeyBindings.is_typing(get_viewport()):
 		return
 	if event.is_action_pressed(KeyBindings.TOGGLE_INVENTORY):
 		toggle()
-	elif not visible or KeyBindings.choice_number(event) == 0:
+	elif not visible or (KeyBindings.choice_number(event) == 0
+			and not event.is_action("ui_up") and not event.is_action("ui_down")):
 		return
 	get_viewport().set_input_as_handled()
 
