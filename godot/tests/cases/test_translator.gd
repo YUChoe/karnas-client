@@ -324,3 +324,13 @@ func test_모르는_방향_값은_받은_그대로_보인다() -> void:
 	assert_eq(_translator.t("movement.no_exit", {"direction": 3}), "❌ 3으로는 갈 수 없습니다.")
 	# 잘못된 방향 안내는 입력을 그대로 보인다
 	assert_true(_translator.t("go.invalid_direction", {"direction": "north"}).begins_with("north는"))
+
+
+## stamina 를 한국어로는 "기력" 한 가지로 부른다
+func test_기력을_다른_이름으로_부르지_않는다() -> void:
+	for file: String in DirAccess.get_files_at("res://resources/translations"):
+		if file.ends_with(".json"):
+			var text := FileAccess.get_file_as_string("res://resources/translations/" + file)
+			assert_false(text.contains("스태미나"), file)
+	_translator.set_locale("ko")
+	assert_contains(_translator.t("combat.flee_no_stamina", {"required": 1.0}), "기력이 부족해")

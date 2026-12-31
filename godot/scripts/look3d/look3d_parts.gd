@@ -51,7 +51,11 @@ static func resolve(figure: Dictionary) -> Dictionary:
 	var palette := {"skin": skin, "hair": hair}
 	for slot: String in ["torso", "legs", "feet"]:
 		palette[slot] = figure.get(slot + "_rgb", Color.GRAY)
-	return {"body": body, "parts": parts, "covers": covers, "palette": palette, "key": _key_of(body, parts, palette)}
+	var held := Protocol.as_string(figure.get("held"))
+	var key := _key_of(body, parts, palette)
+	if not held.is_empty():
+		key += "|held:%s:%d" % [held, Look3DTorch.SHAPE]
+	return {"body": body, "parts": parts, "covers": covers, "palette": palette, "held": held, "key": key}
 
 
 ## 체형 값. 그 체형 몸이 없으면 있는 몸

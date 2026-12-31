@@ -325,8 +325,8 @@ func _poll_login(form: Dictionary) -> bool:
 		_sub = 2
 		_elapsed = 0.0
 	elif _sub == 2:
-		# 첫 화면이 그려질 시간
-		return _elapsed >= 2.0
+		# 첫 화면이 그려질 시간. 뒤에 `wait_for: baked` 를 두는 장면은 `"show"` 로 줄인다
+		return _elapsed >= Protocol.as_float(_step.get("show"), 2.0)
 	return false
 
 

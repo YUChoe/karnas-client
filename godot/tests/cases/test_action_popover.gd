@@ -246,3 +246,23 @@ func test_말_걸기를_지우면_더블클릭은_살펴보기다() -> void:
 	_popover.activate()
 	assert_eq(_sent, ["examine"] as Array[String])
 	assert_true(_popover.is_expanded())
+
+
+# 따라가기
+
+## 버튼(마우스)과 `activate`(더블클릭, 패드 A)가 같은 길이다. 보낸 뒤 닫아 달라고 알린다
+func test_따라가기를_보내면_닫고_살펴보기는_열어_둔다() -> void:
+	var closed: Array[int] = []
+	_popover.closed.connect(func() -> void: closed.append(_sent.size()))
+	var player := {"id": "p1", "kind": "player", "name": {"ko": "바람결"}}
+	_popover.show_target(player, ActionRules.for_room_entity(player))
+	_button("살펴보기").pressed.emit()
+	assert_true(_popover.is_expanded())
+	assert_eq(closed.size(), 0, "살펴보기는 열린 채 펼친다")
+	_button("따라가기").pressed.emit()
+	assert_eq(_sent, ["examine", "follow"] as Array[String])
+	assert_eq(_targets[1], "p1")
+	assert_eq(closed, [2] as Array[int], "보낸 다음에 닫는다")
+	_popover.show_target(player, ActionRules.for_room_entity(player))
+	_popover.activate(ActionRules.FOLLOW)
+	assert_eq(closed, [2, 3] as Array[int])

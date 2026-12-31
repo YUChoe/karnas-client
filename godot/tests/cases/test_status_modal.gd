@@ -151,3 +151,32 @@ func test_창은_가운데에_놓이고_화면_안에_들어간다() -> void:
 		assert_true(off.x <= 1.0 and off.y <= 1.0, "가운데 %s" % screen)
 	var scroll := _modal.get_node("%Frame/Box/Scroll") as ScrollContainer
 	assert_eq(scroll.horizontal_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED)
+
+
+# 외형 고치기 단추와 재단사 안내
+
+func _look_state(player: Dictionary) -> Array[bool]:
+	player.merge({"display_name": "가나다라마바사아자차카타", "username": "wwwwwwwwwwwwwwww"})
+	_state.player = player
+	_state.player_changed.emit()
+	return [(_modal.get_node("%LookButton") as Button).visible, (_modal.get_node("%LookGuide") as Label).visible]
+
+
+func test_외형_단추가_숨으면_재단사_안내가_선다() -> void:
+	assert_eq(_look_state({"look_free": true}), [true, false] as Array[bool], "튜토리얼 전: 단추만")
+	assert_eq(_look_state({"look_free": false}), [false, true] as Array[bool], "튜토리얼 뒤: 안내만")
+	assert_eq(_look_state({}), [false, false] as Array[bool], "옛 서버: 둘 다 없다")
+	var guide: Label = _modal.get_node("%LookGuide")
+	assert_eq(guide.text, "외형은 재단사 브리타에게서 바꿉니다.")
+	_translator.set_locale("en")
+	assert_eq(guide.text, "Visit Britta the Tailor to change your look.")
+
+
+## 가장 긴 이름과 계정으로도 머리줄이 휴대폰 폭의 창(844 의 94%)에 들어간다
+func test_재단사_안내가_머리줄을_넘치게_하지_않는다() -> void:
+	for locale: String in ["ko", "en"]:
+		_translator.set_locale(locale)
+		_look_state({"look_free": false})
+		var frame: Control = _modal.get_node("%Frame")
+		var width := frame.get_combined_minimum_size().x
+		assert_true(width <= 844 * StatusScreen.FILL, "%s: %s" % [locale, width])

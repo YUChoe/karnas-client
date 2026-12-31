@@ -46,6 +46,7 @@ const FLOAT_MARGIN := 8.0
 @onready var _exits: Control = %ExitsPad
 @onready var _minimap: Control = %Minimap
 @onready var _rest: Control = %RestButton
+@onready var _torch: Control = %TorchButton
 ## 목록형 화면에서 컴포넌트가 사는 곳
 @onready var _creature_home: Control = %CreaturePane
 @onready var _object_home: Control = %ObjectPane
@@ -95,9 +96,9 @@ func is_iso() -> bool:
 
 
 ## 막을 덮는 모달이 하나라도 열려 있는가.
-func overlay_open() -> bool:
+func overlay_open(except: Control = null) -> bool:
 	for child: Node in get_children():
-		if child.is_in_group(OVERLAY_GROUP) and (child as Control).visible:
+		if child != except and child.is_in_group(OVERLAY_GROUP) and (child as Control).visible:
 			return true
 	return false
 
@@ -128,11 +129,12 @@ func set_iso(iso: bool) -> void:
 	place_popover("")
 
 
-## 미니맵, 출구 버튼, 휴식 버튼 순으로 쌓는다.
+## 미니맵, 출구 버튼, 휴식 버튼, 횃불 버튼 순으로 쌓는다.
 func _stack_under_minimap(parent: Control) -> void:
 	_adopt(_minimap, parent, 0)
 	_adopt(_exits, parent, 1)
 	_adopt(_rest, parent, 2)
+	_adopt(_torch, parent, 3)
 
 
 func toggle_panel() -> void:
