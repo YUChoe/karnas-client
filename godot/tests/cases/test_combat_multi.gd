@@ -3,7 +3,7 @@ extends TestCase
 ## 한 전투에 적이 여럿일 때의 전투 화면.
 ##
 ## 무대 자리(겹치지 않음, 1대1·2대1 자리는 그대로), 시작 띠·행동 띠 이름, 쓰러진 적의 자리와 대상 넘김,
-## 마지막 순간 확정 막기, 아래 목록 스크롤, 차례 띠 줄이기를 본다.
+## 마지막 순간 확정 막기, 아래 목록 스크롤, 차례 띠의 얼굴 칸을 본다.
 
 const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 ## 1280x720 창에서 무대 크기
@@ -77,7 +77,7 @@ func test_셋_넷이면_그림과_이름표가_겹치지_않는다() -> void:
 			for a: int in count:
 				assert_true(feet[a].x - LABEL_WIDTH * 0.5 >= -LABEL_WIDTH * 0.1, "이름표가 무대 왼쪽 밖")
 				assert_true(feet[a].x + LABEL_WIDTH * 0.5 <= AREA.x * 1.05, "이름표가 무대 오른쪽 밖")
-				assert_true(feet[a].y - tall > 40.0, "차례 띠와 겹침 %d" % count)
+				assert_true(feet[a].y - tall > 57.0, "차례 띠와 겹침 %d" % count)
 				assert_true(feet[a].y < AREA.y, "무대 아래 밖")
 				for b: int in range(a + 1, count):
 					var apart := absf(feet[a].x - feet[b].x) >= LABEL_WIDTH or absf(feet[a].y - feet[b].y) >= tall

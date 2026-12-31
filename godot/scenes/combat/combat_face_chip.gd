@@ -86,6 +86,7 @@ func show_actor(actor: Dictionary, combatant: Dictionary, is_now: bool, translat
 	_face.modulate = Color.WHITE if alive else FALLEN
 	_face.queue_redraw()
 	_shape.visible = face.is_empty()
+	_shape.modulate = _face.modulate
 	_shape.queue_redraw()
 	queue_redraw()
 
@@ -128,7 +129,7 @@ func _draw_shape() -> void:
 	var fit := FACE / maxf(tall.x, tall.y)
 	_shape.draw_set_transform(Vector2(FACE * 0.5, FACE - 5.0), 0.0, Vector2(fit, fit))
 	RoomPainter.draw_actor(_shape, Vector2.ZERO, RoomPainter.zone_colour(EntityGroups.zone_of(_entity), false), false, 0.0,
-		null, Color.WHITE if alive else FALLEN, kind, EntitySprites.is_armed(_entity))
+		null, Color.WHITE, kind, EntitySprites.is_armed(_entity))
 	# 도형이 테두리를 덮지 않게 다시 긋는다
 	_shape.draw_set_transform(Vector2.ZERO)
 	_shape.draw_rect(Rect2(Vector2.ZERO, _shape.size).grow(-1.0), _face.frame, false, 2.0)
