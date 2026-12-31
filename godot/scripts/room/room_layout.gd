@@ -36,6 +36,8 @@ var solid: Dictionary = {}
 var footprint: Dictionary = {}
 ## 문 칸 → 출구 방향. 양옆이 덩어리인 출구 칸이다(`RoomShape`)
 var doors: Dictionary = {}
+## 칸 → 그 칸에 선 NPC 가 볼 줄. `NpcFacing` 이 처음 물을 때 채운다
+var stand_rows: Dictionary = {}
 
 
 static func parse(value: Variant) -> RoomLayout:
