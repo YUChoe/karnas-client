@@ -245,3 +245,50 @@ func test_바꾸기_창은_적은_자리에_선다() -> void:
 	_player(true, false)
 	_tailor({"kind": "look", "max_length": 0, "cost_per_item": {"silver": 15}})
 	_assert_frame(Rect2(0.12, 0.05, 0.76, 0.9))
+
+
+const TINT_CATALOG := {"type": "store_catalog", "skins": [{"id": "ember_tint", "slot": "tint", "value": "#e07a4a"}]}
+
+
+func _wear(tint: Variant) -> void:
+	_receive({"type": "skin_state", "owned": [], "equipped": {"name_color": null, "title": null, "arrive": null, "tint": tint}})
+
+
+## 겹쳐 보기 스위치를 그 값으로 두었을 때 바꾸기 화면이 그릴 "바꾼 뒤" 모습
+func _shown(overlay: bool) -> Dictionary:
+	var toggle: CheckButton = _modal._refs.get("skin")
+	toggle.button_pressed = overlay
+	_modal.refresh()
+	var preview: LookPreview = _modal._refs.get("preview")
+	return preview.after
+
+
+## 서버는 내 스킨을 `skin_state` 로만 보낸다(`player_state` 에는 없다)
+func test_장착한_색조를_겹쳐_보고_벗으면_같다() -> void:
+	_player(true, true)
+	_receive(TINT_CATALOG)
+	_wear("ember_tint")
+	_modal.open_change(_state.player.get("look"), LookEdit.Mode.FREE)
+	assert_ne(_shown(true), _shown(false), "켜면 색조가 보인다")
+	_wear(null)
+	assert_eq(_shown(true), _shown(false), "벗으면 켜도 같다")
+
+
+func test_내_색조는_초상_방_전투에서도_보인다() -> void:
+	_player(true, true)
+	_receive(TINT_CATALOG)
+	var plain := LookLayers.self_figure(_state.player)
+	var seen: Array[int] = [0]
+	_state.player_changed.connect(func() -> void: seen[0] += 1)
+	_wear("ember_tint")
+	assert_eq(seen[0], 1, "장착하면 화면이 다시 그린다")
+	var tinted := LookLayers.self_figure(_state.player)
+	assert_ne(tinted, plain)
+	assert_eq(LookLayers.of_entity(EntityGroups.self_entity(_state.player)), tinted, "방과 전투의 내 엔티티")
+	_player(true, true)
+	assert_eq(LookLayers.self_figure(_state.player), tinted, "상태를 다시 받아도 남는다")
+	Appearance.hidden = true
+	assert_eq(LookLayers.self_figure(_state.player), tinted, "다른 플레이어 치장 숨기기는 내 것을 가리지 않는다")
+	Appearance.hidden = false
+	_wear(null)
+	assert_eq(LookLayers.self_figure(_state.player), plain, "벗으면 처음과 같다")
