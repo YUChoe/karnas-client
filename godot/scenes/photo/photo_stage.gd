@@ -246,11 +246,18 @@ func cell_at(point: Vector2) -> Variant:
 	return cell if IsoGrid.in_bounds(cell) and _room.get_global_rect().has_point(point) else null
 
 
-## 화면 좌표에 그린 것. {id, prop: 장식이면 참}. 없으면 빈 사전
+## 방 화면의 점에 있는 엔티티 id. 보이는 것을 먼저 고르고, 없으면 어둠에 묻힌 것도 고른다.
+## 어두운 칸에 놓은 것을 다시 옮길 수 있어야 한다
+func entity_near(point: Vector2) -> String:
+	var id := _room.entity_at(point)
+	return id if not id.is_empty() else _room.entity_at(point, true)
+
+
+## 화면 좌표에 있는 것. {id, prop: 장식이면 참}. 없으면 빈 사전
 func hit(point: Vector2) -> Dictionary:
 	if not _room.get_global_rect().has_point(point) or covers_room():
 		return {}
-	var id := _room.entity_at(point - _room.global_position)
+	var id := entity_near(point - _room.global_position)
 	if not id.is_empty():
 		return {"id": id, "prop": false}
 	var xform: Transform2D = _room.call("_view_transform")
