@@ -60,6 +60,10 @@ func _ready() -> void:
 	visible = false
 	add_to_group(MainArea.OVERLAY_GROUP)
 	_close.pressed.connect(close)
+	var clock := Timer.new()
+	clock.autostart = true  # 1초마다
+	clock.timeout.connect(_refresh_detail_text)
+	add_child(clock)
 	# design.md 의 대상 없는 액션 표에 있다. 장착 중인 것이 있을 때만 보인다
 	_unequip_all.pressed.connect(
 		func() -> void: action_requested.emit("unequip_all", "", {}))
@@ -277,11 +281,7 @@ func _refresh_detail() -> void:
 		_give_row.visible = false
 		return
 
-	_detail.text = ItemQuality.display_name(item, _translator)
-	var stats := ItemQuality.detail_text(item, _translator)
-	if not stats.is_empty():
-		_detail.text += "
-" + stats
+	_refresh_detail_text()
 
 	var verbs := ActionRules.for_inventory_item(item, _action_context())
 	if _container.is_open() and ActionRules.can_part_with(item):
@@ -289,7 +289,7 @@ func _refresh_detail() -> void:
 
 	for verb: String in verbs:
 		var button := Button.new()
-		button.text = _translator.t("ui.verb.%s" % verb)
+		button.text = _translator.t(TorchRules.verb_key(item, verb))
 		button.set_meta("pad_key", InventoryPad.VERB + verb)
 		button.set_meta("pad_no_auto", verb == ActionRules.DROP)
 		button.pressed.connect(_on_verb_pressed.bind(verb))
@@ -308,6 +308,20 @@ func _refresh_detail() -> void:
 	_give_row.visible = verbs.has("give")
 	if _give_row.visible:
 		_refresh_give_targets()
+
+
+## 고른 아이템의 이름, 수치, 광원의 남은 시간. 켜 둔 횃불은 시간이 줄어 `_ready` 의 타이머가 다시 부른다
+func _refresh_detail_text() -> void:
+	var item := _selected_item() if _state != null else {}
+	if item.is_empty():
+		return
+	var lines: Array[String] = [ItemQuality.display_name(item, _translator)]
+	var stats := ItemQuality.detail_text(item, _translator)
+	if not stats.is_empty():
+		lines.append(stats)
+	if TorchRules.is_light(item):
+		lines.append(TorchRules.left_text(TorchRules.seconds_left(item, _state, Time.get_ticks_msec()), _translator))
+	_detail.text = "\n".join(lines)
 
 
 func _action_context() -> Dictionary:

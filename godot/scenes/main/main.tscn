@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/main/entity_zone.tscn" id="2_zone"]
@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scenes/main/exits_pad.gd" id="13_exits"]
 [ext_resource type="PackedScene" path="res://scenes/dialogue/dialogue_modal.tscn" id="14_modal"]
 [ext_resource type="PackedScene" path="res://scenes/main/hud_vitals.tscn" id="15_vitals"]
+[ext_resource type="Script" path="res://scenes/main/torch_button.gd" id="40_torch"]
 
 [node name="Main" type="VBoxContainer"]
 offset_right = 1232.0
@@ -210,6 +211,12 @@ text = "South"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Rest"
+
+[node name="TorchButton" type="Button" parent="MainArea/ListModeView/ListRight"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("40_torch")
 
 [node name="RoomView" type="Control" parent="MainArea"]
 unique_name_in_owner = true

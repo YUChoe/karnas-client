@@ -18,8 +18,8 @@ const PASSAGE_ID := "passage"
 const AUTO_RANGE := 5
 
 
-## 후보 목록. {id, cell, kind, direction}
-static func candidates(state: GameStateStore, layout: RoomLayout) -> Array[Dictionary]:
+## 후보 목록. {id, cell, kind, direction}. sight 가 있으면 어두워서 보이지 않는 엔티티를 뺀다. 출구와 통로는 늘 있다
+static func candidates(state: GameStateStore, layout: RoomLayout, sight: RoomSight = null) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if state == null:
 		return out
@@ -28,7 +28,7 @@ static func candidates(state: GameStateStore, layout: RoomLayout) -> Array[Dicti
 		var entity := Protocol.as_dict(state.entities[entity_id])
 		var cell: Variant = IsoGrid.parse_cell(entity.get("cell"))
 		var id := Protocol.as_string(entity.get("id"), str(entity_id))
-		if cell == null or id == self_id:
+		if cell == null or id == self_id or (sight != null and sight.is_unseen(id)):
 			continue
 		var zone := EntityGroups.zone_of(entity)
 		out.append({"id": id, "cell": cell, "direction": "",

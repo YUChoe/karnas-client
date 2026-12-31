@@ -410,6 +410,12 @@ static func _draw_passage(canvas: CanvasItem, cell: Vector2i) -> void:
 			EXIT_MARK.darkened(0.4), 2.0)
 
 
+## 어두운 방에서도 보이는 출구 칸의 테두리. amount: 어두운 정도(0~1)
+static func draw_exit_edges(canvas: CanvasItem, layout: RoomLayout, amount: float) -> void:
+	for direction: String in layout.exits:
+		canvas.draw_polyline(_closed(IsoGrid.diamond(layout.exits[direction])), Color(EXIT_MARK, 0.55 * amount), 2.0, true)
+
+
 static func _draw_person(
 	canvas: CanvasItem, foot: Vector2, colour: Color, resting: bool, scale: float,
 	armed: bool = false
