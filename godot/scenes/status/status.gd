@@ -333,7 +333,7 @@ func _refresh_portrait() -> void:
 		return
 	var figure := LookLayers.self_figure(_state.player)
 	_portrait.visible = not figure.is_empty()
-	_portrait.set_figure(figure)
+	_portrait.set_face(figure)
 
 
 func _refresh_reputation(player: Dictionary) -> void:

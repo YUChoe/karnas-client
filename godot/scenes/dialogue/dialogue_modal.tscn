@@ -36,74 +36,79 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 12
 
-[node name="Box" type="VBoxContainer" parent="Frame/Margin"]
+[node name="Row" type="HBoxContainer" parent="Frame/Margin"]
 layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Box" type="VBoxContainer" parent="Frame/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="Header" type="HBoxContainer" parent="Frame/Margin/Box"]
+[node name="Header" type="HBoxContainer" parent="Frame/Margin/Row/Box"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="SpeakerLabel" type="Label" parent="Frame/Margin/Box/Header"]
+[node name="SpeakerLabel" type="Label" parent="Frame/Margin/Row/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 clip_text = true
 
-[node name="VitalsLabel" type="Label" parent="Frame/Margin/Box/Header"]
+[node name="VitalsLabel" type="Label" parent="Frame/Margin/Row/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="SilverLabel" type="Label" parent="Frame/Margin/Box/Header"]
+[node name="SilverLabel" type="Label" parent="Frame/Margin/Row/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="DialogueEnd" type="Button" parent="Frame/Margin/Box/Header"]
+[node name="DialogueEnd" type="Button" parent="Frame/Margin/Row/Box/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "End conversation"
 
-[node name="HeaderSeparator" type="HSeparator" parent="Frame/Margin/Box"]
+[node name="HeaderSeparator" type="HSeparator" parent="Frame/Margin/Row/Box"]
 layout_mode = 2
 
-[node name="DialogueLines" type="RichTextLabel" parent="Frame/Margin/Box"]
+[node name="DialogueLines" type="RichTextLabel" parent="Frame/Margin/Row/Box"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 3
 selection_enabled = true
 
-[node name="InputRow" type="HBoxContainer" parent="Frame/Margin/Box"]
+[node name="InputRow" type="HBoxContainer" parent="Frame/Margin/Row/Box"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="DialogueInput" type="LineEdit" parent="Frame/Margin/Box/InputRow"]
+[node name="DialogueInput" type="LineEdit" parent="Frame/Margin/Row/Box/InputRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DialogueSubmit" type="Button" parent="Frame/Margin/Box/InputRow"]
+[node name="DialogueSubmit" type="Button" parent="Frame/Margin/Row/Box/InputRow"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "OK"
 
-[node name="ChoiceSeparator" type="HSeparator" parent="Frame/Margin/Box"]
+[node name="ChoiceSeparator" type="HSeparator" parent="Frame/Margin/Row/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="NoChoices" type="Label" parent="Frame/Margin/Box"]
+[node name="NoChoices" type="Label" parent="Frame/Margin/Row/Box"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ChoiceScroll" type="ScrollContainer" parent="Frame/Margin/Box"]
+[node name="ChoiceScroll" type="ScrollContainer" parent="Frame/Margin/Row/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="ChoiceButtons" type="VBoxContainer" parent="Frame/Margin/Box/ChoiceScroll"]
+[node name="ChoiceButtons" type="VBoxContainer" parent="Frame/Margin/Row/Box/ChoiceScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

@@ -74,6 +74,11 @@ static func pose_path_of(key: String, pose: String) -> String:
 	return SHEET_DIR + key + "@" + pose + ".png"
 
 
+## 얼굴 초상 경로(`Faces`)
+static func face_path_of(key: String) -> String:
+	return SHEET_DIR + key + "@face.webp"
+
+
 ## 굽기에 쓰는 그릴 모습(`LookLayers.figure`)
 static func figure_of(key: String) -> Dictionary:
 	return LookLayers.figure(look_of(key), gear_of(key))

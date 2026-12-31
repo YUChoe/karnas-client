@@ -12,7 +12,7 @@ const BACK_FADE := 0.55
 const FIGURE_HEIGHT := 60.0
 const FIGURE_BUST := 30.0
 
-var _figure: Dictionary = {}
+var _face: Dictionary = {}
 ## 그리는 동안 붙잡아 둔다(굽기 쪽이 오래 쓰지 않은 그림을 버려도 화면에서 사라지지 않게)
 var _texture: Texture2D = null
 
@@ -34,13 +34,17 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
-## 그릴 모습(`LookLayers.figure`). 바뀌면 앞 얼굴은 바로 지운다
-func set_figure(figure: Dictionary) -> void:
-	if figure.hash() == _figure.hash():
+## 보일 얼굴(`Faces`). 바뀌면 앞 얼굴은 바로 지운다
+func set_face(face: Dictionary) -> void:
+	if face.hash() == _face.hash():
 		return
-	_figure = figure
+	_face = face
 	_texture = null
 	queue_redraw()
+
+
+func face() -> Dictionary:
+	return _face
 
 
 ## 얼굴 그림을 그리는가(시험·캡처)
@@ -53,9 +57,9 @@ func _draw() -> void:
 	var low := BACK.darkened(BACK_FADE)
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
 		PackedColorArray([BACK, BACK, low, low]))
-	if not _figure.is_empty():
-		if Look3DAssets.available():
-			var texture := Faces.shared(get_tree()).texture_of(_figure)
+	if not _face.is_empty():
+		if _face.has(Faces.NPC) or Look3DAssets.available():
+			var texture := Faces.shared(get_tree()).texture_of(_face)
 			if texture != null:
 				_texture = texture
 			if _texture != null:
@@ -68,5 +72,5 @@ func _draw() -> void:
 func _draw_figure() -> void:
 	var scale_by := size.y / FIGURE_BUST
 	draw_set_transform(Vector2(size.x * 0.5, (FIGURE_HEIGHT + 2.0) * scale_by), 0.0, Vector2(scale_by, scale_by))
-	FigurePainter.draw(self, Vector2.ZERO, _figure, false, 0.0, Color.WHITE, scale_by >= 1.5)
+	FigurePainter.draw(self, Vector2.ZERO, _face, false, 0.0, Color.WHITE, scale_by >= 1.5)
 	draw_set_transform(Vector2.ZERO)

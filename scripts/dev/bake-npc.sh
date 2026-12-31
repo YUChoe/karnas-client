@@ -8,6 +8,7 @@
 #   bash scripts/dev/bake-npc.sh                  # 데이터의 모든 NPC
 #   bash scripts/dev/bake-npc.sh npc/sentry_rolf  # 그 열쇠만 다시(경로 표는 늘 전체를 다시 쓴다)
 #   bash scripts/dev/bake-npc.sh --poses monster/template_mercenary  # 자세 그림만(docs/npc-art.md 3단계)
+#   bash scripts/dev/bake-npc.sh --faces          # 얼굴 초상만
 #   bash scripts/dev/bake-npc.sh --figures        # 배경 인물·판자 가림막 사물 그림(assets/figures)
 #
 # GODOT_BIN 으로 Godot 위치를 바꾼다. 굽기 출력은 임시 파일에 받았다가 보여 준다.

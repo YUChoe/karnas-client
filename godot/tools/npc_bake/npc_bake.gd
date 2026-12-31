@@ -6,10 +6,14 @@ extends SceneTree
 ##
 ##   godot --path godot --script res://tools/npc_bake/npc_bake.gd -- [열쇠...]
 ##
+## 얼굴 초상(`assets/npc_sheets/<열쇠>@face.webp`)도 함께 굽는다. `--faces` 를 주면 얼굴만 굽는다.
+##
 ## 열쇠를 주면 그것만 다시 굽고, 안 주면 데이터의 모두를 굽는다. 3D 자산(`assets/look3d`)이 없으면 실패한다.
 
 const TIMEOUT_FRAMES := 1800
 const PoseBaker := preload("res://tools/npc_bake/pose_baker.gd")
+## 얼굴은 손실 압축으로 임포트한다(무손실의 4분의 1 크기). 나머지 설정은 임포트가 채운다
+const FACE_IMPORT := "[remap]\n\nimporter=\"texture\"\n\n[params]\n\ncompress/mode=1\ncompress/lossy_quality=0.85\n"
 const FIGURES_PATH := "res://resources/looks/figure_props.json"
 
 
@@ -26,9 +30,12 @@ func _run() -> void:
 		return
 	var wanted: Array[String] = []
 	var poses_only := false
+	var faces_only := false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--poses":
 			poses_only = true
+		elif arg == "--faces":
+			faces_only = true
 		elif arg == "--figures":
 			quit(0 if await _bake_figures() else 1)
 			return
@@ -46,6 +53,11 @@ func _run() -> void:
 	baker.cache_enabled = false
 	root.add_child(baker)
 	for key: String in wanted:
+		if not poses_only and not await _bake_face(baker, key):
+			quit(1)
+			return
+		if faces_only:
+			continue
 		if not poses_only and not await _bake(baker, key):
 			quit(1)
 			return
@@ -79,6 +91,42 @@ func _bake_poses(key: String) -> bool:
 	return true
 
 
+## 다 그려진 묶음의 줄들. 끝나지 않으면 빈 목록
+func _rows(baker: Look3DBaker, set_name: String, spec: Dictionary, key: String) -> Array[Texture2D]:
+	var rows := baker.rows_of(set_name, spec)
+	var frames := 0
+	while rows.is_empty():
+		await process_frame
+		frames += 1
+		if frames > TIMEOUT_FRAMES:
+			printerr("%s: %s 굽기가 끝나지 않는다" % [key, set_name])
+			break
+		rows = baker.rows_of(set_name, spec)
+	return rows
+
+
+## 얼굴 초상(`Faces`). 플레이어의 얼굴과 같은 규격이다
+func _bake_face(baker: Look3DBaker, key: String) -> bool:
+	var spec := Look3DParts.resolve(NpcLooks.figure_of(key))
+	if spec.is_empty():
+		printerr("%s: 3D 자산이 없다(assets/look3d)" % key)
+		return false
+	var rows := await _rows(baker, Look3DBaker.FACE, spec, key)
+	if rows.is_empty():
+		return false
+	var path := ProjectSettings.globalize_path(NpcLooks.face_path_of(key))
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	if rows[0].get_image().save_webp(path) != OK:
+		printerr("%s: 얼굴 저장 실패 %s" % [key, path])
+		return false
+	if not FileAccess.file_exists(path + ".import"):
+		var file := FileAccess.open(path + ".import", FileAccess.WRITE)
+		file.store_string(FACE_IMPORT)
+		file.close()
+	print("%s 얼굴 → %s" % [key, path.get_file()])
+	return true
+
+
 func _bake(baker: Look3DBaker, key: String) -> bool:
 	var spec := Look3DParts.resolve(NpcLooks.figure_of(key))
 	if spec.is_empty():
@@ -86,15 +134,9 @@ func _bake(baker: Look3DBaker, key: String) -> bool:
 		return false
 	var sheet := Image.create(NpcSheet.sheet_size().x, NpcSheet.sheet_size().y, false, Image.FORMAT_RGBA8)
 	for set_name: String in NpcSheet.SETS:
-		var rows := baker.rows_of(set_name, spec)
-		var frames := 0
-		while rows.is_empty():
-			await process_frame
-			frames += 1
-			if frames > TIMEOUT_FRAMES:
-				printerr("%s: %s 굽기가 끝나지 않는다" % [key, set_name])
-				return false
-			rows = baker.rows_of(set_name, spec)
+		var rows := await _rows(baker, set_name, spec, key)
+		if rows.is_empty():
+			return false
 		# 다 그린 줄은 곧바로 읽는다. 기다리면 굽기가 그림을 읽어 가며 뷰포트를 버린다
 		var cell := NpcSheet.cell_of(set_name)
 		var first := Look3DBaker.columns_of(set_name, "idle").x

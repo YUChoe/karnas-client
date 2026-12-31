@@ -79,6 +79,14 @@ func test_구운_그림은_짜임대로_모든_칸에_그림이_있다() -> void
 					assert_true(_painted(image, region), "%s %s 줄 %d 장 %d 가 비었다" % [key, set_name, row, frame])
 
 
+func test_NPC_마다_얼굴_초상이_있다() -> void:
+	for key: String in NpcLooks.keys():
+		var path := NpcLooks.face_path_of(key)
+		assert_true(ResourceLoader.exists(path), "%s 없음. 도구로 구워야 한다" % path)
+		var texture := load(path) as Texture2D
+		assert_eq(Vector2i(texture.get_size()), Look3DBaker.cell_size(Look3DBaker.FACE), path)
+
+
 func test_칸은_겹치지_않고_그림_안이다() -> void:
 	var size := Rect2(Vector2.ZERO, Vector2(NpcSheet.sheet_size()))
 	var seen: Array[Rect2] = []

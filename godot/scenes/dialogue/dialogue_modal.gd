@@ -17,6 +17,9 @@ extends Control
 ## 대사 칸이 넓다. 창 크기가 바뀌면 다시 맞춘다. 선택지 버튼은 위아래 안쪽 여백만
 ## 줄인 테마 스타일을 쓴다.
 ##
+## 창 왼쪽에 화자의 얼굴(`Faces`)을 둔다. 목소리 줄은 화자의 말이 아니지만 얼굴은 창의 것이라 바뀌지 않는다.
+## 얼굴이 없는 화자(짐승, 사물, 방에서 찾을 수 없는 상대)면 얼굴 열을 숨기고 글이 창의 폭을 다 쓴다.
+##
 ## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄
 ## 입력칸과 확인 버튼을 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에
 ## 쓰는 동안 숫자키는 선택지를 고르지 않는다.
@@ -45,6 +48,8 @@ const PAGE_STEP := 0.9
 ## 아래에 글이 더 있다는 표시의 색과 오른쪽 여백
 const MORE_COLOUR := Color(0.83, 0.66, 0.29)
 const MORE_MARGIN := 14.0
+## 화자 얼굴 한 변
+const FACE_EDGE := 168.0
 
 @onready var _speaker: Label = %SpeakerLabel
 @onready var _vitals: Label = %VitalsLabel
@@ -59,7 +64,10 @@ const MORE_MARGIN := 14.0
 @onready var _input: LineEdit = %DialogueInput
 @onready var _submit: Button = %DialogueSubmit
 @onready var _frame: Control = $Frame
+@onready var _row: Control = $Frame/Margin/Row
+@onready var _box: Control = $Frame/Margin/Row/Box
 
+var _face := FaceView.new(FACE_EDGE)
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _sender: ActionSender = null
@@ -93,6 +101,10 @@ func _ready() -> void:
 	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
 	_lines.get_parent_control().resized.connect(_fit_choices)
 	visibility_changed.connect(_fit_choices.call_deferred)
+	_face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_face.visible = false
+	_row.add_child(_face)
+	_row.move_child(_face, 0)
 	_setup_scroll()
 
 
@@ -236,6 +248,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	if _translator == null:
 		return
 	_speaker.text = _translator.pick(_transcript.speaker)
+	_render_face()
 	_render_vitals()
 	_render_silver()
 	_render_end()
@@ -279,6 +292,13 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	_fit_choices.call_deferred()
 
 
+func _render_face() -> void:
+	var id := Protocol.as_string(Protocol.as_dict(_state.dialogue.get("speaker")).get("id"))
+	var face := Faces.face_of(Protocol.as_dict(_state.entities.get(id)))
+	_face.set_face(face)
+	_face.visible = not face.is_empty()
+
+
 ## 선택지마다 글자 왼쪽 아이콘. 한 줄이라도 아이콘이 있으면 없는 줄(돌아가기 등)은 같은 크기의
 ## 빈 그림을 받아 번호 시작 위치가 모든 줄에서 같다. 아이콘이 하나도 없으면 모두 null 이다.
 static func choice_icons(choices: Array) -> Array[Texture2D]:
@@ -299,9 +319,11 @@ static func choice_icons(choices: Array) -> Array[Texture2D]:
 ##
 ## 나눠 쓰는 높이는 창 앵커가 정한 높이에서 머리·구분선 같은 고정 몫을 뺀 값이다.
 ## 고정 몫은 최소 크기로 구한다. 지금 칸 크기는 배치 시점마다 어긋나고, 그 합을
-## 쓰면 선택지 칸이 커질 때 창도 커져 상한이 같이 자란다.
+## 쓰면 선택지 칸이 커질 때 창도 커져 상한이 같이 자란다. 옆의 얼굴 열 높이는 세지 않는다.
 func _fit_choices() -> void:
 	var fixed := (_frame.get_combined_minimum_size().y
+		- _row.get_combined_minimum_size().y
+		+ _box.get_combined_minimum_size().y
 		- _lines.get_combined_minimum_size().y
 		- _choice_scroll.get_combined_minimum_size().y)
 	var shared := size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed
