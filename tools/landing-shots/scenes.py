@@ -9,7 +9,7 @@ import secrets
 from pathlib import Path
 from typing import Any
 
-PERSON_KEYS = ("room", "near_npc", "cell", "stats", "items")
+PERSON_KEYS = ("room", "near_npc", "cell", "stats", "items", "flags", "market_units", "mfa_secret_env")
 TARGET = "@TARGET@"
 
 
