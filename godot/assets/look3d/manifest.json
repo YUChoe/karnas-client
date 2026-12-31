@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "rev": "s2-a9f4bb9d74",
+  "rev": "s2-67ab34de32",
   "rig": "rig.glb",
   "anims": {
     "idle": "Idle",
@@ -171,6 +171,14 @@
     "body_2": {
       "body_2": [
         "parts/body_2.glb"
+      ]
+    },
+    "bust": {
+      "body_1": [
+        "parts/bust_m.glb"
+      ],
+      "body_2": [
+        "parts/bust_f.glb"
       ]
     },
     "hair_none": {

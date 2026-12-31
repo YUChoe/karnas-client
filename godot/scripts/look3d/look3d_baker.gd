@@ -19,14 +19,17 @@ signal sheet_ready(key: String)
 const ROOM := "room"
 const COMBAT := "combat"
 const PORTRAIT := "portrait"
+const FACE := "face"
 ## 묶음 → 줄(대각선 번호, `Look3DStudio.DIAGONALS`)과 칸([역할, 장 수, 장 양옆 빈 칸 수(없으면 0)]).
-## `angles` 가 있으면 줄마다 그 화면 각도(도)로 돌려 세운다. 초상(상태 화면·장비 판)은 정면과 남서 사이 한 장을
+## `angles` 가 있으면 줄마다 그 화면 각도(도)로 돌려 세운다. 초상(장비 판)은 정면과 남서 사이 한 장을
 ## 2배 해상도(칸 288x384)로 굽는다(owner item 137)
+## 얼굴(`FACE`)은 `Look3DStudio.make_face_viewport` 의 다른 카메라와 빛으로 칸(`cell`) 하나를 굽는다
 ## 쓰러짐은 누운 몸이 칸 너비를 넘으므로 장마다 양옆을 한 칸씩 비우고 세 칸 너비로 그린다
 const LAYOUTS := {
 	ROOM: {"rows": [0, 1, 2, 3], "cols": [["walk", 6], ["idle", 2], ["rest", 1]], "res": 0.75},
 	COMBAT: {"rows": [0, 1], "cols": [["idle", 2], ["attack", 4], ["hit", 2], ["death", 2, 1]], "res": 1.0},
 	PORTRAIT: {"rows": [1], "cols": [["idle", 1]], "res": 2.0, "angles": [112.5]},
+	FACE: {"rows": [0], "cols": [["idle", 1]], "cell": Vector2i(256, 256)},
 }
 ## 한 프레임에 인물을 짓는 데 쓸 시간(ms). 적어도 하나는 짓는다
 const BUILD_BUDGET_MS := 6.0
@@ -131,7 +134,10 @@ static func angle_of(set_name: String, row: int) -> float:
 
 ## 굽기 그림 한 칸의 픽셀 크기
 static func cell_size(set_name: String) -> Vector2i:
-	var res := Protocol.as_float(Protocol.as_dict(LAYOUTS.get(set_name)).get("res"), 1.0)
+	var layout := Protocol.as_dict(LAYOUTS.get(set_name))
+	if layout.has("cell"):
+		return layout["cell"]
+	var res := Protocol.as_float(layout.get("res"), 1.0)
 	return Vector2i(roundi(Look3DStudio.CELL.x * res), roundi(Look3DStudio.CELL.y * res))
 
 
@@ -179,9 +185,13 @@ func _start(key: String) -> void:
 	var viewports: Array[SubViewport] = []
 	var world: World3D = null
 	for row: int in rows.size():
-		var viewport := Look3DStudio.make_viewport(1, cols, world)
-		# 카메라는 칸 수로 맞추므로 픽셀 크기만 바꿔도 같은 그림이 그 해상도로 그려진다
-		viewport.size = Vector2i(cell_size(set_name).x * cols, cell_size(set_name).y)
+		var viewport: SubViewport = null
+		if set_name == FACE:
+			viewport = Look3DStudio.make_face_viewport(cell_size(set_name))
+		else:
+			viewport = Look3DStudio.make_viewport(1, cols, world)
+			# 카메라는 칸 수로 맞추므로 픽셀 크기만 바꿔도 같은 그림이 그 해상도로 그려진다
+			viewport.size = Vector2i(cell_size(set_name).x * cols, cell_size(set_name).y)
 		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		add_child(viewport)
 		if world == null:
@@ -210,17 +220,21 @@ func _step() -> void:
 	var chars: Array = _job["chars"]
 	var cells: Array = _job["cells"]
 	var first: SubViewport = viewports[0]
+	var is_face := Protocol.as_string(sheet.get("set")) == FACE
 	if chars.size() < cells.size():
 		while chars.size() < cells.size():
 			var cell: Array = cells[chars.size()]
-			var character := Look3DCharacter.build(sheet["spec"])
+			var character := Look3DCharacter.build(sheet["spec"], is_face)
 			if character == null:
 				_drop(key)
 				_job = {}
 				return
 			first.add_child(character)
-			character.position = Look3DStudio.cell_position(first, 0, int(cell[2]))
 			character.pose(String(cell[0]), float(cell[1]))
+			if is_face:
+				Look3DStudio.stand_for_face(character)
+			else:
+				character.position = Look3DStudio.cell_position(first, 0, int(cell[2]))
 			chars.append(character)
 			if (Time.get_ticks_usec() - started) / 1000.0 >= BUILD_BUDGET_MS:
 				break
@@ -240,9 +254,10 @@ func _step() -> void:
 			_finish(key, textures)
 			_save_queue.append(key)
 			return
-		var yaw := Look3DStudio.yaw_of(angle_of(Protocol.as_string(sheet.get("set")), row))
-		for character: Node3D in chars:
-			character.rotation.y = yaw
+		if not is_face:
+			var yaw := Look3DStudio.yaw_of(angle_of(Protocol.as_string(sheet.get("set")), row))
+			for character: Node3D in chars:
+				character.rotation.y = yaw
 		var viewport: SubViewport = viewports[row]
 		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_job["row"] = row

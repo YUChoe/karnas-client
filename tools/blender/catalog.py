@@ -24,12 +24,16 @@ BODY_REGIONS = {
 # 모든 상의·하의 값이 덮는 구역. 몸 메시에서 아예 지운다(셰이더가 늘 버리는 점이라 보이는 결과는 같다)
 ALWAYS_COVERED = BODY_REGIONS["torso"] + BODY_REGIONS["legs"]
 
+# 얼굴 초상의 목·가슴 살갗: 쓰는 뼈, 줄이기 시작하는 높이·다 줄인 높이·아래 끝·옆 끝(m)
+BUST_BONES = ("neck_01", "spine_03", "clavicle_l", "clavicle_r")
+BUST_NECK_Z, BUST_CHEST_Z, BUST_LOW_Z, BUST_HALF_X = 1.52, 1.43, 1.28, 0.12
+
 SEX = {"m": "Male", "f": "Female"}
 BODY_MESH = {"m": "SuperHero_Male", "f": "Superhero_Female"}
 
 # 인물 하나(몸 + 부위 7) 약 6천 삼각형 안에 들게 부위마다 나눈 몫
 BUDGET = {
-    "body": 1900, "eyes": 160, "brows": 120, "hair_small": 320, "hair": 480, "hair_big": 900,
+    "body": 1900, "eyes": 160, "brows": 120, "bust": 320, "hair_small": 320, "hair": 480, "hair_big": 900,
     "beard": 360, "torso": 900, "arms": 700, "bracer": 300, "legs": 560, "feet": 420, "boots": 520,
 }
 
@@ -52,6 +56,21 @@ def body(ctx, sex):
     return [skin] + piece(ctx, rel, ["Eyes"], BUDGET["eyes"]) + piece(ctx, rel, ["Eyebrows"], BUDGET["brows"])
 
 
+def bust(ctx, sex):
+    """목과 가슴 위쪽 살갗(얼굴 초상 전용). 몸 메시는 이 구역의 면을 지워 목 아래 끝이 톱니라서, 가까이 그릴 때
+    그 밑에 깐다. 목에서는 살갗과 거의 같고 아래로 갈수록 안으로 줄여 옷 밖으로 나오지 않게 한다."""
+    skin = load(ctx, UBC + f"Superhero_{SEX[sex]}_FullBody.gltf", [BODY_MESH[sex]], MAT)[0]
+    dom = ops.dominant_bones(skin)
+    inside = [v.co.z > BUST_LOW_Z and abs(v.co.x) < BUST_HALF_X for v in skin.data.vertices]
+    normals = [v.normal.copy() for v in skin.data.vertices]
+    for v, n in zip(skin.data.vertices, normals):
+        deep = min(1.0, max(0.0, (BUST_NECK_Z - v.co.z) / (BUST_NECK_Z - BUST_CHEST_Z)))
+        v.co -= n * (0.0015 + 0.0135 * deep)
+    ops.delete_faces(skin, lambda vs: not all(dom[v] in BUST_BONES and inside[v] for v in vs))
+    ops.decimate(skin, BUDGET["bust"])
+    return [skin]
+
+
 def hair(ctx, name, budget):
     return piece(ctx, HAIR + name + ".gltf", [name], BUDGET[budget])
 
@@ -63,6 +82,7 @@ def outfit(ctx, sex, outfit, kind, budget, materials=MAT, meshes=None, file=None
 
 OUTPUTS = {
     "body_1": (body, "m"), "body_2": (body, "f"),
+    "bust_m": (bust, "m"), "bust_f": (bust, "f"),
     "hair_buzz_m": (hair, "Hair_Buzzed", "hair_small"), "hair_buzz_f": (hair, "Hair_BuzzedFemale", "hair_small"),
     "hair_short": (hair, "Hair_SimpleParted", "hair"),
     # Buns 는 양쪽에 틀어 올린 모양이라 hair_twin_buns 다. hair_bun(한 쪽)은 스크립트 변형
@@ -116,6 +136,7 @@ EMPTY = {"body_1": [], "body_2": []}
 VALUES = {
     "body_1": {"body_1": ["body_1"]},
     "body_2": {"body_2": ["body_2"]},
+    "bust": _both("bust"),
     "hair_none": EMPTY,
     "hair_buzz": {"body_1": ["hair_buzz_m"], "body_2": ["hair_buzz_f"]},
     "hair_short": _shared("hair_short"),

@@ -8,6 +8,10 @@ extends Node3D
 
 const SHADER := "res://scripts/look3d/look3d.gdshader"
 const BLEND := 0.15
+## 얼굴 초상에만 더하는 목·가슴 위쪽 살갗(몸 메시는 옷이 덮는 면이 없어 목 아래 끝이 톱니다)
+const BUST := "bust"
+## 얼굴 초상에서 살갗에 파묻히는 머리·수염과 옷깃을 밖으로 미는 거리(m)
+const FACE_GROW := {"hair": 0.006, "beard": 0.003, "torso": 0.01}
 
 ## 재질 열쇠 → ShaderMaterial(같은 재질을 함께 써 그리기 묶음을 줄인다), 텍스처 경로 → 평균 밝기
 static var _materials: Dictionary = {}
@@ -18,8 +22,9 @@ var skeleton: Skeleton3D = null
 var _anim := ""
 
 
-## spec: `Look3DParts.resolve` 결과. 비었거나 뼈대가 없으면 null
-static func build(spec: Dictionary) -> Look3DCharacter:
+## spec: `Look3DParts.resolve` 결과. 비었거나 뼈대가 없으면 null.
+## close_up: 얼굴 초상용. 가까이서 봐도 목둘레와 짧은 머리에 틈이 없게 그린다
+static func build(spec: Dictionary, close_up: bool = false) -> Look3DCharacter:
 	var rig_scene := Look3DAssets.rig()
 	if spec.is_empty() or rig_scene == null:
 		return null
@@ -44,9 +49,13 @@ static func build(spec: Dictionary) -> Look3DCharacter:
 	var hide: Array[String] = []
 	for region: Variant in Protocol.as_array(spec.get("covers")):
 		hide.append_array(Look3DAssets.region_bones(Protocol.as_string(region)))
-	for value: Variant in Protocol.as_array(spec.get("parts")):
+	var parts := Protocol.as_array(spec.get("parts")).duplicate()
+	if close_up:
+		parts.append({"key": BUST, "value": BUST})
+	for value: Variant in parts:
 		var part := Protocol.as_dict(value)
 		var is_body := Protocol.as_string(part.get("key")) == "body"
+		var grow: float = FACE_GROW.get(part.get("key"), 0.0) if close_up else 0.0
 		for file: String in Look3DAssets.files_of(Protocol.as_string(part.get("value")), body):
 			for piece: Dictionary in Look3DAssets.pieces(file):
 				var mi := MeshInstance3D.new()
@@ -59,7 +68,7 @@ static func build(spec: Dictionary) -> Look3DCharacter:
 				names.assign(piece["materials"])
 				var masks := _hide_masks(hide, mi.skin, character.skeleton) if is_body else [0, 0, 0]
 				for i: int in names.size():
-					mi.set_surface_override_material(i, material_for(names[i], spec, part, masks))
+					mi.set_surface_override_material(i, material_for(names[i], spec, part, masks, grow))
 	character.idle()
 	return character
 
@@ -94,7 +103,7 @@ func pose(role: String, t: float) -> void:
 ## 표면 재질(asset-format 3장). 색 자리: skin, hair, slot(부위 색), torso, legs, feet(그 색 자리),
 ## none(텍스처 그대로), #rrggbb(고정). 마스크 채널은 `mask_colours` 로 바꿀 수 있고 기본은 R 피부, G 머리,
 ## B 부위 색, A `accent`(없으면 텍스처 그대로)다
-static func material_for(name: String, spec: Dictionary, part: Dictionary, masks: Array) -> ShaderMaterial:
+static func material_for(name: String, spec: Dictionary, part: Dictionary, masks: Array, grow: float = 0.0) -> ShaderMaterial:
 	var info := Look3DAssets.material(name)
 	var tex_path := Protocol.as_string(info.get("tex"))
 	var mask_path := Protocol.as_string(info.get("mask"))
@@ -105,7 +114,7 @@ static func material_for(name: String, spec: Dictionary, part: Dictionary, masks
 		var defaults := {"r": "skin", "g": "hair", "b": "slot", "a": Protocol.as_string(info.get("accent"), "none")}
 		for channel: String in ["r", "g", "b", "a"]:
 			channels.append(colour_of(Protocol.as_string(custom.get(channel, defaults[channel])), spec, part))
-	var key := "%s|%s|%s|%s|%s" % [tex_path, mask_path, base, channels, masks]
+	var key := "%s|%s|%s|%s|%s|%s" % [tex_path, mask_path, base, channels, masks, grow]
 	if _materials.has(key):
 		return _materials[key]
 	if _materials.size() > 512:
@@ -124,6 +133,7 @@ static func material_for(name: String, spec: Dictionary, part: Dictionary, masks
 	material.set_shader_parameter("hide0", masks[0])
 	material.set_shader_parameter("hide1", masks[1])
 	material.set_shader_parameter("hide2", masks[2])
+	material.set_shader_parameter("grow", grow)
 	_materials[key] = material
 	return material
 

@@ -59,8 +59,8 @@ const STATS: Array[String] = [
 
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
-## 머리줄 왼쪽의 내 초상(머리·어깨, owner item 137)
-var _portrait := LookPortrait.new()
+## 머리줄 왼쪽의 내 얼굴
+var _portrait := FaceView.new(128.0)
 ## 서버만 판정하는 이름 거절(예약어·NPC·중복). 칸을 고칠 때까지 보인다
 var _rename_server_key := ""
 
@@ -85,8 +85,6 @@ func _ready() -> void:
 	_rename_button.pressed.connect(_on_rename_pressed)
 	_rename_edit.text_submitted.connect(func(_text: String) -> void: _on_rename_pressed())
 	_rename_edit.text_changed.connect(_on_rename_changed)
-	_portrait.bust = true
-	_portrait.custom_minimum_size = Vector2(96, 96)
 	_title.get_parent().add_child(_portrait)
 	_title.get_parent().move_child(_portrait, 0)
 	# 초상이 머리줄을 높이므로 단추는 늘이지 않고 가운데에 둔다
