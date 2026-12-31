@@ -109,6 +109,8 @@ BLENDER_BIN=<blender> python tools/prop-render/cave_build.py [--only rockWall,st
   조각을 고른다. 곧은 벽, 안팎 모서리, 한 칸 통로가 모두 같은 규칙이다. 모서리 기둥 조각은 없다
 - 높이: 뒤쪽 벽은 다 자란 높이(키의 약 1.3 ~ 1.7배)로 구워 `WALL_SCALE` 로 늘리지 않는다. 벽이 끝나는 칸은 바닥까지
   낮아진다. 앞턱은 칸 한 변을 세운 높이의 0.27 이하다
+- 벽이 끝나는 꼭짓점에서는 벽과 앞턱이 화면의 같은 쪽에만 있어 그 너머로 이어지는 바위가 없다. 그래서 벽의 끝(3)은
+  한 점으로 오므라들고, 그 꼭짓점의 앞턱은 종류 4(`CAP`)로 둥글게 닫힌다. 단면 그대로 두면 세로로 잘려 보인다
 - 앞턱 그림은 칸 중심이 그림 아래에서 96px 위다(`foot_tiles` 2). 칸 변 아래로 내려간 바위가 잘리지 않게 한다
 - 벽 새김(`prop/wall_carving`)은 양옆이 곧은 바위 벽이면 세 칸짜리 새김 조각이 벽을 대신한다. 도안은 돌판 새김
   (`shapes_more.py` `carving_marks`)과 같다. 양옆이 문이나 모서리이면 돌판을 겹쳐 그린다
@@ -117,7 +119,7 @@ BLENDER_BIN=<blender> python tools/prop-render/cave_build.py [--only rockWall,st
 | 키 | 그림 | 보이는 모습 | 종류(키 대비) |
 |---|---|---|---|
 | 벽 `cave` | rockWall(25벌), rockMouth(4), rockCarving(3). _S 북쪽 줄, _E 서쪽 줄 | 깨진 면이 드러난 바위. 위는 뒤로 물러나 어둠에 묻힌다. 출구는 바위에 난 굴 | 벽 |
-| 앞벽 `cave` | rockLedge(16). _N 남쪽 줄, _W 동쪽 줄 | 낮은 바위 턱 | 벽 |
+| 앞벽 `cave` | rockLedge(25). _N 남쪽 줄, _W 동쪽 줄 | 낮은 바위 턱 | 벽 |
 | 바닥 `cave` | rockFloor00 ~ 44 | 이어진 울퉁불퉁한 암반 | 바닥 |
 | stalagmite | stalagmite_S, _E, _N | 젖은 밝은 회색 석순. 큰 것에 작은 것이 붙은 세 벌. 칸 자리로 고른다(`vary`) | chest 1.0 |
 

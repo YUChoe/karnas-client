@@ -6,9 +6,7 @@ extends Control
 ## 뒤 탐험 화면이 움직이지 않는다. 창이 화면보다 크면 본문만 스크롤한다.
 ##
 ## `player_state` 가 필요한 값을 모두 담는다. 별도 요청 없이 상태 저장소를 본다.
-##
-## 레벨은 없다. 서버에 level 개념이 없고 `Player` 와 `Monster` 모두 필드가 없다.
-## 상대적 강함은 능력치와 HP 로 나타낸다.
+## 레벨은 없다(서버에 필드가 없다). 상대적 강함은 능력치와 HP 로 나타낸다.
 ##
 ## 스탯 행은 `이름  기본값  +체형 보정(체형)  (+장비 보너스)  [흡수 (비용)]` 이다. 판정은 `EolRules` 가
 ## 하고 이 화면은 그리기만 한다. 방을 옮기면 성소 여부가 바뀌므로 다시 그린다.
@@ -17,7 +15,7 @@ signal closed()
 ## 열리거나 닫혔다. 탐험 화면이 뒤 화면의 키 입력을 막고 푼다
 signal open_changed(open: bool)
 signal action_requested(verb: String, target_id: String, params: Dictionary)
-## "외형 고치기". 튜토리얼 전(`look_free`)에만 보인다(spec.client.char-appearance requirements C2.1)
+## "외형 고치기". 튜토리얼 전(`look_free`)에만 보이고 그 뒤에는 재단사 안내가 선다(spec.client.char-appearance requirements C2.1)
 signal look_requested()
 
 ## 기본 스탯 6종. `base_stats` 는 `players.stat_*` 열, `stats` 는 장비를 더한
@@ -31,6 +29,7 @@ const STATS: Array[String] = [
 @onready var _title: Label = %StatusTitle
 @onready var _close: Button = %StatusClose
 @onready var _look: Button = %LookButton
+@onready var _look_guide: Label = %LookGuide
 @onready var _identity: Label = %IdentityLabel
 @onready var _faction: Label = %FactionLabel
 @onready var _hp: Label = %HpLabel
@@ -63,7 +62,6 @@ var _translator: TranslatorService = null
 var _portrait := LookPortrait.new()
 ## 서버만 판정하는 이름 거절(예약어·NPC·중복). 칸을 고칠 때까지 보인다
 var _rename_server_key := ""
-
 
 ## 창 최대 크기와 화면 대비 비율
 const MAX_SIZE := Vector2(960, 700)
@@ -114,6 +112,7 @@ func apply_texts() -> void:
 	_title.text = _translator.t("ui.status.title")
 	_close.text = _translator.t("ui.status.close")
 	_look.text = _translator.t("ui.status.look")
+	_look_guide.text = _translator.t("ui.status.look_guide")
 	_stats_title.text = _translator.t("ui.status.stats")
 	_bonuses_title.text = _translator.t("ui.status.bonuses")
 	_effects_title.text = _translator.t("ui.status.effects")
@@ -223,6 +222,7 @@ func _refresh() -> void:
 
 	var player := _state.player
 	_look.visible = Protocol.as_bool(player.get("look_free"))
+	_look_guide.visible = player.get("look_free") is bool and not _look.visible
 	_refresh_portrait()
 	_identity.text = _translator.t("ui.status.identity", {
 		"display_name": _name_text(player.get("display_name")),
