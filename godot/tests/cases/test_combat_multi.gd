@@ -84,6 +84,18 @@ func test_셋_넷이면_그림과_이름표가_겹치지_않는다() -> void:
 					assert_true(apart, "%d마리 중 %d·%d 가 겹친다" % [count, a, b])
 
 
+func test_떠오르는_글자는_차례_띠_밑에서_멈춘다() -> void:
+	for count: int in [1, 2, 3, 4]:
+		for foot: Vector2 in CombatStage.slots(count, true, AREA):
+			for order: int in [0, 1]:
+				var head := foot.y - TALLEST * CombatStage.scale_of(count)
+				var end := CombatStage.pop_y(head, 26, order, 1.0)
+				if order == 0:
+					assert_true(end - 26.0 >= CombatStage.POP_TOP, "띠와 겹침 %d" % count)
+				assert_true(end < CombatStage.pop_y(head, 26, order, 0.0), "위로 오른다")
+	assert_eq(CombatStage.pop_y(300.0, 26, 1, 0.0), 236.0, "아래쪽 인물은 예전 그대로")
+
+
 func test_안쪽_줄은_접힌_기록_창에_닿지_않는다() -> void:
 	var log_left := AREA.x * 0.5 + CombatStage.LOG_COLLAPSED.x
 	for count: int in [3, 4]:
