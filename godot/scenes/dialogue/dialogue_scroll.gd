@@ -17,6 +17,9 @@ const BOTTOM := -1
 const SLACK := 1.0
 ## 아래에 글이 더 있다고 보지 않는 나머지(px). 마지막 줄 글자 밑의 빈 여백만큼이다
 const MORE_SLACK := 4.0
+## 아래에 글이 더 있다는 표시의 색과 오른쪽 여백
+const MORE_COLOUR := Color(0.83, 0.66, 0.29)
+const MORE_MARGIN := 14.0
 
 ## 지킬 자리. 문단 번호 또는 BOTTOM
 var anchor := BOTTOM
@@ -114,6 +117,32 @@ func remember(view: View) -> void:
 ## 아래에 아직 보지 않은 글이 있는가
 static func more_below(view: View) -> bool:
 	return view.value() < bottom(view) - MORE_SLACK
+
+
+## 아래에 글이 더 있다는 표시를 구분선(`separator`) 오른쪽에 숨긴 채로 만든다
+static func more_label(separator: Control) -> Label:
+	var more := Label.new()
+	more.name = "MoreBelow"
+	more.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	more.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	more.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	more.grow_vertical = Control.GROW_DIRECTION_BOTH
+	more.offset_right = -MORE_MARGIN
+	more.add_theme_color_override("font_color", MORE_COLOUR)
+	TextSize.apply(more, ItemCell.SMALL_FONT)
+	var back := StyleBoxFlat.new()
+	back.bg_color = DialogueVoice.BACKGROUND
+	back.set_content_margin_all(0.0)
+	back.content_margin_left = 6.0
+	back.content_margin_right = 6.0
+	more.add_theme_stylebox_override("normal", back)
+	more.visible = false
+	separator.add_child(more)
+	# 구분선과 그 위아래 간격 안에 표시가 들어간다. 모자란 만큼은 보이든 아니든 늘 비워 두어
+	# 표시가 켜지고 꺼져도 대사 칸 높이가 흔들리지 않는다
+	var gap := (separator.get_parent() as BoxContainer).get_theme_constant(&"separation")
+	separator.custom_minimum_size.y = maxf(0.0, more.get_combined_minimum_size().y - gap * 2)
+	return more
 
 
 ## 스크롤 값 `value` 에서 칸 맨 위에 걸린 문단

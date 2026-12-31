@@ -80,3 +80,29 @@ func test_선택지_칸_높이는_얼굴_열이_있어도_같다() -> void:
 		heights.append((_modal.get_node("%ChoiceScroll") as Control).custom_minimum_size.y)
 	assert_true(heights[0] > 100.0, str(heights))
 	assert_eq(heights[1], heights[0])
+
+
+func test_횃불을_들고_놓아도_같은_얼굴이다() -> void:
+	var entity := {"kind": "player", "look": Looks.normalize({"body": "body_2"})}
+	var lit := entity.merged({"light": {"kind": "torch", "radius": 2}})
+	assert_true(LookLayers.of_entity(lit).has("held"), "방에서는 횃불을 든다")
+	assert_eq(Faces.face_of(lit), Faces.face_of(entity), "같은 얼굴을 다시 굽지 않는다")
+
+
+## 선택지 수와 얼굴이 어떻든 대사 칸은 온전한 줄만 담는다(아랫줄이 반쯤 걸치지 않는다)
+func test_얼굴이_있든_없든_대사_칸_높이는_온전한_줄이다() -> void:
+	var frame: Control = _modal.get_node("Frame")
+	var row: Control = _modal.get_node("Frame/Margin/Row")
+	var box: Control = _modal.get_node("Frame/Margin/Row/Box")
+	var lines: Control = _modal.get_node("%DialogueLines")
+	for id: String in ["rat", "nell"]:
+		for count: int in [0, 3, 15]:
+			_say(id, ["..."], count)
+			for height: float in [444.0, 451.0, 460.0]:
+				_modal.size.y = height
+				_modal._fit_choices()
+				var rest := (height * (frame.anchor_bottom - frame.anchor_top)
+					- frame.get_combined_minimum_size().y + row.get_combined_minimum_size().y
+					- box.get_combined_minimum_size().y + lines.get_combined_minimum_size().y)
+				# 창 높이의 소수 몫(1px 미만)만 남는다
+				assert_true(fmod(rest + 0.01, _modal.row_height()) < 1.0, "%s, 선택지 %d, 높이 %s" % [id, count, height])
