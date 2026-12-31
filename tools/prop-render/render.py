@@ -5,7 +5,7 @@ Blender 헤드리스 진입점이다. `tools/prop-render/build.py` 가 부른다
     blender -b --factory-startup -P render.py -- <jobs.json>
 
 jobs.json: [{"glb": 경로, "out": "<폴더>/<이름>", "scale": 1.0, "turn": 0}, ...]
-glb 대신 "shape" 를 주면 `shapes.py`·`shapes_more.py`·`shapes_town.py` 의 모양을 만든다("models": 그 모양이 쓰는 모델 파일).
+glb 대신 "shape" 를 주면 `shapes.py`·`shapes_more.py`·`shapes_town.py`·`shapes_outdoor.py` 의 모양을 만든다("models": 그 모양이 쓰는 모델 파일).
 결과: <out>_N.png, _E.png, _S.png, _W.png (256x512, 투명 배경, 칸 중심 (128, 448)).
 
 카메라: 정사영, 고도 30도(칸 마름모 2:1), 방위 45도. 1 Blender 단위 칸이 256x128 마름모다.
@@ -24,10 +24,12 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapes  # noqa: E402
 import shapes_more  # noqa: E402
+import shapes_outdoor  # noqa: E402
 import shapes_town  # noqa: E402
 
 shapes.SHAPES.update(shapes_more.SHAPES)
 shapes.SHAPES.update(shapes_town.SHAPES)
+shapes.SHAPES.update(shapes_outdoor.SHAPES)
 
 W, H = 256, 512
 # 칸 중심이 그림 아래에서 64px 위(미니어처 원본 (128, 448))

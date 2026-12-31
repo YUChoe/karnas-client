@@ -35,7 +35,7 @@ static func build(
 	var actor := {
 		"id": Protocol.as_string(entity.get("id")), "cell": cell, "zone": zone, "name": name,
 		"resting": Protocol.as_bool(entity.get("resting")), "is_me": is_me,
-		"stack": stack, "colour": colour, "tint": Appearance.tint(entity),
+		"stack": stack, "light": RoomLight.held_by(entity), "colour": colour, "tint": Appearance.tint(entity),
 		# 그림 열쇠와 그 그림. 그림이 없으면 null 이고 자리표시자 도형으로 그린다
 		"sprite": sprite, "shape": EntitySprites.shape_of(entity), "armed": EntitySprites.is_armed(entity),
 		"texture": texture, "figure": figure,
@@ -114,6 +114,36 @@ static func draw_rings(canvas: CanvasItem, actor: Dictionary, foot: Vector2, sel
 		RoomPainter.draw_ring(canvas, foot, ring_of(actor))
 	if not approach_id.is_empty() and id == approach_id:
 		RoomPainter.draw_approach(canvas, foot)
+
+
+## 장식물·덩어리 경계 벽과 엔티티를 깊이 순서로 섞어 그린다. foot: 항목 → 지금 그려지는 발 자리
+static func draw_all(
+	canvas: CanvasItem, actors: Array[Dictionary], foot: Callable, walls: Array[Dictionary], layout: RoomLayout,
+	looks: Look3DSprites, walks: WalkAnimator
+) -> void:
+	var boxes: Array[Dictionary] = []
+	for actor: Dictionary in actors:
+		var body := RoomPainter.actor_size(actor.get("shape"))
+		var at: Vector2 = foot.call(actor)
+		boxes.append({"cell": actor.get("cell"), "rect": Rect2(at - Vector2(body.x * 0.5, body.y), body)})
+	var items: Array[Dictionary] = RoomArt.fade_walls(walls, boxes)
+	for prop: Dictionary in RoomArt.sorted_props(layout):
+		items.append({"prop": prop, "cell": prop.get("cell"), "zone": "", "stack": 0})
+	items.append_array(actors)
+	items.sort_custom(RoomPainter.draws_before)
+
+	for item: Dictionary in items:
+		var cell: Vector2i = item.get("cell")
+		var texture: Texture2D = item.get("texture")
+		var icon: Texture2D = item.get("icon")
+		if item.has("wall"):
+			RoomArt.draw_sorted_wall(canvas, item)
+		elif item.has("prop"):
+			RoomPainter.draw_prop(canvas, Protocol.as_dict(item.get("prop")))
+		elif Protocol.as_string(item.get("zone")) == EntityGroups.OBJECTS:
+			RoomPainter.draw_object(canvas, cell, Protocol.as_int(item.get("stack")), texture, icon)
+		else:
+			draw(canvas, item, foot.call(item), walks.bob_of(Protocol.as_string(item.get("id"))), looks, walks)
 
 
 ## 엔티티를 그린다. 외형이 있으면 3D 굽기 그림(굽기 전·자산 없음이면 외형 도형), 미리 구운 NPC 그림이 있으면 그 칸,

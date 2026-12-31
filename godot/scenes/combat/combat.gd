@@ -446,7 +446,7 @@ func _name_of(combatant_id: String) -> String:
 
 func _set_log_open(open: bool) -> void:
 	_log_open = open
-	CombatStage.layout_log(_log_panel, open)
+	CombatStage.layout_log(_log_panel, _log, open)
 
 
 func _on_event_received(entry: Dictionary) -> void:

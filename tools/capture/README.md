@@ -99,7 +99,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 몬스터·NPC 의 칸을 고정하고 `roam: false` 면 배회하지 않게 한다. 같은 이름이 여럿이면 `"nth": 1`(id 순 0부터)로 고르고,
 `"properties": {"pose": "sit", "seat": "long_bench_1"}` 은 그 행 properties 에 덮어쓴다(자세 NPC, 예: `scenarios/npc-poses.json`).
 
-`setup.layouts[]`: `{"room": [x, y], "layout": {...}}` 시험 DB 에서 그 방의 `rooms.layout` 을 바꾼다(새 사물 그림을 실제 방
+`setup.layouts[]`: `{"room": [x, y], "layout": {...}}` 시험 DB 에서 그 방의 `rooms.layout` 을 바꾼다(`"text": {"ko", "en"}` 를 주면 방 글도)(새 사물 그림을 실제 방
 화면에서 찍을 때). 이 장면은 혼자 새 서버를 쓴다. 예: `scenarios/prop-render.json`
 
 `setup.objects[]`: `{"room": [x, y], "template": "common_well", "cell": [x, y]}` 고정 사물을 그 칸에 둔다. 같은 템플릿 행이 그 방에
@@ -111,7 +111,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 | 단계 | 하는 일 |
 |---|---|
 | `{"register": {"username", "password", "email"?}}` | 로그인 화면 → 계정 만들기 → 가입 → 로그인 화면으로 돌아올 때까지 |
-| `{"login": {"username", "password"}}` | 로그인하고 첫 화면이 그려질 때까지 |
+| `{"login": {"username", "password"}}` | 로그인하고 첫 화면이 그려질 때까지(2초). `"show": 0.3` 으로 줄이면 뒤에 `{"wait_for": "baked"}` 를 둔다 |
 | `{"move": "east"}` | 방 이동. 방이 바뀔 때까지 |
 | `{"talk": "Brother Marcus"}`, `{"attack": "Small Rat"}` | 방의 엔티티에게 |
 | `{"equip": "Club"}`, `{"unequip": "Club"}`, `{"use": "Health Potion"}` | 소지품 아이템 |

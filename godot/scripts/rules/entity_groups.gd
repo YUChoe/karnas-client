@@ -54,6 +54,9 @@ static func self_entity(player: Dictionary) -> Dictionary:
 	# 장비 재질 겉모습(equip-look). 비었으면 서버가 생략한다
 	if player.get("gear_look") is Dictionary:
 		me["gear_look"] = player.get("gear_look")
+	# 들고 있는 광원. 없으면 null 이거나 필드가 없다
+	if player.get("light") is Dictionary:
+		me["light"] = player.get("light")
 	return me
 
 
