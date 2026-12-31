@@ -188,14 +188,30 @@ func test_아래_목록은_스크롤_안에_있다() -> void:
 	assert_eq(enemies.row_ids.size(), 5)
 
 
-func test_차례_띠는_넘치면_글자를_줄인다() -> void:
+func test_차례_띠는_순서가_그대로면_칸을_새로_만들지_않는다() -> void:
 	var strip: CombatTurnStrip = _combat.get_node("%TurnStrip")
-	var combat := {"combat_id": "c1", "turn_order": ["me", "r1", "r2", "r3", "r4"], "allies": [], "enemies": []}
-	var names := {"me": "하얀서리", "r1": "Kobold Scavenger A", "r2": "Kobold Scavenger B",
-		"r3": "Kobold Scavenger C", "r4": "Kobold Scavenger D"}
-	strip.size = Vector2(2000, 30)
-	strip.show_turns(combat, "me", 1, names, _translator)
-	assert_false(strip.is_compact(), "넉넉하면 그대로")
-	strip.size = Vector2(500, 30)
-	strip.show_turns(combat, "me", 1, names, _translator)
-	assert_true(strip.is_compact())
+	var enemy := {"id": "r1", "name": {"ko": "작은 쥐", "en": "Small Rat"}, "hp": 3, "max_hp": 6, "is_alive": true}
+	var combat := {"combat_id": "c1", "turn_order": ["me", "r1"], "allies": [{"id": "me", "hp": 5, "max_hp": 5}], "enemies": [enemy]}
+	var actors: Array[Dictionary] = [{"id": "me", "name": "하얀서리"},
+		{"id": "r1", "name": "작은 쥐", "enemy": true, "alive": true, "entity": {"kind": "monster", "sprite": "monster/template_small_rat"}}]
+	strip.show_turns(combat, "me", 1, actors, _translator)
+	var rat := strip.faces()[1]
+	assert_eq(rat.hp_ratio, 0.5)
+	assert_eq(rat.mark, "", "하나뿐인 이름")
+	rat.mouse_entered.emit()
+	assert_true(rat.is_name_shown())
+	enemy["hp"] = 0
+	actors[1]["alive"] = false
+	strip.show_turns(combat, "r1", 2, actors, _translator)
+	assert_true(strip.faces()[1] == rat, "이름을 보는 동안 상태가 와도 칸이 그대로다")
+	assert_true(rat.is_name_shown())
+	assert_true(rat.now)
+	assert_false(rat.alive)
+	assert_eq(rat.hp_ratio, 0.0)
+	rat.mouse_exited.emit()
+	assert_false(rat.is_name_shown())
+	combat["turn_order"] = ["me"]
+	strip.show_turns(combat, "me", 3, actors, _translator)
+	assert_eq(strip.faces().size(), 1)
+	strip.show_turns({}, "", 0, [] as Array[Dictionary], _translator)
+	assert_eq(strip.get_child_count(), 0)

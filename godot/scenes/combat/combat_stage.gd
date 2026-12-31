@@ -25,6 +25,8 @@ const BOTTOM := 0.78
 ## 한 편이 셋 이상이면 두 줄(바깥·안쪽)에 지그재그로 세운다. 위아래 이웃은 다른 줄이라 그림·이름표가 겹치지
 ## 않는다. 가로 비율은 적 기준(우리 편은 1 에서 뺀다)이고, 안쪽 줄은 접힌 기록 창 왼쪽 끝 앞에서 멈춘다
 const CROWD_TOP := 0.43
+## 셋이면 크게 그려 이름표가 높다. 차례 띠 밑에 오게 조금 내린다
+const TRIO_TOP := 0.46
 const CROWD_BOTTOM := 0.86
 const CROWD_OUTER_X := 0.07
 const CROWD_INNER_X := 0.24
@@ -242,7 +244,7 @@ static func slots(count: int, enemy: bool, area: Vector2) -> Array[Vector2]:
 			continue
 		var column := CROWD_OUTER_X if n % 2 == 0 else CROWD_INNER_X
 		var x := column if enemy else 1.0 - column
-		out.append(Vector2(x * area.x, lerpf(CROWD_TOP, CROWD_BOTTOM, t) * area.y))
+		out.append(Vector2(x * area.x, lerpf(TRIO_TOP if count == 3 else CROWD_TOP, CROWD_BOTTOM, t) * area.y))
 	return out
 
 
@@ -434,7 +436,7 @@ static func layout_log(panel: PanelContainer, open: bool) -> void:
 	if open:
 		panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 		panel.offset_left = 8
-		panel.offset_top = 48
+		panel.offset_top = 66
 		panel.offset_right = -8
 		panel.offset_bottom = -8
 		return

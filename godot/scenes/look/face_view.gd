@@ -12,6 +12,9 @@ const BACK_FADE := 0.55
 const FIGURE_HEIGHT := 60.0
 const FIGURE_BUST := 30.0
 
+## 테두리와 바탕의 색. 차례 띠가 편을 가릴 때 바꾼다
+var frame := FRAME
+var back := BACK
 var _face: Dictionary = {}
 ## 그리는 동안 붙잡아 둔다(굽기 쪽이 오래 쓰지 않은 그림을 버려도 화면에서 사라지지 않게)
 var _texture: Texture2D = null
@@ -54,9 +57,9 @@ func is_baked() -> bool:
 
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
-	var low := BACK.darkened(BACK_FADE)
+	var low := back.darkened(BACK_FADE)
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
-		PackedColorArray([BACK, BACK, low, low]))
+		PackedColorArray([back, back, low, low]))
 	if not _face.is_empty():
 		if _face.has(Faces.NPC) or Look3DAssets.available():
 			var texture := Faces.shared(get_tree()).texture_of(_face)
@@ -66,7 +69,7 @@ func _draw() -> void:
 				draw_texture_rect(_texture, rect, false)
 		else:
 			_draw_figure()
-	draw_rect(rect.grow(-1.0), FRAME, false, 2.0)
+	draw_rect(rect.grow(-1.0), frame, false, 2.0)
 
 
 func _draw_figure() -> void:

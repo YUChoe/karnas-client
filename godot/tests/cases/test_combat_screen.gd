@@ -53,8 +53,13 @@ func _texts(container: Node) -> Array[String]:
 
 func test_남의_차례에도_차례_띠와_안내를_그린다() -> void:
 	_apply("r2")
-	var strip := _texts(_combat.get_node("%TurnStrip"))
-	assert_eq(strip, ["라운드 1", "하얀서리", "작은 쥐 A", "▶ 작은 쥐 B"] as Array[String])
+	var strip: CombatTurnStrip = _combat.get_node("%TurnStrip")
+	assert_eq(_texts(strip), ["라운드 1"] as Array[String], "이름은 글자로 늘어놓지 않는다")
+	var faces := strip.faces()
+	assert_eq(faces.map(func(face: CombatFaceChip) -> String: return face.name_text()), ["하얀서리", "작은 쥐 A", "작은 쥐 B"])
+	assert_eq(faces.map(func(face: CombatFaceChip) -> String: return face.mark), ["", "A", "B"], "같은 이름은 글자로 가른다")
+	assert_eq(faces.map(func(face: CombatFaceChip) -> bool: return face.now), [false, false, true])
+	assert_eq(faces.map(func(face: CombatFaceChip) -> bool: return face.enemy), [false, true, true])
 	var commands: CombatCommands = _combat.get_node("%Commands")
 	assert_eq(commands.row_count(), 1, "명령 목록 대신 차례 안내 한 줄")
 	# 처음에는 시작 띠가 안내를 덮는다(2단계). 지나면 차례 안내다
