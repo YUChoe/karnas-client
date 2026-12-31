@@ -468,8 +468,9 @@ func _press(point: Vector2) -> void:
 
 
 ## 화면 점에 있는 엔티티 id. 앞에 그린 것부터 본다. 없으면 빈 문자열.
-## 그림 사물(`PropBounds`)은 다른 엔티티를 다 본 뒤에 본다. 키 큰 그림 뒤에 선 사람을 먼저 고른다
-func entity_at(point: Vector2) -> String:
+## 그림 사물(`PropBounds`)은 다른 엔티티를 다 본 뒤에 본다. 키 큰 그림 뒤에 선 사람을 먼저 고른다.
+## with_unseen: 어두워서 보이지 않는 것도 본다. 게임은 쓰지 않는다(포토 모드의 배치용)
+func entity_at(point: Vector2, with_unseen: bool = false) -> String:
 	var xform := _view_transform()
 	var pad := HIT_PAD / maxf(xform.get_scale().x, 0.01)
 	var local := xform.affine_inverse() * point
@@ -477,7 +478,7 @@ func entity_at(point: Vector2) -> String:
 		for i: int in range(_actors.size() - 1, -1, -1):
 			var actor := _actors[i]
 			if PropBounds.of_actor(actor).has_area() == art_pass and not Protocol.as_bool(actor.get("leaving")) \
-					and not sight.is_unseen(Protocol.as_string(actor.get("id"))) \
+					and (with_unseen or not sight.is_unseen(Protocol.as_string(actor.get("id")))) \
 					and RoomActors.hit_box(actor, _foot(actor), pad).has_point(local):
 				return Protocol.as_string(actor.get("id"))
 	return ""

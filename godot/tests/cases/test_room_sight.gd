@@ -10,6 +10,7 @@ const RAIDER := RoomCase.RAIDER
 const SCROLL := RoomCase.SCROLL
 const GHOST := RoomCase.GHOST
 const ME := RoomCase.ME
+const PHOTO_STAGE := preload("res://scenes/photo/photo_stage.gd")
 const TORCH := {"kind": "torch", "radius": 2}
 
 var _state: GameStateStore = null
@@ -114,6 +115,25 @@ func test_어두운_방에서는_빛이_닿지_않는_것을_모두_뺀다() -> 
 	assert_true(_rows().has(GHOST), "칸이 없으면 목록에 남는다")
 	var targets := RoomTargets.candidates(_state, RoomLayout.parse(_state.room.get("layout")), _view().sight)
 	assert_false(RoomTargets.find(targets, "exit:north").is_empty(), "출구는 늘 있다")
+
+
+## 포토 모드의 무대만 어둠 속의 것을 고른다. 고른 뒤에도 게임의 이름표, 목록, 누르기는 그대로다
+func test_포토_모드의_무대는_어둠_속의_것도_고른다() -> void:
+	_enter("dark")
+	var view := _view()
+	var stage := PHOTO_STAGE.new()
+	stage.set("_room", view)
+	assert_eq(stage.entity_near(view.actor_position(RAIDER) - Vector2(0, 20)), RAIDER, "몬스터")
+	_assert_seen(RAIDER, false, "고른 뒤")
+	_update(RAIDER, {"cell": [7, 7]})
+	var scroll: Vector2 = view.actor_position(SCROLL)
+	assert_eq(stage.entity_near(scroll), SCROLL, "물건")
+	assert_eq(view.entity_at(scroll), "", "게임에서는 물건도 누를 수 없다")
+	# 어둠 속의 것이 앞에 겹쳐 있어도 보이는 것이 먼저다
+	_update(RAIDER, {"cell": [4, 1]})
+	view.sight._seen[RAIDER] = false
+	assert_eq(stage.entity_near(view.actor_position(ME) - Vector2(0, 20)), ME, "보이는 것")
+	stage.free()
 
 
 func test_밝은_방과_낮의_바깥은_그대로다() -> void:
