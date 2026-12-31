@@ -18,11 +18,15 @@ import numpy as np
 REGULAR = (0, 1, 2)
 # 벽이 끝나는 꼭짓점. 벽도 앞턱도 바닥까지 낮아진다
 END = 3
+# 앞턱이 뒤쪽 벽의 끝과 만나는 꼭짓점. 그 너머에 이어지는 바위가 없어 둥글게 닫는다(앞턱에만 쓴다)
+CAP = 4
 # 벽 높이(칸 한 변 = 1). 캐릭터 키가 1.02 이고 1.53 이 키의 1.5배다
 WALL_H = {0: 1.56, 1: 1.38, 2: 1.48, END: 0.05}
-LEDGE_H = {0: 0.21, 1: 0.14, 2: 0.18, END: 0.03}
+LEDGE_H = {0: 0.21, 1: 0.14, 2: 0.18, END: 0.03, CAP: 0.19}
 # 벽 위에서 뒤로 물러나며 어둠에 묻히는 바위의 깊이
 TOP_DEPTH = 0.62
+# 바위가 닫히는 끝에서 둥글게 오므라드는 길이(칸 한 변이 1)
+CLOSE = {END: 0.12, CAP: 0.20}
 
 
 def smooth(x):
@@ -114,6 +118,15 @@ def blend(c, ends, seeds, func, width):
     return total + func(c, seeds[0]) * a + func(c - 1, seeds[1]) * b
 
 
+def closing(c, ends, kind):
+    """kind 로 끝나는 쪽에서 1 → 0. 높이와 깊이에 함께 곱하면 단면이 한 점으로 모여 둥근 끝이 된다."""
+    k = np.ones_like(c)
+    for end, t in ((ends[0], c), (ends[1], 1 - c)):
+        if end == kind:
+            k = k * np.sqrt(1 - (1 - np.clip(t / CLOSE[kind], 0, 1)) ** 2)
+    return k
+
+
 def vertex_seed(kind):
     return 1000 + 137 * kind
 
@@ -169,7 +182,8 @@ def wall(ends, seed, door=False, carve=None, nc=300, nt=170):
     middle = 1.66 if door or carve else 1.40 + 0.34 * _hash(np.array([seed]), np.array([ends[0] * 4 + ends[1]]), 5)[0]
     height = WALL_H[ends[0]] * a + WALL_H[ends[1]] * b + middle * np.clip(1 - a - b, 0, 1)
     jag = blend(cs, ends, seeds, lambda q, s: 0.22 * fbm(q * 2.3, 0 * q + 0.5, s + 72, 2) + 0.02 * fbm(q * 9, 0 * q, s + 71, 2), 0.42)
-    height = np.maximum(height + jag * np.clip(height / 0.9, 0.05, 1), 0.04)
+    close = closing(cs, ends, END)
+    height = np.maximum(height + jag * np.clip(height / 0.9, 0.05, 1), 0.04) * close
     z = np.empty((nc, nt + nu))
     z[:, :nt] = height[:, None] * ts[None, :]
     d = np.empty_like(z)
@@ -197,12 +211,13 @@ def wall(ends, seed, door=False, carve=None, nc=300, nt=170):
         # 조각의 양 끝은 이웃 조각과 만나므로 꼭짓점의 단면 그대로 둔다
         side = smooth(np.minimum(c[:, :nt], 1 - c[:, :nt]) / 0.10)
         face = face + side * (0.10 * np.exp(-np.abs(hole - 0.09) / 0.07) - 0.55 * smooth((0.045 - hole) / 0.10))
+    face = face * close[:, None]
     d[:, :nt] = face
     us = np.linspace(0, 1, nu + 1)[1:]
     top = blend(c[:, nt:], ends, seeds, lambda q, s: crag(q * 2.6, us[None, :] * 1.6 + 0.5, s + 70, 1.0, 0.5) - crag(q * 2.6, 0 * q + 0.5, s + 70, 1.0, 0.5), 0.42)
-    lump = np.clip(height / 1.0, 0.04, 1)[:, None]
+    lump = np.clip(height / 1.0, 0.04, 1)[:, None] * close[:, None]
     z[:, nt:] = height[:, None] + lump * (0.16 * us[None, :] * (1 - us[None, :]) + 0.10 * top)
-    rough = blend(c[:, nt:], ends, seeds, lambda q, s: 0.5 * (fbm(q * 5, us[None, :] * 2.5, s + 50, 3) - fbm(q * 5, 0 * q, s + 50, 3)), 0.42)
+    rough = blend(c[:, nt:], ends, seeds, lambda q, s: 0.5 * (fbm(q * 5, us[None, :] * 2.5, s + 50, 3) - fbm(q * 5, 0 * q, s + 50, 3)), 0.42) * close[:, None]
     d[:, nt:] = face[:, -1:] - TOP_DEPTH * lump * us[None, :] ** 0.9 + 0.35 * rough
     z[:, nt:] += lump * 0.08 * rough
     keep = np.ones_like(z, bool)
@@ -250,8 +265,8 @@ def tunnel(left, right):
 def ledge(ends, seed, nc=300, nt=110):
     """앞쪽(남·동) 낮은 바위 턱. 바깥 면이 칸 변 아래로 조금 내려가고 윗면은 방 안쪽으로 넘어간다."""
     seeds = (vertex_seed(ends[0]) + 7, vertex_seed(ends[1]) + 7, 90 + 223 * seed)
-    lo = 0.0 if ends[0] == END else -0.6
-    hi = 1.0 if ends[1] == END else 1.6
+    lo = 0.0 if ends[0] in (END, CAP) else -0.6
+    hi = 1.0 if ends[1] in (END, CAP) else 1.6
     cs, ts = np.linspace(lo, hi, nc), np.linspace(0, 1, nt)
     c = np.repeat(cs[:, None], nt, axis=1)
     a, b = near(cs, 0.42), near(cs - 1, 0.42)
@@ -259,7 +274,9 @@ def ledge(ends, seed, nc=300, nt=110):
     height = LEDGE_H[ends[0]] * a + LEDGE_H[ends[1]] * b + middle * np.clip(1 - a - b, 0, 1)
     lump = blend(cs, ends, seeds, lambda q, s: 0.20 * (crag(q * 3.0, 0 * q + 0.4, s + 70, 1.0, 0.5) - 0.35), 0.42)
     height = np.clip(height + lump * np.clip(height / 0.2, 0, 1), 0.015, 0.27)
-    small = np.clip(height / 0.16, 0.12, 1)
+    close = closing(cs, ends, CAP)
+    small = np.clip(height / 0.16, 0.12, 1) * close
+    height = height * close
     # 바깥 면(0..0.45), 둥근 등(0.45..1). 등은 방 안쪽 바닥까지 내려간다
     turn = ts[None, :] * math.pi
     z = height[:, None] * np.sin(np.clip(turn * 1.0, 0, math.pi)) ** 0.62

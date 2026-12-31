@@ -1,0 +1,19 @@
+{
+    "light.on": {"en": "You light the {name}.", "ko": "{name|을} 켰습니다."},
+    "light.off": {"en": "You put out the {name}.", "ko": "{name|을} 껐습니다."},
+    "light.low": {"en": "Your {name} has about five minutes left.", "ko": "{name|이} 5분쯤 더 탑니다."},
+    "light.low.last": {"en": "Your {name} is about to go out. About a minute left.", "ko": "{name|이} 곧 꺼집니다. 1분쯤 남았습니다."},
+    "light.out": {"en": "Your {name} has burnt out.", "ko": "{name|이} 다 타서 꺼졌습니다."},
+    "light.out.more": {"en": "Your {name} has burnt out. You have {count} left in your bag.", "ko": "{name|이} 다 타서 꺼졌습니다. 가방에 {count}개가 남아 있습니다."},
+    "ui.light.on": {"en": "Light", "ko": "켜기"},
+    "ui.light.off": {"en": "Put out", "ko": "끄기"},
+    "ui.light.left": {"en": "{minutes} min left", "ko": "남은 시간 {minutes}분"},
+    "ui.light.left_last": {"en": "Less than a minute left", "ko": "남은 시간 1분 미만"},
+    "ui.light.room_on": {"en": "Light torch", "ko": "횃불 켜기"},
+    "ui.light.room_off": {"en": "Put out torch", "ko": "횃불 끄기"},
+    "ui.settings.dark": {"en": "Brightness in the dark", "ko": "어두운 곳의 밝기"},
+    "ui.settings.dark.0": {"en": "Default", "ko": "기본"},
+    "ui.settings.dark.1": {"en": "Brighter", "ko": "조금 밝게"},
+    "ui.settings.dark.2": {"en": "Brightest", "ko": "밝게"},
+    "ui.settings.dark.hint": {"en": "This only brightens the picture. Things hidden by the dark stay hidden.", "ko": "화면만 밝아집니다. 어둠에 가려진 것은 그대로 보이지 않습니다."}
+}

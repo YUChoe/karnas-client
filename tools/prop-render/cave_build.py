@@ -7,7 +7,7 @@
 - rockWall<왼쪽 끝><오른쪽 끝><변형>_<S|E>: 뒤쪽 벽. 끝은 꼭짓점 종류 0..2 와 벽이 끝나는 3 이다
 - rockMouth<왼쪽 끝><오른쪽 끝>_<S|E>: 굴 입구. 끝은 0 또는 3
 - rockCarving<0..2>_<S|E>: 벽 새김이 걸친 세 칸
-- rockLedge<왼쪽 끝><오른쪽 끝>_<N|W>: 앞턱. 칸 중심이 그림 아래에서 96px 위다
+- rockLedge<왼쪽 끝><오른쪽 끝>_<N|W>: 앞턱. 끝은 0..3 과 뒤쪽 벽의 끝과 만나 둥글게 닫히는 4 다. 칸 중심이 그림 아래에서 96px 위다
 - rockFloor<동><북>_S: 바닥. 5칸마다 되풀이한다
 같은 Blender 판이면 같은 그림이 나온다.
 """
@@ -26,7 +26,9 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parent.parent / "godot" / "assets" / "den"
 BLENDER = os.environ.get("BLENDER_BIN", "blender")
 END = 3
+CAP = 4
 KINDS = (0, 1, 2, END)
+LEDGE_KINDS = KINDS + (CAP,)
 VARIANTS = 2
 FLOOR_CELLS = 5
 # 파일 방향 글자 → 칸의 변(`WallSets` 의 줄 방향과 같다)
@@ -50,10 +52,10 @@ def jobs():
         for part in range(3):
             result.append(dict(wall, name="rockCarving%d_%s" % (part, letter), ends=[0, 0], seed=300, carve=part))
     for letter, edge in FRONT.items():
-        for a in KINDS:
-            for b in KINDS:
+        for a in LEDGE_KINDS:
+            for b in LEDGE_KINDS:
                 result.append({"kind": "ledge", "edge": edge, "height": 192, "foot": 96, "ends": [a, b],
-                               "seed": 400 + a * 5 + b, "name": "rockLedge%d%d_%s" % (a, b, letter)})
+                               "seed": 400 + a * 5 + b + 25 * (CAP in (a, b)), "name": "rockLedge%d%d_%s" % (a, b, letter)})
     # 바닥은 다섯 칸 사방을 한 장으로 구워 칸마다 자른다
     side = FLOOR_CELLS + 1
     result.append({"kind": "floor", "width": side, "height": 96 * side, "foot": 48 * side, "name": "rockFloor"})

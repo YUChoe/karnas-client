@@ -130,3 +130,37 @@ func test_석순은_칸마다_크기가_다르고_키보다_높지_않다() -> v
 		seen[RoomArt.object_texture(prop)] = true
 		assert_true(PropBounds.of_prop(prop).size.y < PropScales.CHARACTER_PX * 1.2)
 	assert_eq(seen.size(), 3)
+
+
+## 벽이 끝나는 꼭짓점에서는 벽과 앞턱이 화면의 같은 쪽에만 있다. 둘 다 닫히지 않으면 바위가 세로로 잘려 보인다
+func test_벽이_끝나는_꼭짓점에서_앞턱도_닫힌다() -> void:
+	for rows: Array in [[], BENT]:
+		var layout := _layout(rows)
+		var closed: Dictionary = {}
+		for piece: Dictionary in RockWalls.back_pieces(layout):
+			for i: int in range(2):
+				if _ends(piece.get("ref"))[i] == RockWalls.END:
+					closed[_corners(piece)[i]] = true
+		assert_false(closed.is_empty())
+		for piece: Dictionary in RockWalls.front_pieces(layout):
+			for i: int in range(2):
+				assert_eq(_ends(piece.get("ref"))[i] == RockWalls.CAP, closed.has(_corners(piece)[i]), str(piece))
+
+
+func test_닫히는_끝의_그림은_세로로_잘리지_않는다() -> void:
+	for ref: String in RockWalls.refs() + RockWalls.ledge_refs():
+		if ref.contains("Carving"):
+			continue
+		var ledge := ref.contains("Ledge")
+		for dir: String in (["n", "w"] if ledge else ["s", "e"]):
+			var image := KenneyArt.texture_of(ref, dir).get_image()
+			# 서·남 변은 그림의 왼쪽 반, 북·동 변은 오른쪽 반에 있다
+			var left := 0 if dir == "e" or dir == "n" else 95
+			for i: int in range(2):
+				if _ends(ref)[i] != (RockWalls.CAP if ledge else RockWalls.END):
+					continue
+				var solid := 0
+				for y: int in range(image.get_height()):
+					if image.get_pixel(left + i * 96, y).a > 0.84:
+						solid += 1
+				assert_true(solid <= 10, "%s_%s %d: %dpx" % [ref, dir, i, solid])

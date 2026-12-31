@@ -9,13 +9,15 @@ extends Control
 ##
 ## `choices[].index` 는 대화 인스턴스 안에서만 유효한 로컬 번호다. uuid 규약의
 ## 예외이며 선택지가 엔티티가 아니라 대화 트리의 분기이기 때문이다. 그 번호를
-## `dialogue_choice` 의 `params.choice` 로 되돌려 보낸다. 숫자키는 화면 순번이다.
+## `dialogue_choice` 의 `params.choice` 로 되돌려 보낸다. 숫자키는 화면 순번이다. 물건 목록(아이콘이 있는
+## 사기·팔기 목록)은 번호를 보이지 않고 숫자키로 고르지 않는다. 위아래 방향키와 Enter 는 어디서나 된다.
 ##
 ## 선택지 칸은 선택지만큼 자라고 대사·선택지가 나눠 쓰는 높이의 80% 에서 멈춘다.
 ## 나머지는 대사 칸이 갖는다. 상점 목록(40줄 넘음)이면 대사 칸은 최근 두세 줄만
 ## 보이고 1280x720 에서 선택지가 한 번에 7줄 이상 보인다. 선택지가 두세 개인 대화는
 ## 대사 칸이 넓다. 창 크기가 바뀌면 다시 맞춘다. 선택지 버튼은 위아래 안쪽 여백만
-## 줄인 테마 스타일을 쓴다.
+## 줄인 테마 스타일을 쓴다. 대사 칸 높이는 글줄 높이의 배수로 맞추고 한 줄이 안 되는 나머지는 선택지 칸이
+## 가져간다. 맨 아래로 내렸을 때 맨 윗줄이, 응답 첫 줄부터 보일 때 맨 아랫줄이 잘리지 않는다.
 ##
 ## 창 왼쪽에 화자의 얼굴(`Faces`)을 둔다. 목소리 줄은 화자의 말이 아니지만 얼굴은 창의 것이라 바뀌지 않는다.
 ## 얼굴이 없는 화자(짐승, 사물, 방에서 찾을 수 없는 상대)면 얼굴 열을 숨기고 글이 창의 폭을 다 쓴다.
@@ -36,6 +38,8 @@ const VERB_END := "dialogue_end"
 const VERB_INPUT := "dialogue_input"
 ## 대사·선택지가 나눠 쓰는 높이 중 선택지 칸의 상한(대사 : 선택지 = 1 : 4)
 const CHOICE_SHARE := 0.8
+## 대사 칸에 늘 남기는 줄 수
+const MIN_ROWS := 2
 ## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
 const CHOICE_PADDING_Y := 3.0
 ## 상점 목록 줄의 아이템 아이콘 한 변. 선택지 줄 높이에 맞춘다
@@ -74,6 +78,8 @@ var _sender: ActionSender = null
 var _transcript := DialogueTranscript.new()
 ## 선택을 보낸 요청. 그 거절·무응답이면 선택지를 되살린다
 var _choice_seq := 0
+## 지금 선택지가 물건 목록인가(`choice_icons`)
+var _item_list := false
 ## Esc 를 한 번 눌러 끝내기를 확인하는 중
 var _confirming_end := false
 ## 상태 이름 → 선택지 버튼 스타일
@@ -96,6 +102,7 @@ func _ready() -> void:
 		style.content_margin_top = CHOICE_PADDING_Y
 		style.content_margin_bottom = CHOICE_PADDING_Y
 		_choice_styles[state] = style
+	_lines.custom_minimum_size.y = MIN_ROWS * row_height()
 	# 줄바꿈 버튼은 폭이 정해진 뒤에야 높이가 맞으므로 목록의 최소 크기가 바뀔
 	# 때마다 다시 맞춘다
 	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
@@ -131,7 +138,7 @@ func is_open() -> bool:
 	return visible
 
 
-## 첫 선택지에(없으면 입력 칸, 그것도 없으면 [끝내기]) 포커스를 준다(패드). 줄 수 없으면 거짓이다.
+## 첫 선택지에(없으면 입력 칸, 그것도 없으면 [끝내기]) 포커스를 준다(패드, 방향키). 줄 수 없으면 거짓이다.
 func focus_first_choice() -> bool:
 	if not visible:
 		return false
@@ -233,8 +240,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not visible or KeyBindings.is_typing(get_viewport()):
 		return
 	var number := KeyBindings.choice_number(event)
+	var focus := get_viewport().gui_get_focus_owner()
+	var inside := focus != null and is_ancestor_of(focus)
+	var arrow := event.is_action("ui_up") or event.is_action("ui_down")
 	if number > 0:
-		choose(number)
+		if not _item_list:
+			choose(number)
+		get_viewport().set_input_as_handled()
+	elif arrow or (event.is_action("ui_accept") and (inside or not _transcript.choices_enabled())):
+		# 버튼은 Enter 를 소비하지 않는다. 여기서 막아야 뒤의 말하기가 포커스를 가져가지 않는다
+		if arrow and event.is_pressed() and not event.is_echo() and not inside and _transcript.choices_enabled():
+			focus_first_choice()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey:
 		var key: InputEventKey = event
@@ -273,13 +289,14 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
 	_no_choices.visible = _transcript.is_open() and _transcript.choices.is_empty()
 	var icons := choice_icons(_transcript.choices)
+	_item_list = icons.any(func(icon: Texture2D) -> bool: return icon != null)
 	for i: int in _transcript.choices.size():
 		var button := Button.new()
 		button.custom_minimum_size.y = TextSize.MIN_TOUCH
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.text = "%d  %s" % [i + 1,
-			_translator.text_of(_transcript.choices[i].get("text"))]
+		var text := _translator.text_of(_transcript.choices[i].get("text"))
+		button.text = text if _item_list else "%d  %s" % [i + 1, text]
 		button.disabled = not enabled
 		# 상점·매입 줄은 아이템 아이콘을 글자 왼쪽에 둔다. 없으면 글자만이다
 		button.icon = icons[i]
@@ -289,6 +306,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 			button.add_theme_stylebox_override(state, _choice_styles[state])
 		button.pressed.connect(choose.bind(i + 1))
 		_choices.add_child(button)
+	DialogueFocus.link(_choices, _choice_scroll)
 	_fit_choices.call_deferred()
 
 
@@ -300,7 +318,7 @@ func _render_face() -> void:
 
 
 ## 선택지마다 글자 왼쪽 아이콘. 한 줄이라도 아이콘이 있으면 없는 줄(돌아가기 등)은 같은 크기의
-## 빈 그림을 받아 번호 시작 위치가 모든 줄에서 같다. 아이콘이 하나도 없으면 모두 null 이다.
+## 빈 그림을 받아 글 시작 위치가 모든 줄에서 같다. 아이콘이 하나도 없으면 모두 null 이다.
 static func choice_icons(choices: Array) -> Array[Texture2D]:
 	var icons: Array[Texture2D] = []
 	var any := false
@@ -326,10 +344,18 @@ func _fit_choices() -> void:
 		+ _box.get_combined_minimum_size().y
 		- _lines.get_combined_minimum_size().y
 		- _choice_scroll.get_combined_minimum_size().y)
-	var shared := size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed
+	var shared := floorf(size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed)
 	var wanted := _choices.get_combined_minimum_size().y
 	var limit := maxf(0.0, shared - _lines.custom_minimum_size.y)
-	_choice_scroll.custom_minimum_size.y = minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
+	var height := minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
+	_choice_scroll.custom_minimum_size.y = height + fmod(maxf(0.0, shared - height), row_height())
+
+
+## 대사 한 줄의 높이
+func row_height() -> float:
+	var font := _lines.get_theme_font("normal_font")
+	return (font.get_height(_lines.get_theme_font_size("normal_font_size"))
+		+ _lines.get_theme_constant("line_separation"))
 
 
 ## 대사 칸을 한 쪽 넘긴다(PageUp -1, PageDown 1)
@@ -412,6 +438,7 @@ func _update_more() -> void:
 		return
 	_more.text = _translator.t("ui.dialogue.more_below")
 	_more.visible = DialogueScroll.more_below(_view)
+
 
 ## 서버가 입력을 요청한 동안만 입력칸을 보인다. 응답을 기다리는 동안은 막는다.
 func _render_input() -> void:

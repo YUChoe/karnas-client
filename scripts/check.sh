@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# 빠른 시험: 아셋 출처 목록 + godot-check + godot 단위 테스트 + 계약 대조를 한 번에 돌리고 요약만 찍는다.
+# 빠른 시험: 아셋 출처 목록 + 비공개 자료 검사 + godot-check + godot 단위 테스트 + 계약 대조를 한 번에 돌리고 요약만 찍는다.
 #
 # 각 단계의 전체 출력은 로그 디렉터리에 남기고, 화면에는 단계별 결과·시간과
 # 실패한 단계의 실패 줄만 보인다. 하나라도 실패하면 종료 코드 1, 준비가 안 됐으면 2.
@@ -50,10 +50,12 @@ run_step() {
 }
 
 total_start=$(date +%s)
-steps=(credits godot-check godot-test)
+steps=(credits photo-private godot-check godot-test)
 
 # 정보 화면 목록(credits.json)이 아셋 출처 파일과 같은지, 출처가 빠진 아셋 폴더가 없는지
 run_step credits "$PYTHON" "$SCRIPTS/collect-licenses.py" --check &
+# 저장소에 개인 도구의 비공개 자료가 들어가지 않았는지
+run_step photo-private "$PYTHON" "$SCRIPTS/check-photo-private.py" &
 
 if [ "$contract" -eq 1 ]; then
   steps+=(contract)

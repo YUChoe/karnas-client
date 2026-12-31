@@ -135,11 +135,12 @@ func bind(
 		zone.entity_selected.connect(_on_entity_selected)
 		zone.entity_activated.connect(_on_entity_activated)
 	_room_view.bind(_state, _translator, _sender)
+	(%TorchButton as TorchButton).bind(_state, _translator, _sender, func() -> bool: return _room_view.keys_enabled)
+	_room_view.sight.changed.connect(_refresh_lists)
 	_room_view.notice_requested.connect(log_movement_notice)
 	_room_view.entity_selected.connect(_on_entity_selected)
 	_room_view.entity_activated.connect(_on_entity_activated)
-	_room_view.exit_requested.connect(
-		func(direction: String) -> void: _send_move(VERB_MOVE, {"direction": direction}))
+	_room_view.exit_requested.connect(func(direction: String) -> void: _send_move(VERB_MOVE, {"direction": direction}))
 	_room_view.passage_requested.connect(_send_move.bind(VERB_ENTER, {}))
 
 	_popover.action_requested.connect(_on_popover_action)
@@ -150,8 +151,7 @@ func bind(
 	_modal.transcript_closed.connect(_log.add_transcript)
 	_social.verb_requested.connect(_on_social_verb)
 	_social.emote_requested.connect(_on_emote_requested)
-	_log.filter_changed.connect(
-		func(channel: String) -> void: _chat.set_active(EventLog.allows_chat(channel)))
+	_log.filter_changed.connect(func(channel: String) -> void: _chat.set_active(EventLog.allows_chat(channel)))
 	_chat.set_active(EventLog.allows_chat(_log.current_filter()))
 	_chat.message_submitted.connect(_on_chat_submitted)
 	_chat.target_missing.connect(func() -> void: notice_requested.emit("ui.chat.pick_target", {}))
@@ -225,6 +225,7 @@ func on_overlay_changed(open: bool) -> void:
 		_clear_selection()
 	_room_view.keys_enabled = not _area.overlay_open() and not status_open and not journal_open
 	_minimap.keys_enabled = _room_view.keys_enabled
+	DialogueFocus.cover(_modal, _area.overlay_open(_modal) or status_open or journal_open)
 
 
 ## 다른 계정으로 들어왔다. 앞 계정의 기록, 쓰다 만 채팅, 도착을 기다리던 이동을 버린다.
@@ -239,8 +240,7 @@ func _on_player_changed() -> void:
 	if _state == null:
 		return
 
-	_social.set_following(
-		not Protocol.as_string(_state.player.get("following")).is_empty())
+	_social.set_following(not Protocol.as_string(_state.player.get("following")).is_empty())
 	_minimap.set_account(Protocol.as_string(_state.player.get("id")))
 	_refresh_rest()
 	# 자신의 칸은 room_info 와 player_state 가 바꾼다
@@ -288,26 +288,26 @@ func _refresh_exits() -> void:
 	_exits.refresh(_state.room, _nav_busy)
 
 
-func _refresh_counts() -> void:
-	_area.panel().set_counts(_creatures.entity_count(), _objects.entity_count())
-
-
 func _on_entities_changed() -> void:
 	if _state == null:
 		return
+	_room_view.refresh_entities()
+	_refresh_lists()
 
-	var groups := EntityGroups.list_order(_state.entities, _state.player)
+
+## 두 목록과 선택. 어두워서 보이지 않는 것은 뺀다(`RoomSight`)
+func _refresh_lists() -> void:
+	var seen := _room_view.sight.seen_entities()
+	var groups := EntityGroups.list_order(seen, _state.player)
 	_creatures.set_entities(groups["creatures"], Protocol.as_string(_state.player.get("id")))
 	_objects.set_entities(groups["objects"])
-	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨으므로
-	# 선만 남아 떠다니지 않게 한다
+	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨어 선만 남는다
 	_group_separator.visible = _creatures.visible and _objects.visible
-	_refresh_counts()
+	_area.panel().set_counts(_creatures.entity_count(), _objects.entity_count())
 	_chat.set_targets(ChatBar.room_targets(_state, _translator))
-	_room_view.refresh_entities()
 
-	# 대상이 방에서 사라지면 선택을 푼다
-	if not _selected_id.is_empty() and not _state.entities.has(_selected_id):
+	# 대상이 방에서 사라지거나 어둠에 묻히면 선택을 푼다
+	if not _selected_id.is_empty() and not seen.has(_selected_id):
 		_clear_selection()
 	else:
 		_apply_selection()
