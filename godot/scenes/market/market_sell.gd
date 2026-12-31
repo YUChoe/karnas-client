@@ -228,6 +228,9 @@ func _render_list() -> void:
 func _row(item: Dictionary) -> Button:
 	var id := Protocol.as_string(item.get("id"))
 	var reason := MarketRules.sell_reject_key(_store.mine, id)
+	# 서버는 까닭을 나누어 보내지 않는다. 타다 남은 광원은 남은 시간으로 안다
+	if reason == "ui.market.sell.reject.not_tradable" and TorchRules.is_used(item):
+		reason = "ui.market.sell.reject.light_used"
 	var row := MarketView.row_button(ROW_HEIGHT)
 	row.set_pressed_no_signal(id == _object_id)
 	row.disabled = not reason.is_empty()

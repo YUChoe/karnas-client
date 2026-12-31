@@ -58,6 +58,8 @@ var _notice_params: Dictionary = {}
 
 
 func _ready() -> void:
+	if LaunchGate.divert(self):
+		return
 	# 창모드만 지원한다. 크기 범위를 좁혀 레이아웃이 깨지는 폭을 줄인다
 	WindowPolicy.attach(self)
 	LegacyUserData.migrate()
@@ -172,6 +174,7 @@ func _build_screens() -> void:
 	_screens.add_child(_settings)
 	_settings.minimap_pulse_changed.connect(_main.set_minimap_pulse)
 	_settings.bind(_translator, _config)
+	DarkSettings.attach(_settings, _translator, _config, _store)
 	_settings.closed.connect(_on_settings_closed)
 	_settings.logout_requested.connect(_on_logout_requested)
 	_settings.quit_requested.connect(_on_quit_requested)

@@ -42,6 +42,7 @@ const PACK_DIRS := {
 	"figures": "res://assets/figures/",
 	"shapes": "res://assets/shapes/",
 	"road": "res://assets/road/",
+	"ruin": "res://assets/ruin/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5
@@ -230,6 +231,22 @@ const PROPS := {
 	"prop/washtub": {"ref": "shapes/washtub"},
 	"prop/tavern_table": {"ref": "foolsfoundry/tavernTable"},
 	"prop/inn_sign_post": {"ref": "shapes/innSignPost"},
+	# 방 채우기에서 고른 사물 둘째 묶음(item 281, 294). ruin_arch 는 세 칸에 left, middle, right 를 나란히 놓아 아치 하나가 된다
+	"prop/cliff_lip": {"ref": "shapes/cliffLip"},
+	"prop/cliff_lip_b": {"ref": "shapes/cliffLipB"},
+	"prop/cliff_lip_c": {"ref": "shapes/cliffLipC"},
+	"prop/fallen_log": {"ref": "shapes/fallenLog"},
+	"prop/wildflowers": {"ref": "shapes/wildflowers"},
+	"prop/reeds": {"ref": "shapes/reeds"},
+	"prop/bramble": {"ref": "shapes/bramble"},
+	"prop/hanging_herbs": {"ref": "shapes/hangingHerbs"},
+	"prop/low_wall": {"ref": "dungeon/stoneWallHalf"},
+	"prop/low_wall_broken": {"ref": "dungeon/stoneWallBrokenLeft"},
+	"prop/ruin_arch_left": {"ref": "ruin/archLeft"},
+	"prop/ruin_arch_middle": {"ref": "ruin/archMiddle"},
+	"prop/ruin_arch_right": {"ref": "ruin/archRight"},
+	"prop/firewood": {"ref": "foolsfoundry/firewood"},
+	"prop/debris_heap": {"ref": "kenney3d/debrisHeap"},
 }
 
 ## `floor` 값 → 바닥 타일. 없는 값은 코드로 그린다. tint 는 타일에 곱하는 색이다.

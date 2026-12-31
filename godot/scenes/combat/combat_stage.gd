@@ -431,7 +431,9 @@ func _gui_input(event: InputEvent) -> void:
 
 
 ## 기록 창을 펼치거나 접는다(L). 접힌 동안만 바탕이 비친다. 펼치면 무대를 가리고 읽는다.
-static func layout_log(panel: PanelContainer, open: bool) -> void:
+## 창 높이는 기록의 온전한 줄에 맞춘다(`EventLog.trim_panel`).
+static func layout_log(panel: PanelContainer, log: EventLog, open: bool) -> void:
+	log.trim_panel(panel)
 	panel.self_modulate.a = 1.0 if open else 0.88
 	if open:
 		panel.set_anchors_preset(Control.PRESET_FULL_RECT)

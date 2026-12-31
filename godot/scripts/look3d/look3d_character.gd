@@ -23,6 +23,8 @@ static var _lum: Dictionary = {}
 var player: AnimationPlayer = null
 var skeleton: Skeleton3D = null
 var _anim := ""
+## 왼손에 든 광원(`Look3DTorch`). 없으면 빈 문자열
+var held := ""
 
 
 ## spec: `Look3DParts.resolve` 결과. 비었거나 뼈대가 없으면 null.
@@ -32,6 +34,7 @@ static func build(spec: Dictionary, close_up: bool = false) -> Look3DCharacter:
 	if spec.is_empty() or rig_scene == null:
 		return null
 	var character := Look3DCharacter.new()
+	character.held = Protocol.as_string(spec.get("held"))
 	var rig := rig_scene.instantiate() as Node3D
 	rig.name = "Rig"
 	# rig 안의 메시(뼈대를 만들려고 넣은 아주 작은 삼각형 등)는 그리지 않는다
@@ -102,6 +105,8 @@ func pose(role: String, t: float) -> void:
 	player.play(anim, 0.0)
 	player.seek(player.get_animation(anim).length * clampf(t, 0.0, 1.0), true)
 	player.pause()
+	if held == Look3DTorch.KIND and role != "death":
+		Look3DTorch.hold(skeleton)
 
 
 ## 표면 재질(asset-format 3장). 색 자리: skin, hair, slot(부위 색), torso, legs, feet(그 색 자리),

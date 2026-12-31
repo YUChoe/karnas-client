@@ -10,11 +10,13 @@ extends RefCounted
 ## - 뒤쪽 벽(북·서 변) `rockWall<왼쪽><오른쪽><변형>`. 이미 다 자란 높이라 `WallSets.WALL_SCALE` 로 늘리지 않는다
 ## - 출구 `rockMouth<왼쪽><오른쪽>`: 바위에 난 굴 입구. 문에 닿은 꼭짓점은 종류 0 이나 `END` 다
 ## - 벽 새김 `rockCarving<0..2>`: 새김이 걸친 세 칸(`prop/wall_carving`)
-## - 앞턱(남·동 변) `rockLedge<왼쪽><오른쪽>`: 낮은 바위. 그림의 칸 중심이 아래에서 두 배 위다(`foot_tiles`)
+## - 앞턱(남·동 변) `rockLedge<왼쪽><오른쪽>`: 낮은 바위. 뒤쪽 벽이 끝나는 꼭짓점에서는 `CAP` 으로 둥글게 닫힌다. 그림의 칸 중심이 아래에서 두 배 위다(`foot_tiles`)
 ## - 바닥 `rockFloor<동><북>`: 이어진 암반 한 장을 칸마다 자른 것. `FLOOR_CELLS` 칸마다 되풀이한다
 
 const PACK := "den/"
 const END := 3
+## 앞턱이 뒤쪽 벽의 끝과 만나는 꼭짓점. 두 조각이 모두 화면의 같은 쪽에 있어 그 너머로 이어지는 바위가 없다
+const CAP := 4
 const KINDS := 3
 const VARIANTS := 2
 const FLOOR := "den/rockFloor"
@@ -60,14 +62,15 @@ static func front_pieces(layout: RoomLayout) -> Array[Dictionary]:
 	var edges := RoomShape.edges(layout, RoomShape.FRONT_EDGES).filter(
 		func(edge: Dictionary) -> bool: return not edge.get("door"))
 	var touches := _touches(edges)
-	# 뒤쪽 벽이 끝나는 자리에서는 턱이 벽의 끝단과 만나므로 낮추지 않는다
-	for corner: Vector2i in _touches(RoomShape.edges(layout, RoomShape.BACK_EDGES)):
-		touches[corner] = Protocol.as_int(touches.get(corner)) + 1
+	var walls := _touches(RoomShape.edges(layout, RoomShape.BACK_EDGES))
 	var pieces: Array[Dictionary] = []
 	for edge: Dictionary in edges:
 		var ends := ""
 		for corner: Vector2i in _corners(edge):
-			ends += str(END if touches[corner] == 1 else kind_at(corner))
+			if touches[corner] > 1:
+				ends += str(kind_at(corner))
+			else:
+				ends += str(CAP if walls.has(corner) else END)
 		pieces.append(_piece(edge, "rockLedge" + ends).merged({"foot_tiles": LEDGE_FOOT_TILES}))
 	return pieces
 
@@ -106,8 +109,8 @@ static func refs() -> Array[String]:
 
 static func ledge_refs() -> Array[String]:
 	var result: Array[String] = []
-	for a: int in range(END + 1):
-		for b: int in range(END + 1):
+	for a: int in range(CAP + 1):
+		for b: int in range(CAP + 1):
 			result.append("%srockLedge%d%d" % [PACK, a, b])
 	return result
 

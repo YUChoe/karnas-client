@@ -291,6 +291,8 @@ echo "== 검사: check-pck-dialogue.py"
 pck_target="$BUILD_DIR"
 [ "$mode" = "pack" ] && pck_target="$target"
 "$PYTHON_BIN" "$REPO_DIR/scripts/check-pck-dialogue.py" "$pck_target"   || { echo "FAIL 산출물에 NPC 대사가 있습니다(content-download 5.4)" >&2; exit 1; }
+echo "== 검사: check-photo-private.py"
+"$PYTHON_BIN" "$REPO_DIR/scripts/check-photo-private.py" "$pck_target" || { echo "FAIL 저장소나 산출물에 비공개 자료가 있습니다" >&2; exit 1; }
 
 [ "$mode" = "pack" ] && { echo; echo "완료"; ls -la "$BUILD_DIR"; exit 0; }
 

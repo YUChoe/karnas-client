@@ -36,11 +36,14 @@ func _init() -> void:
 	add_child(baker)
 
 
-## 엔티티(방·전투)의 얼굴. NPC 는 방에서 그려지는 그림과 같은 열쇠를 쓴다
+## 엔티티(방·전투)의 얼굴. NPC 는 방에서 그려지는 그림과 같은 열쇠를 쓴다.
+## 든 횃불은 얼굴에 보이지 않으므로 뺀다. 두면 들고 놓을 때마다 열쇠가 갈려 같은 얼굴을 다시 굽는다
 static func face_of(entity: Dictionary) -> Dictionary:
 	if EntitySprites.is_sheet(entity):
 		return {NPC: EntitySprites.resolve(entity)}
-	return LookLayers.of_entity(entity)
+	var figure := LookLayers.of_entity(entity)
+	figure.erase("held")
+	return figure
 
 
 ## 얼굴의 그림. 아직이면 null 이고 굽기를 건다. 3D 자산이 없으면 외형의 얼굴은 늘 null 이다

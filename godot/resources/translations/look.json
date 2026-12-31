@@ -9,6 +9,7 @@
     "look.reject.insufficient_funds": {"en": "Not enough silver ({need} needed, {have} held).", "ko": "은화가 모자랍니다(필요 {need}, 가진 것 {have})."},
     "ui.rejection.INVALID_LOOK": {"en": "That look cannot be chosen.", "ko": "고를 수 없는 외형입니다."},
     "ui.status.look": {"en": "Change look", "ko": "외형 고치기"},
+    "ui.status.look_guide": {"en": "Visit Britta the Tailor to change your look.", "ko": "외형은 재단사 브리타에게서 바꿉니다."},
     "ui.look.create.title": {"en": "A Face in the Water", "ko": "물에 비친 얼굴"},
     "ui.look.create.subtitle": {"en": "Your name and home are a blur, but the face in the water and the clothes you wear are still yours.", "ko": "이름도 고향도 흐릿하지만, 물에 비친 얼굴과 몸에 걸친 옷은 아직 내 것이다."},
     "ui.look.shape": {"en": "Shape", "ko": "모양"},

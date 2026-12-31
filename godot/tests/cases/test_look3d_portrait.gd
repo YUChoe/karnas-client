@@ -61,3 +61,11 @@ func test_모습이_바뀌면_앞_얼굴을_지운다() -> void:
 	assert_true(not face.is_baked(), "갑옷을 입으면 다시")
 	assert_eq(face.custom_minimum_size, Vector2(128, 128), "그림이 없어도 자리는 같다")
 	face.free()
+
+
+## 앞으로 내디딘 오른발은 칸 위에서 376px 까지 내려온다(체형 둘, 맨발·장화·신발·천 감개를 구워 잰 값)
+func test_온몸_초상은_발끝까지_담고_늘이지_않는다() -> void:
+	assert_true(LookPortrait.FULL_REGION.end.y >= 376.0, "오른발이 잘린다")
+	assert_true(LookPortrait.FULL_REGION.position.y <= 104.0, "머리가 잘린다")
+	assert_true(LookPortrait.FULL_REGION.end.y <= Look3DBaker.cell_size(Look3DBaker.PORTRAIT).y)
+	assert_eq(LookPortrait.FULL_REGION.size, EquipmentPanel.PORTRAIT_RECT.size)

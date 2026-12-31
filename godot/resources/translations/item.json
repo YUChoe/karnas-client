@@ -153,7 +153,7 @@
     },
     "obj.use.stamina_restored": {
         "en": "You use {name} and recover {amount:.1f} stamina.",
-        "ko": "{name|을} 사용해 스태미나를 {amount:.1f} 회복했습니다."
+        "ko": "{name|을} 사용해 기력을 {amount:.1f} 회복했습니다."
     },
     "obj.container.empty": {
         "en": "{name} is empty.",

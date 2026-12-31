@@ -58,6 +58,9 @@ var _paragraphs: Array[int] = []
 var _dialogue_from := -1
 ## 숨은 동안 바뀌어 보일 때 다시 그려야 한다
 var _stale := false
+## 본문을 온전한 줄까지로 줄일 때 함께 줄이는 바깥 창(`trim_panel`)과 지금 줄인 높이. 없으면 본문 위가 빈다
+var _panel: Control = null
+var _trimmed := 0.0
 ## 다음 프레임에 `_fit_lines` 가 잡혀 있다
 var _fitting := false
 
@@ -277,6 +280,16 @@ func _append(entry: Dictionary) -> void:
 		_fit_lines()
 
 
+## 한 줄이 안 되는 나머지만큼 아래에 붙은 `panel` 의 윗변을 내린다. 맨 윗줄 위에 빈 자리가 남지 않는다.
+## 창의 자리를 새로 정할 때마다 부른다.
+func trim_panel(panel: Control) -> void:
+	_panel = panel
+	_trimmed = 0.0
+	# 본문의 최소 높이가 창을 떠받치면 줄지 않는다
+	set_view_height(MIN_VIEW_HEIGHT)
+	_fit_lines()
+
+
 ## 화면에 보이지 않는가. 트리에 들기 전에는 숨은 것으로 보지 않는다
 func _hidden() -> bool:
 	return is_inside_tree() and not is_visible_in_tree()
@@ -323,13 +336,20 @@ func _fit_lines() -> void:
 
 func _fit_now() -> void:
 	# 줄 자리를 찾는 데 줄 수만큼 걸리므로 아래에서부터 본문 높이를 넘을 때까지만 잰다
+	# 바깥 창을 이미 줄였으면 줄이기 전 높이로 잰다
+	var room := _room.size.y + _trimmed
 	var tops: Array[float] = []
 	var total := _view.get_content_height()
 	for line: int in range(_view.get_line_count() - 1, -1, -1):
 		tops.push_front(_view.get_line_offset(line))
-		if total - tops[0] > _room.size.y:
+		if total - tops[0] > room:
 			break
-	_view.offset_top = _room.size.y - EventLog.whole_height(tops, total, _room.size.y)
+	var spare := room - EventLog.whole_height(tops, total, room)
+	if _panel != null:
+		_panel.offset_top += spare - _trimmed
+		_trimmed = spare
+		spare = 0.0
+	_view.offset_top = spare
 	_scroll_to_end()
 
 
