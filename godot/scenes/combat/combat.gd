@@ -373,13 +373,12 @@ func _render() -> void:
 		return
 	var combat := _view
 	var turn := Protocol.as_string(combat.get("current_turn"))
-	var targets := _flow.targets()
 	var cursor := _flow.current_target()
 	var actors := _stage_actors(combat)
 	_strip.show_turns(combat, turn, _round, actors, _translator)
 	_render_band(turn)
 	_stage.show_actors(actors, turn)
-	_stage.show_cursor(cursor, targets)
+	_stage.show_cursor(cursor, _flow.targets())
 	var marks := {"turn": turn, "cursor": cursor, "me": _my_id()}
 	_enemies.show_rows(CombatRoster.build_rows(Protocol.as_array(combat.get("enemies")), marks, _names, {}, _translator), false)
 	_allies.show_rows(CombatRoster.build_rows(Protocol.as_array(combat.get("allies")), marks, _names, _state.player, _translator), true)
