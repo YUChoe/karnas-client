@@ -51,6 +51,14 @@
         "en": "The {name} pack ({count}) sizes you up and holds back.",
         "ko": "{name} {count}마리가 당신을 보고 물러섭니다."
     },
+    "monster.holds_back.unseen": {
+        "en": "Something in the dark sizes you up and holds back.",
+        "ko": "어둠 속에서 무언가가 당신을 보고 물러섭니다."
+    },
+    "monster.holds_back.pack.unseen": {
+        "en": "A pack in the dark sizes you up and holds back.",
+        "ko": "어둠 속에서 한 무리가 당신을 보고 물러섭니다."
+    },
     "players.in_room": {
         "en": "📍 Players in current room ({count}):",
         "ko": "📍 현재 방에 있는 플레이어들 ({count}명):"

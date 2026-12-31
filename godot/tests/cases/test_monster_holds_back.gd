@@ -90,6 +90,38 @@ func test_다른_시스템_알림처럼_이벤트_기록에_들어간다() -> vo
 	assert_eq(_state.event_log.size(), 1)
 
 
+## 방에 들어서자마자 온 알림의 글. light: 방의 밝기 값, mob·mate: 두 몹의 칸(하나의 무리), mine: 내가 든 빛
+func _on_enter(light: String, mob: Array, mate: Array = [], mine: Variant = null, key: String = "monster.holds_back") -> String:
+	_send({"type": "welcome", "protocol_version": 1, "channel": "game", "features": ["room_cells", "monster_holds_back", "light"]})
+	_send({"type": "player_state", "player": {"id": ME, "display_name": "Dora", "light": mine}})
+	var entities: Array = [{"id": DOG_ID, "kind": "monster", "name": DOG, "cell": mob, "pack_id": "p"}]
+	if not mate.is_empty():
+		entities.append({"id": "mate", "kind": "monster", "name": DOG, "cell": mate, "pack_id": "p"})
+	_send({"type": "room_info", "room": {"id": ROOM_ID, "x": 0, "y": 0, "room_type": "gate", "exits": ["north"],
+		"layout": LayoutCase.sample(), "light": light}, "self_cell": [4, 1], "time_of_day": "day", "entities": entities})
+	_send(_holds_back(key, {"name": DOG, "count": 2, "monster_id": DOG_ID}))
+	return _translator.render(Protocol.as_dict(Protocol.as_dict(_state.event_log[-1]).get("message")))
+
+
+func test_보이지_않는_몹은_이름을_말하지_않는다() -> void:
+	const SEEN := "Feral Dog sizes you up and holds back."
+	const HIDDEN := "Something in the dark sizes you up and holds back."
+	assert_eq(_on_enter("dark", [6, 6]), HIDDEN)
+	assert_eq(_on_enter("lit", [6, 6]), SEEN)
+	assert_eq(_on_enter("sky", [6, 6]), SEEN, "낮의 바깥")
+	assert_eq(_on_enter("dark", [5, 2]), SEEN, "바로 곁")
+	assert_eq(_on_enter("dark", [4, 3]), HIDDEN)
+	assert_eq(_on_enter("dark", [4, 3], [], {"kind": "torch", "radius": 2}), SEEN, "횃불이 비춘다")
+
+
+func test_무리는_한_마리라도_보이면_이름을_말한다() -> void:
+	const PACK := "monster.holds_back.pack"
+	assert_eq(_on_enter("dark", [6, 6], [7, 6], null, PACK), "A pack in the dark sizes you up and holds back.")
+	assert_eq(_on_enter("dark", [6, 6], [5, 2], null, PACK), "The Feral Dog pack (2) sizes you up and holds back.")
+	_translator.set_locale("ko")
+	assert_eq(_on_enter("dark", [6, 6], [7, 6], null, PACK), "어둠 속에서 한 무리가 당신을 보고 물러섭니다.")
+
+
 func test_걷는_중에_와도_걸음과_접근을_멈추지_않는다() -> void:
 	_send({"type": "welcome", "protocol_version": 1, "channel": "game",
 		"features": ["room_cells", "monster_holds_back"], "move_tick_ms": 300})

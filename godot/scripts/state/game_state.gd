@@ -448,6 +448,7 @@ func apply_event(payload: Dictionary) -> void:
 		# 무리를 잡은 승리는 쓰러뜨린 수를 말한다(monsters, 없는 서버는 그대로)
 		entry["message"] = MonsterPacks.victory_message(Protocol.as_dict(entry.get("message")))
 		entry["message"] = TorchRules.event_message(Protocol.as_dict(entry.get("message")))
+		entry["message"] = RoomSight.event_message(Protocol.as_dict(entry.get("message")), self)
 	_append_capped(event_log, entry)
 	event_received.emit(entry)
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))

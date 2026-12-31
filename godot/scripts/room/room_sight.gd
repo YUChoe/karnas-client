@@ -19,6 +19,9 @@ const HIDE_FROM := 0.5
 const DUSK_SECONDS := 4.0
 ## 걷는 동안 다시 보는 간격(초)
 const EVERY := 0.1
+## 물러선 몹의 알림. 보이지 않으면 뒤에 `UNSEEN` 을 붙인 글로 바꾼다
+const HOLDS_BACK: Array[String] = ["monster.holds_back", "monster.holds_back.pack"]
+const UNSEEN := ".unseen"
 
 ## 지금 어두운 정도(0~1)
 var darkness := 0.0
@@ -147,6 +150,42 @@ func _fights_me(id: String) -> bool:
 ## 어두워서 보이지 않는 엔티티인가. 밝은 방이면 늘 거짓이다
 func is_unseen(entity_id: String) -> bool:
 	return not _seen.get(entity_id, true)
+
+
+## 그 엔티티가 어두워서 보이지 않는가를 상태의 칸만으로 정한다. 방에 들어서자마자 온 알림은 화면이 아직 옛 방을
+## 그리는 때라 `is_unseen` 을 쓸 수 없다. 방 사본에 없거나 칸이 없으면 보이는 것으로 둔다
+static func is_dark_at(state: GameStateStore, entity_id: String) -> bool:
+	var at: Variant = IsoGrid.parse_cell(Protocol.as_dict(state.entities.get(entity_id)).get("cell"))
+	if at == null or not is_dark_room(state):
+		return false
+	var lit := RoomLight.of_layout(RoomLayout.parse(state.room.get("layout")))
+	for id: Variant in state.entities:
+		var entity := Protocol.as_dict(state.entities[id])
+		var cell: Variant = IsoGrid.parse_cell(entity.get("cell"))
+		var radius := Protocol.as_float(RoomLight.held_by(entity).get("radius"))
+		if cell != null and radius > 0.0:
+			lit.append(RoomLight.light(IsoGrid.cell_to_local(cell), radius, RoomLight.FIRE, 1.0))
+	if state.self_cell is Vector2i:
+		var mine := Protocol.as_float(RoomLight.held_by(state.player).get("radius"))
+		lit.append(RoomLight.light(IsoGrid.cell_to_local(state.self_cell), mine if mine > 0.0 else RoomLight.SELF_RADIUS,
+			RoomLight.SELF, 1.0 if mine > 0.0 else RoomLight.SELF_POWER))
+	return RoomLight.at(lit, IsoGrid.cell_to_local(at)) < APPEAR
+
+
+## 물러선 몹이 보이지 않으면 이름 없는 글로 바꾼다. 무리는 한 마리라도 보이면 그대로다
+static func event_message(message: Dictionary, state: GameStateStore) -> Dictionary:
+	var key := Protocol.as_string(message.get("key"))
+	if not HOLDS_BACK.has(key):
+		return message
+	var id := Protocol.as_string(Protocol.as_dict(message.get("params")).get("monster_id"))
+	if not is_dark_at(state, id):
+		return message
+	var pack := Protocol.as_string(Protocol.as_dict(state.entities.get(id)).get("pack_id"))
+	for other: Variant in state.entities:
+		if not pack.is_empty() and Protocol.as_string(Protocol.as_dict(state.entities[other]).get("pack_id")) == pack \
+				and not is_dark_at(state, str(other)):
+			return message
+	return {"key": key + UNSEEN, "params": message.get("params")}
 
 
 ## 방 엔티티에서 보이지 않는 것을 뺀 사본
