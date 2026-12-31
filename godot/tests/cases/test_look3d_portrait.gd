@@ -43,6 +43,8 @@ func test_얼굴_굽기에만_목_살갗을_깔고_머리와_옷깃을_민다() 
 	var count := func(character: Look3DCharacter) -> int:
 		return character.find_children("*", "MeshInstance3D", true, false).size()
 	assert_eq(int(count.call(near)), int(count.call(far)) + 1, "목·가슴 살갗 하나")
+	for node: Node in near.find_children("*", "MeshInstance3D", true, false):
+		assert_eq((node as MeshInstance3D).custom_aabb, Look3DCharacter.BOUNDS, "다른 인물의 자세로 잰 범위에 잘리지 않는다")
 	far.free()
 	near.free()
 
