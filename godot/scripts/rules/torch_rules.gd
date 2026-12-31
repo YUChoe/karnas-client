@@ -17,6 +17,12 @@ static func is_light(item: Dictionary) -> bool:
 	return item.get("light") is Dictionary
 
 
+## 타다 남은 광원인가
+static func is_used(item: Dictionary) -> bool:
+	var light := Protocol.as_dict(item.get("light"))
+	return Protocol.as_int(light.get("left")) < Protocol.as_int(light.get("total"))
+
+
 ## 지금 켜 둔 광원의 id. 없으면 빈 문자열
 static func lit_id(state: GameStateStore) -> String:
 	if not (state.player.get("light") is Dictionary):

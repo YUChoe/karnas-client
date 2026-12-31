@@ -116,6 +116,7 @@
     "ui.market.sell.reject.equipped": {"en": "Equipped", "ko": "장착 중"},
     "ui.market.sell.reject.bound": {"en": "Bound", "ko": "귀속"},
     "ui.market.sell.reject.not_tradable": {"en": "Can't be sold", "ko": "올릴 수 없음"},
+    "ui.market.sell.reject.light_used": {"en": "Already lit", "ko": "타다 남음"},
     "ui.market.sell.reject.unknown": {"en": "Not available", "ko": "확인 중"},
     "ui.market.mine.listings": {"en": "My listings ({n})", "ko": "내 등록 ({n})"},
     "ui.market.mine.bids": {"en": "My bids ({n})", "ko": "내 입찰 ({n})"},

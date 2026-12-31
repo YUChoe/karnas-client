@@ -389,6 +389,27 @@ func test_팔기는_올릴_수_없는_물건의_이유를_적고_잠근다() -> 
 	assert_false(free.disabled)
 
 
+func test_팔기_목록은_타다_남은_횃불의_까닭을_따로_적는다() -> void:
+	_opened(true)
+	_modal.show_tab(MarketScreen.Tab.SELL)
+	var mine := MarketFixtures.mine()
+	var sellable: Array = []
+	mine["sellable"] = sellable
+	var items: Array = []
+	for left: int in [900, 3600]:
+		items.append({"id": "t%d" % left, "name": {"en": "Torch", "ko": "횃불"}, "category": "equipment",
+			"light": {"radius": 2, "left": left, "total": 3600}})
+		sellable.append({"object_id": "t%d" % left, "reject": "NOT_TRADABLE"})
+	_state.apply_inventory({"items": items})
+	_answer(mine)
+	var list: VBoxContainer = _modal.get_node("%SellPage").get("_list")
+	var reasons: Array[String] = []
+	for row: Node in list.get_children():
+		var cells := row.find_children("*", "Label", true, false)
+		reasons.append((cells[-1] as Label).text)
+	assert_eq(reasons, ["타다 남음", "올릴 수 없음"] as Array[String])
+
+
 func test_팔기_등록은_예상_수입을_보이고_확인_뒤_보낸다() -> void:
 	_opened(true)
 	_modal.show_tab(MarketScreen.Tab.SELL)
