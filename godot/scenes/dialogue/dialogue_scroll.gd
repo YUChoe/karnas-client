@@ -119,7 +119,7 @@ static func more_below(view: View) -> bool:
 	return view.value() < bottom(view) - MORE_SLACK
 
 
-## 아래에 글이 더 있다는 표시를 구분선(`separator`) 오른쪽에 숨긴 채로 만든다
+## 아래에 글이 더 있다는 표시를 대사 칸 바로 아래 빈 줄(`separator`) 오른쪽에 숨긴 채로 만든다
 static func more_label(separator: Control) -> Label:
 	var more := Label.new()
 	more.name = "MoreBelow"
@@ -138,7 +138,7 @@ static func more_label(separator: Control) -> Label:
 	more.add_theme_stylebox_override("normal", back)
 	more.visible = false
 	separator.add_child(more)
-	# 구분선과 그 위아래 간격 안에 표시가 들어간다. 모자란 만큼은 보이든 아니든 늘 비워 두어
+	# 빈 줄과 그 위아래 간격 안에 표시가 들어간다. 모자란 만큼은 보이든 아니든 늘 비워 두어
 	# 표시가 켜지고 꺼져도 대사 칸 높이가 흔들리지 않는다
 	var gap := (separator.get_parent() as BoxContainer).get_theme_constant(&"separation")
 	separator.custom_minimum_size.y = maxf(0.0, more.get_combined_minimum_size().y - gap * 2)

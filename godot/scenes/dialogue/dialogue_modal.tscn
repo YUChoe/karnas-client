@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/dialogue/dialogue_modal.gd" id="1_modal"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_more"]
 
 [node name="DialogueModal" type="Control"]
 layout_mode = 3
@@ -18,34 +20,38 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.55)
+color = Color(0, 0, 0, 0.12)
 
 [node name="Frame" type="PanelContainer" parent="."]
-layout_mode = 1
-anchor_left = 0.15
-anchor_top = 0.02
-anchor_right = 0.85
-anchor_bottom = 0.98
-grow_horizontal = 2
-grow_vertical = 2
+top_level = true
+layout_mode = 0
 
 [node name="Margin" type="MarginContainer" parent="Frame"]
 layout_mode = 2
 theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_bottom = 6
 
 [node name="Row" type="HBoxContainer" parent="Frame/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
+[node name="Side" type="VBoxContainer" parent="Frame/Margin/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
 [node name="Box" type="VBoxContainer" parent="Frame/Margin/Row"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.22
 theme_override_constants/separation = 6
 
 [node name="Header" type="HBoxContainer" parent="Frame/Margin/Row/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -63,11 +69,6 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="DialogueEnd" type="Button" parent="Frame/Margin/Row/Box/Header"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "End conversation"
-
 [node name="HeaderSeparator" type="HSeparator" parent="Frame/Margin/Row/Box"]
 layout_mode = 2
 
@@ -77,6 +78,11 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_vertical = 3
 selection_enabled = true
+
+[node name="MoreRow" type="HSeparator" parent="Frame/Margin/Row/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxEmpty_more")
 
 [node name="InputRow" type="HBoxContainer" parent="Frame/Margin/Row/Box"]
 unique_name_in_owner = true
@@ -94,22 +100,50 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "OK"
 
-[node name="ChoiceSeparator" type="HSeparator" parent="Frame/Margin/Row/Box"]
-unique_name_in_owner = true
+[node name="ColumnSeparator" type="VSeparator" parent="Frame/Margin/Row"]
 layout_mode = 2
 
-[node name="NoChoices" type="Label" parent="Frame/Margin/Row/Box"]
+[node name="Right" type="VBoxContainer" parent="Frame/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Top" type="HBoxContainer" parent="Frame/Margin/Row/Right"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopicLabel" type="Label" parent="Frame/Margin/Row/Right/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+
+[node name="DialogueEnd" type="Button" parent="Frame/Margin/Row/Right/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "End conversation"
+
+[node name="TopSeparator" type="HSeparator" parent="Frame/Margin/Row/Right"]
+layout_mode = 2
+
+[node name="NoChoices" type="Label" parent="Frame/Margin/Row/Right"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ChoiceScroll" type="ScrollContainer" parent="Frame/Margin/Row/Box"]
+[node name="ChoicePane" type="MarginContainer" parent="Frame/Margin/Row/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ChoiceScroll" type="ScrollContainer" parent="Frame/Margin/Row/Right/ChoicePane"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="ChoiceButtons" type="VBoxContainer" parent="Frame/Margin/Row/Box/ChoiceScroll"]
+[node name="ChoiceButtons" type="VBoxContainer" parent="Frame/Margin/Row/Right/ChoicePane/ChoiceScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 2
+theme_override_constants/separation = 1

@@ -3,9 +3,8 @@ extends VBoxContainer
 
 ## 탐험 화면. HUD / MainArea / 로그 / 말하기 줄 넷으로 나눈다(UI/UX tasks 3.2).
 ##
-## MainArea 는 아이소 화면과 목록 패널, 또는 옛 서버용 목록형 화면을 담고 그 위에
-## 대화 모달을 띄운다(`MainArea`). 방 이름은 표시하지 않는다. `rooms` 테이블에 이름
-## 컬럼이 없다.
+## MainArea 는 아이소 화면과 목록 패널, 또는 옛 서버용 목록형 화면을 담는다. 대화 모달은 그 아래쪽과
+## 로그를 덮는다(`DialogueLayout`). 방 이름은 표시하지 않는다. `rooms` 테이블에 이름 컬럼이 없다.
 ##
 ## 하위 패널은 각자 자기 표시만 담당하고 송신은 이 화면이 모아서 한다. 패널이
 ## 네트워크 계층을 알지 않게 한다. 아이소 화면과 대화 모달은 `move_to`·대화 선택을
@@ -128,6 +127,7 @@ func bind(
 	_log.bind(_translator)
 	_chat.bind(_translator)
 	_modal.bind(_state, _translator, _sender)
+	DialogueLayout.attach(self, _translator)
 	_vitals.bind(_state, _translator)
 	_vitals.condition_logged.connect(_on_condition_logged)
 
@@ -225,7 +225,7 @@ func on_overlay_changed(open: bool) -> void:
 		_clear_selection()
 	_room_view.keys_enabled = not _area.overlay_open() and not status_open and not journal_open
 	_minimap.keys_enabled = _room_view.keys_enabled
-	DialogueFocus.cover(_modal, _area.overlay_open(_modal) or status_open or journal_open)
+	_modal.set_covered(_area.overlay_open(_modal) or status_open or journal_open)
 
 
 ## 다른 계정으로 들어왔다. 앞 계정의 기록, 쓰다 만 채팅, 도착을 기다리던 이동을 버린다.

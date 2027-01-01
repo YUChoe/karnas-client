@@ -123,5 +123,16 @@ func reject(reason: Variant) -> bool:
 	return true
 
 
+## 이 대화에서 이미 고른 답의 글(지금 언어). 같은 질문이 화면마다 다른 키로 오므로 글로 견준다.
+## 거절되거나 응답이 없던 답은 뺀다.
+func asked_texts(translator: TranslatorService) -> Dictionary:
+	var out: Dictionary = {}
+	for i: int in lines.size():
+		var failed := i + 1 < lines.size() and Protocol.as_string(lines[i + 1].get("who")) == WHO_SYSTEM
+		if Protocol.as_string(lines[i].get("who")) == WHO_ME and not failed:
+			out[translator.text_of(lines[i].get("text"))] = true
+	return out
+
+
 func choices_enabled() -> bool:
 	return state == State.OPEN
