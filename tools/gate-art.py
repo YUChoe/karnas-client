@@ -2,7 +2,7 @@
 """큰 성문 그림(godot/assets/gate/)을 만든다. 외부에서 새로 받는 그림은 없다.
 
 Kenney Isometric Miniature Dungeon 의 돌 벽(stoneWall)과 Farm 의 판자 벽(woodWall, 둘 다 CC0)에서 면을 떼어
-다섯 칸짜리 성문 한 채로 다시 쌓는다: 벽보다 높은 몸채, 두 칸 너비의 아치 통로, 안쪽 벽으로 젖힌 철 띠 두른 문짝 둘,
+다섯 칸짜리 성문 한 채로 다시 쌓는다: 벽보다 높은 몸채, 두 칸 너비의 아치 통로, 성 밖으로 90도 연 철 띠 두른 문짝,
 들어 올린 쇠창살, 양옆의 탑. 높이는 방의 벽과 같은 방법(`WallSets.WALL_SCALE`)으로 늘려 옆 벽과 돌 줄이 맞는다.
 
     python tools/gate-art.py
@@ -31,9 +31,10 @@ COURSES = (39, 78)  # 높이를 늘릴 때 되풀이하는 돌 두 줄
 EXTRA = 78
 CENTRE, HALF = -48, 96  # 통로의 가운데와 반너비(두 칸)
 SPRING, RISE = 92, 66  # 아치가 시작하는 높이와 솟은 높이
-BODY, LEAF, TOWER = WALL_DEPTH + 7, WALL_DEPTH + 13, WALL_DEPTH + 21
+BODY, TOWER = WALL_DEPTH + 7, WALL_DEPTH + 21
 LEFT, RIGHT = -288, 192  # 다섯 칸
 IRON = (74, 78, 86)
+STRAPS = (12, 42, 72)  # 경첩과 철 띠의 높이
 
 
 def scaled(colour, factor):
@@ -165,31 +166,50 @@ def portcullis(u, z):
     return scaled(IRON, 0.85) if low + 15 <= z < low + 20 else None
 
 
-def leaf(canvas, wood, hinge, sign):
-    """벽에 젖혀 붙인 문짝. hinge 에서 sign 쪽으로 반너비만큼 뻗고, 위는 아치의 반쪽 모양이다."""
-    def crest(d):
-        return SPRING + RISE * math.sqrt(max(0.0, 1 - ((HALF - d) / HALF) ** 2)) - 5
+def crest(d):
+    """닫으면 아치의 반쪽과 맞는 문짝의 윗선. 경첩(d = 0) 쪽이 낮고 두 문짝이 만나는 쪽이 높다."""
+    return SPRING + RISE * math.sqrt(max(0.0, 1 - ((HALF - d) / HALF) ** 2)) - 5
 
-    width = HALF - 4
+
+def leaf(canvas, wood):
+    """성 밖으로 90도 연 먼 쪽 문짝. 통로로 내다보이는 데만 그린다. 가까운 문짝은 벽에 가려 그리지 않는다.
+
+    경첩은 통로의 바깥 모서리에 있고 바닥에 닿는 선은 바닥 칸의 선과 나란하다. 벽 두께 밖이라 `finish` 가 높이를
+    늘릴 것을 미리 나눈다.
+    """
+    hinge = CENTRE + HALF
+    hole = {(u + BODY, z - BODY) for u in range(CENTRE - HALF, hinge + 1) for z in range(int(arch_top(u)) + 1)
+            if not canvas.pixels[u + BODY + FOOT[0], 400 - z + BODY][3]}
+
+    def put(x, h, colour):
+        if (x, h) in hole:
+            canvas.put(x, h, colour)
+
+    width = HALF - 3
     for d in range(2, width):
-        u = hinge + sign * d - (1 if sign < 0 else 0)
-        for z in range(5, int(crest(d))):
-            canvas.put(u + LEAF, z - LEAF, leaf_colour(wood, d, z, width, crest(d)))
-            if (sign < 0 and d == width - 1) or (sign > 0 and d == 2):
-                for t in range(BODY, LEAF):
-                    canvas.put(u + t, z - t, scaled(IRON, 0.55))
+        for z in range(4, int(crest(d)) + 1):
+            put(hinge - d, round(z + d / RAISE), scaled(leaf_colour(wood, d, z, width), 0.86))
+    for z0 in STRAPS:
+        for dx in range(-6, 7):
+            # 굵은 축. 가운데가 밝은 원통이고 마디가 둘이다
+            light = 0.55 + 1.15 * math.sqrt(max(0.0, 1 - ((dx + 2) / 9) ** 2))
+            for z in range(z0 - 5, z0 + 17):
+                put(hinge - 1 + dx, z + 1, scaled(IRON, 0.35 if z in (z0 + 1, z0 + 10) else light))
 
 
-def leaf_colour(wood, d, z, width, top):
-    rim = min(d - 2, width - 1 - d, z - 5, top - z)
-    strap = next((z - s for s in (18, 58, 98, 134) if 0 <= z - s < 13), None)
-    if rim < 6:
-        return scaled(IRON, 1.25 if rim < 1 else 0.95)
-    if strap is not None:
-        rivet = math.hypot((d % 16) - 8, strap - 6)
-        if rivet < 2.6:
-            return scaled(IRON, 1.9 if (d % 16) < 8 and strap > 6 else 1.35)
-        return scaled(IRON, 1.3 if strap == 12 else 0.6 if strap == 0 else 1.0)
+def leaf_colour(wood, d, z, width):
+    """철 테를 두른 판자. 철 띠는 경첩에서 굵게 시작해 끝으로 가늘어진다."""
+    top = crest(d)
+    rim = min(d - 2, width - 1 - d, z - 4, top - z)
+    if rim < 5:
+        return scaled(IRON, 1.25 if rim < 1 else 0.9)
+    for z0 in STRAPS:
+        reach = d / (width - 14)
+        offset, half = z - (z0 + 6), 7.5 - 3.5 * reach
+        if reach < 1 and abs(offset) <= half:
+            if math.hypot((d % 18) - 11, offset) < 2.4:
+                return scaled(IRON, 2.0 if offset > 0 else 1.5)
+            return scaled(IRON, 1.45 if offset > half - 1.2 else 0.5 if offset < 1.2 - half else 1.05)
     plank = wood.pixels[24 + z % 60, 336 - (24 + z % 60) // 2 - 12 - d % 66]
     seam = d % 15
     return scaled(plank, 0.55 if seam == 0 else 1.18 if seam == 1 else 1.0)
@@ -210,8 +230,7 @@ def build(letter):
     tower(RIGHT - 48)
     block(canvas, stone, LEFT + 40, RIGHT - 48, 0, top, BODY, EXTRA, hole=True)
     passage(canvas, stone, EXTRA)
-    leaf(canvas, wood, CENTRE + HALF, 1)
-    leaf(canvas, wood, CENTRE - HALF, -1)
+    leaf(canvas, wood)
     tower(LEFT)
     image = canvas.finish()
     return ImageOps.mirror(image) if mirrored else image

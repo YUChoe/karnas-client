@@ -13,4 +13,4 @@
 | Asset | Author | License | Source | Changes |
 |---|---|---|---|---|
 | Isometric Miniature Dungeon 2.3 (great gate rebuilt from a stone wall piece) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/isometric-miniature-dungeon | Wall faces re-stacked into a five-tile gatehouse with an arch, ironwork drawn by script |
-| Isometric Miniature Farm (great gate doors from a wooden wall piece) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/isometric-miniature-farm | Planks cut into two door leaves, iron straps drawn by script |
+| Isometric Miniature Farm (great gate doors from a wooden wall piece) | Kenney (www.kenney.nl) | CC0 1.0 | https://kenney.nl/assets/isometric-miniature-farm | Planks cut into a door leaf, iron straps drawn by script |
