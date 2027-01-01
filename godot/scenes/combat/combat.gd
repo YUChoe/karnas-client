@@ -84,7 +84,6 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_log.bind(_translator)
 	_log.set_fixed_filter("combat")
 	_set_log_open(false)
-
 	_refresh_items()
 	_on_combat_changed()
 	apply_texts()
@@ -314,9 +313,10 @@ func _apply_state(snapshot: Dictionary, lag_ms: int) -> float:
 	return CombatTurnBanner.SECONDS
 
 
-## 새 전투. 끝 알림이 떠 있었으면 거두고 시작 띠를 띄운다.
+## 새 전투. 기록 칸은 앞 전투의 줄을 비우고(item 307), 끝 알림이 떠 있었으면 거두고 시작 띠를 띄운다.
 func _on_combat_started(snapshot: Dictionary) -> void:
-	_feedback.begin(snapshot)
+	if _feedback.begin(snapshot):
+		_log.clear()
 	_seen_enemies.clear()
 	_pending_end = Callable()
 	_end_notice.cancel()

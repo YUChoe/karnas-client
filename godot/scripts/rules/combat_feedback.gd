@@ -13,6 +13,7 @@ const VICTORY := "victory"
 const DEFEAT := "defeat"
 const FLED := "fled"
 const ENDED := "ended"
+const HIT_KEYS: Array[String] = ["combat.hit", "combat.critical_hit"]
 
 ## 이 전투에서 받은 이벤트 키(끝 판정용)
 var _events: Array[String] = []
@@ -80,20 +81,31 @@ static func _sole_alive(snapshot: Dictionary, side: String) -> String:
 	return alive[0] if alive.size() == 1 else ""
 
 
-## 새 `combat_state`. 다른 전투가 열리면 받은 이벤트를 비운다.
-func begin(snapshot: Dictionary) -> void:
+## 기록의 피해 문장 뒤에 붙일 까닭(item 307). 맞은 쪽의 방어가 줄인 양 `reduced` 가 온 명중에만 있고,
+## 그 밖에는(옛 서버, 줄지 않은 피해) 빈 문자열이다.
+static func reduced_text(message: Dictionary, translator: TranslatorService) -> String:
+	if not HIT_KEYS.has(Protocol.as_string(message.get("key"))):
+		return ""
+	var reduced := Protocol.as_int(Protocol.as_dict(message.get("params")).get("reduced"))
+	return translator.t("ui.combat.reduced", {"reduced": reduced}) if reduced > 0 else ""
+
+
+## 새 `combat_state`. 다른 전투가 열리면 받은 이벤트를 비우고 참을 돌려준다. 같은 전투로 돌아온 것(재접속,
+## 도주 뒤 합류)이면 거짓이다.
+func begin(snapshot: Dictionary) -> bool:
 	var combat_id := Protocol.as_string(snapshot.get("combat_id"))
 	if combat_id.is_empty() or combat_id == _combat_id:
-		return
+		return false
 	_combat_id = combat_id
 	_events.clear()
 	clear_hits()
+	return true
 
 
 ## 전투 이벤트 하나를 기록한다.
 func note_event(key: String, params: Dictionary) -> void:
 	_events.append(key)
-	if key == "combat.hit" or key == "combat.critical_hit":
+	if HIT_KEYS.has(key):
 		var target := Protocol.as_string(params.get("target_id"))
 		if not target.is_empty():
 			_covered.append(target)

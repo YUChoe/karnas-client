@@ -181,7 +181,7 @@ func current_filter() -> String:
 	return _filter
 
 
-## 기록을 비운다. 다른 계정으로 들어왔을 때 부른다.
+## 기록을 비운다. 다른 계정으로 들어왔을 때, 전투 화면의 기록은 새 전투가 열릴 때도 부른다.
 func clear() -> void:
 	_entries.clear()
 	_dialogue_from = -1
@@ -400,6 +400,10 @@ func _line_of(entry: Dictionary) -> String:
 	var message := ItemQuality.revealed_message(
 		CarryLoad.event_message(Protocol.as_dict(entry.get("message"))))
 	var text := _translator.render(message)
+	# 방어가 줄인 피해는 문장 뒤에 그 양을 단다(item 307)
+	var reduced := CombatFeedback.reduced_text(message, _translator)
+	if not reduced.is_empty():
+		text += " " + reduced
 	# 공격 굴림은 보너스 항목별 내역을 둘째 줄로 단다(서버 8 `parts`)
 	var parts := RollParts.text(message, _translator)
 	if not parts.is_empty():

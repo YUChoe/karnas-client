@@ -1863,6 +1863,10 @@
         "en": "More than 50% over your limit: stamina costs ×3 and does not recover, attacks get -3 to hit, and you cannot flee. You cannot pick up anything more.",
         "ko": "한도를 50% 넘게 넘었습니다. 기력 소모 ×3, 기력 회복 없음, 공격 명중 -3 이고 도주할 수 없습니다. 더 집을 수 없습니다."
     },
+    "ui.combat.reduced": {
+        "en": "({reduced} blocked by defence)",
+        "ko": "(방어로 {reduced} 줄어듦)"
+    },
     "ui.combat.roll_parts": {
         "en": "   bonus: {parts}",
         "ko": "   보너스 내역: {parts}"
