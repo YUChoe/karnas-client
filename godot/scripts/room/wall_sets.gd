@@ -15,6 +15,7 @@ extends RefCounted
 ##   없으면 출구 칸을 비운다
 ## - front: 남·동 앞벽 칸에 순환으로 놓는 조각. 없으면 앞벽은 코드로 그린다
 ## - rock: 참이면 조각을 `RockWalls` 가 고른다(동굴). 다른 필드는 쓰지 않는다
+## - inner_only: `rock` 세트에서 참이면 뒤쪽 벽을 막힌 칸 덩어리와의 경계에만 세우고 방 둘레는 비운다
 ## - low: 참이면 뒤쪽 조각을 `WALL_SCALE` 로 높이지 않는다(울타리)
 ##
 ## 뒤쪽 벽(북·서 변, 모서리 기둥, 문)은 캐릭터 키의 약 1.5배가 되게 `WALL_SCALE` 로 높인다(item 175,
@@ -77,6 +78,8 @@ const SETS := {
 	},
 	# 동굴의 바위 벽. 조각을 순환하지 않고 `RockWalls` 가 꼭짓점의 단면을 맞춰 고른다
 	"cave": {"rock": true},
+	# 바위 절벽이 한쪽에만 있는 바깥 방
+	"crag": {"rock": true, "inner_only": true},
 	"sandstone_books": {
 		"back": ["library/wallBooks"],
 		"door": "library/wallDoorway",
@@ -210,8 +213,9 @@ static func extra_wall_props(layout: RoomLayout, set_drawn: bool) -> Array[Dicti
 	var extras: Array[Dictionary] = []
 	var rock := Protocol.as_dict(SETS.get(layout.wall_style)).has("rock")
 	for prop: Dictionary in wall_props(layout):
-		# 바위 벽의 새김은 벽 조각에 파여 있다
-		if set_drawn and rock and RockWalls.draws_carving(layout, prop.get("cell")):
+		# 바위 벽의 새김과 틈은 벽 조각으로 그린다
+		var cell: Vector2i = prop.get("cell")
+		if set_drawn and rock and (RockWalls.draws_carving(layout, cell) or RockWalls.draws_cleft(layout, cell)):
 			continue
 		if not set_drawn or Protocol.as_string(prop.get("line")).is_empty():
 			extras.append(prop)

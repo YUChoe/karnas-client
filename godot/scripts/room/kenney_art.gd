@@ -161,6 +161,8 @@ const PROPS := {
 	"prop/water_puddle": {"ref": "shapes/waterPuddle", "layer": "floor"},
 	"prop/water_pool": {"ref": "shapes/waterPool", "layer": "floor", "tiles": 4},
 	"prop/cave_pool": {"ref": "shapes/cavePool", "layer": "floor", "tiles": 4, "covers": [-1, -1, 3, 4]},
+	# 바위 벽에 난 틈. 바위 벽 방에서는 `RockWalls` 가 그 변의 조각을 이 그림으로 바꾼다
+	"prop/rock_cleft": {"ref": "den/rockMouth33", "layer": "wall", "overlay": true},
 	"prop/wall_carving": {"ref": "shapes/wallCarving", "layer": "wall", "overlay": true, "tiles": 2},
 	# 코볼드 굴(item 173 C5, `tools/den-art.py`). 한 방향 그림이라 칸마다 반전으로 변주한다.
 	# 올무는 무장(`kobold_snare`)과 풀림(`kobold_snare_sprung`) 두 그림이다(`ObjectArt`)

@@ -25,7 +25,7 @@ const NAMES := {
 	"cloth_pile": "천 더미", "junk_pile": "잡동사니", "safe": "금고", "altar": "제단", "altar_stone": "돌 제단",
 	"sarcophagus": "석관", "sarcophagus_open": "열린 석관", "records_pile": "기록 더미", "anvil": "모루", "forge": "화덕",
 	"hearth": "난로", "banner": "깃발", "signpost": "표지판", "puddle": "웅덩이", "water_puddle": "물웅덩이",
-	"water_pool": "연못", "cave_pool": "동굴 못", "wall_carving": "벽 조각", "bone_pile": "뼈 더미",
+	"water_pool": "연못", "cave_pool": "동굴 못", "wall_carving": "벽 조각", "rock_cleft": "바위 틈", "bone_pile": "뼈 더미",
 	"mushroom_pillar": "버섯 기둥", "dawn_shaft": "새벽빛 기둥", "kobold_snare": "코볼드 올가미",
 	"kobold_snare_sprung": "튕긴 코볼드 올가미", "alva_table": "알바의 바치는 탁자", "claw_marks": "발톱 자국",
 	"stalagmite": "석순", "dead_rat": "죽은 쥐", "rock": "바위", "shrub": "떨기나무", "crystal": "수정", "tree": "나무",

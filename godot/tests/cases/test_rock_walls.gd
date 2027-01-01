@@ -15,6 +15,22 @@ const BENT := [
 	"###..####",
 	"####.####",
 ]
+## 북서쪽 구석이 바위 절벽인 방
+const CRAG := [
+	"######...",
+	"####.....",
+	"##.......",
+	".........",
+	".........",
+	".........",
+	".........",
+	".........",
+	".........",
+]
+const CLEFTS := [
+	{"id": "n", "sprite": "prop/rock_cleft_s", "cell": [4, 7], "blocks": false},
+	{"id": "w", "sprite": "prop/rock_cleft_e", "cell": [2, 6], "blocks": false},
+]
 
 
 static func _layout(rows: Array = [], props: Array = [], style: String = "cave") -> RoomLayout:
@@ -58,11 +74,12 @@ func _assert_joined(pieces: Array[Dictionary], label: String) -> void:
 
 
 func test_이웃한_조각은_꼭짓점에서_단면이_같다() -> void:
-	for rows: Array in [[], BENT]:
-		for props: Array in [[], CARVED]:
-			var layout := _layout(rows, props)
-			_assert_joined(RockWalls.back_pieces(layout), "뒤쪽 벽")
-			_assert_joined(RockWalls.front_pieces(layout), "앞턱")
+	for rows: Array in [[], BENT, CRAG]:
+		for props: Array in [[], CARVED, CLEFTS]:
+			for style: String in ["cave", "crag"]:
+				var layout := _layout(rows, props, style)
+				_assert_joined(RockWalls.back_pieces(layout), "뒤쪽 벽")
+				_assert_joined(RockWalls.front_pieces(layout), "앞턱")
 
 
 func test_모든_변에_조각이_하나씩_있고_그림이_있다() -> void:
@@ -164,3 +181,37 @@ func test_닫히는_끝의_그림은_세로로_잘리지_않는다() -> void:
 					if image.get_pixel(left + i * 96, y).a > 0.84:
 						solid += 1
 				assert_true(solid <= 10, "%s_%s %d: %dpx" % [ref, dir, i, solid])
+
+
+func test_crag_는_덩어리_경계에만_뒤쪽_벽을_세운다() -> void:
+	var cave := RockWalls.back_pieces(_layout(CRAG))
+	var crag := RockWalls.back_pieces(_layout(CRAG, [], "crag"))
+	assert_false(crag.is_empty())
+	assert_true(crag.size() < cave.size(), "둘레에는 세우지 않는다")
+	assert_eq(crag.size(), cave.filter(func(p: Dictionary) -> bool: return p.get("inner")).size())
+	for piece: Dictionary in crag:
+		assert_true(piece.get("inner"), str(piece))
+		assert_true(KenneyArt.texture_of(piece.get("ref"), piece.get("dir")) != null, str(piece))
+	# 앞턱은 cave 와 같다
+	assert_eq(RockWalls.front_pieces(_layout(CRAG, [], "crag")), RockWalls.front_pieces(_layout(CRAG)))
+	# 덩어리가 없으면 벽이 하나도 없다
+	assert_eq(RockWalls.back_pieces(_layout([], [], "crag")), [] as Array[Dictionary])
+
+
+func test_바위_틈은_놓은_칸의_벽_조각을_굴_입구로_바꾼다() -> void:
+	for style: String in ["cave", "crag"]:
+		var layout := _layout(CRAG, CLEFTS, style)
+		var found: Array[String] = []
+		for piece: Dictionary in RockWalls.back_pieces(layout):
+			if piece.get("inner") and Protocol.as_string(piece.get("ref")).contains("rockMouth"):
+				found.append("%s %s" % [piece.get("edge"), piece.get("cell")])
+				assert_true(KenneyArt.texture_of(piece.get("ref"), piece.get("dir")) != null, str(piece))
+		found.sort()
+		assert_eq(found, ["n (4, 7)", "w (2, 6)"] as Array[String], style)
+		assert_eq(WallSets.extra_wall_props(layout, true), [] as Array[Dictionary], "그림을 겹쳐 그리지 않는다")
+
+
+func test_그_변에_바위_벽이_없는_틈은_겹쳐_그린다() -> void:
+	var props := [{"id": "n", "sprite": "prop/rock_cleft_s", "cell": [6, 4], "blocks": false}]
+	assert_eq(WallSets.extra_wall_props(_layout(CRAG, props, "crag"), true).size(), 1)
+	assert_eq(WallSets.extra_wall_props(_layout([], CLEFTS, "stone"), true).size(), 2)
