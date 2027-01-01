@@ -126,10 +126,18 @@ static func back_pieces(layout: RoomLayout) -> Variant:
 	var back := Protocol.as_array(def.get("back"))
 	var pieces: Array[Dictionary] = []
 	var overrides := _line_overrides(layout)
+	var wide := _wide_edges(layout)
 	var skip := code_corner(layout)
 	var raise := 1.0 if Protocol.as_bool(def.get("low")) else WALL_SCALE
 	for edge: Dictionary in RoomShape.edges(layout, RoomShape.BACK_EDGES):
 		if skip and edge.get("cell") == CORNER and not edge.get("inner"):
+			continue
+		var wide_key := "%s:%s" % [edge.get("edge"), edge.get("cell")]
+		if wide.has(wide_key):
+			# 여러 칸을 대신하는 그림은 다 자란 높이라 늘리지 않는다. 나머지 칸은 비운다
+			var gate := Protocol.as_dict(wide[wide_key])
+			if not gate.is_empty():
+				pieces.append(gate)
 			continue
 		var piece := _line_piece(layout, def, back, edge, overrides)
 		if not piece.is_empty():
@@ -240,7 +248,7 @@ static func wall_props(layout: RoomLayout) -> Array[Dictionary]:
 		elif dir == DIR_WEST_LINE and cell.x == 0:
 			line = "w"
 		props.append({"cell": cell, "ref": entry.get("ref"), "dir": dir, "line": line,
-			"tiles": entry.get("tiles")})
+			"tiles": entry.get("tiles"), "span": entry.get("span")})
 	return props
 
 
@@ -295,6 +303,40 @@ static func _door_ref(def: Dictionary, layout: RoomLayout) -> String:
 	if GATE_FLOORS.has(layout.floor_key) and def.has("gate"):
 		return Protocol.as_string(def.get("gate"))
 	return Protocol.as_string(def.get("door"))
+
+
+## 벽 여러 칸을 그림 한 장으로 바꾸는 사물(`span`, 큰 성문). `변:칸` → 가운데 칸은 조각, 나머지 칸은 빈 사전.
+static func _wide_edges(layout: RoomLayout) -> Dictionary:
+	var result: Dictionary = {}
+	for prop: Dictionary in wall_props(layout):
+		var line := Protocol.as_string(prop.get("line"))
+		var reach := Protocol.as_int(prop.get("span"), 1) / 2
+		if line.is_empty() or reach < 1:
+			continue
+		var cell: Vector2i = prop.get("cell")
+		var step := Vector2i(0, 1) if line == "w" else Vector2i(1, 0)
+		for i: int in range(-reach, reach + 1):
+			result["%s:%s" % [line, cell + step * i]] = {}
+		result["%s:%s" % [line, cell]] = _piece(cell, line, Protocol.as_string(prop.get("ref")), dir_of(line)).merged(
+			{"foot_tiles": prop.get("tiles")})
+	return result
+
+
+## 큰 성문의 통로로 내다보이는 바깥 길 {cell, from, far}. 방 안의 길(`from` 칸)이 문밖으로 이어진다. 먼 것부터.
+static func gate_ground(layout: RoomLayout) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for piece: Dictionary in _wide_edges(layout).values():
+		if piece.is_empty():
+			continue
+		var out: Vector2i = Protocol.as_dict(RoomShape.EDGES.get(piece.get("edge"))).get("step")
+		var side := Vector2i(absi(out.y), absi(out.x))
+		# 보는 방향이 벽에 비스듬해 한 칸 멀어질 때마다 통로 너머의 칸이 화면 위쪽 변으로 한 칸 밀린다. 안 보이는 칸은 벽 위로 삐져나온다
+		var away := 1 if out.x < 0 else -1
+		for far: int in [2, 1]:
+			for i: int in range(1, far - 3, -1):
+				var from: Vector2i = piece.get("cell") + side * i * away
+				result.append({"cell": from + out * far, "from": from, "far": far})
+	return result
 
 
 static func _line_overrides(layout: RoomLayout) -> Dictionary:

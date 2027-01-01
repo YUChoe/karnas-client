@@ -43,6 +43,7 @@ const PACK_DIRS := {
 	"shapes": "res://assets/shapes/",
 	"road": "res://assets/road/",
 	"ruin": "res://assets/ruin/",
+	"gate": "res://assets/gate/",
 }
 ## 그림을 절반 크기로 그린다(배율 1.0 에서 2배 여유). 미니어처 192x384 → 96x192
 const DRAW_SCALE := 0.5
@@ -58,6 +59,7 @@ const FILE_DIR := {"n": "N", "e": "E", "s": "S", "w": "W"}
 
 ## 사물 키 → {ref, layer}. layer 기본값은 object.
 ## vary: 방향 파일이 크기가 다른 그림이고 칸 자리로 고른다.
+## span: 벽 층 그림 한 장이 대신하는 벽 조각의 수(홀수, 놓은 칸이 가운데). 문도 함께 대신하고 높이를 늘리지 않는다.
 ## overlay: 벽 층이지만 벽 조각을 대신하지 않고 그 위에 겹쳐 그린다. tiles: 벽·바닥 층 그림의 폭(칸 수).
 ## covers: [x, y, 너비, 높이]. 놓은 칸에서 센 덮인 칸이다. 막혀 있어도 벽 덩어리로 세우지 않는다(`RoomShape`).
 ## floor: 깔개·흙 자국(깊이 정렬 밖, 바닥 바로 위). wall: 벽 줄 칸의 벽 조각 변주.
@@ -107,6 +109,8 @@ const PROPS := {
 	"prop/stone_window_bars": {"ref": "dungeon/stoneWallWindowBars", "layer": "wall"},
 	"prop/stone_hole": {"ref": "dungeon/stoneWallHole", "layer": "wall"},
 	"prop/stone_column": {"ref": "dungeon/stoneWallColumn", "layer": "wall"},
+	# 큰 성문. 출구 칸에 놓으면 벽 다섯 칸을 대신한다(`tools/gate-art.py`)
+	"prop/great_gate": {"ref": "gate/greatGate", "layer": "wall", "span": 5, "tiles": 4},
 	# Dungeon 팩 사물
 	"prop/barrel": {"ref": "dungeon/barrel"},
 	"prop/barrels": {"ref": "dungeon/barrels"},
@@ -299,7 +303,7 @@ static func split_key(sprite: String) -> Dictionary:
 	return {"key": sprite, "dir": DEFAULT_DIR}
 
 
-## 사물 sprite 키의 등록 정보 {ref, layer, dir, overlay, tiles}. 등록표에 없으면 빈 사전.
+## 사물 sprite 키의 등록 정보 {ref, layer, dir, overlay, tiles, span}. 등록표에 없으면 빈 사전.
 static func prop_entry(sprite: String) -> Dictionary:
 	var parts := split_key(sprite)
 	var key: String = parts.get("key")
@@ -313,6 +317,7 @@ static func prop_entry(sprite: String) -> Dictionary:
 		"overlay": Protocol.as_bool(entry.get("overlay")),
 		"vary": Protocol.as_bool(entry.get("vary")),
 		"tiles": Protocol.as_int(entry.get("tiles"), 1),
+		"span": Protocol.as_int(entry.get("span"), 1),
 	}
 
 
