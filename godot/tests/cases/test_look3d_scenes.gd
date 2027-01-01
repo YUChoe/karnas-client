@@ -18,6 +18,8 @@ func test_걸음_방향은_마지막_걸음이고_멈춰도_남는다() -> void:
 	walks.advance(1.0)
 	assert_true(not walks.is_walking("a"))
 	assert_eq(walks.facing_of("a"), facing, "멈춘 뒤에도 그 방향")
+	walks.stop()
+	assert_eq(walks.facing_of("a"), facing, "같은 방을 다시 받아도 그 방향")
 	walks.clear()
 	assert_eq(walks.facing_of("a"), Vector2.ZERO, "방이 바뀌면 기본")
 

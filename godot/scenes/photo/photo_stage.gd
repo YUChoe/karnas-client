@@ -103,6 +103,9 @@ func _capture_base() -> void:
 		var facing := _walks().facing_of(id)
 		if facing != Vector2.ZERO:
 			_facings[id] = Look3DStudio.diagonal_of(facing)
+	# 돌아본 쪽도 위에 담았다. 그 뒤로는 고른 쪽을 바꾸지 않게 멈춘다
+	var watch: RoomFacing = _room.get("_facing")
+	watch.frozen = true
 
 
 func apply(layout: Dictionary) -> void:
@@ -110,6 +113,8 @@ func apply(layout: Dictionary) -> void:
 	dispatcher.handle_frame(JSON.stringify(LAYOUT.room_info(_base, layout, my_id())))
 	dispatcher.handle_frame(JSON.stringify(
 		{"type": Protocol.PLAYER_STATE, "player": LAYOUT.player(_player, layout, locale)}))
+	# 같은 방을 다시 받으면 보던 쪽이 남는다. 고른 쪽을 거둔 인물이 옛 쪽을 보지 않게 지운다
+	_walks().clear()
 	for id: String in _room.actor_ids():
 		_face(id, facing_of(layout, id))
 	_walks().advance(1.0)
