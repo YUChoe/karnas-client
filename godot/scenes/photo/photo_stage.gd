@@ -291,7 +291,12 @@ func settle() -> void:
 	var quiet := 0.0
 	while quiet < QUIET:
 		await get_tree().process_frame
-		quiet = quiet + get_process_delta_time() if _baked(_boot) else 0.0
+		quiet = quiet + get_process_delta_time() if _drawn() else 0.0
+
+
+## 몸과 얼굴 초상을 다 구웠는가. 얼굴(`Faces`)은 무대 밖에 하나만 있어 따로 본다
+func _drawn() -> bool:
+	return Faces.shared(get_tree()).baker.is_idle() and _baked(_boot)
 
 
 func _baked(node: Node) -> bool:
