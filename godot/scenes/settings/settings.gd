@@ -3,8 +3,8 @@ extends VBoxContainer
 
 ## 설정 화면.
 ##
-## 게임 진행과 무관한 것들을 모은다. 연결 상태, 화면 효과, 게임패드, 정보,
-## 로그아웃, 종료다. 언어는 실행 옵션으로만 정하므로 여기 없다(`ClientConfig.launch_locale`).
+## 게임 진행과 무관한 것들을 모은다. 연결 상태, 화면 효과, 게임패드, 정보, 계정
+## 관리(웹), 로그아웃, 종료다. 언어는 실행 옵션으로만 정하므로 여기 없다(`ClientConfig.launch_locale`).
 ##
 ## 연결 상태는 공용 컴포넌트를 그대로 담는다. 조립 지점이 그것을 `bind` 하고
 ## 신호를 받는다. 이 화면은 자리만 제공한다.
@@ -17,17 +17,26 @@ signal about_requested
 ## 미니맵 현재 칸 맥박 선택. 설정 파일에 저장한 뒤 알린다. `bind` 때 처음 값도 알린다
 signal minimap_pulse_changed(enabled: bool)
 
+## 웹 계정 화면. 비밀번호 바꾸기, 2단계 인증, 탈퇴가 있다
+const ACCOUNT_URL := "https://karnas.noizze.net/account/"
+
 @onready var _title: Label = %TitleLabel
 @onready var _indicator: ConnectionIndicator = %ConnectionIndicator
 @onready var _pulse: CheckButton = %MinimapPulseCheck
 @onready var _transition: CheckButton = %RoomTransitionCheck
 @onready var _about: Button = %AboutButton
+@onready var _account: Button = %AccountButton
+@onready var _account_hint: Label = %AccountHint
 @onready var _logout: Button = %LogoutButton
 @onready var _quit: Button = %QuitButton
 @onready var _close: Button = %CloseButton
 
 var _translator: TranslatorService = null
 var _config: ClientConfig = null
+## 이 서버와 웹 계정 화면에 탈퇴가 있는가. 없으면 설명에서 말하지 않는다
+var _leave_available := false
+## 시험이 브라우저를 띄우지 않게 바꿔 끼운다
+var url_opener: Callable = Callable(OS, "shell_open")
 
 
 func _ready() -> void:
@@ -35,6 +44,7 @@ func _ready() -> void:
 	_quit.pressed.connect(func() -> void: quit_requested.emit())
 	_close.pressed.connect(func() -> void: closed.emit())
 	_about.pressed.connect(func() -> void: about_requested.emit())
+	_account.pressed.connect(_on_account_pressed)
 	_pulse.toggled.connect(_on_pulse_toggled)
 	_transition.toggled.connect(_on_transition_toggled)
 
@@ -59,6 +69,9 @@ func apply_texts() -> void:
 		return
 	_title.text = _translator.t("ui.settings.title")
 	_about.text = _translator.t("ui.about.title")
+	_account.text = _translator.t("ui.settings.account")
+	_account_hint.text = _translator.t(
+		"ui.settings.account.hint" if _leave_available else "ui.settings.account.hint_no_leave")
 	_logout.text = _translator.t("ui.main.sign_out")
 	_quit.text = _translator.t("ui.settings.quit")
 	_pulse.text = _translator.t("ui.settings.minimap_pulse")
@@ -76,8 +89,20 @@ func set_logout_available(available: bool) -> void:
 	_logout.visible = available
 
 
+## 서버가 기능 `account_leave` 를 알리면 [계정 관리]의 설명에 탈퇴를 더한다.
+func set_leave_available(available: bool) -> void:
+	_leave_available = available
+	apply_texts()
+
+
 func set_logout_busy(busy: bool) -> void:
 	_logout.disabled = busy
+
+
+func _on_account_pressed() -> void:
+	var opened: int = url_opener.call(ACCOUNT_URL)
+	if opened != OK:
+		push_warning("웹 계정 화면을 열지 못했습니다: %d" % opened)
 
 
 func _on_pulse_toggled(enabled: bool) -> void:
