@@ -1,7 +1,7 @@
 extends "res://tools/capture/capture_quest.gd"
 
 ## 의뢰 진행 단계 가운데 정수 흡수, 시체 뒤지기와 던전(재물 바치기, 방 지나가기, 쓰러지면 되찾고 다시, 나가기).
-## 쉬는 때와 우두머리를 먼저 치는 순서는 서버 하니스(`scenario_dungeon_run.py`)와 같다.
+## 쉬는 때와 우두머리 방의 순서(문 안쪽에서 걸어오는 부하부터, 우두머리는 마지막)는 서버 하니스(`scenario_dungeon_run.py`)와 같다.
 
 const STATS: Array[String] = ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
 const OPPOSITE := {"north": "south", "south": "north", "east": "west", "west": "east"}
@@ -37,7 +37,7 @@ func _status() -> void:
 func _objects(check: Callable) -> Array[String]:
 	var ids: Array[String] = []
 	for value: Variant in _state.entities.values():
-		if check.call(Protocol.as_dict(value)) == true:
+		if check.call(Protocol.as_dict(value)) == true and _sight.call("sees", Protocol.as_string(Protocol.as_dict(value).get("id"))) == true:
 			ids.append(Protocol.as_string(Protocol.as_dict(value).get("id")))
 	return ids
 
@@ -97,8 +97,10 @@ func _loot_hunt(step: Dictionary) -> void:
 			_note("%s %d/%d" % [step.get("label"), _count(template), need])
 		elif _ratio("hp") < 0.7:
 			await _rest(0.9, 0.0)
-		elif not _entity(name).is_empty():
+		elif await _look_for(name):
 			await _attack(name)
+		elif _in_combat():
+			continue
 		elif turn > 0 and turn % rooms.size() == 0 and _here() == _xy(rooms[0]):
 			_note("%s 이 나오기를 기다린다" % name)
 			await _until(func() -> bool: return not _entity(name).is_empty() or _in_combat(), 30.0)
@@ -161,7 +163,10 @@ func _den(keep: Array, boss: String) -> void:
 
 ## 돌상의 [재물 바치기] 에서 바칠 수 있는 첫 물건(`keep` 은 마지막에) 하나를 골라 올린다
 func _offer(keep: Array) -> bool:
-	var altars := _objects(func(e: Dictionary) -> bool: return OfferRules.is_altar(e))
+	await _sight.call("light_up")
+	var is_altar := func(e: Dictionary) -> bool: return OfferRules.is_altar(e)
+	await _sight.call("search", func() -> bool: return not _objects(is_altar).is_empty(), func() -> bool: return true)
+	var altars := _objects(is_altar)
 	if altars.is_empty() or not await _select(altars[0]):
 		_fail("돌상을 고르지 못했다")
 		return false
@@ -210,19 +215,30 @@ func _den_run(boss: String) -> bool:
 		var total := Protocol.as_int(_instance().get("total"))
 		_note("굴 방 %d/%d HP %s/%s" % [index, total, _state.player.get("hp"), _state.player.get("max_hp")])
 		await _pause(ROOM_PAUSE)
+		var lured := index < total
+		var searched := 0
 		while true:
 			if _events.slice(mark).has("combat.defeat") or _deaths > fallen:
 				await _until(func() -> bool: return _deaths > fallen, 20.0)
 				return false
 			if _in_combat():
-				await _fight("선공", boss)
+				await _fight("선공", "", boss)
 				continue
 			if _events.slice(mark).has("dungeon.cleared"):
 				return true
+			await _sight.call("light_up")
+			if not lured:
+				lured = true
+				await _lure(boss)
+				continue
 			var foe := _foe(boss)
+			if foe.is_empty() and searched < 3 and _has_foe():
+				searched += 1
+				await _sight.call("search", func() -> bool: return not _foe(boss).is_empty(), _has_foe)
+				continue
 			if foe.is_empty():
 				break
-			await _attack(foe, boss)
+			await _attack(foe, "", boss)
 		if index >= total:
 			if await _until(func() -> bool: return _events.slice(mark).has("dungeon.cleared"), 10.0):
 				return true
@@ -243,7 +259,24 @@ func _den_run(boss: String) -> bool:
 	return false
 
 
-## 살아 있는 적. 이름에 `boss` 가 들면 먼저, 아니면 가장 가까운 이름
+func _has_foe() -> bool:
+	return _state.entities.values().any(func(e: Dictionary) -> bool:
+		return e.get("kind") == "monster" and Protocol.as_bool(e.get("is_alive"), true))
+
+
+## 우두머리 방의 문 안쪽 두 번째 칸에 서서 부하가 걸어오기를 기다린다
+func _lure(boss: String) -> void:
+	var layout := RoomLayout.parse(_state.room.get("layout"))
+	if layout == null or layout.exits.is_empty():
+		return
+	var door: Vector2i = layout.exits.values()[0]
+	var cell := layout.entry * 2 - door
+	_note("문 안쪽에서 %s 의 부하를 기다린다" % boss)
+	await _tap({"cell": [cell.x, cell.y]}, false)
+	await _until(func() -> bool: return _in_combat(), 12.0)
+
+
+## 보이는 살아 있는 적의 id. `boss` 는 다른 적이 없을 때만
 func _foe(boss: String) -> String:
 	var any := ""
 	for value: Variant in _state.entities.values():
@@ -251,7 +284,9 @@ func _foe(boss: String) -> String:
 		if entity.get("kind") != "monster" or not Protocol.as_bool(entity.get("is_alive"), true):
 			continue
 		var id := Protocol.as_string(entity.get("id"))
-		if Protocol.as_dict(entity.get("name")).get("ko") == boss:
+		if _sight.call("sees", id) != true:
+			continue
+		if Protocol.as_dict(entity.get("name")).get("ko") != boss:
 			return id
 		any = id
 	return any
