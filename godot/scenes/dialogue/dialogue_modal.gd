@@ -303,7 +303,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 			button.add_theme_stylebox_override(state, _choice_styles[state])
 		button.pressed.connect(choose.bind(i + 1))
 		_choices.add_child(button)
-	DialogueFocus.link(_choices, _choice_scroll)
+	DialogueFocus.link(_choices, _choice_scroll, _input if _input_row.visible else null)
 	_fit_choices.call_deferred()
 
 

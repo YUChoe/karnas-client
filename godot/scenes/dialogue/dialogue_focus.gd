@@ -7,12 +7,14 @@ extends RefCounted
 ## 로그 버튼으로 나간다. 줄끼리 이웃을 직접 이어 목록 끝까지 옮겨 가게 한다.
 
 
-## 선택지 버튼을 차례로 잇는다. 마지막 줄에서는 더 내려가지 않는다.
-static func link(choices: VBoxContainer, scroll: ScrollContainer) -> void:
+## 선택지 버튼을 차례로 잇는다. 첫 줄에서 더 올라가거나 마지막 줄에서 더 내려가지 않는다. 대사 칸으로 나가면
+## Enter 가 아무 일도 하지 않는다. 대사는 PageUp·PageDown 과 휠로 굴린다. 입력칸(above)이 보이면 첫 줄 위가 입력칸이다.
+static func link(choices: VBoxContainer, scroll: ScrollContainer, above: Control = null) -> void:
 	var previous: Button = null
 	for child: Node in choices.get_children():
 		var button: Button = child
 		button.focus_neighbor_bottom = ^"."
+		button.focus_neighbor_top = button.get_path_to(above) if above != null else ^"."
 		if previous != null:
 			previous.focus_neighbor_bottom = NodePath("../" + button.name)
 			button.focus_neighbor_top = NodePath("../" + previous.name)
