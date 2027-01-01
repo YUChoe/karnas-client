@@ -1,6 +1,7 @@
 extends TestCase
 
 ## 가입 화면의 만 14세 이상 확인 칸. 꺼진 채 시작하고, 켜야 보내며, 보낸 요청에 확인 값이 실린다.
+## 숨긴 이메일 칸은 요청에 실리지 않고, 씬에서 보이게만 하면 다시 실린다.
 
 const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
 const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
@@ -80,6 +81,25 @@ func test_켜고_누르면_확인_값을_실어_보낸다() -> void:
 	var fields: Dictionary = _sender.sent[0]["fields"]
 	assert_eq(fields["age_confirmed"], true)
 	assert_true(_age().disabled, "보내는 동안은 바꿀 수 없다")
+
+
+func test_숨긴_이메일_칸은_글자가_있어도_싣지_않는다() -> void:
+	var row := _screen.get_node("%EmailRow") as Control
+	assert_false(row.visible)
+	(_screen.get_node("%EmailEdit") as LineEdit).text = "a@b.co"
+	_age().button_pressed = true
+	_submit().pressed.emit()
+	var fields: Dictionary = _sender.sent[0]["fields"]
+	assert_false(fields.has("email"))
+
+
+func test_이메일_칸을_보이게_하면_다시_싣는다() -> void:
+	(_screen.get_node("%EmailRow") as Control).visible = true
+	(_screen.get_node("%EmailEdit") as LineEdit).text = "a@b.co"
+	_age().button_pressed = true
+	_submit().pressed.emit()
+	var fields: Dictionary = _sender.sent[0]["fields"]
+	assert_eq(fields["email"], "a@b.co")
 
 
 func test_서버가_나이로_거절하면_같은_까닭을_보인다() -> void:

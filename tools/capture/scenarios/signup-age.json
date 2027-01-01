@@ -19,7 +19,6 @@
     {"key": "Tab", "settle": 0.2},
     {"key": "Tab", "settle": 0.2},
     {"key": "Tab", "settle": 0.2},
-    {"key": "Tab", "settle": 0.2},
     {"key": "Space", "settle": 0.4},
     {"shot": "en-keyboard-ticked"},
     {"key": "Space", "settle": 0.3},

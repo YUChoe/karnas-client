@@ -110,7 +110,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 
 | 단계 | 하는 일 |
 |---|---|
-| `{"register": {"username", "password", "email"?}}` | 로그인 화면 → 계정 만들기 → 만 14세 확인 칸을 켜고 가입 → 로그인 화면으로 돌아올 때까지 |
+| `{"register": {"username", "password", "email"?}}` | 로그인 화면 → 계정 만들기 → 만 14세 확인 칸을 켜고 가입 → 로그인 화면으로 돌아올 때까지. `email` 은 이메일 칸을 숨긴 동안 서버로 가지 않는다 |
 | `{"login": {"username", "password"}}` | 로그인하고 첫 화면이 그려질 때까지(2초). `"show": 0.3` 으로 줄이면 뒤에 `{"wait_for": "baked"}` 를 둔다 |
 | `{"move": "east"}` | 방 이동. 방이 바뀔 때까지 |
 | `{"talk": "Brother Marcus"}`, `{"attack": "Small Rat"}` | 방의 엔티티에게 |

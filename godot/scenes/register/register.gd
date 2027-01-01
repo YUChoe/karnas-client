@@ -14,6 +14,9 @@ extends VBoxContainer
 ## 만 14세 이상 확인 칸은 꺼진 채 시작한다. 켜지 않고 누르면 비밀번호 확인이 다를
 ## 때처럼 아래 줄에 까닭을 보이고 보내지 않는다.
 ##
+## 이메일 칸(`EmailRow`)은 메일 기능이 생길 때까지 숨긴다. 숨긴 동안은 포커스를 받지 않고
+## 요청에도 싣지 않는다. 다시 켤 때는 씬에서 `EmailRow` 를 보이게만 하면 된다.
+##
 ## 안내 문구는 키와 params 로 들고 있는다. locale 이 바뀌면 같은 안내를 다른
 ## 언어로 다시 그려야 한다.
 
@@ -39,6 +42,7 @@ const KNOWN_REASONS: Array[String] = [
 @onready var _username: LineEdit = %UsernameEdit
 @onready var _password: LineEdit = %PasswordEdit
 @onready var _confirm: LineEdit = %ConfirmEdit
+@onready var _email_row: Control = %EmailRow
 @onready var _email: LineEdit = %EmailEdit
 @onready var _username_note: Label = %UsernameNote
 @onready var _password_note: Label = %PasswordNote
@@ -249,7 +253,7 @@ func _on_submit_pressed() -> void:
 	var username := _username.text.strip_edges()
 	var password := _password.text
 	var confirm := _confirm.text
-	var email := _email.text.strip_edges()
+	var email := _email.text.strip_edges() if _email_row.visible else ""
 
 	if _busy:
 		return
