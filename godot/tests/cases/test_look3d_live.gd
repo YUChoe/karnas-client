@@ -2,6 +2,8 @@ extends TestCase
 
 ## 만들기·바꾸기 미리보기의 실시간 3D 한 명(`Look3DLive`)과 미리보기(`LookPreview`)의 대체 그리기.
 
+const PHOTO_STAGE := preload("res://scenes/photo/photo_stage.gd")
+
 
 func test_자산이_없으면_실시간_3D_를_쓰지_않는다() -> void:
 	Look3DAssets.use_manifest({})
@@ -61,3 +63,20 @@ func test_바꾸기는_두_얼굴이_겹치지_않고_칸_안이다() -> void:
 	for rect: Rect2 in faces:
 		assert_true(Rect2(Vector2.ZERO, preview.size).encloses(rect), str(rect))
 	preview.free()
+
+
+func test_포토_모드의_찍기는_얼굴을_다_구울_때까지_기다린다() -> void:
+	var faces := Faces.shared(Engine.get_main_loop() as SceneTree)
+	var shared := faces.baker
+	faces.baker = Look3DBaker.new()
+	var stage := PHOTO_STAGE.new()
+	var boot := Node.new()
+	stage.add_child(boot)
+	stage.set("_boot", boot)
+	(Engine.get_main_loop() as SceneTree).root.add_child(stage)
+	assert_true(Protocol.as_bool(stage.call("_drawn")))
+	faces.baker.rows_of(Look3DBaker.FACE, {"key": "photo"})
+	assert_false(Protocol.as_bool(stage.call("_drawn")), "얼굴을 굽는 중에는 찍지 않는다")
+	stage.free()
+	faces.baker.free()
+	faces.baker = shared
