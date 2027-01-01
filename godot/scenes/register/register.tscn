@@ -127,3 +127,8 @@ text = "Back to sign in"
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="BottomSpace" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+mouse_filter = 2
