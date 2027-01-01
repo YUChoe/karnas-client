@@ -28,6 +28,7 @@ python tools/outdoor-resize.py --src <받은 팩을 압축 푼 폴더들의 부�
 | stone_ruin | stoneWallAged·Broken·Hole 등을 섞음 / 앞벽 stoneWallTop·Half·BrokenLeft | 폐허용 새 값 |
 | sandstone_books | 책장 벽 + 모서리 stoneWallCorner | 모서리 칸은 돌 모서리 조각을 책장 벽 위에 얹는다 |
 | cave | 바위 벽 rockWall, 굴 입구 rockMouth, 앞턱 rockLedge | 자연 굴. 조각은 `RockWalls` 가 고른다(아래 "동굴의 바위") |
+| crag | cave 와 같은 조각 | 바위 절벽이 한쪽에만 있는 바깥 방. 뒤쪽 벽은 막힌 칸 덩어리(4방향으로 이어진 두 칸 이상)와의 경계에만 서고 방 둘레는 비운다. 앞턱은 cave 와 같다 |
 | wood, wood_old, fence | 농장 판자·울타리 | 기존 |
 
 벽 층 사물(`prop/stone_window`, `stone_window_bars`, `stone_hole`, `stone_column`)은 벽 줄(북 `_s`, 서 `_e`)의 같은 칸 조각을 대신한다.
@@ -114,6 +115,8 @@ BLENDER_BIN=<blender> python tools/prop-render/cave_build.py [--only rockWall,st
 - 앞턱 그림은 칸 중심이 그림 아래에서 96px 위다(`foot_tiles` 2). 칸 변 아래로 내려간 바위가 잘리지 않게 한다
 - 벽 새김(`prop/wall_carving`)은 양옆이 곧은 바위 벽이면 세 칸짜리 새김 조각이 벽을 대신한다. 도안은 돌판 새김
   (`shapes_more.py` `carving_marks`)과 같다. 양옆이 문이나 모서리이면 돌판을 겹쳐 그린다
+- 바위 틈(`prop/rock_cleft`)은 cave 와 crag 벽에서 놓은 칸의 북 변(`_s`)이나 서 변(`_e`) 조각을 굴 입구 그림(rockMouth)으로
+  바꾼다. 보이기만 하고 지나가는 문은 아니다. 그 변에 바위 벽이 없으면 그림을 겹쳐 그린다
 - 바닥은 5x5 칸을 한 장으로 구워 자른 25 조각이고 5칸마다 되풀이한다
 
 | 키 | 그림 | 보이는 모습 | 종류(키 대비) |
@@ -276,6 +279,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | cart | shapes/cartUpturned | 코드 | 엎어 놓은 헌 수레. 평평한 바닥 널이 위로 오고 빠진 바퀴 하나가 옆판에 기대어 있음(바퀴는 _s·_e 에서 보임) | low 1.0 |
 | forge | shapes/forge | 코드 | 허리 높이 벽돌 화덕. 위가 열린 불자리에 달아오른 숯과 달군 쇠막대, 그 위에 쇠 연기 갓, 오른쪽에 풀무. 앞면은 _s·_e. 숯이 스스로 빛나게 구워 밤에도 밝다 | tall 1.0 |
 | wall_carving | shapes/wallCarving | 코드(`shapes_more.py`) | 가는 탑, 반쪽 해, 화살을 깊게 새긴 매끈한 돌판. 서쪽 벽 칸에 _e, 북쪽 벽 칸에 _s 로 놓는다 | wall 층, overlay |
+| rock_cleft | den/rockMouth33 | 있는 그림 | 바위 벽에 난 틈. 벽을 등진 칸에 _s(북 변)나 _e(서 변)로 놓는다 | wall 층, overlay |
 | water_puddle | shapes/waterPuddle | 코드 | 한 칸짜리 얕게 고인 물. `puddle`(돌에 팬 자리)과 따로 쓴다 | floor 층 |
 | water_pool | shapes/waterPool | 코드 | 땅이 얕게 패여 흙탕물이 고인 네 칸 x 네 칸 웅덩이. 놓은 칸이 가운데다. 가장자리 진흙이 바닥으로 옅어진다 | floor 층, 폭 4칸 |
 | cave_pool | shapes/cavePool | 코드 | 굴 바닥에 고인 어두운 물, 세 칸 x 네 칸. 가장자리에 낮은 돌. `_s` 는 놓은 칸 [x, y] 에서 [x-1..x+1] x [y-1..y+2] 를 덮고 방향마다 돌아간다. 돌아가는 굴 방에는 `_s` 를 붙여 놓는다(방향이 없으면 방과 함께 돌지 않는다) | floor 층, 폭 4칸 |

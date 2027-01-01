@@ -1,7 +1,7 @@
 class_name RockWalls
 extends RefCounted
 
-## 동굴의 바위 벽(`walls.style` 이 cave). 굴은 사람이 쌓은 벽처럼 같은 조각을 줄지어 세우지 않는다.
+## 동굴의 바위 벽(`walls.style` 이 cave, 덩어리 경계에만 세우는 crag). 굴은 사람이 쌓은 벽처럼 같은 조각을 줄지어 세우지 않는다.
 ##
 ## 칸 꼭짓점마다 바위 단면의 종류(0..2, 벽이 끝나면 `END`)를 자리로 정하고, 변마다 양 끝의 종류가 맞는
 ## 조각을 고른다. 같은 꼭짓점을 쓰는 두 조각은 단면이 같아 곧은 벽, 모서리, 안쪽으로 꺾이는 자리 어디서나
@@ -9,6 +9,7 @@ extends RefCounted
 ##
 ## - 뒤쪽 벽(북·서 변) `rockWall<왼쪽><오른쪽><변형>`. 이미 다 자란 높이라 `WallSets.WALL_SCALE` 로 늘리지 않는다
 ## - 출구 `rockMouth<왼쪽><오른쪽>`: 바위에 난 굴 입구. 문에 닿은 꼭짓점은 종류 0 이나 `END` 다
+## - 바위 틈(`prop/rock_cleft`): 출구가 아닌 변에 세우는 같은 굴 입구 그림. 지나가는 문은 아니다
 ## - 벽 새김 `rockCarving<0..2>`: 새김이 걸친 세 칸(`prop/wall_carving`)
 ## - 앞턱(남·동 변) `rockLedge<왼쪽><오른쪽>`: 낮은 바위. 뒤쪽 벽이 끝나는 꼭짓점에서는 `CAP` 으로 둥글게 닫힌다. 그림의 칸 중심이 아래에서 두 배 위다(`foot_tiles`)
 ## - 바닥 `rockFloor<동><북>`: 이어진 암반 한 장을 칸마다 자른 것. `FLOOR_CELLS` 칸마다 되풀이한다
@@ -22,6 +23,7 @@ const VARIANTS := 2
 const FLOOR := "den/rockFloor"
 const FLOOR_CELLS := 5
 const CARVING := "prop/wall_carving"
+const CLEFT := "prop/rock_cleft"
 const LEDGE_FOOT_TILES := 2
 
 ## 변 → 화면 왼쪽·오른쪽 꼭짓점. 칸 (x, y) 의 남서쪽 꼭짓점이 (x, y) 다
@@ -35,12 +37,13 @@ const CORNERS := {
 
 ## 북·서 벽 조각(`WallSets.back_pieces` 와 같은 꼴).
 static func back_pieces(layout: RoomLayout) -> Array[Dictionary]:
-	var edges := RoomShape.edges(layout, RoomShape.BACK_EDGES)
+	var edges := _back_edges(layout)
 	var touches := _touches(edges)
 	var fixed: Dictionary = {}
 	var carved := _carved_edges(layout, edges)
+	var clefts := _cleft_edges(layout)
 	for edge: Dictionary in edges:
-		if edge.get("door") or carved.has(_key(edge)):
+		if edge.get("door") or carved.has(_key(edge)) or clefts.has(_key(edge)):
 			for corner: Vector2i in _corners(edge):
 				fixed[corner] = true
 	var pieces: Array[Dictionary] = []
@@ -49,7 +52,7 @@ static func back_pieces(layout: RoomLayout) -> Array[Dictionary]:
 		for corner: Vector2i in _corners(edge):
 			ends += str(END if touches[corner] == 1 else (0 if fixed.has(corner) else kind_at(corner)))
 		var name := "rockWall%s%d" % [ends, 0 if ends.contains(str(END)) else _variant_at(edge.get("cell"))]
-		if edge.get("door"):
+		if edge.get("door") or clefts.has(_key(edge)):
 			name = "rockMouth" + ends
 		elif carved.has(_key(edge)):
 			name = "rockCarving%d" % carved[_key(edge)]
@@ -77,8 +80,15 @@ static func front_pieces(layout: RoomLayout) -> Array[Dictionary]:
 
 ## 벽 새김이 벽 조각 자체로 그려지는가. 새김 칸 양옆이 문이 아닌 곧은 벽일 때다.
 static func draws_carving(layout: RoomLayout, cell: Vector2i) -> bool:
-	var carved := _carved_edges(layout, RoomShape.edges(layout, RoomShape.BACK_EDGES))
+	var carved := _carved_edges(layout, _back_edges(layout))
 	return carved.get("w:%s" % cell) == 1 or carved.get("n:%s" % cell) == 1
+
+
+## 바위 틈이 벽 조각 자체로 그려지는가. 놓은 칸의 그 변에 벽이 설 때다.
+static func draws_cleft(layout: RoomLayout, cell: Vector2i) -> bool:
+	var clefts := _cleft_edges(layout)
+	return _back_edges(layout).any(func(edge: Dictionary) -> bool:
+		return edge.get("cell") == cell and clefts.has(_key(edge)))
 
 
 ## 칸의 바닥 그림 참조.
@@ -115,6 +125,14 @@ static func ledge_refs() -> Array[String]:
 	return result
 
 
+## 뒤쪽 벽을 세울 변. `inner_only` 세트(crag)는 막힌 칸 덩어리와의 경계만이다.
+static func _back_edges(layout: RoomLayout) -> Array[Dictionary]:
+	var edges := RoomShape.edges(layout, RoomShape.BACK_EDGES)
+	if not Protocol.as_bool(Protocol.as_dict(WallSets.SETS.get(layout.wall_style)).get("inner_only")):
+		return edges
+	return edges.filter(func(edge: Dictionary) -> bool: return edge.get("inner"))
+
+
 static func _variant_at(cell: Vector2i) -> int:
 	return posmod(cell.x * 5 + cell.y * 3 + cell.x * cell.y, 7) % VARIANTS
 
@@ -135,6 +153,16 @@ static func _touches(edges: Array) -> Dictionary:
 	for edge: Dictionary in edges:
 		for corner: Vector2i in _corners(edge):
 			result[corner] = Protocol.as_int(result.get(corner)) + 1
+	return result
+
+
+## 바위 틈을 놓은 변 → true. `_s` 는 그 칸의 북 변, `_e` 는 서 변이다.
+static func _cleft_edges(layout: RoomLayout) -> Dictionary:
+	var result: Dictionary = {}
+	for prop: Dictionary in layout.props:
+		var parts := KenneyArt.split_key(Protocol.as_string(prop.get("sprite")))
+		if parts.get("key") == CLEFT:
+			result["%s:%s" % ["w" if parts.get("dir") == WallSets.DIR_WEST_LINE else "n", prop.get("cell")]] = true
 	return result
 
 
