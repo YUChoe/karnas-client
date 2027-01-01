@@ -64,8 +64,8 @@ ENTITY_FIELDS = {
     "object": ("display_name", "group_key", "ench", "pname", "icon",
                # 나가는 빛·회차 획득물·본인 전용 시체(instance-dungeon, 서버 S4 e76f24a)
                "dungeon_leave", "run_loot", "corpse_owner_id"),
-    # NPC 자세와 앉거나 누울 방 배치 사물(posture-text, `NpcPoses`)
-    "monster": ("pose", "seat"),
+    # NPC 자세와 앉거나 누울 방 배치 사물(posture-text, `NpcPoses`), 선 NPC 가 보는 쪽(`NpcFacing`, 서버 PR #355)
+    "monster": ("pose", "seat", "facing"),
 }
 LOOK_CATALOG = CLIENT_ROOT / "godot" / "resources" / "looks" / "catalog.json"
 LOOKS_GD = CLIENT_ROOT / "godot" / "scripts" / "rules" / "looks.gd"
