@@ -1,7 +1,7 @@
 class_name LookPortrait
 extends Control
 
-## 내 외형 초상(owner item 137). 상태 화면은 머리·어깨(`bust`), 장비 판은 온몸을 그린다.
+## 장비 판의 내 온몸 초상(owner item 137). 얼굴 초상은 `FaceView` 다.
 ##
 ## 굽기 그림의 초상 한 장(`Look3DBaker.PORTRAIT`: 정면과 남서 사이, 서기, 칸 288x384)을 쓰고, 굽기 전이나
 ## 3D 자산이 없으면 1단계 도형(`FigurePainter`)을 같은 자리에 그린다. 모습(외형·장비 가림·색조)이 바뀌면 열쇠가
@@ -10,13 +10,9 @@ extends Control
 ## 초상 칸 안에서 인물이 차지하는 곳(픽셀, 칸 288x384, 발은 아래에서 40, 키 240). 앞으로 내디딘 오른발은
 ## 그 아래로 32 더 내려간다(아래에서 8). 온몸은 장비 판의 초상 자리(160x296)와 같은 크기라 늘이지 않고 그린다
 const FULL_REGION := Rect2(64, 82, 160, 296)
-const BUST_REGION := Rect2(84, 86, 120, 120)
-## 도형으로 그릴 때 키(배율 1)와 머리·어깨가 보이는 높이
+## 도형으로 그릴 때 키(배율 1)
 const FIGURE_HEIGHT := 60.0
-const FIGURE_BUST := 30.0
 
-## 참이면 머리·어깨만
-var bust := false
 var _figure: Dictionary = {}
 var _looks := Look3DSprites.new()
 ## 그리는 동안 텍스처를 붙잡아 둔다(굽기 쪽이 오래 쓰지 않은 묶음을 버려도 화면에서 사라지지 않게).
@@ -60,14 +56,11 @@ func _draw() -> void:
 	if texture != null:
 		_texture = texture
 	if _texture != null:
-		var region := BUST_REGION if bust else FULL_REGION
-		draw_texture_rect_region(_texture, _fit(region.size), region)
+		draw_texture_rect_region(_texture, _fit(FULL_REGION.size), FULL_REGION)
 		return
-	# 도형: 온몸은 칸 높이에 맞추고, 머리·어깨는 위쪽 FIGURE_BUST 만큼을 칸 높이에 맞춘다
-	var shown := FIGURE_BUST if bust else FIGURE_HEIGHT + 4.0
-	var scale := size.y / shown
-	var foot := Vector2(size.x * 0.5, (FIGURE_HEIGHT + 2.0) * scale if bust else size.y - 2.0 * scale)
-	draw_set_transform(foot, 0.0, Vector2(scale, scale))
+	# 도형도 온몸을 칸 높이에 맞춘다
+	var scale := size.y / (FIGURE_HEIGHT + 4.0)
+	draw_set_transform(Vector2(size.x * 0.5, size.y - 2.0 * scale), 0.0, Vector2(scale, scale))
 	FigurePainter.draw(self, Vector2.ZERO, _figure, false, 0.0, Color.WHITE, scale >= 1.5)
 	draw_set_transform(Vector2.ZERO)
 

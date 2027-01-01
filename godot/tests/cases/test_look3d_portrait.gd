@@ -29,10 +29,43 @@ func test_자산이_없으면_도형으로_그린다() -> void:
 	portrait.free()
 
 
+func test_얼굴은_256_한_장이다() -> void:
+	assert_eq(Look3DBaker.cell_size(Look3DBaker.FACE), Vector2i(256, 256))
+	assert_eq(Look3DBaker.column_count(Look3DBaker.FACE), 1)
+	assert_eq(Look3DBaker.columns_of(Look3DBaker.FACE, "idle"), Vector2i(0, 1))
+
+
+func test_얼굴_굽기에만_목_살갗을_깔고_머리와_옷깃을_민다() -> void:
+	Look3DAssets.reload()
+	var spec := Look3DParts.resolve(LookLayers.figure({"body": "body_1", "hair": "hair_buzz"}))
+	var far := Look3DCharacter.build(spec)
+	var near := Look3DCharacter.build(spec, true)
+	var count := func(character: Look3DCharacter) -> int:
+		return character.find_children("*", "MeshInstance3D", true, false).size()
+	assert_eq(int(count.call(near)), int(count.call(far)) + 1, "목·가슴 살갗 하나")
+	for node: Node in near.find_children("*", "MeshInstance3D", true, false):
+		assert_eq((node as MeshInstance3D).custom_aabb, Look3DCharacter.BOUNDS, "다른 인물의 자세로 잰 범위에 잘리지 않는다")
+	far.free()
+	near.free()
+
+
+func test_모습이_바뀌면_앞_얼굴을_지운다() -> void:
+	var face := FaceView.new(128.0)
+	face._texture = PlaceholderTexture2D.new()
+	face.set_face(LookLayers.figure({}))
+	assert_true(not face.is_baked(), "다른 모습의 그림이 남지 않는다")
+	face._texture = PlaceholderTexture2D.new()
+	face.set_face(LookLayers.figure({}))
+	assert_true(face.is_baked(), "같은 모습이면 그대로")
+	face.set_face(LookLayers.figure({}, {"chest": "metal"}))
+	assert_true(not face.is_baked(), "갑옷을 입으면 다시")
+	assert_eq(face.custom_minimum_size, Vector2(128, 128), "그림이 없어도 자리는 같다")
+	face.free()
+
+
 ## 앞으로 내디딘 오른발은 칸 위에서 376px 까지 내려온다(체형 둘, 맨발·장화·신발·천 감개를 구워 잰 값)
 func test_온몸_초상은_발끝까지_담고_늘이지_않는다() -> void:
 	assert_true(LookPortrait.FULL_REGION.end.y >= 376.0, "오른발이 잘린다")
 	assert_true(LookPortrait.FULL_REGION.position.y <= 104.0, "머리가 잘린다")
 	assert_true(LookPortrait.FULL_REGION.end.y <= Look3DBaker.cell_size(Look3DBaker.PORTRAIT).y)
 	assert_eq(LookPortrait.FULL_REGION.size, EquipmentPanel.PORTRAIT_RECT.size)
-	assert_eq(LookPortrait.BUST_REGION, Rect2(84, 86, 120, 120), "상태 창은 그대로")

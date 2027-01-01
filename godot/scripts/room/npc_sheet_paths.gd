@@ -17,6 +17,7 @@ const PATHS: Dictionary = {
 	"monster/template_town_guard": "res://assets/npc_sheets/monster/template_town_guard.png",
 	"monster/template_town_merchant": "res://assets/npc_sheets/monster/template_town_merchant.png",
 	"npc/altar_hermit": "res://assets/npc_sheets/npc/altar_hermit.png",
+	"npc/auctioneer_osric": "res://assets/npc_sheets/npc/auctioneer_osric.png",
 	"npc/banker_goldwin": "res://assets/npc_sheets/npc/banker_goldwin.png",
 	"npc/blacksmith_aldric": "res://assets/npc_sheets/npc/blacksmith_aldric.png",
 	"npc/brother_marcus": "res://assets/npc_sheets/npc/brother_marcus.png",

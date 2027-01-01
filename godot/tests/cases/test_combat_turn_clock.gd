@@ -92,7 +92,8 @@ func test_차례_띠의_라운드_칩_뒤에_남은_시간을_보인다() -> voi
 	var strip := _strip()
 	assert_eq(strip.time_text(), "⏳ 27초")
 	assert_eq((strip.get_child(1) as Label).text, "⏳ 27초", "라운드 칩 바로 뒤")
-	assert_eq((strip.get_child(2) as Label).text, "▶ 하얀서리")
+	assert_eq((strip.get_child(2) as CombatFaceChip).name_text(), "하얀서리")
+	assert_true((strip.get_child(2) as CombatFaceChip).now)
 
 
 func test_다른_파티원_차례도_보이고_몬스터_차례면_숨긴다() -> void:

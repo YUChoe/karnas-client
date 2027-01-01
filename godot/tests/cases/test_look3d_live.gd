@@ -28,3 +28,36 @@ func test_돌리고_앞으로_되돌린다() -> void:
 
 func test_앞은_화면_남서를_본다() -> void:
 	assert_eq(Look3DLive.FRONT, Look3DStudio.DIAGONALS[Look3DStudio.SOUTH_WEST])
+
+
+func test_얼굴은_고르는_값마다_바로_그리고_굽지_않는다() -> void:
+	Look3DAssets.reload()
+	if not Look3DAssets.available():
+		return
+	var preview := LookPreview.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(preview)
+	var baker := Faces.shared(Engine.get_main_loop() as SceneTree).baker
+	var before := baker.size()
+	for hair: String in ["hair_short", "hair_long", "hair_bun"]:
+		preview.show_figures({}, LookLayers.figure({"hair": hair}))
+		assert_true(preview.face().is_baked(), "그리는 중에도 자리가 비지 않는다")
+	assert_eq(baker.size(), before, "고르는 모습은 굽기에 쌓이지 않는다")
+	preview.free()
+
+
+func test_바꾸기는_두_얼굴이_겹치지_않고_칸_안이다() -> void:
+	var preview := LookPreview.new()
+	preview.compare = true
+	(Engine.get_main_loop() as SceneTree).root.add_child(preview)
+	preview.size = Vector2(300, 420)
+	var faces: Array[Rect2] = []
+	for child: Node in preview.get_children():
+		if child is FaceView:
+			assert_true((child as FaceView).visible)
+			assert_eq((child as FaceView).focus_mode, Control.FOCUS_NONE, "고르는 차례에 끼지 않는다")
+			faces.append((child as FaceView).get_rect())
+	assert_eq(faces.size(), 2)
+	assert_false(faces[0].intersects(faces[1]))
+	for rect: Rect2 in faces:
+		assert_true(Rect2(Vector2.ZERO, preview.size).encloses(rect), str(rect))
+	preview.free()

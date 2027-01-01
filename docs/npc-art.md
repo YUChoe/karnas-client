@@ -51,7 +51,7 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
 | 역할 | 쓰임 |
 |---|---|
 | `soldier` | 병사. 십장 브란, 파수병 롤프 |
-| `merchant` | 상인. 잡화상 넬 |
+| `merchant` | 상인. 잡화상 넬, 경매인 오스릭 |
 | `monk` | 수도사. 마르쿠스 수도사 |
 | `officer` | 기사단 장교(흉갑). 기사단 부관 |
 | `hunter` | 사냥꾼(가죽 갑옷). 사냥터지기 오윈 |
@@ -70,16 +70,24 @@ NPC 는 굽기 도구가 같은 굽기 코드로 **미리** 구워 저장소에 
    ```bash
    bash scripts/dev/bake-npc.sh                  # 모든 NPC
    bash scripts/dev/bake-npc.sh npc/sentry_rolf  # 그 NPC 만 다시(경로 표는 늘 전체를 다시 씁니다)
+   bash scripts/dev/bake-npc.sh --faces          # 얼굴 초상만
    ```
 
-   `godot/assets/npc_sheets/<열쇠>.png`, 그 `.png.import`, `godot/scripts/room/npc_sheet_paths.gd` 가 만들어집니다.
+   `godot/assets/npc_sheets/<열쇠>.png`, 얼굴 `<열쇠>@face.webp`, 두 그림의 `.import`, `godot/scripts/room/npc_sheet_paths.gd` 가 만들어집니다.
    (직접 돌리려면 `godot --path godot --script res://tools/npc_bake/npc_bake.gd -- [열쇠...]` 뒤에 `--headless --import`.)
-3. 새 파일(`.png`, `.png.import`, `.gd.uid` 포함)과 `npc_looks.json`, `npc_sheet_paths.gd` 를 커밋합니다. 시험이 데이터와 경로 표와
+3. 새 파일(`.png`, `.webp`, `.import`, `.gd.uid` 포함)과 `npc_looks.json`, `npc_sheet_paths.gd` 를 커밋합니다. 시험이 데이터와 경로 표와
    그림 파일이 서로 맞는지, 그림 크기가 굽기 규격(`Look3DBaker.LAYOUTS`)과 맞는지, 칸이 비지 않았는지 확인합니다.
 
 굽기 규격(칸 크기, 줄, 3D 자산)이 바뀌면 모든 NPC 를 다시 굽습니다. 규격이 바뀌면 시험이 그림 크기로 알려 줍니다.
 
 그림 한 장은 약 80KB(PNG)입니다. NPC 30명이면 약 2.5MB 입니다.
+
+### 얼굴 초상
+
+같은 도구가 NPC 마다 머리·어깨 그림(`<열쇠>@face.webp`, 256x256)을 플레이어의 얼굴과 같은 규격(`Look3DBaker.FACE`)으로 굽습니다.
+화면은 `Faces.face_of(엔티티)` 로만 얼굴을 찾습니다. 방에서 그려지는 그림과 같은 열쇠를 쓰므로 이름 있는 NPC 에 그림이 없으면
+템플릿의 얼굴이 나오고, 둘 다 없으면(짐승, 사물) 얼굴이 없습니다. 저장소에는 무손실로 두고 임포트에서 손실 압축해
+빌드에는 한 장에 약 7KB 가 들어갑니다. 외형을 바꾸면 몸 그림과 얼굴을 함께 다시 굽습니다.
 
 ## 3단계: 앉기·눕기·날 갈기 자세(posture-text)
 

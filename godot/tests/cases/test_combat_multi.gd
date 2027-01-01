@@ -3,7 +3,7 @@ extends TestCase
 ## 한 전투에 적이 여럿일 때의 전투 화면.
 ##
 ## 무대 자리(겹치지 않음, 1대1·2대1 자리는 그대로), 시작 띠·행동 띠 이름, 쓰러진 적의 자리와 대상 넘김,
-## 마지막 순간 확정 막기, 아래 목록 스크롤, 차례 띠 줄이기를 본다.
+## 마지막 순간 확정 막기, 아래 목록 스크롤, 차례 띠의 얼굴 칸을 본다.
 
 const COMBAT_SCENE := preload("res://scenes/combat/combat.tscn")
 ## 1280x720 창에서 무대 크기
@@ -77,11 +77,23 @@ func test_셋_넷이면_그림과_이름표가_겹치지_않는다() -> void:
 			for a: int in count:
 				assert_true(feet[a].x - LABEL_WIDTH * 0.5 >= -LABEL_WIDTH * 0.1, "이름표가 무대 왼쪽 밖")
 				assert_true(feet[a].x + LABEL_WIDTH * 0.5 <= AREA.x * 1.05, "이름표가 무대 오른쪽 밖")
-				assert_true(feet[a].y - tall > 40.0, "차례 띠와 겹침 %d" % count)
+				assert_true(feet[a].y - tall > 57.0, "차례 띠와 겹침 %d" % count)
 				assert_true(feet[a].y < AREA.y, "무대 아래 밖")
 				for b: int in range(a + 1, count):
 					var apart := absf(feet[a].x - feet[b].x) >= LABEL_WIDTH or absf(feet[a].y - feet[b].y) >= tall
 					assert_true(apart, "%d마리 중 %d·%d 가 겹친다" % [count, a, b])
+
+
+func test_떠오르는_글자는_차례_띠_밑에서_멈춘다() -> void:
+	for count: int in [1, 2, 3, 4]:
+		for foot: Vector2 in CombatStage.slots(count, true, AREA):
+			for order: int in [0, 1]:
+				var head := foot.y - TALLEST * CombatStage.scale_of(count)
+				var end := CombatStage.pop_y(head, 26, order, 1.0)
+				if order == 0:
+					assert_true(end - 26.0 >= CombatStage.POP_TOP, "띠와 겹침 %d" % count)
+				assert_true(end < CombatStage.pop_y(head, 26, order, 0.0), "위로 오른다")
+	assert_eq(CombatStage.pop_y(300.0, 26, 1, 0.0), 236.0, "아래쪽 인물은 예전 그대로")
 
 
 func test_안쪽_줄은_접힌_기록_창에_닿지_않는다() -> void:
@@ -188,14 +200,30 @@ func test_아래_목록은_스크롤_안에_있다() -> void:
 	assert_eq(enemies.row_ids.size(), 5)
 
 
-func test_차례_띠는_넘치면_글자를_줄인다() -> void:
+func test_차례_띠는_순서가_그대로면_칸을_새로_만들지_않는다() -> void:
 	var strip: CombatTurnStrip = _combat.get_node("%TurnStrip")
-	var combat := {"combat_id": "c1", "turn_order": ["me", "r1", "r2", "r3", "r4"], "allies": [], "enemies": []}
-	var names := {"me": "하얀서리", "r1": "Kobold Scavenger A", "r2": "Kobold Scavenger B",
-		"r3": "Kobold Scavenger C", "r4": "Kobold Scavenger D"}
-	strip.size = Vector2(2000, 30)
-	strip.show_turns(combat, "me", 1, names, _translator)
-	assert_false(strip.is_compact(), "넉넉하면 그대로")
-	strip.size = Vector2(500, 30)
-	strip.show_turns(combat, "me", 1, names, _translator)
-	assert_true(strip.is_compact())
+	var enemy := {"id": "r1", "name": {"ko": "작은 쥐", "en": "Small Rat"}, "hp": 3, "max_hp": 6, "is_alive": true}
+	var combat := {"combat_id": "c1", "turn_order": ["me", "r1"], "allies": [{"id": "me", "hp": 5, "max_hp": 5}], "enemies": [enemy]}
+	var actors: Array[Dictionary] = [{"id": "me", "name": "하얀서리"},
+		{"id": "r1", "name": "작은 쥐", "enemy": true, "alive": true, "entity": {"kind": "monster", "sprite": "monster/template_small_rat"}}]
+	strip.show_turns(combat, "me", 1, actors, _translator)
+	var rat := strip.faces()[1]
+	assert_eq(rat.hp_ratio, 0.5)
+	assert_eq(rat.mark, "", "하나뿐인 이름")
+	rat.mouse_entered.emit()
+	assert_true(rat.is_name_shown())
+	enemy["hp"] = 0
+	actors[1]["alive"] = false
+	strip.show_turns(combat, "r1", 2, actors, _translator)
+	assert_true(strip.faces()[1] == rat, "이름을 보는 동안 상태가 와도 칸이 그대로다")
+	assert_true(rat.is_name_shown())
+	assert_true(rat.now)
+	assert_false(rat.alive)
+	assert_eq(rat.hp_ratio, 0.0)
+	rat.mouse_exited.emit()
+	assert_false(rat.is_name_shown())
+	combat["turn_order"] = ["me"]
+	strip.show_turns(combat, "me", 3, actors, _translator)
+	assert_eq(strip.faces().size(), 1)
+	strip.show_turns({}, "", 0, [] as Array[Dictionary], _translator)
+	assert_eq(strip.get_child_count(), 0)

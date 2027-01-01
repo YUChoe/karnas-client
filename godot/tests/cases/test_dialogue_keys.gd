@@ -181,6 +181,41 @@ func test_위_방향키도_첫_줄에_포커스를_준다() -> void:
 	assert_eq(_focused(), 1)
 
 
+func test_첫_답에서_위로_눌러도_답에_남아_Enter_로_고른다() -> void:
+	_talk(TranscriptCase.two_choices())
+	_press(KEY_DOWN)
+	for i: int in 3:
+		_press(KEY_UP)
+		assert_eq(_focused(), 1, "대사 칸으로 나가지 않는다")
+	_press(KEY_ENTER)
+	assert_eq(_sent_choices().size(), 1)
+
+
+func test_답에_포커스가_있어도_PageUp_PageDown_으로_대사를_굴린다() -> void:
+	var long: Array = []
+	for i: int in 60:
+		long.append({"ko": "대사 %d" % i, "en": "Line %d" % i})
+	_talk(TranscriptCase.two_choices(), {"lines": long})
+	_press(KEY_DOWN)
+	var lines: RichTextLabel = _modal.get_node("%DialogueLines")
+	lines.get_content_height()  # 이 러너는 프레임을 돌리지 않는다. 높이를 물어 줄을 재게 한다
+	var bar := lines.get_v_scroll_bar()
+	bar.value = bar.max_value
+	var bottom := bar.value
+	_press(KEY_PAGEUP)
+	assert_true(bar.value < bottom, "위로 굴린다 %s %s" % [bar.value, bottom])
+	_press(KEY_PAGEDOWN)
+	assert_eq(bar.value, bottom)
+	assert_eq(_focused(), 1, "고르던 답은 그대로다")
+
+
+func test_입력칸이_있으면_첫_답의_위는_입력칸이다() -> void:
+	_talk(TranscriptCase.two_choices(), {"input": {"kind": "display_name", "max_length": 20}})
+	_buttons()[0].grab_focus()
+	_press(KEY_UP)
+	assert_eq(_root().gui_get_focus_owner(), _modal.get_node("%DialogueInput"))
+
+
 func test_고른_뒤_이어_누른_Enter_는_아무것도_보내지_않는다() -> void:
 	_talk(_goods())
 	_press(KEY_DOWN)

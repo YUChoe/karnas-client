@@ -5,11 +5,17 @@ extends Control
 ## 끌어서 돌려 본다. 나머지 인물은 방·전투 화면과 같은 굽기 그림(`Look3DSprites`)이고, 굽기 전이나 자산이 없으면
 ## 1단계 도형(`FigurePainter`)을 배율만 달리해 그린다.
 ##
-## - 만들기(`compare` 거짓): 큰 인물(4배) 하나.
-## - 바꾸기(`compare` 참): 지금 → 바꾼 뒤.
+## - 만들기(`compare` 거짓): 큰 인물(4배) 하나와 오른쪽 위에 얼굴.
+## - 바꾸기(`compare` 참): 지금 → 바꾼 뒤. 얼굴은 각 인물 밑에 둔다.
+##
+## 고르는 모습의 얼굴은 바꿀 때마다 바로 그리고(`Look3DLive` 의 얼굴), 지금 모습의 얼굴은 구운 것(`Faces`)이다.
 
 const BIG := 4.0
 const PAIR_SCALE := 2.6
+## 바꾸기에서 두 인물의 가로 자리와 발 높이(칸 크기에 대한 비율)
+const PAIR_LEFT := 0.27
+const PAIR_RIGHT := 0.73
+const PAIR_FOOT := 0.56
 const CAPTION := Color(0.85, 0.8, 0.7)
 const ARROW := Color("e2b04a")
 ## 끌기 1px 에 돌리는 각(라디안)
@@ -18,6 +24,13 @@ const TURN_PER_PX := 0.012
 const HEAD_TOP := 64.0
 ## 돌려 보기 안내 글의 폭
 const TURN_WIDTH := 240.0
+
+## 만들기의 얼굴 한 변과 오른쪽 위에서 비키는 거리
+const FACE_EDGE := 150.0
+const FACE_AT := Vector2(8, 40)
+## 바꾸기에서 인물 발 밑 이름표 아래로 얼굴까지, 두 얼굴 사이
+const PAIR_FACE_DROP := 50.0
+const PAIR_FACE_GAP := 10.0
 
 var compare := false
 var before: Dictionary = {}
@@ -28,15 +41,25 @@ var _live: Look3DLive = null
 ## 실시간 3D 인물을 그린 칸(끌어 돌리기). 없으면 빈 칸
 var _live_rect := Rect2()
 var _dragging := false
+var _face := FaceView.new(FACE_EDGE)
+var _face_before := FaceView.new(FACE_EDGE)
+var _face_live: Look3DLive = null
 
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
+	resized.connect(_layout_faces)
+	_face_before.visible = compare
+	add_child(_face)
+	add_child(_face_before)
 	add_child(_looks)
 	_looks.changed.connect(queue_redraw)
 	if Look3DAssets.available():
 		_live = Look3DLive.new()
 		add_child(_live)
+		_face_live = Look3DLive.new(true)
+		add_child(_face_live)
+	_layout_faces()
 
 
 func show_figures(now: Dictionary, next: Dictionary) -> void:
@@ -44,12 +67,35 @@ func show_figures(now: Dictionary, next: Dictionary) -> void:
 	after = next
 	if _live != null:
 		_live.set_figure(next)
+	if _face_live != null and _face_live.set_figure(next):
+		_face.show_texture(_face_live.texture())
+	else:
+		_face.set_face(next)
+	_face_before.set_face(now)
 	queue_redraw()
+
+
+func _layout_faces() -> void:
+	if not compare:
+		_face.position = Vector2(size.x - FACE_EDGE - FACE_AT.x, FACE_AT.y)
+		return
+	var top := size.y * PAIR_FOOT + PAIR_FACE_DROP
+	var edge := minf(size.x * (PAIR_RIGHT - PAIR_LEFT) - PAIR_FACE_GAP, size.y - top)
+	for pair: Array in [[_face_before, PAIR_LEFT], [_face, PAIR_RIGHT]]:
+		var view: FaceView = pair[0]
+		view.custom_minimum_size = Vector2(edge, edge)
+		view.size = view.custom_minimum_size
+		view.position = Vector2(size.x * float(pair[1]) - edge * 0.5, top)
 
 
 ## 실시간 3D 인물을 그리는가(시험·캡처)
 func is_live() -> bool:
 	return _live != null and _live.is_showing()
+
+
+## 고르는 모습의 얼굴(시험)
+func face() -> FaceView:
+	return _face
 
 
 func live() -> Look3DLive:
@@ -88,9 +134,9 @@ func _draw_create() -> void:
 
 func _draw_compare() -> void:
 	var scale := minf(PAIR_SCALE, size.y * 0.5 / 60.0)
-	var foot_y := size.y * 0.56
-	var left := Vector2(size.x * 0.27, foot_y)
-	var right := Vector2(size.x * 0.73, foot_y)
+	var foot_y := size.y * PAIR_FOOT
+	var left := Vector2(size.x * PAIR_LEFT, foot_y)
+	var right := Vector2(size.x * PAIR_RIGHT, foot_y)
 	draw_polyline(_ring(right, 21.0 * scale, 9.0 * scale), RoomPainter.SELF_RING, 3.0, true)
 	_figure(left, before, scale)
 	_figure(right, after, scale, true)

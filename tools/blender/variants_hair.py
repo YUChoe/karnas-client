@@ -208,7 +208,7 @@ def goatee(ctx):
 def chinstrap(ctx):
     """턱선 띠: 구레나룻에서 턱 아래로. 입가·볼 앞쪽과 콧수염은 뺀다."""
     beard, body, tree = _beard(ctx)
-    shapes.keep_faces(beard, lambda c: (abs(c.x) > 0.045 and c.z < 1.66) or c.z < 1.548 or c.y > -0.075)
+    shapes.keep_faces(beard, lambda c: (abs(c.x) > 0.045 and c.z < 1.66) or c.z < 1.565)
     shapes.shrink_to(beard, tree, 0.6)
     return _beard_done(beard, body)
 

@@ -1,72 +1,87 @@
 class_name CombatTurnStrip
 extends HFlowContainer
 
-## 무대 왼쪽 위 차례 띠(spec.client.combat-ui.design 5장). ATB 게이지 대신 라운드와 차례 순서를
-## 칩으로 보인다. 적 칩은 붉은 글자, 쓰러진 참가자는 흐리게.
+## 무대 왼쪽 위 차례 띠(spec.client.combat-ui.design 5장). ATB 게이지 대신 라운드와 차례 순서를 보인다.
+## 참가자는 얼굴 칸(`CombatFaceChip`)이고 이름은 칸에 마우스를 올리거나 손가락으로 누르면 나온다.
 ##
-## 띠는 오른쪽 기록 버튼 앞에서 멈춘다. 참가자가 많아 한 줄을 넘으면 칩 글자를 줄이고(COMPACT_SIZE),
-## 그래도 넘으면 다음 줄로 넘긴다. 한 줄일 때 칩이 예전 HBox 띠(위 8, 높이 30, 가운데 정렬)와 같은 자리에
-## 오도록 띠의 위 여백을 9 로 둔다(`combat.tscn`).
+## 띠는 오른쪽 기록 버튼 앞에서 멈춘다. 참가자가 많아 한 줄을 넘으면 다음 줄로 넘긴다.
 
-const STRIP_ENEMY := Color("e8a39c")
-const STRIP_TEXT := Color("b9a98c")
 const STRIP_NOW := Color("fff3cf")
 const STRIP_BORDER := Color("5c4a33")
-const STRIP_BORDER_NOW := Color("f2c14e")
-const FALLEN := Color(1, 1, 1, 0.45)
 const TIME_URGENT := Color("ff7a66")
-const COMPACT_SIZE := 13
 
 ## 플레이어 차례 남은 시간(item 170). 칩은 라운드 칩 바로 뒤에 두고 없으면 null 이다
 var _clock := CombatTurnClock.new()
 var _time_chip: Label = null
+var _round_chip: Label = null
 ## 칩에 마지막으로 그린 초. -2 면 다시 그린다
 var _shown := -2
 var _translator: TranslatorService = null
 
 
-## 라운드 칩과 `turn_order` 순서의 이름 칩을 다시 만든다. 지금 차례는 금색 테두리와 ▶ 다.
-func show_turns(combat: Dictionary, turn: String, round_number: int, names: Dictionary,
+## 라운드 칩과 `turn_order` 순서의 얼굴 칸을 맞춘다. `actors` 는 무대에 넘기는 참가자(`CombatStage.show_actors`)다.
+## 순서가 그대로면 칸을 새로 만들지 않는다(이름을 보고 있을 때 상태가 와도 이름이 사라지지 않게).
+func show_turns(combat: Dictionary, turn: String, round_number: int, actors: Array[Dictionary],
 		translator: TranslatorService) -> void:
 	_translator = translator
+	var order: Array[String] = []
+	for value: Variant in Protocol.as_array(combat.get("turn_order")):
+		order.append(Protocol.as_string(value))
+	if combat.is_empty() or _round_chip == null or order != _order():
+		_rebuild(combat, order)
+	if combat.is_empty():
+		return
+	_round_chip.text = translator.t("ui.combat.round", {"round": round_number})
+	var by_id: Dictionary = {}
+	for actor: Dictionary in actors:
+		by_id[Protocol.as_string(actor.get("id"))] = actor
+	for side: String in ["enemies", "allies"]:
+		for value: Variant in Protocol.as_array(combat.get(side)):
+			var combatant := Protocol.as_dict(value)
+			var chip := _face_of(Protocol.as_string(combatant.get("id")))
+			if chip != null:
+				chip.show_actor(Protocol.as_dict(by_id.get(chip.id)), combatant, chip.id == turn, translator)
+	_shown = -2
+	_show_clock()
+
+
+## 참가자 칸들(차례 순)
+func faces() -> Array[CombatFaceChip]:
+	var out: Array[CombatFaceChip] = []
+	for child: Node in get_children():
+		if child is CombatFaceChip:
+			out.append(child as CombatFaceChip)
+	return out
+
+
+func _face_of(id: String) -> CombatFaceChip:
+	for chip: CombatFaceChip in faces():
+		if chip.id == id:
+			return chip
+	return null
+
+
+func _order() -> Array[String]:
+	var out: Array[String] = []
+	for chip: CombatFaceChip in faces():
+		out.append(chip.id)
+	return out
+
+
+func _rebuild(combat: Dictionary, order: Array[String]) -> void:
 	for child: Node in get_children():
 		remove_child(child)
 		child.queue_free()
+	_round_chip = null
 	_time_chip = null
-	_shown = -2
 	if combat.is_empty():
 		return
-	add_child(_chip(translator.t("ui.combat.round", {"round": round_number}), STRIP_NOW, false, true))
-	var enemy_ids := _ids(Protocol.as_array(combat.get("enemies")))
-	for value: Variant in Protocol.as_array(combat.get("turn_order")):
-		var id := Protocol.as_string(value)
-		var now := id == turn
-		var colour := STRIP_ENEMY if enemy_ids.has(id) else STRIP_TEXT
-		var chip := _chip(("▶ " if now else "") + Protocol.as_string(names.get(id)), STRIP_NOW if now else colour, now, false)
-		if not _is_alive(combat, id):
-			chip.modulate = FALLEN
+	_round_chip = _chip("")
+	add_child(_round_chip)
+	for id: String in order:
+		var chip := CombatFaceChip.new()
+		chip.id = id
 		add_child(chip)
-	_show_clock()
-	_compact()
-
-
-## 칩이 한 줄을 넘으면 글자를 줄인다. 폭을 모르면(시험에서 트리 밖) 그대로 둔다.
-func _compact() -> void:
-	if size.x <= 0.0:
-		return
-	var separation := get_theme_constant("h_separation")
-	var total := -float(separation)
-	for child: Node in get_children():
-		total += (child as Control).get_combined_minimum_size().x + separation
-	if total <= size.x:
-		return
-	for child: Node in get_children():
-		TextSize.apply(child as Control, COMPACT_SIZE)
-
-
-## 칩 글자가 줄었는지. 시험이 쓴다.
-func is_compact() -> bool:
-	return get_child_count() > 0 and (get_child(0) as Control).has_theme_font_size_override("font_size")
 
 
 ## 새 `combat_state`(끝 상태면 차례를 비운 모습)로 남은 시간을 맞춘다. 칩은 `show_turns` 가 그린다.
@@ -104,9 +119,7 @@ func _show_time(seconds: int) -> void:
 			_time_chip = null
 		return
 	if _time_chip == null:
-		_time_chip = _chip("", STRIP_NOW, false, false)
-		if is_compact():
-			TextSize.apply(_time_chip, COMPACT_SIZE)
+		_time_chip = _chip("")
 		add_child(_time_chip)
 		move_child(_time_chip, 1)
 	var urgent := CombatTurnClock.is_urgent(seconds)
@@ -117,36 +130,19 @@ func _show_time(seconds: int) -> void:
 	style.set_border_width_all(2 if urgent else 1)
 
 
-func _chip(text: String, colour: Color, now: bool, plain: bool) -> Label:
+func _chip(text: String) -> Label:
 	var chip := Label.new()
 	chip.text = text
-	chip.add_theme_color_override("font_color", colour)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.add_theme_color_override("font_color", STRIP_NOW)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.066, 0.05, 0.88)
-	style.border_color = STRIP_BORDER_NOW if now else STRIP_BORDER
-	style.set_border_width_all(2 if now else 1)
+	style.border_color = STRIP_BORDER
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(12)
 	style.content_margin_left = 10
 	style.content_margin_right = 10
 	style.content_margin_top = 2
 	style.content_margin_bottom = 2
-	if plain:
-		style.border_color = STRIP_BORDER
 	chip.add_theme_stylebox_override("normal", style)
 	return chip
-
-
-func _ids(combatants: Array) -> Array[String]:
-	var ids: Array[String] = []
-	for value: Variant in combatants:
-		ids.append(Protocol.as_string(Protocol.as_dict(value).get("id")))
-	return ids
-
-
-func _is_alive(combat: Dictionary, combatant_id: String) -> bool:
-	for side: String in ["enemies", "allies"]:
-		for value: Variant in Protocol.as_array(combat.get(side)):
-			var combatant: Dictionary = Protocol.as_dict(value)
-			if Protocol.as_string(combatant.get("id")) == combatant_id:
-				return Protocol.as_bool(combatant.get("is_alive"), true)
-	return true

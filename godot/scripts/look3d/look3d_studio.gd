@@ -21,6 +21,15 @@ const NORTH_WEST := 2
 const NORTH_EAST := 3
 
 
+## 얼굴 초상(머리·어깨): 원근 카메라가 눈높이보다 조금 아래에서 본다. 카메라가 담는 높이와 그 가운데(m), 시야각(도)
+const FACE_SPAN := 0.375
+const FACE_CENTRE := 1.62
+const FACE_FOV := 18.0
+const FACE_ELEVATION := -6.0
+## 얼굴이 화면 오른쪽을 보는 각(도)
+const FACE_TURN := 16.0
+
+
 ## rows x cols 칸을 한 카메라로 덮는 무대. 뷰포트는 부르는 쪽이 트리에 넣는다.
 ## world 를 주면 그 세계(빛·주변광 포함)를 함께 보고 카메라만 더한다(굽기의 줄별 뷰포트)
 static func make_viewport(rows: int, cols: int, world: World3D = null) -> SubViewport:
@@ -57,6 +66,50 @@ static func make_viewport(rows: int, cols: int, world: World3D = null) -> SubVie
 	env.environment.ambient_light_energy = 0.55
 	viewport.add_child(env)
 	return viewport
+
+
+## 얼굴 초상 무대. 배경은 투명하고 가장자리를 다듬는다(MSAA)
+static func make_face_viewport(size: Vector2i) -> SubViewport:
+	var viewport := SubViewport.new()
+	viewport.size = size
+	viewport.own_world_3d = true
+	viewport.transparent_bg = true
+	viewport.msaa_3d = Viewport.MSAA_4X
+	var camera := Camera3D.new()
+	camera.fov = FACE_FOV
+	camera.near = 0.05
+	camera.far = 10.0
+	var target := Vector3(0.0, FACE_CENTRE, 0.0)
+	var pitch := deg_to_rad(FACE_ELEVATION)
+	camera.position = target + Vector3(0.0, sin(pitch), cos(pitch)) * (FACE_SPAN * 0.5 / tan(deg_to_rad(FACE_FOV * 0.5)))
+	camera.transform = camera.transform.looking_at(target, Vector3.UP)
+	viewport.add_child(camera)
+	viewport.add_child(_face_light(Vector3(-35.0, -40.0, 0.0), 0.8, Color(1.0, 0.95, 0.86)))
+	viewport.add_child(_face_light(Vector3(-20.0, 150.0, 0.0), 0.35, Color(0.7, 0.82, 1.0)))
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.72, 0.72, 0.8)
+	env.environment.ambient_light_energy = 0.42
+	viewport.add_child(env)
+	return viewport
+
+
+static func _face_light(degrees: Vector3, energy: float, colour: Color) -> DirectionalLight3D:
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = degrees
+	light.light_energy = energy
+	light.light_color = colour
+	return light
+
+
+## 세워 둔 인물의 머리가 얼굴 무대의 가운데 세로줄에 오게 한다
+static func stand_for_face(character: Look3DCharacter) -> void:
+	character.rotation.y = deg_to_rad(FACE_TURN)
+	var skeleton := character.skeleton
+	var head := (skeleton.global_transform * skeleton.get_bone_global_pose(skeleton.find_bone("Head"))).origin
+	character.position -= Vector3(head.x, 0.0, head.z)
 
 
 ## 칸(row, col)의 발 자리에 원점이 투영되는 세계 위치

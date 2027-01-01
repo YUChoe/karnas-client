@@ -25,6 +25,8 @@ const BOTTOM := 0.78
 ## 한 편이 셋 이상이면 두 줄(바깥·안쪽)에 지그재그로 세운다. 위아래 이웃은 다른 줄이라 그림·이름표가 겹치지
 ## 않는다. 가로 비율은 적 기준(우리 편은 1 에서 뺀다)이고, 안쪽 줄은 접힌 기록 창 왼쪽 끝 앞에서 멈춘다
 const CROWD_TOP := 0.43
+## 셋이면 크게 그려 이름표가 높다. 차례 띠 밑에 오게 조금 내린다
+const TRIO_TOP := 0.46
 const CROWD_BOTTOM := 0.86
 const CROWD_OUTER_X := 0.07
 const CROWD_INNER_X := 0.24
@@ -51,6 +53,8 @@ const POP_SECONDS := 1.1
 const POP_RISE := 36.0
 const POP_SIZE := 26
 const POP_BIG_SIZE := 38
+## 차례 띠(얼굴)와 기록 단추의 아래 끝. 글자는 그 밑까지만 오른다
+const POP_TOP := 62.0
 
 var _backdrop: Texture2D = null
 ## [{"id", "foot", "entity", "name", "alive", "is_me", "enemy"}]
@@ -242,7 +246,7 @@ static func slots(count: int, enemy: bool, area: Vector2) -> Array[Vector2]:
 			continue
 		var column := CROWD_OUTER_X if n % 2 == 0 else CROWD_INNER_X
 		var x := column if enemy else 1.0 - column
-		out.append(Vector2(x * area.x, lerpf(CROWD_TOP, CROWD_BOTTOM, t) * area.y))
+		out.append(Vector2(x * area.x, lerpf(TRIO_TOP if count == 3 else CROWD_TOP, CROWD_BOTTOM, t) * area.y))
 	return out
 
 
@@ -289,13 +293,22 @@ func _draw_pops() -> void:
 				scale = Protocol.as_float(actor.get("scale"), SCALE)
 		var height := _height_of(entity) * scale
 		var anchor: Vector2 = foot
-		var pos := anchor + Vector2(-100.0, -height - 34.0 - POP_RISE * t - 30.0 * order)
 		var colour: Color = item.get("colour", Color.WHITE)
 		colour.a = 1.0 - maxf(0.0, t - 0.6) / 0.4
 		var font_size := Protocol.as_int(item.get("size"), POP_SIZE)
+		var pos := Vector2(anchor.x - 100.0, pop_y(anchor.y - height, font_size, order, t))
 		draw_string_outline(font, pos, Protocol.as_string(item.get("text")), HORIZONTAL_ALIGNMENT_CENTER, 200.0,
 			font_size, 6, Color(0, 0, 0, colour.a * 0.85))
 		draw_string(font, pos, Protocol.as_string(item.get("text")), HORIZONTAL_ALIGNMENT_CENTER, 200.0, font_size, colour)
+
+
+## 떠오르는 글자의 밑줄 높이. 맨 윗자리 인물은 머리 위가 차례 띠라 띠 밑에서 멈추고, 겹친 글자는 아래로 비킨다
+static func pop_y(head: float, font_size: int, order: int, t: float) -> float:
+	var start := head - 34.0
+	var lowest := POP_TOP + font_size + POP_RISE
+	if start < lowest:
+		return lowest - POP_RISE * t + 30.0 * order
+	return start - POP_RISE * t - 30.0 * order
 
 
 ## 위에 선 참가자를 먼저 그린다(아래가 앞).
@@ -436,7 +449,7 @@ static func layout_log(panel: PanelContainer, log: EventLog, open: bool) -> void
 	if open:
 		panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 		panel.offset_left = 8
-		panel.offset_top = 48
+		panel.offset_top = 66
 		panel.offset_right = -8
 		panel.offset_bottom = -8
 		return

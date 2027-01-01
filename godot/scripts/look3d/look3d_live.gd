@@ -6,6 +6,9 @@ extends Node
 ## 방·전투 화면은 굽기 그림이고, 실시간 3D 는 이 한 명뿐이다(웹 성능). 뷰포트는 굽기 칸과 같은 카메라·크기 비율이고
 ## `RESOLUTION` 배로 그려 크게 보여도 흐리지 않다. 그리는 쪽은 `texture()` 를 칸 크기(배율 1 = 72x96)로 그린다.
 ## 모습이 바뀌면 인물을 다시 짓고 보던 방향은 둔다.
+##
+## 얼굴(`Look3DLive.new(true)`)은 구운 얼굴과 같은 카메라로 모습이 바뀔 때 한 번만 그린다. 고르는 동안의 모습은
+## 굽지 않아 캐시(`Look3DBakeCache`)에 쌓이지 않는다.
 
 const RESOLUTION := 2
 ## 처음 보는 방향: 화면 남서(앞)
@@ -15,9 +18,16 @@ var _viewport: SubViewport = null
 var _character: Look3DCharacter = null
 var _key := ""
 var _yaw := 0.0
+var _is_face := false
 
 
-func _init() -> void:
+func _init(is_face: bool = false) -> void:
+	_is_face = is_face
+	if is_face:
+		_viewport = Look3DStudio.make_face_viewport(Look3DBaker.cell_size(Look3DBaker.FACE))
+		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		add_child(_viewport)
+		return
 	_viewport = Look3DStudio.make_viewport(1, 1)
 	_viewport.size = Look3DStudio.CELL * RESOLUTION
 	# 그 텍스처가 화면에 그려질 때만 그린다(모달이 닫히거나 가려지면 멈춘다)
@@ -36,11 +46,16 @@ func set_figure(figure: Dictionary) -> bool:
 	if key == _key and _character != null:
 		return true
 	_clear()
-	_character = Look3DCharacter.build(spec)
+	_character = Look3DCharacter.build(spec, _is_face)
 	if _character == null:
 		return false
 	_key = key
 	_viewport.add_child(_character)
+	if _is_face:
+		_character.pose("idle", 0.0)
+		Look3DStudio.stand_for_face(_character)
+		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		return true
 	_character.position = Look3DStudio.cell_position(_viewport, 0, 0)
 	_character.rotation.y = _yaw
 	return true
