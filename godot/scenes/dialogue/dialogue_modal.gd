@@ -15,11 +15,13 @@ extends Control
 ## 사기·팔기 목록)은 번호를 보이지 않고 숫자키로 고르지 않는다. 위아래 방향키와 Enter 는 어디서나 된다.
 ## 이 대화에서 이미 고른 답은 글자를 흐리게 한다. 차례와 번호는 바꾸지 않는다.
 ##
+## 선택지가 많고 서버가 주제를 보낸 대화는 주제로 묶는다(`DialogueTopics`). 화면의 줄(`pick`)과 서버의 선택지
+## 순번(`choose`)은 다르다. 주제를 여닫는 것은 서버에 보내지 않는다.
+##
 ## 대사 칸 높이는 글줄 높이의 배수, 선택지 칸 높이는 온전한 줄까지다(`DialogueChoices`).
 ##
-## 창 왼쪽에 화자의 얼굴(`Faces`)을 두고 그 아래에 HP·기력과 은화를 적는다. 목소리 줄은 화자의 말이 아니지만
-## 얼굴은 창의 것이라 바뀌지 않는다. 얼굴이 없는 화자(짐승, 사물, 방에서 찾을 수 없는 상대)면 얼굴 열을 숨기고
-## 두 줄은 이름 오른쪽으로 간다.
+## 창 왼쪽에 화자의 얼굴과 수치를 둔다(`DialogueSide`). 목소리 줄은 화자의 말이 아니지만 얼굴은 창의 것이라
+## 바뀌지 않는다.
 ##
 ## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄
 ## 입력칸과 확인 버튼을 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에
@@ -41,12 +43,9 @@ const MIN_ROWS := 2
 enum Scroll { KEEP, RESPONSE, BOTTOM }
 ## PageUp·PageDown 한 번에 칸 높이의 몇 배를 넘기는가
 const PAGE_STEP := 0.9
-## 화자 얼굴 한 변
-const FACE_EDGE := 168.0
 
 @onready var _speaker: Label = %SpeakerLabel
-@onready var _vitals: Label = %VitalsLabel
-@onready var _silver: Label = %SilverLabel
+@onready var _topic: Label = %TopicLabel
 @onready var _end: Button = %DialogueEnd
 @onready var _lines: RichTextLabel = %DialogueLines
 @onready var _more_row: HSeparator = %MoreRow
@@ -56,23 +55,22 @@ const FACE_EDGE := 168.0
 @onready var _input_row: HBoxContainer = %InputRow
 @onready var _input: LineEdit = %DialogueInput
 @onready var _submit: Button = %DialogueSubmit
-@onready var _header: Control = %Header
-@onready var _side: Control = %Side
 @onready var _pane: MarginContainer = %ChoicePane
 @onready var _frame: Control = $Frame
 @onready var _row: Control = $Frame/Margin/Row
 @onready var _box: Control = $Frame/Margin/Row/Box
 @onready var _right: Control = $Frame/Margin/Row/Right
 @onready var _list := DialogueChoices.new(_choices, _choice_scroll, _pane)
+@onready var _side := DialogueSide.new(%Side, %Header, %VitalsLabel, %SilverLabel)
 
-var _face := FaceView.new(FACE_EDGE)
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _sender: ActionSender = null
 var _transcript := DialogueTranscript.new()
+var _topics := DialogueTopics.new()
 ## 선택을 보낸 요청. 그 거절·무응답이면 선택지를 되살린다
 var _choice_seq := 0
-## 지금 선택지가 물건 목록인가(`choice_icons`)
+## 지금 선택지가 물건 목록인가(`DialogueChoices.icons`)
 var _item_list := false
 ## Esc 를 한 번 눌러 끝내기를 확인하는 중
 var _confirming_end := false
@@ -101,7 +99,7 @@ func _ready() -> void:
 	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
 	item_rect_changed.connect(_fit_choices.call_deferred)
 	visibility_changed.connect(_fit_choices.call_deferred)
-	_side.add_child(_face)
+	_topic.add_theme_color_override("font_color", DialogueChoices.TOPIC)
 	_setup_scroll()
 
 
@@ -110,10 +108,9 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_translator = translator
 	_sender = sender
 	_state.dialogue_changed.connect(_on_dialogue_changed)
-	_state.player_changed.connect(_render_vitals)
 	# 거래하면 서버가 대화 응답 뒤에 inventory, player_state 를 차례로 보낸다
-	_state.player_changed.connect(_render_silver)
-	_state.inventory_changed.connect(_render_silver)
+	_state.player_changed.connect(_render_numbers)
+	_state.inventory_changed.connect(_render_numbers)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -147,8 +144,6 @@ func set_covered(covered: bool) -> void:
 			(child as CanvasItem).visible = not covered
 	if not covered and is_instance_valid(_kept) and _kept.is_visible_in_tree():
 		_kept.grab_focus()
-	if not covered:
-		_kept = null
 
 
 ## 첫 선택지에(없으면 입력 칸, 그것도 없으면 [끝내기]) 포커스를 준다(패드, 방향키). 줄 수 없으면 거짓이다.
@@ -166,7 +161,47 @@ func focus_first_choice() -> bool:
 	return true
 
 
-## 화면 순번(1부터)의 선택지를 고른다. 고를 수 없으면 아무것도 보내지 않는다.
+## 화면의 줄(1부터)을 고른다. 선택지면 서버에 보내고, 주제면 열고, 뒤로면 첫 화면으로 간다.
+func pick(line: int) -> void:
+	var rows := _topics.rows()
+	if line < 1 or line > rows.size() or _topics.locked() or not _transcript.choices_enabled():
+		return
+	var row := rows[line - 1]
+	if row.has("number"):
+		choose(Protocol.as_int(row["number"]))
+	elif row.has("topic"):
+		_show_topic(Protocol.as_string(row["topic"]))
+	else:
+		close_topic()
+
+
+## 연 주제를 닫고 포커스를 그 주제의 줄로 돌린다. 열려 있지 않으면 거짓이다.
+func close_topic() -> bool:
+	var line := _topics.close()
+	if line < 0:
+		return false
+	_render()
+	_focus_line(line)
+	return true
+
+
+## 키나 패드로 열었으면 첫 질문에 포커스를 준다. 마우스로 열면 두지 않는다(Enter 는 말하기다).
+func _show_topic(id: String) -> void:
+	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var keep := focus != null and is_ancestor_of(focus) and not _list.by_mouse
+	_confirming_end = false
+	_topics.open(id)
+	_render()
+	if keep:
+		_focus_line(0)
+
+
+func _focus_line(line: int) -> void:
+	if line < _choices.get_child_count() and is_visible_in_tree() and not _covered:
+		(_choices.get_child(line) as Control).grab_focus()
+
+
+## 서버 순번(1부터)의 선택지를 고른다. 고를 수 없으면 아무것도 보내지 않는다.
 func choose(number: int) -> void:
 	var index := _transcript.choose(number)
 	if index < 0:
@@ -191,10 +226,12 @@ func submit_input() -> void:
 	_render(Scroll.BOTTOM)
 
 
-## Esc. 처음엔 끝내기 버튼을 확인 상태로 두고, 한 번 더 누르면 끝낸다.
+## Esc. 연 주제가 있으면 닫는다. 첫 화면이면 처음엔 끝내기 버튼을 확인 상태로 두고, 한 번 더 누르면 끝낸다.
 func handle_escape() -> bool:
 	if not visible:
 		return false
+	if close_topic():
+		return true
 	if _confirming_end:
 		_send_end()
 	else:
@@ -216,6 +253,7 @@ func _on_dialogue_changed() -> void:
 	var was_open := _transcript.is_open()
 	var before := _transcript.dialogue_id
 	var finished := _transcript.apply(_state.dialogue)
+	_topics.apply(_transcript, _translator)
 	if not finished.is_empty():
 		transcript_closed.emit(finished, _transcript.finished_speaker)
 	var open := _transcript.is_open()
@@ -258,7 +296,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var arrow := event.is_action("ui_up") or event.is_action("ui_down")
 	if number > 0:
 		if not _item_list:
-			choose(number)
+			pick(number)
+		get_viewport().set_input_as_handled()
+	elif event.is_action(KeyBindings.BACK) and not _topics.opened.is_empty():
+		if event.is_action_pressed(KeyBindings.BACK) and not _topics.locked():
+			close_topic()
 		get_viewport().set_input_as_handled()
 	elif arrow or (event.is_action("ui_accept") and (inside or not _transcript.choices_enabled())):
 		# 버튼은 Enter 를 소비하지 않는다. 여기서 막아야 뒤의 말하기가 포커스를 가져가지 않는다
@@ -277,9 +319,8 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	if _translator == null:
 		return
 	_speaker.text = _translator.pick(_transcript.speaker)
-	_render_face()
-	_render_vitals()
-	_render_silver()
+	_side.render_face(_state)
+	_render_numbers()
 	_render_end()
 
 	_lines.clear()
@@ -293,31 +334,13 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 			_lines.pop()
 	_settle_scroll.call_deferred(scroll)
 
-	_list.clear()
 	_render_input()
-	var enabled := _transcript.choices_enabled()
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
 	_no_choices.visible = _transcript.is_open() and _transcript.choices.is_empty()
-	var icons := DialogueChoices.icons(_transcript.choices)
-	_item_list = icons.any(func(icon: Texture2D) -> bool: return icon != null)
-	var asked := {} if _item_list else _transcript.asked_texts(_translator)
-	for i: int in _transcript.choices.size():
-		var text := _translator.text_of(_transcript.choices[i].get("text"))
-		_list.add(text if _item_list else "%d  %s" % [i + 1, text], icons[i], enabled, asked.has(text),
-			choose.bind(i + 1))
+	_topic.text = _translator.text_of(_topics.name_of(_topics.opened)) if not _topics.opened.is_empty() else ""
+	_item_list = _list.render(_transcript, _topics, _translator, pick)
 	DialogueFocus.link(_choices, _choice_scroll, _input if _input_row.visible else null)
 	_fit_choices.call_deferred()
-
-
-func _render_face() -> void:
-	var id := Protocol.as_string(Protocol.as_dict(_state.dialogue.get("speaker")).get("id"))
-	var face := Faces.face_of(Protocol.as_dict(_state.entities.get(id)))
-	_face.set_face(face)
-	_side.visible = not face.is_empty()
-	var home := _side if _side.visible else _header
-	for label: Label in [_vitals, _silver]:
-		if label.get_parent() != home:
-			label.reparent(home, false)
 
 
 ## 창과 두 칸의 자리를 맞춘다. 고정 몫은 최소 크기로 구한다. 지금 칸 크기는 배치 시점마다 어긋난다.
@@ -434,23 +457,8 @@ func _render_end() -> void:
 			"ui.dialogue.end_confirm" if _confirming_end else "ui.dialogue.end")
 
 
-## 머리의 은화. 값과 글은 인벤토리와 같다. 값을 치르는 대화가 상점만이 아니라 늘 보인다.
-func _render_silver() -> void:
-	if _state != null and _translator != null:
-		_silver.text = _translator.t("ui.inventory.silver", {"silver": _state.silver()})
-
-
-## 머리의 HP·기력 수치(R3.8). 일반 로그와 달리 수치로 보인다(Q13).
-func _render_vitals() -> void:
-	if _state == null or _translator == null:
-		return
-	var player := _state.player
-	_vitals.text = _translator.t("ui.dialogue.vitals", {
-		"hp": Protocol.as_int(player.get("hp")),
-		"max_hp": Protocol.as_int(player.get("max_hp")),
-		"stamina": Condition.amount_text(Protocol.as_float(player.get("stamina"))),
-		"max_stamina": Condition.amount_text(Protocol.as_float(player.get("max_stamina"))),
-	})
+func _render_numbers() -> void:
+	_side.render_numbers(_state, _translator)
 
 
 ## 대사 칸에 넣을 글 조각 `{"text", "colour"}`. 목소리 줄만 색(Color)을 갖고 나머지는 null 이다.

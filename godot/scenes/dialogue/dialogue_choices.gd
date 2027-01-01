@@ -1,7 +1,8 @@
 class_name DialogueChoices
 extends RefCounted
 
-## 대화 창의 선택지 칸. 단추 만들기, 물건 아이콘, 온전한 줄까지만 보이기를 맡는다. 무엇을 보일지는 모달이 정한다.
+## 대화 창의 선택지 칸. 단추 만들기, 물건 아이콘, 온전한 줄까지만 보이기를 맡는다. 어느 줄을 보일지는
+## `DialogueTopics` 가 정한다.
 ##
 ## 줄이 칸을 넘치면 칸 높이를 온전히 들어가는 줄까지로 줄인다. 줄 높이가 모두 같으면(상점 목록) 한 줄씩
 ## 굴러가므로 어디서 멈춰도 줄이 잘리지 않는다.
@@ -13,6 +14,11 @@ const ICON := 24
 const STATES: Array[String] = ["normal", "hover", "pressed", "disabled", "focus"]
 ## 이 대화에서 이미 고른 답의 글자색
 const ASKED := Color(0.60, 0.56, 0.50)
+## 주제 줄과 연 주제 이름의 색
+const TOPIC := Color(0.83, 0.66, 0.29)
+
+## 마지막으로 누른 줄을 마우스(손가락)로 눌렀는가
+var by_mouse := false
 
 var _box: VBoxContainer
 var _scroll: ScrollContainer
@@ -32,14 +38,39 @@ func _init(box: VBoxContainer, scroll: ScrollContainer, pane: MarginContainer) -
 		_styles[state] = style
 
 
-## 높이를 맞출 때 지울 단추가 세어지지 않게 먼저 뗀다
-func clear() -> void:
+## 줄을 새로 그린다. 물건 목록(아이콘이 있는 줄이 하나라도 있다)이면 참이다. 물건 목록에는 번호를 달지 않는다.
+func render(
+	transcript: DialogueTranscript, topics: DialogueTopics, translator: TranslatorService, pick: Callable
+) -> bool:
+	# 높이를 맞출 때 지울 단추가 세어지지 않게 먼저 뗀다
 	for child: Node in _box.get_children():
 		_box.remove_child(child)
 		child.queue_free()
+	var enabled := transcript.choices_enabled()
+	var art := icons(transcript.choices)
+	var items := art.any(func(icon: Texture2D) -> bool: return icon != null)
+	var asked := {} if items else transcript.asked_texts(translator)
+	var line := 0
+	for row: Dictionary in topics.rows():
+		line += 1
+		var icon: Texture2D = null
+		var text := "0  " + translator.t("ui.dialogue.back")
+		var colour: Variant = null
+		if row.has("number"):
+			var at := Protocol.as_int(row["number"]) - 1
+			icon = art[at]
+			text = translator.text_of(transcript.choices[at].get("text"))
+			colour = ASKED if asked.has(text) else null
+			text = text if items else "%d  %s" % [line, text]
+		elif row.has("topic"):
+			colour = TOPIC
+			text = "%d  %s" % [line, translator.t("ui.dialogue.topic", {
+				"name": translator.text_of(topics.name_of(Protocol.as_string(row["topic"]))), "count": row["count"]})]
+		_add(text, icon, colour, enabled, pick.bind(line))
+	return items
 
 
-func add(text: String, icon: Texture2D, enabled: bool, asked: bool, on_pressed: Callable) -> Button:
+func _add(text: String, icon: Texture2D, colour: Variant, enabled: bool, on_pressed: Callable) -> void:
 	var button := Button.new()
 	button.custom_minimum_size.y = TextSize.MIN_TOUCH
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -53,11 +84,12 @@ func add(text: String, icon: Texture2D, enabled: bool, asked: bool, on_pressed: 
 	for state: String in _styles:
 		var style: StyleBox = _styles[state]
 		button.add_theme_stylebox_override(state, style)
-	if asked:
-		button.add_theme_color_override("font_color", ASKED)
+	button.button_down.connect(func() -> void: by_mouse = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
 	button.pressed.connect(on_pressed)
+	if colour is Color:
+		var tint: Color = colour
+		button.add_theme_color_override("font_color", tint)
 	_box.add_child(button)
-	return button
 
 
 ## 칸에 쓸 수 있는 높이 `room` 에 맞춘다.

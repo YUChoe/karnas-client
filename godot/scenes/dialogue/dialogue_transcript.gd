@@ -34,8 +34,10 @@ var finished_speaker: Variant = null
 var lines: Array[Dictionary] = []
 ## 마지막 서버 응답의 첫 줄 번호(`lines`). 바로 앞이 내가 고른 말이면 그 줄
 var response_start := 0
-## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text"}
+## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text", "topic"?, "farewell"?}
 var choices: Array[Dictionary] = []
+## 선택지를 묶을 주제 `{"id", "text"}`(item 308). 보내지 않는 서버면 비어 있다
+var topics: Array = []
 ## 서버가 요청한 글자 입력 `{"kind", "max_length"}`(item 115). 요청이 없으면 빈 dict
 var input: Dictionary = {}
 
@@ -78,12 +80,13 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 	choices.clear()
 	for value: Variant in Protocol.as_array(dialogue.get("choices")):
 		choices.append(Protocol.as_dict(value))
+	topics = Protocol.as_array(dialogue.get("topics"))
 	input = Protocol.as_dict(dialogue.get("input"))
 	state = State.OPEN
 	return finished
 
 
-## 화면 순번(1부터)의 선택지를 고른다. 보낼 서버 `index` 를 돌려준다. 고를 수 없으면 -1.
+## 서버 순번(1부터)의 선택지를 고른다. 보낼 서버 `index` 를 돌려준다. 고를 수 없으면 -1.
 func choose(number: int) -> int:
 	if state != State.OPEN or number < 1 or number > choices.size():
 		return -1
