@@ -179,7 +179,7 @@ func _poll_fight(step: Dictionary, delta: float) -> bool:
 	if _part >= 0:
 		if _poll_glide("tap", step):
 			_part += 1
-			if _part == 1 and _begin({"combatant": Protocol.as_string(step.get("fight_taps"))}, step):
+			if _part == 1 and _begin({"combatant": step.get("fight_taps"), "last": step.get("last", "")}, step):
 				return false
 			_part = -1
 			_waiting = true
@@ -299,7 +299,7 @@ func _target(value: Variant) -> Variant:
 	if cell is Vector2i and view != null:
 		return view.get_global_transform_with_canvas() * (view._view_transform() * IsoGrid.cell_to_local(cell))
 	if spec.has("combatant"):  # 전투 무대의 참가자(전투 상태의 enemies·allies 이름)
-		return _combatant_at(Protocol.as_string(spec.get("combatant")))
+		return _combatant_at(Protocol.as_string(spec.get("combatant")), Protocol.as_string(spec.get("last")))
 	var control: Control = null
 	if spec.has("choice"):  # 대화 선택지 n 번째(화면 순번)
 		var box := _visible_named("ChoiceButtons")
@@ -316,7 +316,8 @@ func _target(value: Variant) -> Variant:
 	return control.get_global_rect().get_center() if control != null else null
 
 
-func _combatant_at(name: String) -> Variant:
+## last: 다른 적이 살아 있으면 고르지 않을 이름(우두머리). 참가자가 없으면 null
+func _combatant_at(name: String, last: String = "") -> Variant:
 	var stage := _first(func(n: Node) -> bool: return n is CombatStage and (n as Control).is_visible_in_tree()) as CombatStage
 	if stage == null:
 		return null
@@ -326,12 +327,15 @@ func _combatant_at(name: String) -> Variant:
 			var label: Variant = combatant.get("name")
 			if side == "enemies" and Protocol.as_int(combatant.get("hp"), 1) <= 0:
 				continue
-			if name.is_empty() or name in (_names(label) if label is Dictionary else [str(label)]):
+			var called := _names(label) if label is Dictionary else ([str(label)] as Array[String])
+			if (name.is_empty() and (last.is_empty() or not last in called)) or (not name.is_empty() and name in called):
 				var at: Variant = stage.actor_position(Protocol.as_string(combatant.get("id")))
 				if at is Vector2:
 					var local: Vector2 = at
 					return stage.get_global_transform_with_canvas() * (local - Vector2(0, 18))
-	return null if name.is_empty() else _combatant_at("")  # 고른 적이 쓰러졌으면 남은 적
+	if not name.is_empty():
+		return _combatant_at("", last)  # 고른 적이 쓰러졌으면 남은 적
+	return null if last.is_empty() else _combatant_at("")
 
 
 func _names(value: Variant) -> Array[String]:
