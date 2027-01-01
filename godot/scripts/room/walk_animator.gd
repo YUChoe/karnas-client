@@ -14,6 +14,8 @@ const BOB_HEIGHT := 4.0
 var _walks: Dictionary = {}
 ## id → 마지막 걸음의 화면 방향(to - from). 걸음이 끝나도 남는다(3D 외형이 그 방향을 본다)
 var _facing: Dictionary = {}
+## id → 잠깐 돌아본 화면 방향(`RoomFacing`). 걸으면 지워지고, 거두면 `_facing` 으로 돌아간다
+var _turned: Dictionary = {}
 
 
 ## 걸음을 시작한다. 이미 걷는 중이면 지금 자리에서 출발한다.
@@ -21,6 +23,7 @@ func start(id: String, from: Vector2, cell: Vector2i, seconds: float) -> void:
 	var to := IsoGrid.cell_to_local(cell)
 	if not to.is_equal_approx(from):
 		_facing[id] = to - from
+		_turned.erase(id)
 	_walks[id] = {
 		"from": position_of(id, from),
 		"to": to,
@@ -63,9 +66,26 @@ func bob_of(id: String) -> float:
 	return sin(_progress(Protocol.as_dict(_walks[id])) * PI) * BOB_HEIGHT
 
 
-## 마지막 걸음 방향(화면). 걸은 적이 없으면 Vector2.ZERO(기본 방향)
+## 보는 쪽(화면): 돌아본 쪽, 없으면 마지막 걸음 방향. 걸은 적이 없으면 Vector2.ZERO(기본 방향)
 func facing_of(id: String) -> Vector2:
-	return _facing.get(id, Vector2.ZERO)
+	return _turned.get(id, _facing.get(id, Vector2.ZERO))
+
+
+## 걷지 않고 볼 쪽을 정한다. ZERO 면 기본 방향
+func face(id: String, facing: Vector2) -> void:
+	_put(_facing, id, facing)
+
+
+## 잠깐 돌아본다. ZERO 면 원래 보던 쪽으로 돌아간다
+func turn(id: String, facing: Vector2) -> void:
+	_put(_turned, id, facing)
+
+
+static func _put(into: Dictionary, id: String, facing: Vector2) -> void:
+	if facing == Vector2.ZERO:
+		into.erase(id)
+	else:
+		into[id] = facing
 
 
 ## 서버 칸과 어긋난 걸음을 버린다(`entity_update`·`room_info` 로 맞춘 경우 스냅).
@@ -75,11 +95,21 @@ func keep_matching(cells: Dictionary) -> void:
 		var walk: Dictionary = _walks[id]
 		if not cells.has(id) or cells[id] != walk.get("cell"):
 			_walks.erase(id)
+	# 방에서 나간 사람이 다시 들어오면 기본 방향부터다
+	for id: Variant in _facing.keys():
+		if not cells.has(id):
+			_facing.erase(id)
+
+
+## 걸음을 끝 칸으로 맞춘다. 보는 쪽은 남는다
+func stop() -> void:
+	_walks.clear()
 
 
 func clear() -> void:
 	_walks.clear()
 	_facing.clear()
+	_turned.clear()
 
 
 static func _progress(walk: Dictionary) -> float:

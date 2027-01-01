@@ -45,6 +45,7 @@ var _sender: ActionSender = null
 var _walker := RoomWalker.new()
 var _walks := WalkAnimator.new()
 var _exits := ExitWalks.new()  # 출구로 드나드는 걸음
+var _facing := RoomFacing.new()  # 들어온 나와 말을 거는 상대가 보는 쪽
 ## 갈 수 없다고 표시 중인 칸과 남은 시간
 var _refused_cell := Vector2i(-1, -1)
 var _refused_left := 0.0
@@ -80,6 +81,7 @@ func bind(
 	sight.bind(state)
 	_state.entities_moved.connect(_on_entities_moved)
 	_exits.connect_to(_state, _walks, func() -> RoomLayout: return _layout, _on_exit_walk)
+	_facing.connect_to(_state, _walks, _on_exit_walk)
 	# 걸음이 멈췄다(경로 포기·기력 부족). 목표와 미리보기 선을 지운다
 	_state.self_walk_stopped.connect(_walker.clear)
 	# 장비를 바꾸면 내 외형 도형의 가린 부위가 바뀐다
@@ -101,6 +103,7 @@ func advance(delta: float) -> void:
 	# 이번 프레임에 걸음이 끝나도 끝 칸까지 바로 맞춘다
 	var was_walking := _self_walking()
 	_walks.advance(delta)
+	_facing.advance(delta, _actors)
 	if _exits.prune(_walks): refresh_entities()
 	_aim_camera(was_walking)
 	_camera.advance(delta)
@@ -108,7 +111,7 @@ func advance(delta: float) -> void:
 	_refused_left = maxf(0.0, _refused_left - delta)
 	queue_redraw()
 	var more := _walks.is_active() or _walker.has_pending() or _refused_left > 0.0 \
-		or _camera.is_moving() or _exits.is_active()
+		or _camera.is_moving() or _exits.is_active() or _facing.is_waiting()
 	sight.advance(delta, _actors, _foot, more)
 	set_process(more or sight.is_fading())
 
@@ -137,7 +140,7 @@ func show_room() -> void:
 	_hover_cell = Vector2i(-1, -1)
 	_hover_id = ""
 	_camera.reset()
-	_walks.clear()
+	_facing.show_room(_layout)
 	_exits.clear()  # 옛 방에서 나가던 엔티티
 	_walker.clear()
 	_refused_left = 0.0
@@ -179,11 +182,11 @@ func refresh_entities() -> void:
 	for actor: Dictionary in _actors:
 		cells[Protocol.as_string(actor.get("id"))] = actor.get("cell")
 	_walks.keep_matching(cells)
+	_facing.update(_actors)
 	_walker.arrive(self_cell)
 	sight.update(_actors, _foot)
 	_aim_camera()
-	if _camera.is_moving():
-		set_process(true)
+	if _camera.is_moving() or _facing.is_waiting(): set_process(true)
 	queue_redraw()
 
 
@@ -468,8 +471,9 @@ func _press(point: Vector2) -> void:
 
 
 ## 화면 점에 있는 엔티티 id. 앞에 그린 것부터 본다. 없으면 빈 문자열.
-## 그림 사물(`PropBounds`)은 다른 엔티티를 다 본 뒤에 본다. 키 큰 그림 뒤에 선 사람을 먼저 고른다
-func entity_at(point: Vector2) -> String:
+## 그림 사물(`PropBounds`)은 다른 엔티티를 다 본 뒤에 본다. 키 큰 그림 뒤에 선 사람을 먼저 고른다.
+## with_unseen: 어두워서 보이지 않는 것도 본다. 게임은 쓰지 않는다(포토 모드의 배치용)
+func entity_at(point: Vector2, with_unseen: bool = false) -> String:
 	var xform := _view_transform()
 	var pad := HIT_PAD / maxf(xform.get_scale().x, 0.01)
 	var local := xform.affine_inverse() * point
@@ -477,7 +481,7 @@ func entity_at(point: Vector2) -> String:
 		for i: int in range(_actors.size() - 1, -1, -1):
 			var actor := _actors[i]
 			if PropBounds.of_actor(actor).has_area() == art_pass and not Protocol.as_bool(actor.get("leaving")) \
-					and not sight.is_unseen(Protocol.as_string(actor.get("id"))) \
+					and (with_unseen or not sight.is_unseen(Protocol.as_string(actor.get("id")))) \
 					and RoomActors.hit_box(actor, _foot(actor), pad).has_point(local):
 				return Protocol.as_string(actor.get("id"))
 	return ""

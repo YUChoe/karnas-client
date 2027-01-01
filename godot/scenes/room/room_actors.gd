@@ -47,6 +47,7 @@ static func build(
 		_apply_object_art(actor, ObjectArt.art_of(entity, cell, layout), stack)
 	elif Protocol.as_bool(actor.get("sheet")) and cell is Vector2i:
 		_apply_pose(actor, entity, cell, layout)
+		actor["stand_row"] = NpcFacing.row_of(cell, layout, Protocol.as_string(entity.get("facing")))
 	return actor
 
 
@@ -183,7 +184,7 @@ static func draw(
 		Protocol.as_string(actor.get("shape")), Protocol.as_bool(actor.get("armed")))
 
 
-## 3D 외형의 장면: 방향은 마지막 걸음(from → to, 없으면 남서), 걷는 중이면 걷기, 쉬면 쉬기, 아니면 서기
+## 3D 외형의 장면: 방향은 마지막 걸음(from → to, 없으면 선 NPC 는 `NpcFacing`, 그 밖은 남서), 걷는 중이면 걷기, 쉬면 쉬기, 아니면 서기
 static func pose_of(actor: Dictionary, walks: WalkAnimator) -> Dictionary:
 	var id := Protocol.as_string(actor.get("id"))
 	var role := "idle"
@@ -192,8 +193,9 @@ static func pose_of(actor: Dictionary, walks: WalkAnimator) -> Dictionary:
 	elif Protocol.as_bool(actor.get("resting")):
 		role = "rest"
 	var facing := walks.facing_of(id) if walks != null else Vector2.ZERO
+	var stand := Protocol.as_int(actor.get("stand_row"), Look3DStudio.SOUTH_WEST)
 	return {
-		"set": Look3DBaker.ROOM, "row": Look3DStudio.diagonal_of(facing), "role": role,
+		"set": Look3DBaker.ROOM, "row": Look3DStudio.diagonal_of(facing, stand), "role": role,
 		"phase": float(posmod(hash(id), 1000)) / 1000.0,
 	}
 

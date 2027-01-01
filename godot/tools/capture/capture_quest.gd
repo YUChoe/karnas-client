@@ -19,6 +19,8 @@ var _state: GameStateStore = null
 var _graph: Dictionary = {}
 ## 방 길찾기(capture_route.gd)
 var _route: GDScript = null
+## 횃불과 어둠(capture_sight.gd)
+var _sight: RefCounted = null
 var _current: Dictionary = {}
 var _done := false
 var _rejected := ""
@@ -35,6 +37,7 @@ func _init(movie: Node, state: GameStateStore, graph: Dictionary) -> void:
 	_graph = graph
 	var own: Resource = get_script()
 	_route = load(own.resource_path.get_base_dir().path_join("capture_route.gd")) as GDScript
+	_sight = (load(own.resource_path.get_base_dir().path_join("capture_sight.gd")) as GDScript).new(self, state)
 	_state.self_walk_stopped.connect(func() -> void: _stopped = true)
 	_state.event_received.connect(_on_event)
 
@@ -108,11 +111,12 @@ func _do(kind: String, step: Dictionary) -> void:
 		await get_tree().process_frame
 
 
-## 그곳이 보일 때까지 기다렸다가 누른다. 5초 안에 없으면 거짓(`required` 면 실패)
+## 그곳이 보일 때까지 기다렸다가 누른다. 5초 안에 없으면 거짓(`required` 면 실패. 아니면 싸움이 열릴 때도 그만둔다)
 func _tap(spec: Variant, required: bool = true) -> bool:
-	if not await _until(func() -> bool: return _movie.call("_target", spec) is Vector2, 5.0):
-		if required:
-			_fail("누를 곳 %s 이 보이지 않는다" % JSON.stringify(spec))
+	var seen := func() -> bool: return _movie.call("_target", spec) is Vector2
+	await _until(func() -> bool: return seen.call() or (not required and _in_combat()), 5.0)
+	if not seen.call():
+		if required: _fail("누를 곳 %s 이 보이지 않는다" % JSON.stringify(spec))
 		return false
 	await _do("tap", {"tap": spec})
 	await _pause(0.15)
@@ -172,11 +176,10 @@ func _on_event(entry: Dictionary) -> void:
 	var message := Protocol.as_dict(entry.get("message"))
 	var key := Protocol.as_string(message.get("key"))
 	_events.append(key)
-	if key == "death.respawned":
-		_deaths += 1
+	if key == "death.respawned": _deaths += 1
 	if key == "obj.get.success" and not _gain_item.is_empty() and JSON.stringify(message.get("params")).contains(_gain_item):
 		_gained += 1
-	if key.begins_with("system.quest") or key.begins_with("death.") or key == "combat.victory" or key == "combat.defeat":
+	if key.begins_with("system.quest") or key.begins_with("death.") or key.begins_with("monster.holds_back") or key.begins_with("light.") or key == "combat.victory" or key == "combat.defeat":
 		_note((get_node("/root/Translator") as TranslatorService).render(message))
 
 
@@ -210,7 +213,7 @@ func _count(template: String) -> int:
 	return total
 
 
-## 이 방에 살아 있는 그 이름의 몬스터·NPC id. 여럿이면 화면에서 나와 가장 가까운 것
+## 이 방에 살아 있는 그 이름의 몬스터·NPC id. 어두워서 보이지 않는 것은 뺀다. 여럿이면 화면에서 나와 가장 가까운 것
 func _entity(name: String) -> String:
 	if _state.entities.has(name):
 		return name
@@ -219,7 +222,8 @@ func _entity(name: String) -> String:
 	for value: Variant in _state.entities.values():
 		var entity := Protocol.as_dict(value)
 		var names := Protocol.as_dict(entity.get("name"))
-		if not name in [names.get("ko"), names.get("en")] or not Protocol.as_bool(entity.get("is_alive"), true):
+		if not name in [names.get("ko"), names.get("en")] or not Protocol.as_bool(entity.get("is_alive"), true) \
+				or _sight.call("sees", Protocol.as_string(entity.get("id"))) != true:
 			continue
 		var cell: Variant = IsoGrid.parse_cell(entity.get("cell"))
 		var mine: Variant = _state.self_cell
@@ -234,6 +238,18 @@ func _entity(name: String) -> String:
 	return best
 
 
+## 그 이름이 방에 있는데 어두워서 보이지 않으면 걸어 다니며 찾는다. 보이면 참
+func _look_for(name: String) -> bool:
+	await _sight.call("light_up")
+	if not _entity(name).is_empty():
+		return true
+	var there := func() -> bool: return _state.entities.values().any(func(e: Dictionary) -> bool:
+		return name in Protocol.as_dict(e.get("name")).values() and Protocol.as_bool(e.get("is_alive"), true))
+	if there.call() != true:
+		return false
+	return await _sight.call("search", func() -> bool: return not _entity(name).is_empty(), there)
+
+
 func _find_route(goal: Vector2i, avoid: Array) -> Array[String]:
 	return _route.call("find", _graph, _key(_here()), _key(goal), avoid.map(func(at: Variant) -> String: return _key(_xy(at))))
 
@@ -243,6 +259,7 @@ func _goto(goal: Vector2i, avoid: Array = []) -> void:
 		if _in_combat():
 			await _fight("걷다가 만난 싸움")
 			if _ratio("hp") < 0.4: await _rest(0.7, 0.0)
+		await _sight.call("light_up")
 		if _here() == goal:
 			return
 		var steps := _find_route(goal, avoid)
@@ -298,22 +315,18 @@ func _rest(hp: float, stamina: float) -> void:
 			continue
 		_note("쉬기 끝 HP %s/%s 기력 %s/%s" % [_state.player.get("hp"), _state.player.get("max_hp"),
 			_state.player.get("stamina"), _state.player.get("max_stamina")])
-		if Protocol.as_bool(_state.player.get("resting")):
-			await _tap({"node": "RestButton"})
-		if not rested:
-			return
+		if Protocol.as_bool(_state.player.get("resting")): await _tap({"node": "RestButton"})
+		if not rested: return
 
 
 ## 엔티티를 눌러 동작 상자를 연다. 가려서 눌리지 않으면 목록에서 고른다
 func _select(name: String) -> bool:
 	for attempt: int in range(4):
 		var id := _entity(name)
-		if id.is_empty():
-			return false
+		if id.is_empty() or _in_combat(): return false
 		var popover := get_tree().root.find_child("ActionPopover", true, false) as ActionPopover
 		var shown := func() -> bool: return popover.is_visible_in_tree() and popover.target_id() == id
-		if shown.call():
-			return true
+		if shown.call(): return true
 		if attempt < 2:
 			await _tap(id if attempt == 0 else {"entity": id, "lift": 6}, false)
 		else:
@@ -327,6 +340,7 @@ func _select(name: String) -> bool:
 
 
 func _talk(name: String) -> void:
+	await _look_for(name)
 	if not await _select(name):
 		_fail("%s 를 고르지 못했다" % name)
 		return
@@ -428,14 +442,15 @@ func _equip(prefix: String) -> void:
 	await _tap({"text": "닫기"})
 
 
-func _fight(why: String, first: String = "") -> void:
+## first: 먼저 칠 이름, last: 다른 적이 남아 있으면 치지 않을 이름
+func _fight(why: String, first: String = "", last: String = "") -> void:
 	_note("싸움 시작: %s, HP %s" % [why, _state.player.get("hp")])
-	await _do("fight_taps", {"fight_taps": first})
+	await _do("fight_taps", {"fight_taps": first, "last": last})
 	_note("싸움 끝, HP %s" % _state.player.get("hp"))
 
 
 ## 이름이나 id 로 고른 적을 [공격] 해 끝까지 싸운다. 눌리지 않았으면 그대로 돌아온다
-func _attack(name: String, first: String = "") -> void:
+func _attack(name: String, first: String = "", last: String = "") -> void:
 	if not await _select(name):
 		return
 	await _pause(0.3)
@@ -444,14 +459,15 @@ func _attack(name: String, first: String = "") -> void:
 	if not await _tap({"text": "공격"}, false):
 		return
 	var popover := _shown("ActionPopover")
-	if popover != null and not await _until(func() -> bool: return not popover.is_visible_in_tree(), 0.6):
+	if popover != null and not await _until(func() -> bool:
+			return not popover.is_visible_in_tree() or _state.approach.is_active() or _in_combat(), 1.5):
 		_note("동작 상자가 움직이는 적을 따라가 [공격] 이 빗나갔다")
 		return
 	# 한 번에 쓰러지면 싸움 상태가 보이기 전에 끝난다
 	if not await _until(func() -> bool: return _in_combat() or not _rejected.is_empty() or _events.slice(before).has("combat.victory"), 12.0):
 		_note("공격을 눌렀지만 12초 동안 싸움이 열리지 않는다")
 	elif _in_combat():
-		await _fight(name if not _state.entities.has(name) else "고른 적", first)
+		await _fight(name if not _state.entities.has(name) else "고른 적", first, last)
 
 
 ## `name` 을 잡아 `item`(템플릿)을 `count` 개 모은다. 방에 없으면 `rooms` 를 차례로 돈다
@@ -472,7 +488,7 @@ func _hunt(step: Dictionary) -> void:
 		if _ratio("hp") < 0.7:
 			await _rest(0.9, 0.0)
 			continue
-		if _entity(name).is_empty():
+		if not await _look_for(name):
 			await _goto(_xy(rooms[turn % rooms.size()]))
 			turn += 1
 			continue
