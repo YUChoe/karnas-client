@@ -12,6 +12,9 @@ const ROAD_NIGHT := Color(0.82, 0.8, 0.74)
 ## 뒤에 엔티티가 가려진 덩어리 뒤쪽 벽의 불투명도(`fade_walls`)
 const FADE_ALPHA := 0.45
 
+## 큰 성문 밖의 길이 한 칸마다 어두워지는 정도
+const GATE_FADE := 0.2
+
 static var _cell_order: Array[Vector2i] = []
 
 
@@ -26,6 +29,7 @@ static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool
 		return false
 	var shade := NIGHT if night else Color.WHITE
 	var tint := KenneyArt.floor_tint(layout.floor_key) * shade
+	_draw_gate_ground(canvas, layout, night)
 	for cell: Vector2i in _cells_back_to_front():
 		if layout.is_hidden(cell) and not _shows_ground(layout, cell):
 			continue
@@ -50,6 +54,18 @@ static func draw_floor_tiles(canvas: CanvasItem, layout: RoomLayout, night: bool
 			tile_shade = ROAD_NIGHT
 		KenneyArt.draw(canvas, tile_texture, foot, tile_tint * tile_shade)
 	return true
+
+
+## 큰 성문의 통로로 내다보이는 바깥 길. 멀수록 어둡다. 통로 밖에서는 벽과 성문에 가려진다.
+static func _draw_gate_ground(canvas: CanvasItem, layout: RoomLayout, night: bool) -> void:
+	for item: Dictionary in WallSets.gate_ground(layout):
+		var tile := GroundTiles.tile_of(layout.ground, item.get("from"))
+		var texture := KenneyArt.texture_of(Protocol.as_string(tile.get("ref")), Protocol.as_string(tile.get("dir")))
+		if texture == null:
+			continue
+		var tint: Color = tile.get("tint") * (ROAD_NIGHT if night else Color.WHITE)
+		KenneyArt.draw(canvas, texture, IsoGrid.cell_to_local(item.get("cell")),
+			tint.darkened(GATE_FADE * Protocol.as_int(item.get("far"))))
 
 
 ## 바닥을 그리지 않는 문 칸이라도 돌길이면 깐다(길이 문 너머 방 경계까지 이어진다).

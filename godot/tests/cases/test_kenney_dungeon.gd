@@ -149,3 +149,49 @@ func test_대용품_키는_방향_글자로_끝나지_않는다() -> void:
 func test_분수대는_구운_그림이고_돌기둥은_그대로다() -> void:
 	assert_eq(KenneyArt.prop_entry("prop/fountain").get("ref"), "kenney3d/fountain")
 	assert_eq(KenneyArt.prop_entry("prop/stone_pillar").get("ref"), "dungeon/stoneColumn")
+
+
+# 큰 성문
+
+func _gate_layout(cell: Array, sprite: String, style: String = "stone") -> RoomLayout:
+	return RoomLayout.parse({
+		"version": 1, "size": [9, 9], "floor": "gate", "walls": {"style": style, "front": "low"},
+		"exits": {"west": [0, 4], "north": [4, TOP]}, "blocked": [], "passage": null, "entry": [4, 4],
+		"ground": [".........", ".........", ".........", "=========", "=========", "=========",
+			".........", ".........", "........."],
+		"props": [{"id": "g", "sprite": sprite, "cell": cell, "blocks": false}],
+	})
+
+
+func test_큰_성문은_문과_양옆_벽_다섯_칸을_그림_한_장으로_바꾼다() -> void:
+	for case: Array in [["prop/great_gate_e", [0, 4], "w", "e"], ["prop/great_gate_s", [4, TOP], "n", "s"]]:
+		var l := _gate_layout(case[1], case[0])
+		var edge: String = case[2]
+		var pieces := _pieces(WallSets.back_pieces(l))
+		assert_eq(pieces.size(), 15, "19 - 다섯 칸 + 성문")
+		var centre := Vector2i(case[1][0], case[1][1])
+		var gate := _find(pieces, centre, edge)
+		assert_eq(gate.get("ref"), "gate/greatGate")
+		assert_eq(gate.get("dir"), case[3])
+		assert_eq(gate.get("foot_tiles"), 4)
+		assert_false(gate.has("raise"), "그림이 이미 다 자란 높이다")
+		var along := Vector2i(0, 1) if edge == "w" else Vector2i(1, 0)
+		for i: int in [-2, -1, 1, 2]:
+			assert_eq(_find(pieces, centre + along * i, edge), {}, "성문이 덮은 칸")
+		assert_eq(_find(pieces, centre + along * 3, edge).get("ref"), "dungeon/stoneWall")
+		assert_eq(WallSets.extra_wall_props(l, true), [] as Array[Dictionary], "겹쳐 그리지 않는다")
+		assert_true(KenneyArt.texture_of("gate/greatGate", case[3]) != null)
+
+
+func test_큰_성문의_통로로_방_안의_길이_밖으로_이어진다() -> void:
+	var cells: Array[Vector2i] = []
+	for item: Dictionary in WallSets.gate_ground(_gate_layout([0, 4], "prop/great_gate_e")):
+		cells.append(item.get("cell"))
+		assert_eq(item.get("from"), Vector2i(0, item.get("cell").y), "같은 줄의 방 안 칸을 잇는다")
+	assert_eq(cells, [Vector2i(-2, 5), Vector2i(-2, 4), Vector2i(-1, 5), Vector2i(-1, 4), Vector2i(-1, 3)] as Array[Vector2i],
+		"통로로 보이는 칸만, 먼 것부터")
+	cells.clear()
+	for item: Dictionary in WallSets.gate_ground(_gate_layout([4, TOP], "prop/great_gate_s")):
+		cells.append(item.get("cell"))
+	assert_eq(cells, [Vector2i(3, 10), Vector2i(4, 10), Vector2i(3, 9), Vector2i(4, 9), Vector2i(5, 9)] as Array[Vector2i])
+	assert_eq(WallSets.gate_ground(layout("stone")), [] as Array[Dictionary])
