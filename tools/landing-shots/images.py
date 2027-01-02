@@ -11,6 +11,8 @@ from typing import Any
 
 from PIL import Image, ImageDraw, ImageFont
 
+import crops
+
 THUMB = 420
 LABEL = 26
 
@@ -26,18 +28,22 @@ def encode(image: Image.Image, name: str, formats: dict[str, Any]) -> bytes:
     return buf.getvalue()
 
 
-def build(conf: dict[str, Any], scenes: list[dict[str, Any]], raw: Path, done: set[str]) -> dict[str, bytes]:
-    """{출력 파일 이름: 내용}. 캡처가 없는 장면(실패)은 건너뛴다"""
+def build(conf: dict[str, Any], scenes: list[dict[str, Any]], raw: Path, done: set[str]) -> tuple[dict[str, bytes], list[str]]:
+    """({출력 파일 이름: 내용}, 자르지 못한 것). 캡처가 없는 장면(실패)은 건너뛴다"""
     files: dict[str, bytes] = {}
+    failures: list[str] = []
     for scene in scenes:
         if scene["name"] not in done:
             continue
         for out in scene.get("outputs", []):
-            box = tuple(conf["crops"][out["crop"]])
             for locale, name in out["file"].items():
-                image = Image.open(raw / f"{out['shot']}-{locale}.png").convert("RGB").crop(box)
+                try:
+                    image = crops.cut(Image.open(raw / f"{out['shot']}-{locale}.png"), out["crop"], conf["crops"])
+                except crops.CropError as exc:
+                    failures.append(f"FAIL {name}: {exc}")
+                    continue
                 files[name] = encode(image, name, conf["formats"])
-    return files
+    return files, failures
 
 
 def write(site_img: Path, files: dict[str, bytes]) -> tuple[list[str], dict[str, bytes | None]]:
