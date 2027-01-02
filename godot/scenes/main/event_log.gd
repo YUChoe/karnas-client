@@ -33,6 +33,8 @@ const FILTER_CHANNELS := {
 
 ## 사용자가 탭을 바꿨다. 채팅 입력은 대화와 파티 탭에서만 동작한다
 signal filter_changed(channel: String)
+## 대화하는 동안 온 줄(`news`)이 바뀌었다
+signal news_changed()
 
 ## 보관 상한. 상태 저장소와 같은 값을 쓴다.
 const LIMIT := GameStateStore.LOG_LIMIT
@@ -119,11 +121,21 @@ func add_event(payload: Dictionary) -> void:
 ## 대화가 시작됐다. 대화하는 동안 온 줄은 바로 보이다가, 닫히면 대사 뒤로 간다.
 func begin_transcript() -> void:
 	_dialogue_from = _entries.size()
+	news_changed.emit()
+
+
+## 대화를 시작한 뒤에 온 줄의 마지막 `count` 줄. 대화 창이 로그를 덮는 동안 소식 줄이 보인다.
+func news(count: int) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Dictionary in _entries.slice(maxi(_dialogue_from, _entries.size() - count)) if _dialogue_from >= 0 else []:
+		out.append_array(_line_of(entry).split("\n"))
+	return out.slice(-count)
 
 
 ## 끝난 대화의 기록을 "대화" 탭으로 옮긴다(UI/UX R3.4). 모달과 같은 모양으로 그린다. 순서는 대사, 대화하는
-## 동안 온 줄, "대화를 마칩니다" 다. 그래야 대화로 받은 것이 창을 닫은 뒤에도 끝에 보인다(item 271).
-func add_transcript(lines: Array[Dictionary], speaker: Variant) -> void:
+## 동안 온 줄, "대화를 마칩니다" 다. 그래야 대화로 받은 것이 창을 닫은 뒤에도 끝에 보인다(item 271). `left` 면 마지막
+## 줄을 여기서 남긴다. `dialogue_end` 로 끝냈으면 보낼 때 이미 남았다(`ActionLog`).
+func add_transcript(lines: Array[Dictionary], speaker: Variant, left: bool = false) -> void:
 	var during: Array[Dictionary] = []
 	if _dialogue_from >= 0:
 		during = _entries.slice(_dialogue_from)
@@ -135,6 +147,9 @@ func add_transcript(lines: Array[Dictionary], speaker: Variant) -> void:
 			"channel": CHANNEL_DIALOGUE, "kind": "transcript",
 			"line": line, "speaker": speaker,
 		})
+	if left and speaker != null:
+		during.append({"channel": ActionLog.CHANNEL, "kind": "event",
+			"message": {"key": ActionLog.KEY_DIALOGUE_END, "params": {"name": speaker}}})
 	if during.is_empty():
 		for entry: Dictionary in added:
 			_append(entry)
@@ -261,6 +276,8 @@ func _append(entry: Dictionary) -> void:
 			_dialogue_from -= 1
 	if _translator == null:
 		return
+	if _dialogue_from >= 0:
+		news_changed.emit()
 	if _stale or _hidden():
 		_stale = true
 		return

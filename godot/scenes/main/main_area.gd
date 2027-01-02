@@ -13,7 +13,8 @@ extends Control
 ##
 ## 두 배치는 같은 컴포넌트(엔티티 목록 둘, 방 설명, 출구, 휴식, 미니맵, 대상 팝오버)를
 ## 옮겨 담는다. 컴포넌트는 탐험 화면이 한 번 묶고, 배치가 바뀌어도 신호 연결은
-## 그대로다. 대화 모달은 맨 위 층이며 막이 아래 층의 마우스 입력을 막는다.
+## 그대로다. 대화 모달의 막이 아래 층의 마우스 입력을 막는다. 대화 창 자체는 이 영역의
+## 아래쪽부터 로그까지 걸쳐 그린다(`DialogueLayout`).
 ##
 ## 겹침 순서(아래가 뒤): RoomView, MapCorner, ListPanel·ListHandle, PopoverLayer,
 ## DialogueModal, 소지품 모달(`InventoryEntry` 가 맨 뒤에 붙인다).

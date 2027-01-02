@@ -299,6 +299,7 @@ func test_대화가_끝나면_기록을_로그_대화_탭으로_옮기고_모달
 func test_Esc_는_대화를_두_번에_걸쳐_끝낸다() -> void:
 	_enter_room(["room_cells"])
 	_send(_dialogue(TranscriptCase.two_choices()))
+	_modal()._topics.now_ms = func() -> int: return Time.get_ticks_msec() + DialogueTopics.LOCK_MS
 	var sent := _connection.sent.size()
 	assert_true(_main.handle_escape())
 	assert_eq(_connection.sent.size(), sent, "첫 Esc 는 확인만")

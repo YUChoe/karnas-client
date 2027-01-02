@@ -3,9 +3,8 @@ extends VBoxContainer
 
 ## 탐험 화면. HUD / MainArea / 로그 / 말하기 줄 넷으로 나눈다(UI/UX tasks 3.2).
 ##
-## MainArea 는 아이소 화면과 목록 패널, 또는 옛 서버용 목록형 화면을 담고 그 위에
-## 대화 모달을 띄운다(`MainArea`). 방 이름은 표시하지 않는다. `rooms` 테이블에 이름
-## 컬럼이 없다.
+## MainArea 는 아이소 화면과 목록 패널, 또는 옛 서버용 목록형 화면을 담는다. 대화 모달은 그 아래쪽과
+## 로그를 덮는다(`DialogueLayout`). 방 이름은 표시하지 않는다. `rooms` 테이블에 이름 컬럼이 없다.
 ##
 ## 하위 패널은 각자 자기 표시만 담당하고 송신은 이 화면이 모아서 한다. 패널이
 ## 네트워크 계층을 알지 않게 한다. 아이소 화면과 대화 모달은 `move_to`·대화 선택을
@@ -14,8 +13,6 @@ extends VBoxContainer
 signal settings_requested()
 signal inventory_requested()
 signal status_requested()
-## 치장 상점(서버 wallet spec)
-signal shop_requested()
 ## 조립 지점의 알림 영역에 문구를 띄운다
 signal notice_requested(key: String, params: Dictionary)
 ## 제단의 "재물 바치기" 를 눌렀다. 바치기 모달(`OfferEntry`)이 연다
@@ -36,7 +33,6 @@ const CHANNEL_MOVEMENT := "movement"
 @onready var _settings: Button = %SettingsButton
 @onready var _inventory: Button = %InventoryButton
 @onready var _status: Button = %StatusButton
-@onready var _shop: Button = %ShopButton
 @onready var _area: MainArea = %MainArea
 @onready var _minimap: Minimap = %Minimap
 @onready var _exits: ExitsPad = %ExitsPad
@@ -83,7 +79,6 @@ func _ready() -> void:
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
-	_shop.pressed.connect(func() -> void: shop_requested.emit())
 	_exits.move_requested.connect(_send_move)
 	_wipe.target = _area
 	_rest.pressed.connect(func() -> void: _sender.send_action(RestRules.verb_for(_state.player)))
@@ -128,6 +123,7 @@ func bind(
 	_log.bind(_translator)
 	_chat.bind(_translator)
 	_modal.bind(_state, _translator, _sender)
+	DialogueLayout.attach(self, _translator)
 	_vitals.bind(_state, _translator)
 	_vitals.condition_logged.connect(_on_condition_logged)
 
@@ -168,7 +164,6 @@ func apply_texts() -> void:
 	_settings.text = _translator.t("ui.settings.title")
 	_inventory.text = _translator.t("ui.inventory.open")
 	_status.text = _translator.t("ui.status.open")
-	_shop.text = _translator.t("ui.shop.open")
 	_exits.apply_texts(_translator)
 	_area.apply_texts()
 	_refresh_rest()
@@ -225,7 +220,7 @@ func on_overlay_changed(open: bool) -> void:
 		_clear_selection()
 	_room_view.keys_enabled = not _area.overlay_open() and not status_open and not journal_open
 	_minimap.keys_enabled = _room_view.keys_enabled
-	DialogueFocus.cover(_modal, _area.overlay_open(_modal) or status_open or journal_open)
+	_modal.set_covered(_area.overlay_open(_modal) or status_open or journal_open)
 
 
 ## 다른 계정으로 들어왔다. 앞 계정의 기록, 쓰다 만 채팅, 도착을 기다리던 이동을 버린다.

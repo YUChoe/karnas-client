@@ -6,6 +6,18 @@ http://creativecommons.org/publicdomain/zero/1.0/
   "Copyright/Attribution Notice: You don't need to credit me, but if you like you can mention me as System G6 or Qoma."
 - Cauldron by JeremyWoods, https://opengameart.org/content/cauldron
   Page licence: CC0. The archive has no licence file.
+- 3TD Fantasy Ruins Pack by Ron Kapaun (3TD Studios), https://opengameart.org/content/3td-fantasy-ruins-pack
+  Page licence: CC0. "This is the 3 Tier Digital Studios Fantasy Ruins Pack which was released by Ron Kapaun as
+  CC0 - Public Domain." "Copyright/Attribution Notice: None required but it would be nice if you could credit
+  Ron Kapaun/3TD Studios if you use any of these."
+  The archive holds the full CC0 1.0 Universal text in 3TD_CC0_License_EULA.pdf. Its section 2 reads:
+  "To the greatest extent permitted by, but not in contravention of, applicable law, 3TD Studios (Affirmer) hereby
+  overtly, fully, permanently, irrevocably and unconditionally waives, abandons, and surrenders all of Affirmer's
+  Copyright and Related Rights and associated claims and causes of action, whether now known or unknown (including
+  existing as well as future claims and causes of action), in the Work (i) in all territories worldwide, (ii) for the
+  maximum duration provided by applicable law or treaty (including future time extensions), (iii) in any current or
+  future medium and for any number of copies, and (iv) for any purpose whatsoever, including without limitation
+  commercial, advertising or promotional purposes (the "Waiver")."
 
 The images in this folder are renders of single objects from these packs (Blender, tools/prop-render/build.py),
 192x384, four directions.

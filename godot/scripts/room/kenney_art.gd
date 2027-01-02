@@ -253,6 +253,12 @@ const PROPS := {
 	"prop/ruin_arch_right": {"ref": "ruin/archRight"},
 	"prop/firewood": {"ref": "foolsfoundry/firewood"},
 	"prop/debris_heap": {"ref": "kenney3d/debrisHeap"},
+	# 방 채우기에서 고른 사물 셋째 묶음(item 324). candle_shelf 는 벽에 붙는다
+	"prop/lumber_stack": {"ref": "shapes/lumberStack"},
+	"prop/dressed_stone": {"ref": "shapes/dressedStone"},
+	"prop/wall_footing": {"ref": "oga3d/wallFooting"},
+	"prop/candle_shelf": {"ref": "kaykit/candleShelf"},
+	"prop/stall_ruined": {"ref": "shapes/stallRuined"},
 }
 
 ## `floor` 값 → 바닥 타일. 없는 값은 코드로 그린다. tint 는 타일에 곱하는 색이다.

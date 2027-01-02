@@ -110,7 +110,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 
 | 단계 | 하는 일 |
 |---|---|
-| `{"register": {"username", "password", "email"?}}` | 로그인 화면 → 계정 만들기 → 가입 → 로그인 화면으로 돌아올 때까지 |
+| `{"register": {"username", "password", "email"?}}` | 로그인 화면 → 계정 만들기 → 만 14세 확인 칸을 켜고 가입 → 로그인 화면으로 돌아올 때까지. `email` 은 이메일 칸을 숨긴 동안 서버로 가지 않는다 |
 | `{"login": {"username", "password"}}` | 로그인하고 첫 화면이 그려질 때까지(2초). `"show": 0.3` 으로 줄이면 뒤에 `{"wait_for": "baked"}` 를 둔다 |
 | `{"move": "east"}` | 방 이동. 방이 바뀔 때까지 |
 | `{"talk": "Brother Marcus"}`, `{"attack": "Small Rat"}` | 방의 엔티티에게 |
@@ -191,7 +191,7 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 
 실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계(비밀번호는 가림), 받은 이벤트와 번역 문장)과 로그
 폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
-`scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/nell-ring.json`(넬 상점 반지 사기),
+`scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/status-cosmetics.json`(상태 창의 치장 입기·바꾸기·벗기), `scenarios/nell-ring.json`(넬 상점 반지 사기),
 `scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 은화 내고 바꾸기),
 `scenarios/look-create.json`(외형 만들기 → 방 → 장비 가림 → 무료 바꾸기 → 전투. 두 번째 계정 capluxb 는 도구 밖에서
 외형을 정하고 방에 머물다가 내 감정 표현을 보면 작은 쥐를 공격하게 한다).
@@ -222,6 +222,7 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 무료 바꾸기 체형 탭 → 튜토리얼을 마친 계정(로그인 소급 확정)의 상태 화면 → 재단사 체형 탭 타고난 몸(한·영). 서버는 karnas-server PR #158 이상).
 `scenarios/dead-rat.json`(죽은 쥐, item 184: 소지품 죽은 쥐 아이콘 → 폐허 넝마주이 교환 대화 → 근처 방을 돌며 작은 쥐를 잡아
 바닥에 남은 죽은 쥐 → 골라 이름표 → 줍기 → 소지품. 서버는 1242d9c 이상).
+`scenarios/signup-age.json`(가입 화면의 만 14세 이상 확인 칸: 꺼진 채 누른 까닭(한·영) → 키보드·패드·마우스로 켜기 → 가입 → 로그인).
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
 다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).
 

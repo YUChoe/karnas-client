@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 for tools in ("capture", "landing-shots"):
     sys.path.insert(0, str(HERE.parent / tools))
 
+import crops  # noqa: E402
 import images  # noqa: E402
 import run  # noqa: E402
 from PIL import Image  # noqa: E402
@@ -77,7 +78,11 @@ def finish(shots: list[dict[str, Any]], raw: Path, out: Path) -> list[Path]:
             if name.endswith(".png"):
                 (out / name).write_bytes(path.read_bytes())
             else:
-                image = Image.open(path).convert("RGB").crop(tuple(conf["crops"][shot["crop"]]))
+                try:
+                    image = crops.cut(Image.open(path), shot["crop"], conf["crops"])
+                except crops.CropError as exc:
+                    print(f"{name}: {exc}")
+                    continue
                 (out / name).write_bytes(images.encode(image, name, conf["formats"]))
             saved.append(out / name)
     return saved

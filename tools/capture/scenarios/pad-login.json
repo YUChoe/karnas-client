@@ -1,5 +1,5 @@
 {
-  "description": "패드 4단계(4-2): 로그인·가입 포커스와 자동 로그인 체크, 외형 만들기·바꾸기, 끊긴 뒤 로그인, 메뉴의 치장 상점, LT 동작 바퀴와 RT 감정 표현 바퀴. 버튼이 맡은 일을 하는지만 본다. 구매는 확인 창까지",
+  "description": "패드 4단계(4-2): 로그인·가입 포커스와 자동 로그인 체크, 외형 만들기·바꾸기, 끊긴 뒤 로그인, 메뉴의 상태 창 치장, LT 동작 바퀴와 RT 감정 표현 바퀴. 버튼이 맡은 일을 하는지만 본다.",
   "locale": "ko",
   "timeout": 300,
   "window": [
@@ -157,7 +157,7 @@
       "settle": 0.6
     },
     {
-      "shot": "m01-menu-shop"
+      "shot": "m01-menu"
     },
     {
       "key": "Pad:a",
@@ -204,43 +204,29 @@
       "settle": 0.6
     },
     {
-      "key": "PadFocus:Shop",
-      "settle": 0.4
-    },
-    {
       "key": "Pad:a",
-      "settle": 1.5
+      "settle": 1.0
     },
     {
-      "shot": "s01-shop"
+      "shot": "s01-status"
     },
     {
       "key": "Pad:down",
       "settle": 0.5
     },
     {
-      "shot": "s02-buy-focus"
-    },
-    {
       "key": "Pad:a",
-      "settle": 0.8
+      "settle": 1.0
     },
     {
-      "shot": "s03-buy-confirm"
-    },
-    {
-      "key": "Pad:b",
-      "settle": 0.8
-    },
-    {
-      "shot": "s04-buy-cancelled"
+      "shot": "s02-cosmetic-worn"
     },
     {
       "key": "Pad:b",
       "settle": 0.8
     },
     {
-      "shot": "s05-shop-closed"
+      "shot": "s03-status-closed"
     },
     {
       "key": "Hold:rt:3000",

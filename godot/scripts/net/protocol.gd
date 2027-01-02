@@ -44,6 +44,8 @@ const FEATURE_FOLLOW_LOST := "follow_lost"
 const FEATURE_LIGHT := "light"
 ## 상인과의 거래 창. 선언해야 상인 NPC 에 `merchant` 가 오고, 상인의 대화에서 사기·팔기 선택지가 빠진다
 const FEATURE_TRADE := "trade"
+## 웹 계정 화면에서 탈퇴할 수 있다. 설정 화면의 설명만 바뀌어 `login.features` 에는 싣지 않는다
+const FEATURE_ACCOUNT_LEAVE := "account_leave"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
 const CLIENT_FEATURES: Array[String] = [
 	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK,

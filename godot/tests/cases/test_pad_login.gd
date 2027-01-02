@@ -1,11 +1,10 @@
 extends TestCase
 
-## 로그인·가입·최저 버전 창·외형·치장 상점의 패드 포커스(게임패드 4단계 4-2).
+## 로그인·가입·최저 버전 창·외형의 패드 포커스(게임패드 4단계 4-2).
 
 const LOGIN_SCENE := preload("res://scenes/login/login.tscn")
 const REGISTER_SCENE := preload("res://scenes/register/register.tscn")
 const GATE_SCENE := preload("res://scenes/version_gate/version_gate.tscn")
-const SHOP_SCENE := preload("res://scenes/shop/shop.tscn")
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
 const STATUS_SCENE := preload("res://scenes/status/status.tscn")
 const LooksCase := preload("res://tests/cases/test_looks.gd")
@@ -88,38 +87,6 @@ func test_가입_처음_포커스는_아이디_최저_버전_창은_하나뿐인
 	var gate: VersionGateScreen = _keep(GATE_SCENE.instantiate())
 	gate.bind(_translator, false)
 	assert_eq(_first(gate), gate.get_node("%ActionButton"))
-	PadInput.using_pad = false
-
-
-func _shop() -> ShopScreen:
-	var state: GameStateStore = _keep(GameStateStore.new())
-	var shop: ShopScreen = _keep(SHOP_SCENE.instantiate())
-	shop.bind(state, _translator, ClientConfig.new())
-	FocusKeeper.attach(shop, shop.pad_first)
-	return shop
-
-
-func test_상점_처음_포커스는_목록이_비면_닫기다() -> void:
-	var shop := _shop()
-	var first: Variant = _first(shop)
-	assert_true(first is Button)
-	var button: Button = first
-	assert_eq(button.text, _translator.t("ui.shop.close"))
-	PadInput.using_pad = false
-
-
-func test_상점이_가려지면_구매_확인_창은_누르지_않고_닫힌다() -> void:
-	var shop := _shop()
-	var bought: Array = []
-	shop.action_requested.connect(func(verb: String, _t: String, _p: Dictionary) -> void: bought.append(verb))
-	var confirm: ConfirmationDialog = null
-	for node: Node in shop.find_children("*", "ConfirmationDialog", true, false):
-		confirm = node as ConfirmationDialog
-	confirm.visible = true
-	shop.visible = false
-	shop.visibility_changed.emit()  # 트리 밖이라 엔진이 보내지 않는다
-	assert_false(confirm.visible, "전투·대화·끊김으로 가려지면 닫는다")
-	assert_eq(bought, [])
 	PadInput.using_pad = false
 
 

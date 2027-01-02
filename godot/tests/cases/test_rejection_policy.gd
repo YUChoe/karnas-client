@@ -188,15 +188,11 @@ func test_대화_선택_거절은_대화_모달이_안내한다() -> void:
 	assert_false(RejectionPolicy.handled_by_dialogue("rest"))
 
 
-## 상점 구매·장착 거절은 상점 안내 줄 한 곳에 남는다. 공통 경로가 알림 줄에 또 띄우면
+## 치장 장착 거절은 상태 창 안내 줄 한 곳에 남는다. 공통 경로가 알림 줄에 또 띄우면
 ## 같은 문장이 두 줄로 나온다(item 105)
-func test_상점_거절은_상점_화면이_안내한다() -> void:
-	assert_true(RejectionPolicy.handled_by_shop("skin_buy", true))
-	assert_true(RejectionPolicy.handled_by_shop("skin_equip", true))
-	# 상점이 닫혀 있으면 일반 경로로 떨어진다
-	assert_false(RejectionPolicy.handled_by_shop("skin_buy", false))
-	assert_false(RejectionPolicy.handled_by_shop("rest", true))
-	# 공통 경로는 대화 모달과 상점이 맡는 거절을 다시 남기지 않는다
-	assert_true(RejectionPolicy.handled_by_screen("skin_buy", true))
-	assert_true(RejectionPolicy.handled_by_screen("dialogue_choice", false))
-	assert_false(RejectionPolicy.handled_by_screen("skin_buy", false))
+func test_치장_거절은_상태_창이_안내한다() -> void:
+	assert_true(RejectionPolicy.handled_by_status("skin_equip", true))
+	# 상태 창이 닫혀 있으면 일반 경로로 떨어진다
+	assert_false(RejectionPolicy.handled_by_status("skin_equip", false))
+	assert_false(RejectionPolicy.handled_by_screen("skin_equip"))
+	assert_true(RejectionPolicy.handled_by_screen("dialogue_choice"))

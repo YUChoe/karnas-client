@@ -42,7 +42,7 @@ python tools/photo-mode/photo.py shoot square square/모인자리  # 장면, 장
 python tools/photo-mode/photo.py shoot itch website           # 묶음
 ```
 
-묶음은 `bundles.json` 에 적는다. 파일 이름, 언어, 자르는 영역이 정해져 있어 저장한 폴더(`shots/auto/<묶음>/`)의 그림을 그대로 갈아 끼울 수 있다. 자르는 영역과 압축 값은 `tools/landing-shots/scenes.json` 의 것을 쓴다. 게임은 한 번만 띄우고, 같은 화면은 한 번만 찍는다.
+묶음은 `bundles.json` 에 적는다. `itch` 는 자르지 않은 영어 화면 12장, `website` 는 웹사이트 첫 화면의 영어 그림 12장이다. 파일 이름, 언어, 자르는 영역이 정해져 있어 저장한 폴더(`shots/auto/<묶음>/`)의 그림을 그대로 갈아 끼울 수 있다. 자르는 자리와 압축 값은 `tools/landing-shots` 의 것을 쓴다(대화 창의 칸은 그림에서 찾는다. 그곳 README 의 "자리를 다시 잴 때"). 게임은 한 번만 띄우고, 같은 화면은 한 번만 찍는다.
 
 끝나면 저장한 파일을 적고, 하나라도 실패하면 1 로 끝난다.
 

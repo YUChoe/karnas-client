@@ -6,6 +6,7 @@ extends Node
 ## 일마다 코루틴 하나가 돌고 `poll` 이 끝났는지 알린다. 실행 기록에 `CAP qa <영상 초> (<방>) <한 일>` 줄을 남긴다.
 ## 방 사이 길은 장면의 `graph`({"x,y": {"north": [x, y]}})에서 찾는다. 단계 표는 `tools/capture/README.md` 에 있다.
 
+const CHOICE := preload("capture_choice.gd")
 const ROOM_PAUSE := 1.0
 const CHOICE_PAUSE := 1.0
 ## 대사를 읽는 시간: 글자 수 / 10 초, 최소·최대
@@ -387,12 +388,11 @@ func _pick(pattern: String, optional: bool = false) -> void:
 		var text := Protocol.as_dict(Protocol.as_dict(choices[i]).get("text"))
 		if regex.search(Protocol.as_string(text.get("key"))) == null:
 			continue
-		var box := _shown("ChoiceButtons")
-		await _reveal(box.get_child(i) as Control)
+		var spec: Dictionary = await CHOICE.reach(self, choices, i)
 		var before := _state.dialogue
 		_rejected = ""
 		_note("선택 %d %s" % [i + 1, (get_node("/root/Translator") as TranslatorService).render(text)])
-		await _tap({"choice": i + 1})
+		await _tap(spec)
 		await _next_lines(before)
 		return
 	if not optional: _fail("선택지 %s 이 없다: %s" % [pattern, JSON.stringify(choices)])

@@ -100,7 +100,6 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 	_state.room_changed.connect(_refresh)
 	_state.event_received.connect(_on_event)
 	_translator.locale_changed.connect(_on_locale_changed)
-
 	apply_texts()
 
 
@@ -212,6 +211,7 @@ func show_rejection(payload: Dictionary) -> void:
 			Protocol.as_string(payload.get("reason_code")))
 		text = "" if key.is_empty() else _translator.t(key)
 	_notice.text = text
+	(%Cosmetics as StatusCosmetics).on_rejected(payload)
 
 
 func _refresh() -> void:
@@ -222,8 +222,10 @@ func _refresh() -> void:
 	_look.visible = Protocol.as_bool(player.get("look_free"))
 	_look_guide.visible = player.get("look_free") is bool and not _look.visible
 	_refresh_portrait()
+	var me := StatusCosmetics.worn_entity(_state)
+	StatusCosmetics.paint(_identity, Appearance.name_colour(me))
 	_identity.text = _translator.t("ui.status.identity", {
-		"display_name": _name_text(player.get("display_name")),
+		"display_name": Appearance.display_name(me, _name_text(player.get("display_name")), _translator),
 		"username": Protocol.as_string(player.get("username"), "?"),
 	})
 
@@ -423,13 +425,13 @@ func _on_absorb_pressed(stat: String) -> void:
 	action_requested.emit("absorb", "", {"stat": stat})
 
 
-## 흡수 성공 이벤트를 이 화면에도 보인다. 로그는 탐험 화면에 있다.
+## 흡수·치장 성공 이벤트를 이 화면에도 보인다. 로그는 탐험 화면에 있다.
 func _on_event(entry: Dictionary) -> void:
 	if not visible or _translator == null:
 		return
 	var message: Dictionary = Protocol.as_dict(entry.get("message"))
 	var key := Protocol.as_string(message.get("key"))
-	if key.begins_with("eol.") or key.begins_with(WeaponSkills.EVENT_PREFIX):
+	if key.begins_with("eol.") or key.begins_with("wallet.skin_") or key.begins_with(WeaponSkills.EVENT_PREFIX):
 		_notice.text = _translator.render(message)
 
 

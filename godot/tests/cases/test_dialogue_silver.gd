@@ -5,8 +5,8 @@ extends TestCase
 const MODAL_SCENE := preload("res://scenes/dialogue/dialogue_modal.tscn")
 const INVENTORY_SCENE := preload("res://scenes/inventory/inventory.tscn")
 const HudWidth := preload("res://tests/cases/test_hud_width.gd")
-## 탐험 화면 폭(1280 - 여백 24×2)의 70% 에서 창 안쪽 여백 14×2 를 뺀 머리줄 폭
-const HEADER_WIDTH := (1280.0 - 24.0 * 2) * 0.7 - 14.0 * 2
+## 탐험 화면 폭(1280 - 여백 24×2)에서 창 안쪽 여백 14×2 와 두 칸 사이를 뺀 것 가운데 대사 쪽(1.22 : 1)의 폭
+const HEADER_WIDTH := (1280.0 - 24.0 * 2 - 14.0 * 2 - 32.0) * 1.22 / 2.22
 ## 머리줄에서 화자 이름에 남아야 하는 폭
 const SPEAKER_WIDTH := 200.0
 

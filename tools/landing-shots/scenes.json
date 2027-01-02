@@ -1,14 +1,18 @@
 {
- "_comment": "랜딩페이지 게임 화면 장면 선언. 형식은 README.md. 장면마다 한 번 세우고 locales 순서로 언어만 바꿔 찍는다",
+ "_comment": "랜딩페이지 게임 화면 장면 선언. 형식은 README.md. 장면마다 한 번 세우고 locales 의 언어로 찍는다. 대화 창의 자리는 crops 에 적지 않고 그림에서 찾는다(crops.py)",
  "window": [1280, 720],
- "locales": ["ko", "en"],
+ "locales": ["en"],
  "time_of_day": "day",
  "formats": {"webp": {"quality": 82}, "jpg": {"quality": 88}},
  "crops": {
   "iso": [111, 70, 937, 504],
-  "dialogue": [209, 84, 1071, 496],
-  "combat": [24, 21, 1110, 496],
-  "inventory": [62, 80, 700, 498]
+  "hero": [227, 70, 937, 504],
+  "lodge": [214, 70, 930, 446],
+  "fight": [236, 88, 1000, 506],
+  "fight-stage": [236, 150, 1000, 368],
+  "fight-log": [388, 368, 746, 504],
+  "duo": [236, 88, 1060, 496],
+  "den": [196, 56, 900, 500]
  },
  "looks": {
   "eileen": {"body": "body_2", "skin": "skin_3", "hair": "hair_shoulder", "hair_c": "hc_copper", "beard": "beard_none",
@@ -40,9 +44,10 @@
     {"talk": "Priest"}, {"wait_for": "dialogue"}, {"wait": 1.0}, {"shot": "dialogue"}
    ],
    "outputs": [
-    {"shot": "church", "crop": "iso", "file": {"ko": "key-church.webp", "en": "key-church-en.webp"}},
-    {"shot": "church", "crop": "iso", "file": {"en": "og-church.jpg"}},
-    {"shot": "dialogue", "crop": "dialogue", "file": {"ko": "world-dialogue.webp", "en": "world-dialogue-en.webp"}}
+    {"shot": "church", "crop": "iso", "file": {"en": "story-church.webp"}},
+    {"shot": "dialogue", "crop": "dialogue", "file": {"en": "talk-priest.webp"}},
+    {"shot": "dialogue", "crop": "dialogue-speech", "file": {"en": "talk-priest-m.webp"}},
+    {"shot": "dialogue", "crop": "dialogue-replies", "file": {"en": "talk-replies-m.webp"}}
    ]
   },
   {
@@ -61,7 +66,8 @@
    ],
    "steps": [{"wait": 1.5}, {"shot": "square"}],
    "outputs": [
-    {"shot": "square", "crop": "iso", "file": {"ko": "mmo-square.webp", "en": "mmo-square-en.webp"}}
+    {"shot": "square", "crop": "hero", "file": {"en": "hero-square.webp"}},
+    {"shot": "square", "crop": "iso", "file": {"en": "og-square.jpg"}}
    ]
   },
   {
@@ -75,10 +81,6 @@
     {"seek": "Small Rat", "path": [], "timeout": 60}, {"click": "Small Rat"}, {"verb": "attack", "settle": 0.1},
     {"wait_for": "combat", "timeout": 20, "settle": 0.3}, {"wait_for": "my_turn", "timeout": 40, "settle": 0.3},
     {"wait": 2.5}, {"shot": "combat"}
-   ],
-   "outputs": [
-    {"shot": "inventory", "crop": "inventory", "file": {"ko": "growth-inventory.webp", "en": "growth-inventory-en.webp"}},
-    {"shot": "combat", "crop": "combat", "file": {"ko": "combat.webp", "en": "combat-en.webp"}}
    ]
   },
   {
@@ -96,15 +98,24 @@
     {"wait": 1.5}, {"shot": "dungeon"}
    ],
    "outputs": [
-    {"shot": "dungeon", "crop": "combat", "file": {"ko": "dungeon-duo.webp", "en": "dungeon-duo-en.webp"}}
+    {"shot": "dungeon", "crop": "duo", "file": {"en": "together-lurker.webp"}}
    ]
   },
   {"name": "v21-square", "description": "요새 광장, 플레이어 넷과 경비병(itch 판, 밤). 기록은 대화 탭", "locales": ["en"], "time_of_day": "night", "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "room": [0, 0], "cell": [4, 2]}, "others": [{"name": "Serin", "room": [0, 0], "cell": [2, 2], "look": "serin", "outfit": "serin", "stats": {"strength": 2}}, {"name": "Rowan", "room": [0, 0], "cell": [2, 6], "look": "rowan", "outfit": "rowan", "stats": {"strength": 5}}, {"name": "Bria", "room": [0, 0], "cell": [1, 4], "look": "bria", "outfit": "bria"}], "monsters": [{"room": [0, 0], "name": "Veteran Guard", "cell": [2, 4], "roam": false}, {"room": [0, 0], "name": "Wilmer the Merchant", "cell": [8, 1], "roam": false}], "steps": [{"wait": 1.5}, {"press": "Talk"}, {"shot": "v21-square"}]},
   {"name": "v21-osric", "description": "시장 입구의 경매인 오스릭과 [경매장 열기] 가 든 행동 창(itch 판). 기록은 대화 탭", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "near_npc": "auctioneer_osric", "cell": [4, 4]}, "others": [{"name": "Rowan", "near_npc": "auctioneer_osric", "cell": [3, 3], "look": "rowan", "outfit": "rowan", "stats": {"strength": 5}}], "steps": [{"wait": 1.0}, {"press": "Talk"}, {"click": "Osric the Auctioneer", "right": true}, {"wait": 1.0}, {"shot": "v21-osric"}]},
   {"name": "v21-turn", "description": "작은 쥐 전투의 차례 배너(itch 판)", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "room": [2, -3], "stats": {"strength": 4, "constitution": 1}, "items": [{"template": "club", "equipped": true}, {"template": "leather_cap", "equipped": true}]}, "steps": [{"wait": 0.5}, {"seek": "Small Rat", "path": [], "timeout": 60}, {"click": "Small Rat"}, {"verb": "attack", "settle": 0.1}, {"wait_for": "combat", "timeout": 20, "settle": 0.15}, {"shot": "v21-turn"}]},
-  {"name": "v21-den", "description": "코볼드 굴 입구와 굴 안 전투(itch 판)", "locales": ["en"], "timeout": 420, "player": {"name": "Eileen", "look": "eileen", "outfit": "rowan", "room": [-12, 2], "cell": [4, 4], "stats": {"strength": 18, "dexterity": 18, "constitution": 18}, "items": [{"template": "guard_heavy_sword", "equipped": true}, {"template": "iron_cap", "equipped": true}, {"template": "smooth_stone", "quantity": 6}, {"template": "torch"}], "equip": ["Torch"]}, "steps": [{"wait": 1.0}, {"press": "Bow"}, {"click": "Alva's Offering Table"}, {"verb": "offer"}, {"spin": "OfferQty_smooth_stone", "value": 3}, {"press": "OfferButton"}, {"press": "ConfirmOffer"}, {"wait": 6.0}, {"shot": "v21-den-entry"}, {"advance": 1, "calm": 0.3, "timeout": 120}, {"attack": "Kobold Scavenger|Kobold Slinger|Kobold Trapper"}, {"wait_for": "combat"}, {"wait": 1.5}, {"shot": "v21-den-fight"}]},
+  {"name": "v21-den", "description": "코볼드 굴 입구와 굴 안 전투(itch 판)", "locales": ["en"], "timeout": 420, "player": {"name": "Eileen", "look": "eileen", "outfit": "rowan", "room": [-12, 2], "cell": [4, 4], "stats": {"strength": 18, "dexterity": 18, "constitution": 18}, "items": [{"template": "guard_heavy_sword", "equipped": true}, {"template": "iron_cap", "equipped": true}, {"template": "smooth_stone", "quantity": 6}, {"template": "torch"}], "equip": ["Torch"]}, "steps": [{"wait": 1.0}, {"press": "Bow"}, {"click": "Alva's Offering Table"}, {"verb": "offer"}, {"spin": "OfferQty_smooth_stone", "value": 3}, {"press": "OfferButton"}, {"press": "ConfirmOffer"}, {"wait": 6.0}, {"shot": "v21-den-entry"}, {"advance": 1, "calm": 0.3, "timeout": 120}, {"attack": "Kobold Scavenger|Kobold Slinger|Kobold Trapper"}, {"wait_for": "combat"}, {"wait": 1.5}, {"shot": "v21-den-fight"}],
+   "outputs": [
+    {"shot": "v21-den-entry", "crop": "den", "file": {"en": "den-entry.webp"}},
+    {"shot": "v21-den-fight", "crop": "fight", "file": {"en": "combat-kobold.webp"}},
+    {"shot": "v21-den-fight", "crop": "fight-stage", "file": {"en": "combat-kobold-m.webp"}},
+    {"shot": "v21-den-fight", "crop": "fight-log", "file": {"en": "combat-log-m.webp"}}
+   ]},
   {"name": "v21-bran", "description": "병장 브란 그림(itch 판). 기록은 대화 탭", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "near_npc": "sergeant_bran", "cell": [3, 3]}, "steps": [{"wait": 1.0}, {"press": "Talk"}, {"shot": "v21-bran"}]},
-  {"name": "v21-owin", "description": "사냥터지기 오윈 그림(itch 판). 기록은 대화 탭", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "near_npc": "gamekeeper_owin"}, "steps": [{"wait": 1.0}, {"press": "Talk"}, {"shot": "v21-owin"}]},
+  {"name": "v21-owin", "description": "사냥터지기 오윈 그림(itch 판). 기록은 대화 탭", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "near_npc": "gamekeeper_owin"}, "steps": [{"wait": 1.0}, {"press": "Talk"}, {"shot": "v21-owin"}],
+   "outputs": [
+    {"shot": "v21-owin", "crop": "lodge", "file": {"en": "explore-lodge.webp"}}
+   ]},
   {"name": "v21-walls", "description": "벽으로 나뉜 방(무너진 집터의 지하 계단, itch 판)", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "room": [-3, -1], "cell": [4, 4]}, "steps": [{"wait": 1.0}, {"shot": "v21-walls"}]},
   {"name": "v21-status", "description": "전체 화면 상태 창(itch 판). 계정 이름이 보이므로 username 을 둔다. 기록은 대화 탭", "locales": ["en"], "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "near_npc": "tailor_britta", "stats": {"strength": 4, "constitution": 2}, "items": [{"template": "club", "equipped": true}, {"template": "leather_cap", "equipped": true}], "username": "eileen"}, "steps": [{"wait_for": "baked"}, {"press": "Talk"}, {"status": true}, {"shot": "v21-status"}]},
   {"name": "v21-look", "description": "첫 로그인 외형 만들기 화면(itch 판)", "locales": ["en"], "player": {"name": "Eileen"}, "steps": [{"wait": 1.0}, {"shot": "v21-look"}]}

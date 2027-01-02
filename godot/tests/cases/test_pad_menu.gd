@@ -114,10 +114,6 @@ func test_메뉴_항목은_그_창을_연다() -> void:
 	_menu.open()
 	_menu.button(PadMenu.SETTINGS).pressed.emit()
 	assert_eq(opened, ["settings"] as Array[String])
-	_main.shop_requested.connect(func() -> void: opened.append("shop"))
-	_menu.open()
-	_menu.button(PadMenu.SHOP).pressed.emit()
-	assert_eq(opened, ["settings", "shop"] as Array[String], "치장 상점(4-2)")
 	PadInput.using_pad = false
 
 

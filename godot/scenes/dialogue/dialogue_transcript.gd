@@ -34,10 +34,14 @@ var finished_speaker: Variant = null
 var lines: Array[Dictionary] = []
 ## 마지막 서버 응답의 첫 줄 번호(`lines`). 바로 앞이 내가 고른 말이면 그 줄
 var response_start := 0
-## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text"}
+## 지금 고를 수 있는 선택지. 서버 순서 그대로 {"index", "text", "topic"?, "farewell"?}
 var choices: Array[Dictionary] = []
+## 선택지를 묶을 주제 `{"id", "text"}`(item 308). 보내지 않는 서버면 비어 있다
+var topics: Array = []
 ## 서버가 요청한 글자 입력 `{"kind", "max_length"}`(item 115). 요청이 없으면 빈 dict
 var input: Dictionary = {}
+## 답을 기다리는 내 작별. NPC 가 한마디 하면 그 앞에 남기고, 바로 끝나면 남기지 않는다
+var _parting: Variant = null
 
 
 func is_open() -> bool:
@@ -54,6 +58,7 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 	if is_open() and (dialogue.is_empty() or id != dialogue_id):
 		finished = lines.duplicate()
 		finished_speaker = speaker
+		_parting = null
 		state = State.CLOSED
 		choices.clear()
 		input = {}
@@ -64,6 +69,9 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 		state = State.OPEN
 		dialogue_id = id
 		lines.clear()
+	elif _parting != null:
+		lines.append({"who": WHO_ME, "text": _parting})
+	_parting = null
 	speaker = Protocol.as_dict(dialogue.get("speaker")).get("name")
 	# 이번 응답의 첫 줄. 바로 앞이 내가 고른 말이면 그 줄부터다(대사 칸 스크롤이 쓴다)
 	response_start = lines.size()
@@ -78,12 +86,13 @@ func apply(dialogue: Dictionary) -> Array[Dictionary]:
 	choices.clear()
 	for value: Variant in Protocol.as_array(dialogue.get("choices")):
 		choices.append(Protocol.as_dict(value))
+	topics = Protocol.as_array(dialogue.get("topics"))
 	input = Protocol.as_dict(dialogue.get("input"))
 	state = State.OPEN
 	return finished
 
 
-## 화면 순번(1부터)의 선택지를 고른다. 보낼 서버 `index` 를 돌려준다. 고를 수 없으면 -1.
+## 서버 순번(1부터)의 선택지를 고른다. 보낼 서버 `index` 를 돌려준다. 고를 수 없으면 -1.
 func choose(number: int) -> int:
 	if state != State.OPEN or number < 1 or number > choices.size():
 		return -1
@@ -91,6 +100,15 @@ func choose(number: int) -> int:
 	lines.append({"who": WHO_ME, "text": choice.get("text")})
 	state = State.WAITING
 	return Protocol.as_int(choice.get("index"), -1)
+
+
+## 서버 순번(1부터)의 작별로 대화를 끝낸다. 보낼 서버 `index` 를 돌려준다. 고를 수 없으면 -1.
+func leave(number: int) -> int:
+	if state != State.OPEN or number < 1 or number > choices.size():
+		return -1
+	_parting = choices[number - 1].get("text")
+	state = State.WAITING
+	return Protocol.as_int(choices[number - 1].get("index"), -1)
 
 
 ## 입력칸의 글을 보낸다. 앞뒤 공백을 지운 글을 돌려준다. 보낼 수 없으면 빈 문자열.
@@ -117,10 +135,22 @@ func text_input() -> bool:
 func reject(reason: Variant) -> bool:
 	if state != State.WAITING:
 		return false
+	_parting = null
 	if reason != null:
 		lines.append({"who": WHO_SYSTEM, "text": reason})
 	state = State.OPEN
 	return true
+
+
+## 이 대화에서 이미 고른 답의 글(지금 언어). 같은 질문이 화면마다 다른 키로 오므로 글로 견준다.
+## 거절되거나 응답이 없던 답은 뺀다.
+func asked_texts(translator: TranslatorService) -> Dictionary:
+	var out: Dictionary = {}
+	for i: int in lines.size():
+		var failed := i + 1 < lines.size() and Protocol.as_string(lines[i + 1].get("who")) == WHO_SYSTEM
+		if Protocol.as_string(lines[i].get("who")) == WHO_ME and not failed:
+			out[translator.text_of(lines[i].get("text"))] = true
+	return out
 
 
 func choices_enabled() -> bool:

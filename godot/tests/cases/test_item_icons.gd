@@ -177,11 +177,11 @@ func test_상점_목록의_아이콘_없는_줄은_빈_칸을_받는다() -> voi
 	var back := {"index": 8, "text": {"key": "npc.shop.choice.back", "params": {}}}
 	var potion := {"index": 101, "text": {"key": "npc.shop.item_plain",
 		"params": {"sprite": "object/health_potion"}}}
-	var icons := DialogueModal.choice_icons([back, potion])
+	var icons := DialogueChoices.icons([back, potion])
 	assert_eq(icons[0], IconSheet.blank(), "돌아가기 줄은 빈 그림")
 	assert_eq(icons[1], IconSheet.texture_of(103))
 	assert_eq(icons[0].get_size(), icons[1].get_size(), "같은 폭")
-	var plain := DialogueModal.choice_icons([back, back])
+	var plain := DialogueChoices.icons([back, back])
 	assert_eq(plain, [null, null] as Array[Texture2D], "아이콘 없는 대화는 그대로")
 
 

@@ -3,7 +3,7 @@ extends Control
 
 ## 방 화면의 바퀴(게임패드 design 4.5, 12절 4단계 4-2). `MainPad` 가 방 화면에서 연다.
 ##
-##   LT 누르고 있기: 동작 바퀴(쉬기·일어서기, 지도, 상태, 기록, 목록 패널, 상점, 따라가기 중단, 감정 표현 바퀴로, 어두운 방이면 횃불)
+##   LT 누르고 있기: 동작 바퀴(쉬기·일어서기, 지도, 상태, 기록, 목록 패널, 따라가기 중단, 감정 표현 바퀴로, 어두운 방이면 횃불)
 ##   RT 누르고 있기: 감정 표현 바퀴(wave, bow, yes, no, thanks, sorry, need_help, follow_me)
 ## 스틱(왼쪽이나 오른쪽)으로 칸을 가리키고 트리거를 놓으면 실행한다. 가운데에 두고 놓으면 아무것도 하지 않는다.
 ## 동작 바퀴에서 감정 표현 바퀴로 가면 트리거를 놓은 뒤라 A 로 실행한다. B 는 언제나 취소다.
@@ -145,7 +145,6 @@ func handle(event: InputEvent) -> bool:
 func _action_items() -> Array[Dictionary]:
 	var rest := _main.get_node("%RestButton") as Button
 	var journal := _main.get_node("%JournalButton") as Button
-	var shop := _main.get_node("%ShopButton") as Button
 	var social := _main.get_node("%SocialBar") as SocialBar
 	var unfollow := social.get_node("%UnfollowButton") as Button
 	var area := _main.get_node("%MainArea") as MainArea
@@ -157,7 +156,6 @@ func _action_items() -> Array[Dictionary]:
 		_item("status", _t("ui.status.open"), true, func() -> void: _main.status_requested.emit()),
 		_item("journal", _t("ui.journal.open"), journal.visible, func() -> void: journal.pressed.emit()),
 		_item("list", _t("ui.pad.wheel.list"), true, area.toggle_panel),
-		_item("shop", _t("ui.shop.open"), shop.visible, func() -> void: _main.shop_requested.emit()),
 		_item("unfollow", _t("ui.social.unfollow"), unfollow.visible, func() -> void: unfollow.pressed.emit()),
 		_item("emote", _t("ui.pad.wheel.emotes"), true, func() -> void: open(EMOTE, "")),
 	]

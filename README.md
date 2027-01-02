@@ -167,16 +167,16 @@ sudo cp build/web/* /var/www/mud/play/
 
 NPC 그림은 godot/resources/looks/npc_looks.json(역할 묶음과 NPC 별 외형)을 굽기 도구가 읽어 godot/assets/npc_sheets/ 에 미리\n구워 둡니다. 새 NPC 는 데이터에 한 줄을 더하고 ash scripts/dev/bake-npc.sh 를 돌립니다(창이 뜹니다).\n자세한 것은 [docs/npc-art.md](docs/npc-art.md) 를 보십시오.\n\n## 랜딩 스크린샷 다시 만들기
 
-랜딩페이지 게임 화면 13장(한·영)은 명령 하나로 다시 만듭니다. 장면(방, 칸, 외형·장비, 봇, 낮밤, 열 화면, 자르기,
-출력 파일)은 `tools/landing-shots/scenes.json` 에 선언하고, 같은 화면에서 언어만 바꿔 ko·en 을 찍습니다.
+랜딩페이지 게임 화면 12장(영어)은 명령 하나로 다시 만듭니다. 장면(방, 칸, 외형·장비, 봇, 낮밤, 열 화면, 자르기,
+출력 파일)은 `tools/landing-shots/scenes.json` 에 선언합니다.
 
 ```bash
 python tools/landing-shots/shots.py --site C:/path/to/karnas-website              # 전부
-python tools/landing-shots/shots.py --site C:/path/to/karnas-website --only combat  # 장면 하나
+python tools/landing-shots/shots.py --site C:/path/to/karnas-website --only church  # 장면 하나
 ```
 
 웹사이트 체크아웃의 `public/img/` 에 같은 이름으로 쓰고 바뀐 파일 목록과 전후 대조표(`compare.png`)를 남깁니다.
-PR·운영 반영은 하지 않습니다. 빌드 캐시가 있으면 전체 약 2분, 장면 하나 약 40초입니다. 장면 추가 방법과 측정은
+PR·운영 반영은 하지 않습니다. 빌드 캐시가 있으면 전체 약 3분, 장면 하나 약 40초입니다. 장면 추가 방법과 측정은
 [tools/landing-shots/README.md](tools/landing-shots/README.md) 를 보십시오.
 
 ## 구조
