@@ -129,7 +129,7 @@ func test_키는_다른_단축키와_겹치지_않고_패드_바퀴에도_있다
 	var wheel := PadWheel.attach(_main, _state, _translator)
 	_enter("dark")
 	wheel.open(PadWheel.ACTION, "")
-	assert_eq(wheel.items().size(), 8, "횃불이 없으면 바퀴가 그대로다")
+	assert_eq(wheel.items().size(), 7, "횃불이 없으면 바퀴가 그대로다")
 	_carry([_torch("t1", 3600)])
 	wheel.open(PadWheel.ACTION, "")
 	var last: Dictionary = wheel.items().back()

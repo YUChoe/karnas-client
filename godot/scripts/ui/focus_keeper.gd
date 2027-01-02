@@ -70,7 +70,7 @@ static func attach(window: Control, first_control: Callable, hint_text: Callable
 			for node: Node in window.find_children("*", "OptionButton", true, false) if PadInput.using_pad else []:
 				var option: OptionButton = node
 				option.get_popup().hide()
-			# 창이 띄운 엔진 확인 창(치장 상점 구매 등)도 누르지 않고 닫는다. 가려진 뒤 A 로 사지 않게
+			# 창이 띄운 엔진 확인 창(치장 유료 교체 등)도 누르지 않고 닫는다. 가려진 뒤 A 로 쓰지 않게
 			for node: Node in window.find_children("*", "AcceptDialog", true, false) if PadInput.using_pad else []:
 				var dialog: AcceptDialog = node
 				dialog.hide())

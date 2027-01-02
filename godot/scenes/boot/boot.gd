@@ -155,7 +155,7 @@ func _build_screens() -> void:
 	_combat = CombatEntry.build(_screens, _store, _translator, _main, _action_sender, _on_screen_action, _report)
 
 	# 상태는 화면이 아니라 모든 화면 위 모달이다(item 203)
-	_status = StatusEntry.build(self, _main, _store, _translator, _on_screen_action, _inventory, _journal)
+	_status = StatusEntry.build(self, _main, _store, _translator, _on_screen_action, _inventory, _journal, _config)
 	# 경매장 창도 모든 화면 위 모달이다(item 235). 다른 모달과 겹쳐 열지 않는다
 	_market = MarketEntry.build(self, _main, _store, _translator, _action_sender,
 		[_inventory, _journal, _status], _report)
@@ -166,7 +166,6 @@ func _build_screens() -> void:
 	_reading.closed.connect(_show_main)
 	_reading.action_requested.connect(_on_screen_action)
 
-	ShopEntry.build(_screens, _store, _translator, _config, _dispatcher, _main, _router, _show_main, _on_screen_action)
 	VersionGateEntry.build(_screens, _translator, _connection, _dispatcher, _router)
 
 	# 설정 화면의 연결 상태는 여기서 배선한다. 트리에 넣은 뒤라야 `@onready` 가 차 있다
@@ -385,7 +384,7 @@ func _on_action_rejected(payload: Dictionary) -> void:
 	if verb == "use":
 		_store.unhide_inventory_item(Protocol.as_string(payload.get("target")))
 
-	# 이름 변경 거절은 그 화면이 안내한다. 잔여 시간이 담겨 오기 때문이다
+	# 이름 변경·흡수·치장 거절은 그 화면이 안내한다. 잔여 시간이 담겨 오기 때문이다
 	if RejectionPolicy.handled_by_status(verb, _status.visible):
 		_status.show_rejection(payload)
 		return
@@ -406,7 +405,7 @@ func _on_action_rejected(payload: Dictionary) -> void:
 			if effect == RejectionPolicy.Effect.REMOVE_BUTTON:
 				_main.on_not_applicable(verb, Protocol.as_string(payload.get("target")))
 			var notice := RejectionPolicy.notice_message(payload)
-			if (not notice.is_empty() and not RejectionPolicy.handled_by_screen(verb, _router.current() is ShopScreen)
+			if (not notice.is_empty() and not RejectionPolicy.handled_by_screen(verb)
 					and not RejectionPolicy.handled_by_offer(verb, _offer.is_open())
 					and not RejectionPolicy.handled_by_market(verb, _market.visible)):
 				_report(Protocol.as_string(notice.get("key")), Protocol.as_dict(notice.get("params")))
