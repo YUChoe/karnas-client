@@ -18,6 +18,7 @@ const MAX_AMOUNT := 2000000000.0
 
 var _store: MarketStore = null
 var _translator: TranslatorService = null
+var _state: GameStateStore = null
 var _flow: MarketFlow = null
 var _entry: Dictionary = {}
 var _bid_spin := SpinBox.new()
@@ -38,8 +39,10 @@ func _init() -> void:
 	_qty_spin.min_value = 1
 
 
-func bind(store: MarketStore, translator: TranslatorService, flow: MarketFlow) -> void:
+## state: 내 장비와 힘을 견줄 때 읽는다. 없으면 견주지 않는다
+func bind(store: MarketStore, translator: TranslatorService, flow: MarketFlow, state: GameStateStore = null) -> void:
 	_store = store
+	_state = state
 	_translator = translator
 	_flow = flow
 	_qty_spin.value_changed.connect(func(_v: float) -> void: _render_summary())
@@ -86,37 +89,30 @@ func _full() -> Dictionary:
 	return {}
 
 
-func _head(item: Dictionary, name_text: String, colour: Color, template_id: String) -> void:
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	head.add_child(MarketView.icon_box(item, 44, _translator))
-	var title := MarketView.wrapped(name_text, colour)
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	head.add_child(title)
-	if _store.has_capability("favorites") and not template_id.is_empty():
-		var on := _store.is_favorite(template_id)
-		var star := StarButton.new(30.0)
-		star.on = on
-		star.pressed.connect(func() -> void: favorite_requested.emit(template_id, not on))
-		star.tooltip_text = _translator.t("ui.market.favorite.off" if on else "ui.market.favorite.on")
-		head.add_child(star)
-	add_child(head)
+## 물건의 정보 창. 지금 장착한 것과의 차이를 함께 적는다
+func _card(item: Dictionary, full: Dictionary, quantity: int) -> void:
+	var shown := item.duplicate()
+	for field: String in ["description", "required_str"]:
+		if full.has(field):
+			shown[field] = full[field]
+	var options := {"count": quantity}
+	if _state != null:
+		options["worn"] = ItemCompare.worn_against(shown, Protocol.as_array(_state.inventory.get("items")))
+		options["strength"] = EolRules.base_value(_state.player, "strength")
+	var template := Protocol.as_string(_entry.get("template_id"))
+	if _store.has_capability("favorites") and not template.is_empty():
+		options["corner"] = _star(template)
+	var card := ItemCard.make(shown, _translator, 0.0, options)
+	add_child(card)
 
 
-func _info(full: Dictionary, item: Dictionary) -> void:
-	var stats := ItemQuality.detail_text(item, _translator) if not item.is_empty() else ""
-	if not stats.is_empty():
-		add_child(MarketView.wrapped(stats, MarketView.MUTED, 12))
-	var description := _translator.pick(full.get("description"))
-	if not description.is_empty():
-		add_child(MarketView.wrapped(description, MarketView.MUTED, 12))
-	var required := Protocol.as_int(full.get("required_str"))
-	if required > 0:
-		var fits := Protocol.as_bool(full.get("can_wear"))
-		add_child(MarketView.wrapped(
-			_translator.t("ui.market.detail.str_need", {"n": required}) + " · "
-			+ _translator.t("ui.market.detail.can_wear" if fits else "ui.market.detail.cannot_wear"),
-			MarketView.GOOD if fits else MarketView.WARN, 12))
+func _star(template_id: String) -> StarButton:
+	var on := _store.is_favorite(template_id)
+	var star := StarButton.new(30.0)
+	star.on = on
+	star.pressed.connect(func() -> void: favorite_requested.emit(template_id, not on))
+	star.tooltip_text = _translator.t("ui.market.favorite.off" if on else "ui.market.favorite.on")
+	return star
 
 
 func _price_block(template_id: String, quality: int) -> void:
@@ -133,16 +129,12 @@ func _render_listing() -> void:
 	var listing := _entry.merged(Protocol.as_dict(full.get("listing")), true)
 	var item := Protocol.as_dict(full.get("item"))
 	var template := Protocol.as_string(listing.get("template_id"))
-	_head(item if not item.is_empty() else listing, ItemQuality.display_name(listing, _translator),
-		MarketView.quality_colour(listing), template)
-	_info(full, item)
+	var mode := Protocol.as_string(listing.get("mode"))
+	var quantity := Protocol.as_int(listing.get("remaining" if mode == MarketRules.MODE_UNIT else "quantity"), 1)
+	_card(item if not item.is_empty() else listing, full, quantity)
 	_price_block(template, ItemQuality.of(listing) if listing.get("quality") != null else -1)
 	add_child(MarketView.divider())
 	var left := MarketRules.remaining(Protocol.as_string(listing.get("ends_at")), Time.get_unix_time_from_system())
-	var mode := Protocol.as_string(listing.get("mode"))
-	var quantity := Protocol.as_int(listing.get("quantity"), 1)
-	if mode == MarketRules.MODE_UNIT:
-		quantity = Protocol.as_int(listing.get("remaining"))
 	add_child(MarketView.wrapped(_translator.t("ui.market.detail.qty", {"n": quantity})))
 	add_child(MarketView.wrapped(_translator.t("ui.market.detail.time", {
 		"time": _translator.t(Protocol.as_string(left.get("key")), Protocol.as_dict(left.get("params")))})))
@@ -185,8 +177,7 @@ func _group_ladder() -> Dictionary:
 func _render_group() -> void:
 	var template := Protocol.as_string(_entry.get("template_id"))
 	var full := _group_ladder()
-	_head(_entry, ItemQuality.display_name(_entry, _translator), MarketView.quality_colour(_entry), template)
-	_info(full, {})
+	_card(_entry, full, 1)
 	_price_block(template, -1)
 	add_child(MarketView.divider())
 	var ladder := Protocol.as_array(full.get("ladder"))

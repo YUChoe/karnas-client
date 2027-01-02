@@ -69,7 +69,7 @@ static func detail_text(item: Dictionary, translator: TranslatorService) -> Stri
 ## "강화 모름" 이다. `ench` 필드가 없는 옛 서버와 무기·방어구가 아닌 개체는 빈 문자열이다.
 ## 등급 주사위·방어(`dice`·`defense`)에는 강화값이 들어 있지 않다.
 static func ench_text(item: Dictionary, translator: TranslatorService) -> String:
-	if not item.has("ench") or not _is_gear(item):
+	if not item.has("ench") or not is_gear(item):
 		return ""
 	var ench: Variant = item.get("ench")
 	if ench == null:
@@ -82,7 +82,7 @@ static func signed(value: int) -> String:
 	return ("+%d" if value >= 0 else "%d") % value
 
 
-static func _is_gear(item: Dictionary) -> bool:
+static func is_gear(item: Dictionary) -> bool:
 	return not Protocol.as_string(item.get("dice")).is_empty() or item.get("defense") != null
 
 
