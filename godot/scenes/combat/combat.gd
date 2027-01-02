@@ -434,9 +434,9 @@ func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 		}
 	if combatant.get("look") is Dictionary:
 		entity = entity.duplicate()
-		entity["look"] = combatant.get("look")
-		# 서버는 빈 `gear_look` 을 싣지 않는다. 전투 중에는 방 알림도 오지 않아 방 엔티티의 것은 벗기 전 모습이다
-		entity["gear_look"] = Protocol.as_dict(combatant.get("gear_look"))
+		# 서버는 빈 `gear_look`·`portrait` 를 싣지 않는다. 전투 중에는 방 알림도 오지 않아 방 엔티티의 것은 바꾸기 전 모습이다
+		entity.merge({"look": combatant.get("look"), "gear_look": Protocol.as_dict(combatant.get("gear_look")),
+			"portrait": combatant.get("portrait")}, true)
 	return entity
 
 

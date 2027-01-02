@@ -12,8 +12,10 @@ const TITLE_SIZE := 26
 const TABS := {
 	"head": ["hair", "beard", "hair_c"],
 	"body": ["body", "skin"],
+	# 줄 대신 그린 초상화 칸(`LookPortraits`)을 보인다. 서버가 `portraits` 를 알릴 때만 있다
+	"portrait": [],
 }
-const TAB_ORDER: Array[String] = ["head", "body"]
+const TAB_ORDER: Array[String] = ["head", "body", "portrait"]
 ## 만들기 화면의 왼쪽(모양)·오른쪽(색) 줄
 const CREATE_SHAPES: Array[String] = ["body", "hair", "beard"]
 const CREATE_COLOURS: Array[String] = ["skin", "hair_c"]
@@ -61,7 +63,7 @@ static func button(parent: Control, callback: Callable, name: String = "") -> Bu
 
 
 ## 만들기 화면. refs: title, subtitle, shape_title, colour_title, shapes, colours, preview, note, footnote, notice,
-## random, keep, confirm
+## random, keep, confirm. 초상화를 고를 수 있으면 portrait_title, portraits
 static func build_create(modal: LookModal) -> Dictionary:
 	var box := frame(modal, Rect2(0.02, 0.02, 0.96, 0.96))
 	var refs: Dictionary = {}
@@ -101,6 +103,10 @@ static func build_create(modal: LookModal) -> Dictionary:
 	var colours := LookRows.new()
 	right.add_child(colours)
 	refs["colours"] = colours
+	if modal.can_pick_portrait():
+		refs["portrait_title"] = label(GOLD)
+		right.add_child(refs["portrait_title"])
+		refs["portraits"] = _portraits(modal, right)
 
 	refs["notice"] = label(NOTICE)
 	box.add_child(refs["notice"])
@@ -118,7 +124,7 @@ static func build_create(modal: LookModal) -> Dictionary:
 
 
 ## 바꾸기 화면. refs: title, speaker, close, line, preview, skin, tabs({tab: Button}), rows, trait, cost,
-## notice, revert, cancel, apply
+## notice, revert, cancel, apply. 초상화를 고를 수 있으면 portraits
 static func build_change(modal: LookModal) -> Dictionary:
 	var box := frame(modal, Rect2(0.12, 0.05, 0.76, 0.9))
 	var refs: Dictionary = {}
@@ -162,6 +168,8 @@ static func build_change(modal: LookModal) -> Dictionary:
 	var group := ButtonGroup.new()
 	var tab_buttons: Dictionary = {}
 	for tab: String in TAB_ORDER:
+		if tab == "portrait" and not modal.can_pick_portrait():
+			continue
 		var node := button(tabs, modal.show_tab.bind(tab), "LookTab_" + tab)
 		node.toggle_mode = true
 		node.button_group = group
@@ -175,6 +183,9 @@ static func build_change(modal: LookModal) -> Dictionary:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	refs["rows"] = rows
+	refs["rows_scroll"] = scroll
+	if modal.can_pick_portrait():
+		refs["portraits"] = _portraits(modal, right)
 
 	refs["trait"] = label(DIM, 0, true)
 	box.add_child(refs["trait"])
@@ -191,3 +202,10 @@ static func build_change(modal: LookModal) -> Dictionary:
 	refs["cancel"] = button(footer, modal.cancel, "LookCancel")
 	refs["apply"] = button(footer, modal.submit.bind(false), "LookApply")
 	return refs
+
+
+static func _portraits(modal: LookModal, parent: Control) -> LookPortraits:
+	var picker := LookPortraits.new()
+	picker.picked.connect(modal.pick_portrait)
+	parent.add_child(picker)
+	return picker

@@ -29,7 +29,7 @@ static func build(
 	status.look_requested.connect(func() -> void:
 		show_main.call()
 		modal.open_change(state.player.get("look"), LookEdit.Mode.FREE))
-	# 게임패드(4단계): 처음 포커스는 고르는 줄의 첫 단추(체형), LB·RB 로 머리·몸 탭을 넘긴다
+	# 게임패드(4단계): 처음 포커스는 고르는 줄의 첫 단추(체형), LB·RB 로 머리·몸·초상화 탭을 넘긴다
 	var keeper := FocusKeeper.attach(modal, func() -> Control: return LookEntry.first_choice(modal),
 		func() -> String: return translator.t("ui.pad.hint.look"))
 	keeper.on(PadInput.NEXT, func() -> void: LookEntry.pad_tab(modal, keeper, 1))
@@ -37,10 +37,10 @@ static func build(
 	return modal
 
 
-## 고르는 줄(`LookRows`)의 보이는 첫 단추. 없으면 null.
+## 고르는 줄(`LookRows`)이나 초상화 칸(`LookPortraits`)의 보이는 첫 단추. 없으면 null.
 static func first_choice(modal: LookModal) -> Control:
 	for node: Node in modal.find_children("*", "", true, false):
-		if node is LookRows:
+		if node is LookRows or node is LookPortraits:
 			for found: Node in node.find_children("*", "Button", true, false):
 				var button: Button = found
 				if FocusKeeper.shown(button):
@@ -48,7 +48,7 @@ static func first_choice(modal: LookModal) -> Control:
 	return null
 
 
-## LB·RB: 바꾸기 화면의 탭(머리·몸)을 넘기고 그 탭 단추에 포커스를 둔다.
+## LB·RB: 바꾸기 화면의 탭(머리·몸·초상화)을 넘기고 그 탭 단추에 포커스를 둔다.
 static func pad_tab(modal: LookModal, keeper: FocusKeeper, step: int) -> void:
 	var tabs: Array[Button] = []
 	for found: Node in modal.find_children("LookTab_*", "Button", true, false):

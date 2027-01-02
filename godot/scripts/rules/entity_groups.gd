@@ -54,6 +54,9 @@ static func self_entity(player: Dictionary) -> Dictionary:
 	# 장비 재질 겉모습(equip-look). 비었으면 서버가 생략한다
 	if player.get("gear_look") is Dictionary:
 		me["gear_look"] = player.get("gear_look")
+	# 고른 그린 초상화. 고르지 않았으면 없다
+	if player.get("portrait") is String:
+		me["portrait"] = player.get("portrait")
 	# 장착한 색조 스킨(`GameStateStore` 가 `skin_state` 에서 옮긴다)
 	if player.get("appearance") is Dictionary:
 		me["appearance"] = player.get("appearance")

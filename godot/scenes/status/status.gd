@@ -333,9 +333,9 @@ func _skill_absorb_button(player: Dictionary, entry: Dictionary) -> Control:
 func _refresh_portrait() -> void:
 	if _state == null:
 		return
-	var figure := LookLayers.self_figure(_state.player)
-	_portrait.visible = not figure.is_empty()
-	_portrait.set_face(figure)
+	var face := Faces.face_of(EntityGroups.self_entity(_state.player))
+	_portrait.visible = not face.is_empty()
+	_portrait.set_face(face)
 
 
 func _refresh_reputation(player: Dictionary) -> void:

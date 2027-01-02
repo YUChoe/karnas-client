@@ -43,6 +43,9 @@ func set_face(face: Dictionary) -> void:
 		return
 	_face = face
 	_texture = null
+	# 그린 초상화는 큰 그림 하나를 46px 까지 줄여 쓴다
+	texture_filter = (CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if face.has(Faces.PORTRAIT)
+		else CanvasItem.TEXTURE_FILTER_PARENT_NODE)
 	queue_redraw()
 
 
@@ -67,13 +70,15 @@ func _draw() -> void:
 	var low := back.darkened(BACK_FADE)
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
 		PackedColorArray([back, back, low, low]))
-	if _face.has(Faces.NPC) or (not _face.is_empty() and Look3DAssets.available()):
+	if _face.has(Faces.NPC) or _face.has(Faces.PORTRAIT) or (not _face.is_empty() and Look3DAssets.available()):
 		var texture := Faces.shared(get_tree()).texture_of(_face)
 		if texture != null:
 			_texture = texture
 	elif not _face.is_empty():
 		_draw_figure()
-	if _texture != null:
+	if _texture != null and _face.has(Faces.PORTRAIT):
+		draw_texture_rect_region(_texture, rect, Portraits.region(Protocol.as_string(_face[Faces.PORTRAIT]), size.x))
+	elif _texture != null:
 		draw_texture_rect(_texture, rect, false)
 	draw_rect(rect.grow(-1.0), frame, false, 2.0)
 

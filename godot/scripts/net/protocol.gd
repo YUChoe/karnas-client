@@ -44,6 +44,8 @@ const FEATURE_FOLLOW_LOST := "follow_lost"
 const FEATURE_LIGHT := "light"
 ## 웹 계정 화면에서 탈퇴할 수 있다. 설정 화면의 설명만 바뀌어 `login.features` 에는 싣지 않는다
 const FEATURE_ACCOUNT_LEAVE := "account_leave"
+## 그린 초상화를 고를 수 있다(`look_set` 의 `portrait`). 서버가 알리기만 한다. `login.features` 로 보내지 않는다
+const FEATURE_PORTRAITS := "portraits"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
 const CLIENT_FEATURES: Array[String] = [
 	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK,

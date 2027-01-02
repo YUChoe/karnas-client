@@ -1,0 +1,173 @@
+{
+ "description": "그린 초상화 고르기: 만들기 화면(체형을 바꾸면 순서가 바뀜) → 상태 창 → 재단사의 초상화 탭에서 은화 15 로 바꾸기 → 내 얼굴로 되돌리기 → 은화가 모자랄 때",
+ "locale": "ko",
+ "timeout": 300,
+ "window": [
+  1280,
+  720
+ ],
+ "time_of_day": "day",
+ "setup": {
+  "accounts": [
+   {
+    "username": "capportr",
+    "password": "capportrpass01",
+    "display_name": "하얀서리",
+    "near_npc": "tailor_britta",
+    "items": [
+     {
+      "template": "silver_coin",
+      "quantity": 30
+     }
+    ],
+    "quests": [
+     {
+      "id": "tutorial_basic_equipment",
+      "status": "completed",
+      "stage": "done",
+      "rewards_granted": 1
+     }
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "login": {
+    "username": "capportr",
+    "password": "capportrpass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "press": "LookBody_body_1",
+   "settle": 1.5
+  },
+  {
+   "shot": "01-create-own"
+  },
+  {
+   "press": "LookPortrait_m_03",
+   "settle": 0.8
+  },
+  {
+   "shot": "02-create-picked"
+  },
+  {
+   "press": "LookBody_body_2"
+  },
+  {
+   "press": "LookPortrait_f_06",
+   "settle": 1.0
+  },
+  {
+   "shot": "03-create-body2"
+  },
+  {
+   "press": "LookConfirm",
+   "settle": 2.0
+  },
+  {
+   "status": true,
+   "settle": 1.0
+  },
+  {
+   "shot": "04-status"
+  },
+  {
+   "status": true
+  },
+  {
+   "talk": "Britta the Tailor"
+  },
+  {
+   "wait_for": "dialogue"
+  },
+  {
+   "shot": "05-dialogue"
+  },
+  {
+   "choose": 3,
+   "settle": 1.5
+  },
+  {
+   "press": "LookTab_portrait",
+   "settle": 1.0
+  },
+  {
+   "shot": "06-tailor-tab"
+  },
+  {
+   "press": "LookPortrait_f_11",
+   "settle": 1.0
+  },
+  {
+   "shot": "07-tailor-picked"
+  },
+  {
+   "press": "LookApply",
+   "settle": 2.0
+  },
+  {
+   "shot": "08-tailor-done"
+  },
+  {
+   "wait": 5
+  },
+  {
+   "choose": 3,
+   "settle": 1.5
+  },
+  {
+   "press": "LookTab_portrait"
+  },
+  {
+   "press": "LookPortrait_own",
+   "settle": 1.0
+  },
+  {
+   "shot": "09-back-to-own"
+  },
+  {
+   "press": "LookApply",
+   "settle": 2.0
+  },
+  {
+   "wait": 5
+  },
+  {
+   "choose": 3,
+   "settle": 1.5
+  },
+  {
+   "press": "LookTab_portrait"
+  },
+  {
+   "press": "LookPortrait_f_01",
+   "settle": 1.0
+  },
+  {
+   "press": "LookApply",
+   "settle": 1.0
+  },
+  {
+   "shot": "10-no-silver"
+  },
+  {
+   "press": "LookCancel",
+   "settle": 1.0
+  },
+  {
+   "end_dialogue": true
+  },
+  {
+   "status": true,
+   "settle": 1.5
+  },
+  {
+   "shot": "11-status-own"
+  }
+ ]
+}

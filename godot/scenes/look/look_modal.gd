@@ -128,17 +128,33 @@ func randomize_look() -> void:
 		refresh()
 
 
+## 이 서버에서 그린 초상화를 고를 수 있는가
+func can_pick_portrait() -> bool:
+	return _state != null and _state.has_feature(Protocol.FEATURE_PORTRAITS)
+
+
+func pick_portrait(id: String) -> void:
+	if _edit != null and not _busy():
+		_edit.set_portrait(id)
+	refresh()
+
+
 func show_tab(tab: String) -> void:
-	_tab = tab
+	_tab = tab if tab != "portrait" or can_pick_portrait() else "head"
 	var rows: LookRows = _refs.get("rows")
 	if rows == null:
 		return
 	var tabs: Dictionary = _refs.get("tabs")
 	for name: Variant in tabs:
 		var node: Button = tabs[name]
-		node.set_pressed_no_signal(name == tab)
+		node.set_pressed_no_signal(name == _tab)
 	var keys: Array[String] = []
-	keys.assign(LookLayout.TABS[tab])
+	keys.assign(LookLayout.TABS[_tab])
+	var picker: LookPortraits = _refs.get("portraits")
+	if picker != null:
+		picker.visible = _tab == "portrait"
+		var scroll: ScrollContainer = _refs.get("rows_scroll")
+		scroll.visible = not picker.visible
 	rows.trait_hints = BodyTraits.has_traits(_state.player)
 	rows.setup(keys, _translator, true)
 	refresh()
@@ -179,21 +195,27 @@ func refresh() -> void:
 	# 옷은 받은 `look` 에 이미 있다. 투구·사슬 등 재질 겉모습만 따로 얹는다
 	var gear := Protocol.as_dict(_state.player.get("gear_look"))
 	var tint: Variant = null
+	var next: Dictionary = {}
 	var preview: LookPreview = _refs.get("preview")
 	if _edit.mode == LookEdit.Mode.CREATE:
 		var shapes: LookRows = _refs.get("shapes")
 		var colours: LookRows = _refs.get("colours")
 		shapes.refresh(_edit)
 		colours.refresh(_edit)
-		preview.show_figures({}, LookLayers.figure(_edit.draft, gear))
+		next = LookLayers.figure(_edit.draft, gear)
+		preview.show_figures({}, next, "", _edit.portrait)
 	else:
 		var skin_toggle: CheckButton = _refs.get("skin")
 		if skin_toggle.button_pressed:
 			tint = Appearance.tint_colour(EntityGroups.self_entity(_state.player))
 		var rows: LookRows = _refs.get("rows")
 		rows.refresh(_edit)
-		preview.show_figures(LookLayers.figure(_edit.original, gear, tint), LookLayers.figure(_edit.draft, gear, tint))
+		next = LookLayers.figure(_edit.draft, gear, tint)
+		preview.show_figures(LookLayers.figure(_edit.original, gear, tint), next, _edit.original_portrait, _edit.portrait)
 		_refresh_cost()
+	var picker: LookPortraits = _refs.get("portraits")
+	if picker != null:
+		picker.refresh(_edit, next, preview.live_face())
 	_refresh_trait()
 	var busy := _busy()
 	for key: String in ["random", "keep", "confirm", "revert", "apply"]:
@@ -206,6 +228,8 @@ func refresh() -> void:
 
 func _open(next: LookEdit) -> void:
 	_edit = next
+	if can_pick_portrait():
+		_edit.start_portrait(Protocol.as_string(_state.player.get("portrait")))
 	_seq = 0
 	_state_seq = 0
 	_waiting_state = false
@@ -247,6 +271,7 @@ func _apply_texts() -> void:
 			"title": "ui.look.create.title", "subtitle": "ui.look.create.subtitle", "shape_title": "ui.look.shape",
 			"colour_title": "ui.look.colour", "note": "ui.look.outfit_note", "footnote": "ui.look.footnote",
 			"random": "ui.look.random", "keep": "ui.look.keep", "confirm": "ui.look.confirm",
+			"portrait_title": "ui.look.tab.portrait",
 		}
 		var shapes: LookRows = _refs.get("shapes")
 		var colours: LookRows = _refs.get("colours")
@@ -282,6 +307,9 @@ func _apply_texts() -> void:
 		elif node is Button:
 			var text_button: Button = node
 			text_button.text = t.t(texts[key])
+	var picker: LookPortraits = _refs.get("portraits")
+	if picker != null:
+		picker.set_own_name(t.t("ui.look.portrait.own"))
 	if _edit.mode != LookEdit.Mode.CREATE:
 		show_tab(_tab)
 	else:
@@ -365,6 +393,8 @@ func _on_rejected(seq: int, payload: Dictionary) -> void:
 	elif code == Protocol.INVALID_LOOK:
 		push_warning("외형 값이 서버 카탈로그와 다릅니다: %s" % message)
 		_edit.draft = Looks.normalize(_edit.draft)
+		if Protocol.as_string(Protocol.as_dict(message.get("params")).get("key")) == LookEdit.PORTRAIT:
+			_edit.set_portrait(_edit.original_portrait)
 	var notice := RejectionPolicy.notice_message(payload)
 	refresh()
 	_set_notice(_translator.render(notice) if not notice.is_empty() else "")

@@ -9,6 +9,7 @@ extends Control
 ## - 바꾸기(`compare` 참): 지금 → 바꾼 뒤. 얼굴은 각 인물 밑에 둔다.
 ##
 ## 고르는 모습의 얼굴은 바꿀 때마다 바로 그리고(`Look3DLive` 의 얼굴), 지금 모습의 얼굴은 구운 것(`Faces`)이다.
+## 그린 초상화를 골랐으면 얼굴 칸에는 그 그림이 나온다.
 
 const BIG := 4.0
 const PAIR_SCALE := 2.6
@@ -62,16 +63,20 @@ func _ready() -> void:
 	_layout_faces()
 
 
-func show_figures(now: Dictionary, next: Dictionary) -> void:
+## portrait_*: 고른 그린 초상화의 id. 비면 외형의 얼굴
+func show_figures(now: Dictionary, next: Dictionary, portrait_now: String = "", portrait_next: String = "") -> void:
 	before = now
 	after = next
 	if _live != null:
 		_live.set_figure(next)
-	if _face_live != null and _face_live.set_figure(next):
+	var live := _face_live != null and _face_live.set_figure(next)
+	if not portrait_next.is_empty():
+		_face.set_face({Faces.PORTRAIT: portrait_next})
+	elif live:
 		_face.show_texture(_face_live.texture())
 	else:
 		_face.set_face(next)
-	_face_before.set_face(now)
+	_face_before.set_face(now if portrait_now.is_empty() else {Faces.PORTRAIT: portrait_now})
 	queue_redraw()
 
 
@@ -96,6 +101,11 @@ func is_live() -> bool:
 ## 고르는 모습의 얼굴(시험)
 func face() -> FaceView:
 	return _face
+
+
+## 고르는 외형의 실시간 얼굴. 3D 로 그릴 수 없으면 null
+func live_face() -> Texture2D:
+	return _face_live.texture() if _face_live != null and _face_live.is_showing() else null
 
 
 func live() -> Look3DLive:

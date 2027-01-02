@@ -27,6 +27,8 @@
     "ui.look.close": {"en": "Close", "ko": "닫기"},
     "ui.look.tab.head": {"en": "Hair & face", "ko": "머리·얼굴"},
     "ui.look.tab.body": {"en": "Build & skin", "ko": "체형·피부"},
+    "ui.look.tab.portrait": {"en": "Portrait", "ko": "초상화"},
+    "ui.look.portrait.own": {"en": "My own face", "ko": "내 얼굴"},
     "ui.look.changed_mark": {"en": "Changed (was: {before})", "ko": "바뀜 (전: {before})"},
     "ui.look.overlay.skin": {"en": "Show equipped skin", "ko": "장착한 스킨 겹쳐 보기"},
     "ui.look.cost": {"en": "{count} changes · {cost} silver ({each} each, you have {have})", "ko": "바꾸는 항목 {count}개 · 비용 은화 {cost} (항목당 {each}, 가진 은화 {have})"},
