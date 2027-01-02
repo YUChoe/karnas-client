@@ -56,12 +56,15 @@ var _prev := Button.new()
 var _next := Button.new()
 var _page_label := Label.new()
 var _detail := MarketDetail.new()
+## 상세가 내 장비와 견줄 때 읽는다
+var _state: GameStateStore = null
 ## 서버가 알린 기능에 맞춘 선택지의 열쇠. 바뀌었을 때만 선택지를 다시 만든다
 var _caps_key := ""
 
 
-func bind(store: MarketStore, translator: TranslatorService, flow: MarketFlow) -> void:
+func bind(store: MarketStore, translator: TranslatorService, flow: MarketFlow, state: GameStateStore = null) -> void:
 	_store = store
+	_state = state
 	_translator = translator
 	_flow = flow
 	_build()
@@ -184,7 +187,7 @@ func _build() -> void:
 	scroll_detail.add_child(_detail)
 	side.add_child(scroll_detail)
 	add_child(side)
-	_detail.bind(_store, _translator, _flow)
+	_detail.bind(_store, _translator, _flow, _state)
 	_detail.buy_requested.connect(func(listing: Dictionary) -> void: buy_requested.emit(listing))
 	_detail.bid_requested.connect(func(listing: Dictionary, amount: int) -> void: bid_requested.emit(listing, amount))
 	_detail.buy_units_requested.connect(func(template: String, label: String, quantity: int, total: int) -> void:
