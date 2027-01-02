@@ -178,6 +178,7 @@ func test_combat_closes_the_window() -> void:
 	assert_false(_modal.visible)
 	_receive({"type": "trade_closed", "npc": NPC, "reason": "combat"})
 	assert_eq(_notices, ["ui.trade.closed.combat"] as Array[String], "창이 먼저 닫혀도 까닭은 알린다")
+	assert_eq(_count("trade_close"), 0, "서버가 까닭과 함께 닫게 둔다")
 
 
 # 사고팔기 -----------------------------------------------------------------------
@@ -317,6 +318,7 @@ func test_touch_targets_are_44_pixels_at_ipad_width() -> void:
 	for button: Node in _modal.deal().find_children("*", "Button", true, false):
 		assert_true((button as Button).custom_minimum_size.y * 1024.0 / 1280.0 >= 44.0)
 		assert_true((button as Button).custom_minimum_size.x * 1024.0 / 1280.0 >= 44.0)
+	assert_true(_modal.confirm_dialog().get_theme_constant("buttons_min_height") * 1024.0 / 1280.0 >= 44.0)
 
 
 # 키보드와 패드 -------------------------------------------------------------------

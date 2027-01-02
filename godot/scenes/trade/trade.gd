@@ -70,8 +70,9 @@ func _ready() -> void:
 	_face_slot.add_child(_face)
 	add_child(_confirm)
 	_confirm.confirmed.connect(_on_confirmed)
-	for button: Button in [_confirm.get_ok_button(), _confirm.get_cancel_button()]:
-		button.custom_minimum_size = Vector2(120, TradeDeal.TOUCH)
+	# 단추의 최소 크기는 대화상자가 테마 값으로 덮어쓴다
+	_confirm.add_theme_constant_override("buttons_min_width", 120)
+	_confirm.add_theme_constant_override("buttons_min_height", TradeDeal.TOUCH)
 	_confirm.canceled.connect(func() -> void: _asked = [])
 	TextSize.apply(_hint, 12)
 	_hint.add_theme_color_override("font_color", MarketView.MUTED)
@@ -138,8 +139,10 @@ func open(npc_id: String, _shown_name: String = "", _answer: Dictionary = {}) ->
 	open_changed.emit(true)
 
 
+## 전투나 대화가 시작되면 서버가 스스로 닫고 까닭을 알린다. 이쪽에서 먼저 닫으면 그 까닭이 오지 않으므로 알리지 않는다
 func close() -> void:
-	_shut(true)
+	var fighting := not _state.combat.is_empty() and not Protocol.as_bool(_state.combat.get("is_over"))
+	_shut(not fighting and _state.dialogue.is_empty())
 
 
 ## tell: 서버에 알릴까. 서버가 먼저 닫았으면 알리지 않는다
