@@ -26,7 +26,7 @@
    "player": {"name": "Eileen", "look": "eileen", "outfit": "eileen", "stats": {"strength": 4}, "room": [8, -4], "cell": [4, 4],
               "items": [{"template": "torch"}], "equip": ["Torch"]},
    "others": [{"name": "Serin", "look": "serin", "outfit": "serin", "stats": {"strength": 4}, "room": [8, -4], "cell": [4, 3]}],
-   "monsters": [{"room": [8, -4], "name": "Cave Lurker", "cell": [7, 7], "roam": false}],
+   "monsters": [{"room": [8, -4], "name": "Cave Lurker", "cell": [7, 5], "roam": false}],
    "steps": [{"press": "Talk"}, {"wait": 1.0}, {"shot": "photo-torch-cave"}]},
   {"name": "photo-boss", "description": "우두머리와 부하가 함께 싸우는 굴", "locales": ["en"], "timeout": 600,
    "player": {"name": "Eileen", "look": "eileen", "outfit": "rowan", "room": [-12, 2], "cell": [4, 4],
