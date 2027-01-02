@@ -82,5 +82,9 @@
     "account.suspended_until": {
         "en": "This account is suspended until {until}.",
         "ko": "정지된 계정입니다({until}까지)."
+    },
+    "account.leaving": {
+        "en": "This account is waiting to be deleted. To cancel, log in to the account page on our website.",
+        "ko": "탈퇴를 신청한 계정입니다. 취소하려면 웹사이트의 계정 화면에 로그인해 주세요."
     }
 }

@@ -1,0 +1,24 @@
+{
+  "description": "탈퇴를 신청한 계정: 로그인 거절 문구(가짜 login_result)와 설정 화면의 [계정 관리](로그인 전과 게임 안, 탈퇴를 알리지 않는 서버와 알리는 서버)",
+  "locale": "ko",
+  "timeout": 180,
+  "window": [1280, 720],
+  "setup": {"accounts": [{"username": "capleave01", "password": "capleavepass01", "display_name": "Leaver", "look": {"body": "body_1"}}]},
+  "steps": [
+    {"wait_for": "login"},
+    {"fill": "UsernameEdit", "text": "capleave01"},
+    {"fake": {"type": "login_result", "seq": 0, "success": false, "reason_code": "ACCOUNT_LEAVING", "message": {"key": "account.leaving", "params": {}}}},
+    {"shot": "login-ko"},
+    {"locale": "en", "settle": 0.5},
+    {"shot": "login-en"},
+    {"press": "SettingsButton"},
+    {"shot": "settings-before-login-en"},
+    {"key": "Escape"},
+    {"locale": "ko", "settle": 0.5},
+    {"login": {"username": "capleave01", "password": "capleavepass01"}},
+    {"press": "SettingsButton"},
+    {"shot": "settings-ko"},
+    {"locale": "en", "settle": 0.5},
+    {"shot": "settings-en"}
+  ]
+}

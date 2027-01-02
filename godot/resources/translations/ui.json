@@ -47,6 +47,18 @@
         "en": "Room transition effect",
         "ko": "방 전환 효과"
     },
+    "ui.settings.account": {
+        "en": "Manage account",
+        "ko": "계정 관리"
+    },
+    "ui.settings.account.hint": {
+        "en": "Change your password, set up two-step login or delete your account in your web browser.",
+        "ko": "웹 브라우저에서 비밀번호 바꾸기, 2단계 인증, 탈퇴를 할 수 있습니다."
+    },
+    "ui.settings.account.hint_no_leave": {
+        "en": "Change your password or set up two-step login in your web browser.",
+        "ko": "웹 브라우저에서 비밀번호 바꾸기, 2단계 인증을 할 수 있습니다."
+    },
     "ui.settings.close": {
         "en": "Back",
         "ko": "돌아가기"

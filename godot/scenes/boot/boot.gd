@@ -230,6 +230,7 @@ func _show_settings() -> void:
 	_show_only(_settings)
 	_clear_notice()
 	_settings.set_logout_available(_in_game)
+	_settings.set_leave_available(_store.has_feature(Protocol.FEATURE_ACCOUNT_LEAVE))
 
 
 ## 열기 전 화면으로 돌아간다.

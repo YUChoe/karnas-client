@@ -23,7 +23,9 @@ var _config: ClientConfig = null
 var _state: GameStateStore = null
 ## 알림 줄에 문구를 남긴다(`key`, `params`). 조립 지점이 넘긴다
 var _notify: Callable = Callable()
-## 연결이 끊긴 뒤 알림 줄에 남길 키(`account.suspended`). 없으면 빈 문자열
+## 접속 중에 오면 서버가 이어서 연결을 끊는 계정 알림
+const SESSION_END_KEYS: Array[String] = [LoginScreen.SUSPENDED_KEY, LoginScreen.LEAVING_KEY]
+## 연결이 끊긴 뒤 알림 줄에 남길 키(`SESSION_END_KEYS`). 없으면 빈 문자열
 var _session_end_key := ""
 
 
@@ -117,7 +119,7 @@ static func login_fields(
 	return fields
 
 
-## 연결이 끊기면 접속 중 정지로 끊긴 것인지 보고 같은 문구를 알림 줄에 남긴다.
+## 연결이 끊기면 계정 정지나 탈퇴 신청으로 끊긴 것인지 보고 같은 문구를 알림 줄에 남긴다.
 ## 조립 지점이 상태를 저장소에 먼저 넣고 로그인 화면을 띄우므로 알림이 그 위에 남는다.
 func _on_connection_changed() -> void:
 	if _state.connection_state != Connection.State.DISCONNECTED:
@@ -130,8 +132,8 @@ func _on_connection_changed() -> void:
 
 func _on_event(entry: Dictionary) -> void:
 	var key := Protocol.as_string(Protocol.as_dict(entry.get("message")).get("key"))
-	if key == LoginScreen.SUSPENDED_KEY:
-		print("계정 정지: 서버가 연결을 끊습니다")
+	if SESSION_END_KEYS.has(key):
+		print("%s: 서버가 연결을 끊습니다" % key)
 		_session_end_key = key
 
 
