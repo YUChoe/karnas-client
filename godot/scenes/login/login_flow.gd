@@ -9,6 +9,7 @@ extends RefCounted
 ##
 ## 저장된 자격으로 자동 로그인하는 것도 여기서 한다. 거절되면 저장을 버린다.
 ## 맞지 않는 자격으로 매번 다시 시도하면 실패 상한에 걸린다.
+## 개인정보 보관 약관의 동의를 물은 것(`CONSENT_REQUIRED`)은 자격이 맞은 것이므로 버리지 않는다.
 
 ## 인증이 받아들여졌다. 조립 지점이 스냅샷을 기다린다
 signal accepted
@@ -40,6 +41,7 @@ func bind(
 	_notify = notify
 	_screen.submitted.connect(submit)
 	if _state != null:
+		_state.welcomed.connect(func() -> void: _screen.set_privacy(_state.privacy))
 		_state.event_received.connect(_on_event)
 		_state.connection_changed.connect(_on_connection_changed)
 
@@ -72,7 +74,8 @@ func try_auto_login() -> void:
 		true)
 
 
-func submit(username: String, password: String, remember: bool) -> void:
+## `agreed` 는 사용자가 동의 칸을 켜고 누른 것이다. 저절로 하는 로그인은 동의를 싣지 않는다.
+func submit(username: String, password: String, remember: bool, agreed := false) -> void:
 	_screen.set_busy(true)
 	_config.auto_login = remember
 	_config.save()
@@ -82,14 +85,20 @@ func submit(username: String, password: String, remember: bool) -> void:
 	else:
 		CredentialStore.clear()
 
-	var seq := _sender.send_request(
-		Protocol.LOGIN, LoginFlow.login_fields(username, password, _state), LABEL)
+	var fields := LoginFlow.login_fields(username, password, _state)
+	if agreed:
+		fields["privacy_version"] = Protocol.as_int(_state.privacy.get("version"))
+	var seq := _sender.send_request(Protocol.LOGIN, fields, LABEL)
 	if seq == 0:
 		_screen.show_message("ui.login.send_failed")
 
 
 func on_result(payload: Dictionary) -> void:
 	if not Protocol.as_bool(payload.get("success")):
+		if Protocol.as_string(payload.get("reason_code")) == LoginScreen.CONSENT_REQUIRED:
+			print("로그인 전에 개인정보 보관 약관의 동의를 묻습니다")
+			_screen.ask_privacy()
+			return
 		# 저장된 자격이 더 이상 맞지 않으므로 자동 로그인을 끈다
 		CredentialStore.clear()
 		_config.auto_login = false
@@ -102,6 +111,7 @@ func on_result(payload: Dictionary) -> void:
 
 	# 계약이 room_info, player_state, inventory 를 이어서 보낸다. 셋을 모두 받을
 	# 때까지 화면을 붙잡아 둔다
+	_screen.hide_privacy()
 	_screen.set_busy(true)
 	accepted.emit()
 

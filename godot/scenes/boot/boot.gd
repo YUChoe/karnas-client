@@ -127,7 +127,7 @@ func _build_screens() -> void:
 	_register.cancelled.connect(_show_login)
 
 	_register_flow = RegisterFlow.new()
-	_register_flow.bind(_action_sender, _register, _login)
+	_register_flow.bind(_action_sender, _register, _login, _store)
 	_register_flow.completed.connect(_show_login)
 	_dispatcher.register_result_received.connect(_register_flow.on_result)
 

@@ -18,17 +18,22 @@ const LABEL := "register"
 var _sender: ActionSender = null
 var _screen: RegisterScreen = null
 var _login: LoginScreen = null
+## 동의를 묻는지와 그 판(`welcome.privacy`)을 읽는다
+var _state: GameStateStore = null
 ## 응답을 기다리는 동안 들고 있는 자격. 응답이 오거나 실패하면 비운다
 var _pending: Dictionary = {}
 
 
 func bind(
-	sender: ActionSender, screen: RegisterScreen, login: LoginScreen
+	sender: ActionSender, screen: RegisterScreen, login: LoginScreen, state: GameStateStore = null
 ) -> void:
 	_sender = sender
 	_screen = screen
 	_login = login
+	_state = state
 	_screen.submitted.connect(_on_submitted)
+	if _state != null:
+		_state.welcomed.connect(func() -> void: _screen.set_privacy(_state.privacy))
 
 
 func on_result(payload: Dictionary) -> void:
@@ -58,7 +63,8 @@ func on_timed_out(label: String) -> void:
 
 
 func _on_submitted(
-	username: String, password: String, email: String, locale: String, age_confirmed: bool
+	username: String, password: String, email: String, locale: String, age_confirmed: bool,
+	privacy_agreed: bool
 ) -> void:
 	var fields: Dictionary = {
 		"username": username,
@@ -69,6 +75,9 @@ func _on_submitted(
 	# 이메일은 선택 항목이다. 비었으면 필드 자체를 넣지 않는다
 	if not email.is_empty():
 		fields["email"] = email
+
+	if privacy_agreed:
+		fields["privacy_version"] = Protocol.as_int(_state.privacy.get("version"))
 
 	_pending = {"username": username, "password": password}
 

@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/common/privacy_consent.gd" id="1_consent"]
+
+[node name="PrivacyConsent" type="HBoxContainer"]
+visible = false
+theme_override_constants/separation = 8
+script = ExtResource("1_consent")
+
+[node name="PrivacyCheck" type="CheckBox" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "I agree to the Privacy Policy"
+
+[node name="PrivacyLink" type="LinkButton" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 2
+text = "[View]"

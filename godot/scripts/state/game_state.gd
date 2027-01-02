@@ -58,6 +58,8 @@ signal dialogue_log_changed()
 ## 스냅샷 메시지가 도착했다. 값은 `room_info`, `player_state`, `inventory`,
 ## `combat_state` 중 하나다. 로그인 직후 셋을 모두 받았는지 세는 데 쓴다.
 signal snapshot_received(kind: String)
+## `welcome` 을 받았다. 연결마다 온다
+signal welcomed()
 
 ## 보유한 엔티티 사본에 없는 대상의 갱신을 받았을 때 발신한다.
 ## 연결 계층이 `look` verb 로 방 전체를 재요청한다.
@@ -67,6 +69,9 @@ signal resync_required(reason: String)
 var server_features: Array = []
 ## `welcome.move_tick_ms`. 없으면 0
 var move_tick_ms := 0
+
+## `welcome.privacy`(`version`, `url`). 동의를 묻지 않는 서버는 보내지 않으므로 빈 사전이다
+var privacy: Dictionary = {}
 
 ## `login_result` 와 `player_state` 가 채운다
 var player: Dictionary = {}
@@ -163,6 +168,8 @@ func set_connection_state(state: int, attempt: int) -> void:
 func apply_welcome(payload: Dictionary) -> void:
 	server_features = Protocol.as_array(payload.get("features")).duplicate()
 	move_tick_ms = Protocol.as_int(payload.get("move_tick_ms"))
+	privacy = Protocol.as_dict(payload.get("privacy"))
+	welcomed.emit()
 
 
 func has_feature(feature: String) -> bool:

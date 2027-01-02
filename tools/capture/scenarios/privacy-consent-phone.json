@@ -1,0 +1,50 @@
+{
+  "description": "휴대폰 크기(가로)의 동의 칸: 가입, 켜지 않고 누른 까닭, 로그인에서 묻기. 한·영",
+  "locale": "ko",
+  "timeout": 240,
+  "window": [
+    844,
+    390
+  ],
+  "privacy": "on",
+  "cursor": true,
+  "setup": {
+    "accounts": [
+      {
+        "username": "capcon04",
+        "password": "capconpass01",
+        "display_name": "Keeper04",
+        "look": {
+          "body": "body_1"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {"wait_for": "login"},
+    {"press": "RegisterButton"},
+    {"fill": "UsernameEdit", "text": "capcon03"},
+    {"fill": "PasswordEdit", "text": "capconpass01"},
+    {"fill": "ConfirmEdit", "text": "capconpass01", "settle": 0.3},
+    {"locale": "en", "settle": 0.5},
+    {"shot": "en-register"},
+    {"locale": "ko", "settle": 0.5},
+    {"shot": "ko-register"},
+    {"tap": {"node": "AgeCheck"}, "settle": 0.5},
+    {"press": "SubmitButton", "settle": 1.0},
+    {"locale": "en", "settle": 0.5},
+    {"shot": "en-register-unticked"},
+    {"locale": "ko", "settle": 0.5},
+    {"shot": "ko-register-unticked"},
+    {"press": "CancelButton"},
+    {"wait_for": "login"},
+    {"fill": "UsernameEdit", "text": "capcon04"},
+    {"fill": "PasswordEdit", "text": "capconpass01", "settle": 0.3},
+    {"press": "SubmitButton", "settle": 1.0},
+    {"wait": 1.0},
+    {"locale": "en", "settle": 0.5},
+    {"shot": "en-login-asked"},
+    {"locale": "ko", "settle": 0.5},
+    {"shot": "ko-login-asked"}
+  ]
+}

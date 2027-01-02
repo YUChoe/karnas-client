@@ -14,6 +14,8 @@ extends VBoxContainer
 ## 만 14세 이상 확인 칸은 꺼진 채 시작한다. 켜지 않고 누르면 비밀번호 확인이 다를
 ## 때처럼 아래 줄에 까닭을 보이고 보내지 않는다.
 ##
+## 개인정보 보관 약관의 동의 칸은 서버가 물을 때만(`set_privacy`) 나이 칸 아래에 보이고 같은 식으로 막는다.
+##
 ## 이메일 칸(`EmailRow`)은 메일 기능이 생길 때까지 숨긴다. 숨긴 동안은 포커스를 받지 않고
 ## 요청에도 싣지 않는다. 다시 켤 때는 씬에서 `EmailRow` 를 보이게만 하면 된다.
 ##
@@ -21,19 +23,24 @@ extends VBoxContainer
 ## 언어로 다시 그려야 한다.
 
 signal submitted(
-	username: String, password: String, email: String, locale: String, age_confirmed: bool)
+	username: String, password: String, email: String, locale: String, age_confirmed: bool,
+	privacy_agreed: bool)
 signal cancelled
 
 const MESSAGE_PREFIX := "ui.register."
 const REJECTION_PREFIX := "ui.register.rejected."
 
 const EMAIL_MAX := 254
+## 폼의 줄 간격. 동의 칸이 있으면 좁혀 한 줄 늘어난 폼이 화면 높이 안에 들게 한다
+const FORM_GAP := 10
+const FORM_GAP_ASKING := 6
 
 ## 계약이 정의한 실패 사유
 const KNOWN_REASONS: Array[String] = [
 	"USERNAME_TAKEN", "VALIDATION_FAILED", "INTERNAL_ERROR",
 ]
 
+@onready var _form: VBoxContainer = $Form
 @onready var _title: Label = %TitleLabel
 @onready var _username_label: Label = %UsernameLabel
 @onready var _password_label: Label = %PasswordLabel
@@ -47,6 +54,7 @@ const KNOWN_REASONS: Array[String] = [
 @onready var _username_note: Label = %UsernameNote
 @onready var _password_note: Label = %PasswordNote
 @onready var _age: CheckBox = %AgeCheck
+@onready var _privacy: PrivacyConsent = %PrivacyConsent
 @onready var _submit: Button = %SubmitButton
 @onready var _cancel: Button = %CancelButton
 @onready var _message: Label = %MessageLabel
@@ -72,7 +80,8 @@ func _ready() -> void:
 	_email.text_submitted.connect(_on_text_submitted)
 	_username.text_changed.connect(_on_field_changed.bind("username"))
 	_password.text_changed.connect(_on_field_changed.bind("password"))
-	_age.toggled.connect(_on_age_toggled)
+	_age.toggled.connect(_on_check_toggled.bind(AccountRules.AGE_UNCONFIRMED))
+	_privacy.toggled.connect(_on_check_toggled.bind(AccountRules.PRIVACY_NOT_AGREED))
 
 
 func bind(translator: TranslatorService) -> void:
@@ -92,11 +101,19 @@ func apply_texts() -> void:
 	_confirm_label.text = _translator.t("ui.register.confirm")
 	_email_label.text = _translator.t("ui.register.email")
 	_age.text = _translator.t("ui.register.age")
+	_privacy.apply_texts(_translator)
 	_submit.text = _translator.t("ui.register.submit")
 	_cancel.text = _translator.t("ui.register.cancel")
 	_message.text = ("" if _message_key.is_empty()
 		else _translator.t(_message_key, _message_params))
 	_refresh_rules()
+
+
+## 서버가 알린 `welcome.privacy`. 비었으면 동의를 묻지 않는다.
+func set_privacy(privacy: Dictionary) -> void:
+	_privacy.visible = not privacy.is_empty()
+	_form.add_theme_constant_override("separation", FORM_GAP_ASKING if _privacy.visible else FORM_GAP)
+	_privacy.set_terms(privacy)
 
 
 ## 화면을 열 때마다 입력을 비운다. 비밀번호가 화면에 남지 않게 한다.
@@ -106,6 +123,7 @@ func reset() -> void:
 	_confirm.text = ""
 	_email.text = ""
 	_age.button_pressed = false
+	_privacy.clear()
 	_server_keys = {}
 	clear_message()
 	set_busy(false)
@@ -119,6 +137,7 @@ func set_busy(busy: bool) -> void:
 	_confirm.editable = not busy
 	_email.editable = not busy
 	_age.disabled = busy
+	_privacy.set_busy(busy)
 	if busy:
 		_set_message("ui.register.sending")
 
@@ -137,7 +156,7 @@ func show_rejection(reason_code: String, message: Dictionary = {}) -> void:
 		return
 	set_busy(false)
 	if not field.is_empty():
-		# 비밀번호 칸은 방금 비웠고 나이 확인 칸에는 안내 줄이 없으므로 사유를 아래 줄에 남긴다
+		# 비밀번호 칸은 방금 비웠고 확인 칸과 동의 칸에는 안내 줄이 없으므로 사유를 아래 줄에 남긴다
 		_set_message(key, AccountRules.params_for(key))
 		return
 	if KNOWN_REASONS.has(reason_code):
@@ -228,8 +247,9 @@ func _on_field_changed(_text: String, field: String) -> void:
 	_refresh_rules()
 
 
-func _on_age_toggled(_on: bool) -> void:
-	if _message_key == AccountRules.AGE_UNCONFIRMED:
+## 켜지 않아 보인 까닭은 그 칸을 만지면 지운다.
+func _on_check_toggled(_on: bool, reason: String) -> void:
+	if _message_key == reason:
 		clear_message()
 
 
@@ -258,12 +278,14 @@ func _on_submit_pressed() -> void:
 	if _busy:
 		return
 	var failure := validation_key(username, password, confirm, email, _age.button_pressed)
+	if failure.is_empty() and _privacy.visible and not _privacy.agreed():
+		failure = AccountRules.PRIVACY_NOT_AGREED
 	if not failure.is_empty():
 		_set_message(failure, AccountRules.params_for(failure))
 		return
 
 	set_busy(true)
-	submitted.emit(username, password, email, _locale, _age.button_pressed)
+	submitted.emit(username, password, email, _locale, _age.button_pressed, _privacy.agreed())
 
 
 func _on_cancel_pressed() -> void:

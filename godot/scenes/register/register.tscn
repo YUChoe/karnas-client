@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/register/register.gd" id="1_register"]
 [ext_resource type="PackedScene" path="res://scenes/common/title_logo.tscn" id="2_logo"]
+[ext_resource type="PackedScene" path="res://scenes/common/privacy_consent.tscn" id="3_consent"]
 
 [node name="Register" type="VBoxContainer"]
 offset_right = 480.0
@@ -110,6 +111,10 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 text = "I am 14 or older"
+
+[node name="PrivacyConsent" parent="Form" instance=ExtResource("3_consent")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ButtonRow" type="HBoxContainer" parent="Form"]
 layout_mode = 2
