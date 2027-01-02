@@ -180,7 +180,7 @@ static func handled_by_offer(verb: String, offer_open: bool) -> bool:
 
 ## 경매장 창이 그 거절을 안내하는가. 창이 떠 있을 때만 맡긴다.
 static func handled_by_market(verb: String, market_open: bool) -> bool:
-	return market_open and MARKET_SCREEN_VERBS.has(verb)
+	return verb == MarketRules.VERB_OPEN or (market_open and MARKET_SCREEN_VERBS.has(verb))
 
 
 ## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가

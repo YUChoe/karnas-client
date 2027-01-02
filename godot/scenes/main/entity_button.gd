@@ -9,7 +9,7 @@ extends Button
 ## 로 고른다. 최종적으로 스프라이트로 교체하되 이 매핑 구조는 유지한다.
 
 signal selected(entity_id: String)
-## 더블클릭했다. 탐험 화면이 그 대상의 기본 동작을 누른다(owner item 128)
+## 더블클릭했거나 `direct` 인 행을 눌렀다. 탐험 화면이 그 대상의 기본 동작을 누른다(owner item 128)
 signal activated(entity_id: String)
 
 const DISPOSITION_ICONS := {
@@ -31,6 +31,10 @@ const ICON_FALLBACK := "❔"
 var entity_id := ""
 ## 서버가 걸어가게 하는 접근의 대상인가(`approach`)
 var approaching := false
+## 참이면 우클릭이 아닌 누르기가 바로 기본 동작이다(경매인)
+var direct := false
+## 마지막 누름이 우클릭인가
+var _right_press := false
 ## 더블클릭으로 기본 동작을 보냈다. 이어지는 `pressed` 를 건너뛴다
 var _skip_press := false
 
@@ -54,6 +58,8 @@ func _ready() -> void:
 ## `pressed` 는 건너뛴다. 대화 모달이 열린 뒤 팝오버를 다시 띄우지 않게 한다.
 func _on_gui_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
+	if event.is_pressed():
+		_right_press = button != null and button.button_index == MOUSE_BUTTON_RIGHT
 	if button != null and button.pressed and button.double_click 			and button.button_index == MOUSE_BUTTON_LEFT:
 		_skip_press = true
 		activated.emit(entity_id)
@@ -65,7 +71,7 @@ func _on_pressed() -> void:
 		_skip_press = false
 		set_pressed_no_signal(not button_pressed)
 		return
-	selected.emit(entity_id)
+	(activated if direct and not _right_press else selected).emit(entity_id)
 
 
 ## 선택 여부를 겉모습에 반영한다.

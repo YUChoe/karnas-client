@@ -24,7 +24,7 @@ extends PanelContainer
 signal action_requested(verb: String, target_id: String)
 ## 아이템을 골라야 보낼 수 있는 동사를 눌렀다
 signal item_required(verb: String)
-## 경매인의 [경매장 열기] 를 눌렀다. 경매장 창(`MarketEntry`)이 받아 열고 `market_open` 도 그 창이 보낸다
+## 경매장을 연다(경매인을 눌렀거나 [경매장 열기]). `MarketOpener` 가 `market_open` 을 보내고 곁에 닿으면 창을 연다
 signal market_requested(npc_id: String)
 signal closed()
 
@@ -225,6 +225,8 @@ func _on_verb_pressed(verb: String) -> void:
 		return
 	if verb == ActionRules.MARKET_OPEN:
 		market_requested.emit(target_id())
+		# 곁까지 걷는 동안 메뉴가 남지 않게 닫는다
+		closed.emit()
 		return
 	if VERBS_NEEDING_ITEM.has(verb):
 		item_required.emit(verb)

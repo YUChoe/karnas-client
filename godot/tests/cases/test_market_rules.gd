@@ -146,8 +146,9 @@ func test_경매인에만_경매장_열기가_붙는다() -> void:
 		"서버가 기능을 알리지 않으면 필드가 있어도 내지 않는다")
 	assert_false(ActionRules.for_room_entity(npc).has(ActionRules.MARKET_OPEN))
 	assert_false(ActionRules.for_room_entity(plain, {"market_enabled": true}).has(ActionRules.MARKET_OPEN))
-	# 상인과 대화하기 버튼은 그대로 있다
-	assert_true(ActionRules.for_room_entity(npc, {"market_enabled": true}).has(ActionRules.TALK))
+	# 대화 자리를 경매장 열기가 대신한다(owner 2027-01-02). 기능이 꺼지면 대화가 돌아온다
+	assert_false(ActionRules.for_room_entity(npc, {"market_enabled": true}).has(ActionRules.TALK))
+	assert_eq(ActionRules.for_room_entity(npc)[0], ActionRules.TALK)
 
 
 func test_하려는_일은_보인_가격을_expected_price_로_보낸다() -> void:
