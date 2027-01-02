@@ -1,0 +1,125 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scenes/trade/trade.gd" id="1_trade"]
+[ext_resource type="Script" path="res://scripts/ui/stone_panel.gd" id="2_stone"]
+[ext_resource type="Script" path="res://scenes/trade/trade_stock.gd" id="3_stock"]
+[ext_resource type="Script" path="res://scenes/trade/trade_deal.gd" id="4_deal"]
+[ext_resource type="Script" path="res://scenes/trade/trade_bag.gd" id="5_bag"]
+[ext_resource type="PackedScene" path="res://scenes/inventory/equipment_panel.tscn" id="6_equip"]
+
+[node name="Trade" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_trade")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Frame" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 1248.0
+offset_bottom = 700.0
+script = ExtResource("2_stone")
+
+[node name="Box" type="VBoxContainer" parent="Frame"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Frame/Box"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FaceSlot" type="HBoxContainer" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MerchantName" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.66, 0.29, 1)
+
+[node name="MerchantSilver" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="YouLabel" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.83, 0.66, 0.29, 1)
+
+[node name="MySilver" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MyWeight" type="Label" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TradeClose" type="Button" parent="Frame/Box/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(84, 40)
+layout_mode = 2
+
+[node name="Body" type="HBoxContainer" parent="Frame/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Stock" type="VBoxContainer" parent="Frame/Box/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("3_stock")
+
+[node name="LeftLine" type="VSeparator" parent="Frame/Box/Body"]
+layout_mode = 2
+
+[node name="Deal" type="VBoxContainer" parent="Frame/Box/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+script = ExtResource("4_deal")
+
+[node name="RightLine" type="VSeparator" parent="Frame/Box/Body"]
+layout_mode = 2
+
+[node name="Bag" type="VBoxContainer" parent="Frame/Box/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+script = ExtResource("5_bag")
+
+[node name="Worn" parent="Frame/Box/Body/Bag" instance=ExtResource("6_equip")]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Frame/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TradeNotice" type="Label" parent="Frame/Box/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="TradeHint" type="Label" parent="Frame/Box/Footer"]
+unique_name_in_owner = true
+layout_mode = 2

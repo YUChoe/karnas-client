@@ -14,6 +14,7 @@ extends PanelContainer
 ## - count: 묶음의 낱개 수
 ## - notes: 무게 아래에 한 줄씩 적는 글
 ## - corner: 이름 오른쪽에 둘 컨트롤
+## - price: 맨 아래의 값 [이름, 글]
 
 const UP := MarketView.GOOD
 const DOWN := Color(0.9, 0.5, 0.42)
@@ -81,6 +82,10 @@ func _build(item: Dictionary, options: Dictionary) -> void:
 	if not description.is_empty():
 		_box.add_child(MarketView.divider())
 		_box.add_child(MarketView.wrapped(description, MUTED, 12))
+	var price := Protocol.as_array(options.get("price"))
+	if price.size() == 2:
+		_box.add_child(MarketView.divider())
+		_row(Protocol.as_string(price[0]), Protocol.as_string(price[1]), MarketView.GOLD)
 
 
 func _add_head(item: Dictionary, corner: Control) -> void:
@@ -140,11 +145,8 @@ func _add_numbers(item: Dictionary, worn: Dictionary) -> void:
 
 
 func _add_rest(item: Dictionary, options: Dictionary) -> void:
-	for entry: Variant in Protocol.as_array(item.get("effects")):
-		var effect := Protocol.as_dict(entry)
-		var kind := Protocol.as_string(effect.get("kind"))
-		if EFFECTS.has(kind):
-			_row("ui.item_card.when_used", _translator.t(str(EFFECTS[kind]), {"n": number(Protocol.as_float(effect.get("amount")))}), UP)
+	for text: String in effect_texts(item, _translator):
+		_row("ui.item_card.when_used", text, UP)
 	var needed := Protocol.as_int(item.get("required_str"))
 	if needed > 0:
 		var mine := Protocol.as_int(options.get("strength"), needed)
@@ -159,6 +161,17 @@ func _add_rest(item: Dictionary, options: Dictionary) -> void:
 			else "%s × %d = %s" % [number(weight), count, number(weight * count)])
 	for note: Variant in Protocol.as_array(options.get("notes")):
 		_box.add_child(MarketView.wrapped(Protocol.as_string(note), null, BODY))
+
+
+## 쓰면 생기는 일("체력 +10"). 모르는 종류는 뺀다
+static func effect_texts(item: Dictionary, translator: TranslatorService) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for entry: Variant in Protocol.as_array(item.get("effects")):
+		var effect := Protocol.as_dict(entry)
+		var kind := Protocol.as_string(effect.get("kind"))
+		if EFFECTS.has(kind):
+			out.append(translator.t(str(EFFECTS[kind]), {"n": number(Protocol.as_float(effect.get("amount")))}))
+	return out
 
 
 ## 소수 둘째 자리까지 적고 끝의 0 을 뺀다. 2.0 → "2", 0.05 → "0.05"

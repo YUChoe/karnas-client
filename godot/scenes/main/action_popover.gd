@@ -26,6 +26,8 @@ signal action_requested(verb: String, target_id: String)
 signal item_required(verb: String)
 ## 경매장을 연다(경매인을 눌렀거나 [경매장 열기]). `MarketOpener` 가 `market_open` 을 보내고 곁에 닿으면 창을 연다
 signal market_requested(npc_id: String)
+## 상인의 [거래] 를 눌렀다. `TradeOpener` 가 `trade_open` 을 보내고 곁에 닿으면 창을 연다
+signal trade_requested(npc_id: String)
 signal closed()
 
 ## 대상만으로는 보낼 수 없는 동사. `give` 는 건넬 아이템이 있어야 한다.
@@ -223,8 +225,8 @@ func _on_verb_pressed(verb: String) -> void:
 	if ActionRules.needs_confirm(_entity, verb):
 		_ask(verb)
 		return
-	if verb == ActionRules.MARKET_OPEN:
-		market_requested.emit(target_id())
+	if verb == ActionRules.MARKET_OPEN or verb == ActionRules.TRADE_OPEN:
+		(market_requested if verb == ActionRules.MARKET_OPEN else trade_requested).emit(target_id())
 		# 곁까지 걷는 동안 메뉴가 남지 않게 닫는다
 		closed.emit()
 		return

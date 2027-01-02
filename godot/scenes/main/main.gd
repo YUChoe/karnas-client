@@ -376,7 +376,7 @@ func _on_entity_activated(entity_id: String) -> void:
 
 func verbs_for(entity: Dictionary) -> Array[String]:
 	var items := Protocol.as_array(_state.inventory.get("items"))
-	return ActionRules.for_room_entity(entity, {"has_inventory_items": not items.is_empty(),
+	return ActionRules.for_room_entity(entity, {"has_inventory_items": not items.is_empty(), "trade_enabled": _state.trade_enabled(),
 		"self_id": Protocol.as_string(_state.player.get("id")), "market_enabled": _state.market_enabled()})
 
 

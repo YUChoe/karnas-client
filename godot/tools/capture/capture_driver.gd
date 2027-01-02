@@ -17,7 +17,7 @@ const KINDS: Array[String] = [
 	"qa", "register", "login", "locale", "move", "talk", "attack", "equip", "unequip", "use", "action",
 	"choose", "buy", "input", "end_dialogue", "fill", "press", "inventory", "select_slot", "status",
 	"wait", "wait_for", "wait_event", "seek", "fight", "shot", "click", "list_click", "panel", "verb", "key", "reconnect", "spin",
-	"descend", "advance", "step_on", "market", "fake", "point", "tap", "type", "wait_room", "fight_taps",
+	"descend", "advance", "step_on", "market", "trade", "fake", "point", "tap", "type", "wait_room", "fight_taps",
 ]
 
 var _state: GameStateStore = null
@@ -205,7 +205,7 @@ func _start() -> void:
 		"descend": _walk.call("reset", Protocol.as_bool(_step.get("continue")))
 		"advance": _walk.call("start_advance", Protocol.as_int(value), Protocol.as_float(_step.get("calm"), 1.5), Protocol.as_bool(_step.get("until_combat")))
 		"step_on": _walk.call("start_step_on", _entity_id(str(value)))
-		"market": (load(_input.resource_path.get_base_dir().path_join("capture_market.gd")) as GDScript).call("run", get_tree().root, _translator, Protocol.as_dict(value), _fail)
+		"market", "trade": (load(_input.resource_path.get_base_dir().path_join("capture_%s.gd" % _kind)) as GDScript).call("run", get_tree().root, _translator, Protocol.as_dict(value), _fail)
 		"list_click":
 			var id := _entity_id(str(value))
 			var row := _find(get_tree().root, func(n: Node) -> bool:
