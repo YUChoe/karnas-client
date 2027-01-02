@@ -333,6 +333,13 @@ func test_keyboard_picks_and_switches_side() -> void:
 	assert_eq(_modal.key(), "health_potion")
 
 
+func test_keyboard_escape_closes_even_on_the_button() -> void:
+	_open()
+	_modal.select(_bag("goblin_claw"))
+	_pad.keeper.focus_to(_go())
+	assert_false(_pad.handle(_key(KEY_ESCAPE)), "단추를 누른 뒤에도 Esc 한 번에 창이 닫히게 맡지 않는다")
+
+
 func test_pad_a_goes_to_the_button_then_changes_quantity() -> void:
 	_open()
 	PadInput.using_pad = true

@@ -5,7 +5,7 @@ extends Node
 ##
 ##   패드: 방향으로 칸 사이, A 로 고르고 거래 단추로 옮긴다(거래 단추에서는 거래한다). X 하나 바로 거래, Y 거래 단추로,
 ##     LB·RB 상인 쪽과 내 쪽, B 거래 단추에서는 고른 칸으로, 그 밖에서는 창 닫기
-##   키보드: 화살표로 고르고, Tab 으로 쪽을 바꾸고, Enter 로 거래 단추에 간다. 거래 단추에서 Enter 면 거래한다
+##   키보드: 화살표로 고르고, Tab 으로 쪽을 바꾸고, Enter 로 거래 단추에 간다. 거래 단추에서 Enter 면 거래하고 Tab 이면 목록으로 돌아간다. Esc 는 늘 창을 닫는다
 ##   거래 단추에서는 둘 다 왼쪽·오른쪽으로 수량을 바꾼다
 
 const STOCK := "stock:"
@@ -125,7 +125,8 @@ func _handle_deal(event: InputEvent, focus: Control) -> bool:
 			if event.is_action_pressed(action, true):
 				_screen.deal().set_quantity(_screen.deal().quantity + (1 if action == "ui_right" else -1))
 				return true
-	if event.is_action_pressed(KeyBindings.CLOSE) or (event is InputEventKey and event.is_action_pressed("ui_focus_next")):
+	# 키보드의 Esc 는 맡지 않는다(창이 바로 닫힌다). 마우스로 단추를 누른 뒤에도 포커스는 그 단추에 남아 있다
+	if event.is_action_pressed(KeyBindings.CLOSE if PadInput.is_pad_event(event) else "ui_focus_next"):
 		_leave_deal(focus)
 		return true
 	return false
