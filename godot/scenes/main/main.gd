@@ -299,7 +299,7 @@ func _on_entities_changed() -> void:
 func _refresh_lists() -> void:
 	var seen := _room_view.sight.seen_entities()
 	var groups := EntityGroups.list_order(seen, _state.player)
-	_creatures.set_entities(groups["creatures"], Protocol.as_string(_state.player.get("id")))
+	_creatures.set_entities(groups["creatures"], Protocol.as_string(_state.player.get("id")), _state.market_enabled())
 	_objects.set_entities(groups["objects"])
 	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨어 선만 남는다
 	_group_separator.visible = _creatures.visible and _objects.visible

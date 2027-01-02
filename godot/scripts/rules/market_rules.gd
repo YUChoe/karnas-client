@@ -78,9 +78,14 @@ static func redact(verb: String, params: Dictionary) -> Dictionary:
 	return copy
 
 
-## 경매인 엔티티에 [경매장 열기] 를 낼까. 서버가 기능을 알렸고 엔티티가 `auction_house` 를 가질 때만이다.
+## 누르면 경매장이 열리는 경매인인가. 서버가 기능을 알렸고 엔티티가 `auction_house` 를 가질 때만이다.
 static func offers_market(entity: Dictionary, market_enabled: bool) -> bool:
 	return market_enabled and Protocol.as_bool(entity.get("auction_house"))
+
+
+## 방의 그 엔티티가 누르면 경매장이 열리는 경매인인가
+static func is_auctioneer(state: GameStateStore, entity_id: String) -> bool:
+	return offers_market(Protocol.as_dict(state.entities.get(entity_id)), state.market_enabled())
 
 
 ## 앱 코드 입력. 공백과 `-` 는 서버가 무시하므로 보내기 전에 지운다. 6자리 숫자가 아니면 빈 문자열이다

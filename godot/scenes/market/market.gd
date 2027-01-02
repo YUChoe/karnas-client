@@ -2,7 +2,7 @@ class_name MarketScreen
 extends Control
 
 ## 게임 안 경매장 창(item 235). 탐험 화면 전체를 덮는 막 위에 돌 판 창을 띄운다(상태 모달과 같은 모양, `StatusEntry`).
-## 마을의 경매인 NPC 의 [경매장 열기] 로 연다(`MarketEntry`). 탭은 둘러보기, 팔기, 내 경매다.
+## 마을의 경매인 NPC 를 누르면 연다(`MarketEntry`, `MarketOpener`). 탭은 둘러보기, 팔기, 내 경매다.
 ##
 ## 서버가 `market` 기능을 알리지 않으면 이 창으로 가는 길이 없다(경매인에 `auction_house` 가 오지 않는다).
 ## 값은 모두 서버 메시지다. 수수료·등록비·기간은 `market_state.config` 이고, 쓰기는 2단계 인증과
@@ -38,6 +38,8 @@ const FILL := 0.97
 var url_opener: Callable = Callable(OS, "shell_open")
 ## 마지막으로 연 계정 화면 주소(시험이 읽는다)
 var opened_url := ""
+## 경매인을 누른 뒤 창이 열리기까지(`MarketEntry` 가 넣는다)
+var opener: MarketOpener = null
 
 var _state: GameStateStore = null
 var _store: MarketStore = null
@@ -149,9 +151,14 @@ func set_gate(open: bool) -> void:
 		close()
 
 
-## 경매인 `npc_id` 의 경매장을 연다. 서버에는 `market_open` 만 보낸다(읽기라 인증이 필요 없다)
-func open(npc_id: String, npc_name: String = "") -> void:
-	if visible or not _gate or _store == null or not _state.market_enabled():
+func can_open() -> bool:
+	return not visible and _gate and _store != null and _state.market_enabled()
+
+
+## 경매인 `npc_id` 의 경매장을 연다. `state` 는 이미 받은 `market_state` 다. 없으면 `market_open` 을 보내 받는다
+## (읽기라 인증이 필요 없다)
+func open(npc_id: String, npc_name: String = "", state: Dictionary = {}) -> void:
+	if not can_open():
 		return
 	_flow.reset()
 	_flow.npc_id = npc_id
@@ -162,8 +169,11 @@ func open(npc_id: String, npc_name: String = "") -> void:
 	_fit()
 	apply_texts()
 	open_changed.emit(true)
-	_flow.read(MarketRules.VERB_OPEN)
+	if state.is_empty():
+		_flow.read(MarketRules.VERB_OPEN)
 	show_tab(Tab.BROWSE)
+	if not state.is_empty():
+		_store.apply_state(state)
 
 
 func close() -> void:
