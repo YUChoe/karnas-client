@@ -1,12 +1,10 @@
 class_name RoomView
 extends Control
 
-## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 2.12). `GameState` 만 읽는 표시 계층이다.
+## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 2.12). `GameState` 만 읽는 표시 계층이다. `room_cells` 나 레이아웃이 없으면 숨는다.
 ## 엔티티를 누르면 목록 버튼과 같은 선택 신호를(더블클릭과 경매인은 기본 동작 `entity_activated`), 빈 칸은 `move_to`, 출구·통로 칸은
-## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은
-## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 내 캐릭터를 늘
-## 오른쪽 `right_inset` 을 뺀 영역의 가운데에 둔다(`RoomCamera`). 끌어 옮기지 않는다. `room_cells` 나
-## 레이아웃이 없으면 숨는다.
+## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은 `entity_move` 를 `tick_ms` 동안 보간해
+## 그린다. 방은 고정 배율이고 내 캐릭터를 늘 오른쪽 `right_inset` 을 뺀 영역의 가운데에 둔다(`RoomCamera`, 끌어 옮기지 않는다).
 
 signal entity_selected(entity_id: String)
 signal entity_activated(entity_id: String)
@@ -54,6 +52,7 @@ var keys_enabled := true
 ## 외형 인물: 3D 굽기 그림, 굽기 전·자산 없음이면 모습별로 구운 도형(웹 20명 성능)
 var _looks := Look3DSprites.new()
 var _dark := RoomDark.new()  # 어둠 막과 그 위의 이름표
+var speech := RoomSpeech.new()  # 이름표 위에 잠시 뜨는 말과 표현
 ## 어두운 방에서 무엇이 보이는가. 탐험 화면의 목록과 패드도 이 판단을 쓴다
 var sight := RoomSight.new()
 
@@ -68,6 +67,7 @@ func _ready() -> void:
 	add_child(_dark)
 	_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_dark.top.draw.connect(_draw_top)
+	_dark.top.add_child(speech)
 	set_process(false)
 
 
@@ -79,6 +79,7 @@ func bind(
 	_translator = translator
 	_sender = sender
 	sight.bind(state)
+	speech.bind(state, translator)
 	_state.entities_moved.connect(_on_entities_moved)
 	_exits.connect_to(_state, _walks, func() -> RoomLayout: return _layout, _on_exit_walk)
 	_facing.connect_to(_state, _walks, _on_exit_walk)
@@ -358,7 +359,7 @@ func _draw_top() -> void:
 		_dark.top.draw_set_transform_matrix(_xform)
 		RoomPainter.draw_exit_edges(_dark.top, _layout, sight.darkness)
 		_dark.top.draw_set_transform_matrix(Transform2D.IDENTITY)
-	RoomLabels.draw(_dark.top, _label_items(), _xform)
+	speech.place(RoomLabels.draw(_dark.top, _label_items(), _xform), right_inset)
 
 
 ## 내 자리에서 목표 칸까지 미리보기 선. 실제 경로는 서버가 정한다.
@@ -404,14 +405,13 @@ func _label_items() -> Array[Dictionary]:
 			continue
 		var height := RoomActors.label_height(actor, _foot(actor), _looks)
 		items.append({
-			"text": Protocol.as_string(actor.get("name")),
+			"id": id, "text": Protocol.as_string(actor.get("name")),
 			"anchor": _foot(actor) - Vector2(0, height + _walks.bob_of(id)),
 			"selected": id == _selected_id, "colour": actor.get("colour"), "mark": ChaseMark.in_room(_state, id),
 		})
 	return items
 
 
-## 누르고 떼면 누르기다(터치도 같다). 뗀 자리를 본다.
 func _gui_input(event: InputEvent) -> void:
 	if _layout == null:
 		return
@@ -429,7 +429,7 @@ func _gui_input(event: InputEvent) -> void:
 			_pressing = true
 			_double_press = button.double_click
 		elif _pressing:
-			_pressing = false
+			_pressing = false  # 누르고 떼면 누르기다(터치도 같다). 뗀 자리를 본다
 			_press(button.position)
 			_update_hover(button.position)
 		accept_event()

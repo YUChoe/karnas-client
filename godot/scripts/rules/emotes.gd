@@ -104,10 +104,40 @@ const IDS: Array[String] = [
 
 const LABEL_PREFIX := "ui.emote."
 const GROUP_LABEL_PREFIX := "ui.emote.group."
+## 몸짓 그룹. 나머지 그룹은 빠른 대화라 말로 읽힌다
+const GESTURES := "action"
+const EVENT_PREFIX := "emote."
+## 서버 문장(`emote.<id>.other`)에서 이름이 차지하는 앞부분. 이름표 위에 띄울 때 뺀다
+const NAME_PREFIXES: Array[String] = ["{username}: ", "{username}님이 ", "{username} "]
 
 
 static func label_key(emote_id: String) -> String:
 	return LABEL_PREFIX + emote_id
+
+
+## 표현 이벤트 키(`emote.<id>.self`, `emote.<id>.other`)를 {id, mine} 으로 나눈다. 아니면 빈 사전
+static func parse_event(key: String) -> Dictionary:
+	var id := key.get_slice(".", 1)
+	for side: String in ["self", "other"]:
+		if key == "%s%s.%s" % [EVENT_PREFIX, id, side]:
+			return {"id": id, "mine": side == "self"}
+	return {}
+
+
+static func is_gesture(emote_id: String) -> bool:
+	return ids_of(GESTURES).has(emote_id)
+
+
+## 이름을 뺀 표현 문장("손을 흔듭니다."). 모르는 표현이거나 이름을 뺄 수 없으면 빈 문자열
+static func overhead_text(emote_id: String, translator: TranslatorService) -> String:
+	var key := "%s%s.other" % [EVENT_PREFIX, emote_id]
+	if translator == null or not translator.has_key(key):
+		return ""
+	var text := translator.t(key)
+	for prefix: String in NAME_PREFIXES:
+		if text.begins_with(prefix):
+			return text.trim_prefix(prefix)
+	return ""
 
 
 static func group_label_key(group: String) -> String:
