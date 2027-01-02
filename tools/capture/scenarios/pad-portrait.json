@@ -1,0 +1,179 @@
+{
+ "description": "패드와 키보드로 초상화 고르기: 재단사 창에서 RB 로 초상화 탭, 방향과 A 로 고르고, 이어서 Tab·방향키·Space 로 고른다",
+ "locale": "ko",
+ "timeout": 300,
+ "window": [
+  1280,
+  720
+ ],
+ "time_of_day": "day",
+ "setup": {
+  "accounts": [
+   {
+    "username": "capppad",
+    "password": "capppadpass01",
+    "display_name": "서리발",
+    "near_npc": "tailor_britta",
+    "items": [
+     {
+      "template": "silver_coin",
+      "quantity": 60
+     }
+    ],
+    "quests": [
+     {
+      "id": "tutorial_basic_equipment",
+      "status": "completed",
+      "stage": "done",
+      "rewards_granted": 1
+     }
+    ],
+    "look": {
+     "body": "body_1"
+    }
+   }
+  ]
+ },
+ "steps": [
+  {
+   "login": {
+    "username": "capppad",
+    "password": "capppadpass01"
+   }
+  },
+  {
+   "wait_for": "baked"
+  },
+  {
+   "talk": "Britta the Tailor"
+  },
+  {
+   "wait_for": "dialogue"
+  },
+  {
+   "choose": 3,
+   "settle": 1.5
+  },
+  {
+   "key": "Pad:rb",
+   "settle": 0.5
+  },
+  {
+   "key": "Pad:rb",
+   "settle": 0.8
+  },
+  {
+   "shot": "p1-pad-tab"
+  },
+  {
+   "key": "Pad:down",
+   "settle": 0.5
+  },
+  {
+   "key": "Pad:right",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:right",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:down",
+   "settle": 0.5
+  },
+  {
+   "key": "Pad:a",
+   "settle": 0.8
+  },
+  {
+   "shot": "p2-pad-picked"
+  },
+  {
+   "key": "Pad:down",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:down",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:down",
+   "settle": 0.4
+  },
+  {
+   "key": "Pad:down",
+   "settle": 0.6
+  },
+  {
+   "shot": "p3-pad-scrolled"
+  },
+  {
+   "key": "PadFocus:LookApply",
+   "settle": 0.6
+  },
+  {
+   "key": "Pad:a",
+   "settle": 2.0
+  },
+  {
+   "shot": "p4-pad-applied"
+  },
+  {
+   "wait": 5
+  },
+  {
+   "choose": 3,
+   "settle": 1.5
+  },
+  {
+   "press": "LookTab_portrait",
+   "settle": 0.5
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "key": "Tab",
+   "settle": 0.3
+  },
+  {
+   "shot": "k1-key-tab"
+  },
+  {
+   "key": "Right",
+   "settle": 0.3
+  },
+  {
+   "key": "Down",
+   "settle": 0.3
+  },
+  {
+   "key": "Space",
+   "settle": 0.8
+  },
+  {
+   "shot": "k2-key-picked"
+  }
+ ]
+}

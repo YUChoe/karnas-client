@@ -192,6 +192,7 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
 `scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/status-cosmetics.json`(상태 창의 치장 입기·바꾸기·벗기), `scenarios/nell-ring.json`(넬 상점 반지 사기),
 `scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 은화 내고 바꾸기),
+`scenarios/portrait-pick.json`(만들기와 재단사에게서 그린 초상화 고르기, 내 얼굴로 되돌리기, 은화가 모자랄 때. 서버 콘텐츠의 `portraits` 가 켜져 있어야 한다)·`scenarios/pad-portrait.json`(패드·키보드로 고르기),
 `scenarios/look-create.json`(외형 만들기 → 방 → 장비 가림 → 무료 바꾸기 → 전투. 두 번째 계정 capluxb 는 도구 밖에서
 외형을 정하고 방에 머물다가 내 감정 표현을 보면 작은 쥐를 공격하게 한다).
 `scenarios/look3d.json`(외형 2단계 3D: 만들기 실시간 미리보기 → 방 여럿(굽기 그림) → 장비 가림 → 무료 바꾸기 → 전투.

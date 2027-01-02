@@ -42,6 +42,8 @@ const FEATURE_MONSTER_HOLDS_BACK := "monster_holds_back"
 const FEATURE_FOLLOW_LOST := "follow_lost"
 ## 밤과 지하의 어둠, 들고 다니는 광원(`room.light`, 엔티티 `light`). 서버가 알릴 때만 어둡게 그린다
 const FEATURE_LIGHT := "light"
+## 그린 초상화를 고를 수 있다(`look_set` 의 `portrait`). 서버가 알리기만 한다. `login.features` 로 보내지 않는다
+const FEATURE_PORTRAITS := "portraits"
 ## 웹 계정 화면에서 탈퇴할 수 있다. 설정 화면의 설명만 바뀌어 `login.features` 에는 싣지 않는다
 const FEATURE_ACCOUNT_LEAVE := "account_leave"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능

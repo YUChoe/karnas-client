@@ -142,6 +142,14 @@ func test_전투_중에_투구를_벗은_동료는_방_엔티티의_투구로_�
 	assert_true(Protocol.as_dict(figure.get("gear")).is_empty())
 
 
+func test_동료의_초상화는_참가자의_것을_쓴다() -> void:
+	_state.entities["p2"] = {"id": "p2", "kind": "player", "look": ALLY_LOOK, "portrait": "f_01"}
+	var ally := _ally(ALLY_LOOK)
+	assert_false(Faces.face_of(_combat._entity_of(ally, false, false)).has(Faces.PORTRAIT), "내 얼굴로 되돌린 동료")
+	ally["portrait"] = "m_02"
+	assert_eq(Faces.face_of(_combat._entity_of(ally, false, false)), {Faces.PORTRAIT: "m_02"})
+
+
 func test_전투_중에_바꾼_내_장비를_바로_그린다() -> void:
 	_apply("me")
 	_state.player["look"] = ALLY_LOOK
