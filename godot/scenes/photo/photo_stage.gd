@@ -327,7 +327,8 @@ func _parts(part: String) -> Array[CanvasItem]:
 		LAYOUT.HIDE_LIST:
 			paths = ["MainArea/ListHandle"]
 		LAYOUT.HIDE_LOG:
-			paths = ["LogSeparator", "EventLog"]
+			# 대화 창이 로그를 덮는 동안 로그의 줄을 대신 보이는 소식 줄도 함께 숨긴다
+			paths = ["LogSeparator", "EventLog", "MainArea/DialogueModal/DialogueNews"]
 		LAYOUT.HIDE_BUTTONS:
 			paths = ["SocialBar", "ChatBar"]
 	for path: String in paths:

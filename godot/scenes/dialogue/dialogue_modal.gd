@@ -1,26 +1,27 @@
 class_name DialogueModal
 extends Control
 
-## 대화 모달(UI/UX design "대화 모달", tasks 3.3·3.6).
+## 대화 모달(UI/UX design "대화 모달", tasks 3.3·3.6, item 308).
 ##
-## MainArea 를 반투명 막으로 덮고 가운데에 폭 70%·높이 96% 창을 띄운다. 뒤의 탐험
-## 화면, HUD, 로그는 남는다. 막이 마우스 입력을 받아 뒤의 아이소·목록 패널·미니맵은
-## 누를 수 없다. 키 입력은 탐험 화면이 `is_open` 을 보고 막는다.
+## 가운데 영역(MainArea)의 아래쪽과 로그를 덮는 창이다. 왼쪽에 대사, 오른쪽에 선택지를 두어 선택지가 많아도
+## 대사가 가려지지 않는다. 자리와 크기는 `DialogueLayout` 이 정한다. 창은 영역 밖까지 내려가므로 `top_level` 이다.
+## 이 컨트롤은 가운데 영역을 덮어 뒤의 아이소·목록 패널·미니맵을 누르지 못하게 한다. 키 입력은 탐험 화면이
+## `is_open` 을 보고 막는다. 다른 창(소지품, 상태, 기록 등)이 열린 동안 `set_covered` 로 숨고, 닫히면 같은 자리와
+## 포커스로 돌아온다. 숨어 있어도 대화는 열려 있다(`is_open`).
 ##
 ## `choices[].index` 는 대화 인스턴스 안에서만 유효한 로컬 번호다. uuid 규약의
 ## 예외이며 선택지가 엔티티가 아니라 대화 트리의 분기이기 때문이다. 그 번호를
 ## `dialogue_choice` 의 `params.choice` 로 되돌려 보낸다. 숫자키는 화면 순번이다. 물건 목록(아이콘이 있는
 ## 사기·팔기 목록)은 번호를 보이지 않고 숫자키로 고르지 않는다. 위아래 방향키와 Enter 는 어디서나 된다.
+## 이 대화에서 이미 고른 답은 글자를 흐리게 한다. 차례와 번호는 바꾸지 않는다.
 ##
-## 선택지 칸은 선택지만큼 자라고 대사·선택지가 나눠 쓰는 높이의 80% 에서 멈춘다.
-## 나머지는 대사 칸이 갖는다. 상점 목록(40줄 넘음)이면 대사 칸은 최근 두세 줄만
-## 보이고 1280x720 에서 선택지가 한 번에 7줄 이상 보인다. 선택지가 두세 개인 대화는
-## 대사 칸이 넓다. 창 크기가 바뀌면 다시 맞춘다. 선택지 버튼은 위아래 안쪽 여백만
-## 줄인 테마 스타일을 쓴다. 대사 칸 높이는 글줄 높이의 배수로 맞추고 한 줄이 안 되는 나머지는 선택지 칸이
-## 가져간다. 맨 아래로 내렸을 때 맨 윗줄이, 응답 첫 줄부터 보일 때 맨 아랫줄이 잘리지 않는다.
+## 선택지가 많고 서버가 주제를 보낸 대화는 주제로 묶는다(`DialogueTopics`). 화면의 줄(`pick`)과 서버의 선택지
+## 순번(`choose`)은 다르다. 주제를 여닫는 것은 서버에 보내지 않는다.
 ##
-## 창 왼쪽에 화자의 얼굴(`Faces`)을 둔다. 목소리 줄은 화자의 말이 아니지만 얼굴은 창의 것이라 바뀌지 않는다.
-## 얼굴이 없는 화자(짐승, 사물, 방에서 찾을 수 없는 상대)면 얼굴 열을 숨기고 글이 창의 폭을 다 쓴다.
+## 대사 칸 높이는 글줄 높이의 배수, 선택지 칸 높이는 온전한 줄까지다(`DialogueChoices`).
+##
+## 창 왼쪽에 화자의 얼굴과 수치를 둔다(`DialogueSide`). 목소리 줄은 화자의 말이 아니지만 얼굴은 창의 것이라
+## 바뀌지 않는다.
 ##
 ## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄
 ## 입력칸과 확인 버튼을 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에
@@ -36,51 +37,49 @@ signal transcript_closed(lines: Array[Dictionary], speaker: Variant)
 const VERB_CHOICE := "dialogue_choice"
 const VERB_END := "dialogue_end"
 const VERB_INPUT := "dialogue_input"
-## 대사·선택지가 나눠 쓰는 높이 중 선택지 칸의 상한(대사 : 선택지 = 1 : 4)
-const CHOICE_SHARE := 0.8
 ## 대사 칸에 늘 남기는 줄 수
 const MIN_ROWS := 2
-## 선택지 버튼의 위아래 안쪽 여백(테마 Button 은 6)
-const CHOICE_PADDING_Y := 3.0
-## 상점 목록 줄의 아이템 아이콘 한 변. 선택지 줄 높이에 맞춘다
-const CHOICE_ICON := 24
-const BUTTON_STATES: Array[String] = ["normal", "hover", "pressed", "disabled", "focus"]
 ## 대사 칸 스크롤: 지키던 자리, 새 응답 놓기, 맨 아래
 enum Scroll { KEEP, RESPONSE, BOTTOM }
 ## PageUp·PageDown 한 번에 칸 높이의 몇 배를 넘기는가
 const PAGE_STEP := 0.9
-## 화자 얼굴 한 변
-const FACE_EDGE := 168.0
 
 @onready var _speaker: Label = %SpeakerLabel
-@onready var _vitals: Label = %VitalsLabel
-@onready var _silver: Label = %SilverLabel
+@onready var _topic: Label = %TopicLabel
 @onready var _end: Button = %DialogueEnd
 @onready var _lines: RichTextLabel = %DialogueLines
-@onready var _separator: HSeparator = %ChoiceSeparator
+@onready var _more_row: HSeparator = %MoreRow
 @onready var _no_choices: Label = %NoChoices
 @onready var _choices: VBoxContainer = %ChoiceButtons
 @onready var _choice_scroll: ScrollContainer = %ChoiceScroll
 @onready var _input_row: HBoxContainer = %InputRow
 @onready var _input: LineEdit = %DialogueInput
 @onready var _submit: Button = %DialogueSubmit
+@onready var _pane: MarginContainer = %ChoicePane
 @onready var _frame: Control = $Frame
 @onready var _row: Control = $Frame/Margin/Row
 @onready var _box: Control = $Frame/Margin/Row/Box
+@onready var _right: Control = $Frame/Margin/Row/Right
+@onready var _list := DialogueChoices.new(_choices, _choice_scroll, _pane)
+@onready var _side := DialogueSide.new(%Side, %Header, %VitalsLabel, %SilverLabel)
 
-var _face := FaceView.new(FACE_EDGE)
 var _state: GameStateStore = null
 var _translator: TranslatorService = null
 var _sender: ActionSender = null
 var _transcript := DialogueTranscript.new()
+var _topics := DialogueTopics.new()
 ## 선택을 보낸 요청. 그 거절·무응답이면 선택지를 되살린다
 var _choice_seq := 0
-## 지금 선택지가 물건 목록인가(`choice_icons`)
+## 지금 선택지가 물건 목록인가(`DialogueChoices.icons`)
 var _item_list := false
 ## Esc 를 한 번 눌러 끝내기를 확인하는 중
 var _confirming_end := false
-## 상태 이름 → 선택지 버튼 스타일
-var _choice_styles: Dictionary = {}
+## 창의 아랫변이 되는 로그. 없으면 이 컨트롤의 아랫변이다
+var _floor: Control = null
+## 다른 창이 위에 열려 숨어 있다
+var _covered := false
+## 숨기 전에 포커스가 있던 컨트롤
+var _kept: Control = null
 var _scroll := DialogueScroll.new()
 var _view: DialogueScroll.LabelView = null
 ## 대사 칸 아래에 글이 더 있을 때의 표시. 구분선 자리에 있어 대사를 덮지 않는다
@@ -94,21 +93,13 @@ func _ready() -> void:
 	_end.pressed.connect(_send_end)
 	_submit.pressed.connect(submit_input)
 	_input.text_submitted.connect(func(_text: String) -> void: submit_input())
-	for state: String in BUTTON_STATES:
-		var style: StyleBox = get_theme_stylebox(state, "Button").duplicate()
-		style.content_margin_top = CHOICE_PADDING_Y
-		style.content_margin_bottom = CHOICE_PADDING_Y
-		_choice_styles[state] = style
 	_lines.custom_minimum_size.y = MIN_ROWS * row_height()
 	# 줄바꿈 버튼은 폭이 정해진 뒤에야 높이가 맞으므로 목록의 최소 크기가 바뀔
 	# 때마다 다시 맞춘다
 	_choices.minimum_size_changed.connect(_fit_choices.call_deferred)
-	_lines.get_parent_control().resized.connect(_fit_choices)
+	item_rect_changed.connect(_fit_choices.call_deferred)
 	visibility_changed.connect(_fit_choices.call_deferred)
-	_face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_face.visible = false
-	_row.add_child(_face)
-	_row.move_child(_face, 0)
+	_topic.add_theme_color_override("font_color", DialogueChoices.TOPIC)
 	_setup_scroll()
 
 
@@ -117,10 +108,9 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_translator = translator
 	_sender = sender
 	_state.dialogue_changed.connect(_on_dialogue_changed)
-	_state.player_changed.connect(_render_vitals)
 	# 거래하면 서버가 대화 응답 뒤에 inventory, player_state 를 차례로 보낸다
-	_state.player_changed.connect(_render_silver)
-	_state.inventory_changed.connect(_render_silver)
+	_state.player_changed.connect(_render_numbers)
+	_state.inventory_changed.connect(_render_numbers)
 	_translator.locale_changed.connect(func(_locale: String) -> void: _render())
 	if _sender != null:
 		_sender.request_rejected.connect(_on_request_rejected)
@@ -135,9 +125,30 @@ func is_open() -> bool:
 	return visible
 
 
+## 창의 아랫변을 로그의 아랫변에 맞춘다.
+func rest_on(log: Control) -> void:
+	_floor = log
+	log.item_rect_changed.connect(_fit_choices.call_deferred)
+
+
+## 다른 창이 위에 열렸다(닫혔다). 숨은 동안 키와 패드를 받지 않고, 닫히면 고르던 자리로 돌아온다.
+func set_covered(covered: bool) -> void:
+	if covered == _covered:
+		return
+	_covered = covered
+	if covered:
+		var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+		_kept = focus if focus != null and is_ancestor_of(focus) else null
+	for child: Node in get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).visible = not covered
+	if not covered and is_instance_valid(_kept) and _kept.is_visible_in_tree():
+		_kept.grab_focus()
+
+
 ## 첫 선택지에(없으면 입력 칸, 그것도 없으면 [끝내기]) 포커스를 준다(패드, 방향키). 줄 수 없으면 거짓이다.
 func focus_first_choice() -> bool:
-	if not visible:
+	if not visible or _covered:
 		return false
 	for child: Node in _choices.get_children():
 		if child is Button and not child.is_queued_for_deletion():
@@ -150,7 +161,47 @@ func focus_first_choice() -> bool:
 	return true
 
 
-## 화면 순번(1부터)의 선택지를 고른다. 고를 수 없으면 아무것도 보내지 않는다.
+## 화면의 줄(1부터)을 고른다. 선택지면 서버에 보내고, 주제면 열고, 뒤로면 첫 화면으로 간다.
+func pick(line: int) -> void:
+	var rows := _topics.rows()
+	if line < 1 or line > rows.size() or _topics.locked() or not _transcript.choices_enabled():
+		return
+	var row := rows[line - 1]
+	if row.has("number"):
+		choose(Protocol.as_int(row["number"]))
+	elif row.has("topic"):
+		_show_topic(Protocol.as_string(row["topic"]))
+	else:
+		close_topic()
+
+
+## 연 주제를 닫고 포커스를 그 주제의 줄로 돌린다. 열려 있지 않으면 거짓이다.
+func close_topic() -> bool:
+	var line := _topics.close()
+	if line < 0:
+		return false
+	_render()
+	_focus_line(line)
+	return true
+
+
+## 키나 패드로 열었으면 첫 질문에 포커스를 준다. 마우스로 열면 두지 않는다(Enter 는 말하기다).
+func _show_topic(id: String) -> void:
+	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var keep := focus != null and is_ancestor_of(focus) and not _list.by_mouse
+	_confirming_end = false
+	_topics.open(id)
+	_render()
+	if keep:
+		_focus_line(0)
+
+
+func _focus_line(line: int) -> void:
+	if line < _choices.get_child_count() and is_visible_in_tree() and not _covered:
+		(_choices.get_child(line) as Control).grab_focus()
+
+
+## 서버 순번(1부터)의 선택지를 고른다. 고를 수 없으면 아무것도 보내지 않는다.
 func choose(number: int) -> void:
 	var index := _transcript.choose(number)
 	if index < 0:
@@ -175,10 +226,12 @@ func submit_input() -> void:
 	_render(Scroll.BOTTOM)
 
 
-## Esc. 처음엔 끝내기 버튼을 확인 상태로 두고, 한 번 더 누르면 끝낸다.
+## Esc. 연 주제가 있으면 닫는다. 첫 화면이면 처음엔 끝내기 버튼을 확인 상태로 두고, 한 번 더 누르면 끝낸다.
 func handle_escape() -> bool:
 	if not visible:
 		return false
+	if close_topic():
+		return true
 	if _confirming_end:
 		_send_end()
 	else:
@@ -200,6 +253,7 @@ func _on_dialogue_changed() -> void:
 	var was_open := _transcript.is_open()
 	var before := _transcript.dialogue_id
 	var finished := _transcript.apply(_state.dialogue)
+	_topics.apply(_transcript, _translator)
 	if not finished.is_empty():
 		transcript_closed.emit(finished, _transcript.finished_speaker)
 	var open := _transcript.is_open()
@@ -234,7 +288,7 @@ func _on_request_timed_out(seq: int, _label: String) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if not visible or KeyBindings.is_typing(get_viewport()):
+	if not visible or _covered or KeyBindings.is_typing(get_viewport()):
 		return
 	var number := KeyBindings.choice_number(event)
 	var focus := get_viewport().gui_get_focus_owner()
@@ -242,7 +296,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var arrow := event.is_action("ui_up") or event.is_action("ui_down")
 	if number > 0:
 		if not _item_list:
-			choose(number)
+			pick(number)
+		get_viewport().set_input_as_handled()
+	elif event.is_action(KeyBindings.BACK) and not _topics.opened.is_empty():
+		if event.is_action_pressed(KeyBindings.BACK) and not _topics.locked():
+			close_topic()
 		get_viewport().set_input_as_handled()
 	elif arrow or (event.is_action("ui_accept") and (inside or not _transcript.choices_enabled())):
 		# 버튼은 Enter 를 소비하지 않는다. 여기서 막아야 뒤의 말하기가 포커스를 가져가지 않는다
@@ -261,9 +319,8 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 	if _translator == null:
 		return
 	_speaker.text = _translator.pick(_transcript.speaker)
-	_render_face()
-	_render_vitals()
-	_render_silver()
+	_side.render_face(_state)
+	_render_numbers()
 	_render_end()
 
 	_lines.clear()
@@ -277,75 +334,24 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 			_lines.pop()
 	_settle_scroll.call_deferred(scroll)
 
-	# 높이를 맞출 때 지울 버튼이 세어지지 않게 먼저 뗀다
-	for child: Node in _choices.get_children():
-		_choices.remove_child(child)
-		child.queue_free()
 	_render_input()
-	var enabled := _transcript.choices_enabled()
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
 	_no_choices.visible = _transcript.is_open() and _transcript.choices.is_empty()
-	var icons := choice_icons(_transcript.choices)
-	_item_list = icons.any(func(icon: Texture2D) -> bool: return icon != null)
-	for i: int in _transcript.choices.size():
-		var button := Button.new()
-		button.custom_minimum_size.y = TextSize.MIN_TOUCH
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var text := _translator.text_of(_transcript.choices[i].get("text"))
-		button.text = text if _item_list else "%d  %s" % [i + 1, text]
-		button.disabled = not enabled
-		# 상점·매입 줄은 아이템 아이콘을 글자 왼쪽에 둔다. 없으면 글자만이다
-		button.icon = icons[i]
-		button.add_theme_constant_override("icon_max_width", CHOICE_ICON)
-		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		for state: String in _choice_styles:
-			button.add_theme_stylebox_override(state, _choice_styles[state])
-		button.pressed.connect(choose.bind(i + 1))
-		_choices.add_child(button)
+	_topic.text = _translator.text_of(_topics.name_of(_topics.opened)) if not _topics.opened.is_empty() else ""
+	_item_list = _list.render(_transcript, _topics, _translator, pick)
 	DialogueFocus.link(_choices, _choice_scroll, _input if _input_row.visible else null)
 	_fit_choices.call_deferred()
 
 
-func _render_face() -> void:
-	var id := Protocol.as_string(Protocol.as_dict(_state.dialogue.get("speaker")).get("id"))
-	var face := Faces.face_of(Protocol.as_dict(_state.entities.get(id)))
-	_face.set_face(face)
-	_face.visible = not face.is_empty()
-
-
-## 선택지마다 글자 왼쪽 아이콘. 한 줄이라도 아이콘이 있으면 없는 줄(돌아가기 등)은 같은 크기의
-## 빈 그림을 받아 글 시작 위치가 모든 줄에서 같다. 아이콘이 하나도 없으면 모두 null 이다.
-static func choice_icons(choices: Array) -> Array[Texture2D]:
-	var icons: Array[Texture2D] = []
-	var any := false
-	for choice: Variant in choices:
-		var icon := IconSheet.texture_of(ItemIcons.number_of_text(Protocol.as_dict(choice).get("text")))
-		any = any or icon != null
-		icons.append(icon)
-	if any:
-		for i: int in icons.size():
-			if icons[i] == null:
-				icons[i] = IconSheet.blank()
-	return icons
-
-
-## 선택지 칸 높이를 선택지만큼, 상한까지 맞춘다. 대사 칸이 남은 높이를 채운다.
-##
-## 나눠 쓰는 높이는 창 앵커가 정한 높이에서 머리·구분선 같은 고정 몫을 뺀 값이다.
-## 고정 몫은 최소 크기로 구한다. 지금 칸 크기는 배치 시점마다 어긋나고, 그 합을
-## 쓰면 선택지 칸이 커질 때 창도 커져 상한이 같이 자란다. 옆의 얼굴 열 높이는 세지 않는다.
+## 창과 두 칸의 자리를 맞춘다. 고정 몫은 최소 크기로 구한다. 지금 칸 크기는 배치 시점마다 어긋난다.
 func _fit_choices() -> void:
-	var fixed := (_frame.get_combined_minimum_size().y
-		- _row.get_combined_minimum_size().y
-		+ _box.get_combined_minimum_size().y
-		- _lines.get_combined_minimum_size().y
-		- _choice_scroll.get_combined_minimum_size().y)
-	var shared := floorf(size.y * (_frame.anchor_bottom - _frame.anchor_top) - fixed)
-	var wanted := _choices.get_combined_minimum_size().y
-	var limit := maxf(0.0, shared - _lines.custom_minimum_size.y)
-	var height := minf(minf(wanted, floorf(shared * CHOICE_SHARE)), limit)
-	_choice_scroll.custom_minimum_size.y = height + fmod(maxf(0.0, shared - height), row_height())
+	var area := get_global_rect()
+	var chrome := _frame.get_combined_minimum_size().y - _row.get_combined_minimum_size().y
+	var rect := DialogueLayout.frame_rect(area, _floor.get_global_rect().end.y if _floor != null else area.end.y,
+		chrome + _box.get_combined_minimum_size().y - _lines.get_combined_minimum_size().y, row_height())
+	_list.fit(rect.size.y - chrome - _right.get_combined_minimum_size().y + _pane.get_combined_minimum_size().y)
+	_frame.global_position = rect.position
+	_frame.size = rect.size
 
 
 ## 대사 한 줄의 높이
@@ -363,11 +369,25 @@ func scroll_page(direction: int) -> void:
 	_update_more()
 
 
+## 오른쪽 스틱으로 대사를 굴린다
+func _process(delta: float) -> void:
+	if is_visible_in_tree() and not _covered and PadInput.using_pad:
+		scroll_lines(PadInput.scroll_axis() * FocusKeeper.SCROLL_SPEED * delta)
+
+
+func scroll_lines(pixels: float) -> void:
+	if is_zero_approx(pixels):
+		return
+	_lines.get_v_scroll_bar().value += pixels
+	_scroll.remember(_view)
+	_update_more()
+
+
 func _setup_scroll() -> void:
 	# 새 응답의 자리는 `DialogueScroll` 이 정한다. 끝을 따라가지 않는다
 	_lines.scroll_following = false
 	_view = DialogueScroll.LabelView.new(_lines)
-	_more = DialogueScroll.more_label(_separator)
+	_more = DialogueScroll.more_label(_more_row)
 	var bar := _lines.get_v_scroll_bar()
 	# 높이를 재면 막대 범위가 바뀌어 changed 가 다시 온다. 다음 차례로 미뤄 되부르지 않는다
 	bar.value_changed.connect(func(_value: float) -> void: _update_more.call_deferred())
@@ -437,23 +457,8 @@ func _render_end() -> void:
 			"ui.dialogue.end_confirm" if _confirming_end else "ui.dialogue.end")
 
 
-## 머리의 은화. 값과 글은 인벤토리와 같다. 값을 치르는 대화가 상점만이 아니라 늘 보인다.
-func _render_silver() -> void:
-	if _state != null and _translator != null:
-		_silver.text = _translator.t("ui.inventory.silver", {"silver": _state.silver()})
-
-
-## 머리의 HP·기력 수치(R3.8). 일반 로그와 달리 수치로 보인다(Q13).
-func _render_vitals() -> void:
-	if _state == null or _translator == null:
-		return
-	var player := _state.player
-	_vitals.text = _translator.t("ui.dialogue.vitals", {
-		"hp": Protocol.as_int(player.get("hp")),
-		"max_hp": Protocol.as_int(player.get("max_hp")),
-		"stamina": Condition.amount_text(Protocol.as_float(player.get("stamina"))),
-		"max_stamina": Condition.amount_text(Protocol.as_float(player.get("max_stamina"))),
-	})
+func _render_numbers() -> void:
+	_side.render_numbers(_state, _translator)
 
 
 ## 대사 칸에 넣을 글 조각 `{"text", "colour"}`. 목소리 줄만 색(Color)을 갖고 나머지는 null 이다.

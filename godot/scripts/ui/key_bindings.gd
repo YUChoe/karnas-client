@@ -21,6 +21,8 @@ const TOGGLE_JOURNAL := "karnas_toggle_journal"
 const TOGGLE_STATUS := "karnas_toggle_status"
 ## 횃불 켜고 끄기(어두운 방에서 버튼이 보일 때만)
 const TOGGLE_TORCH := "karnas_toggle_torch"
+## 대화에서 연 주제 닫기
+const BACK := "karnas_back"
 ## 대화 선택지 1~9
 const CHOICE_PREFIX := "karnas_choice_"
 const CHOICE_COUNT := 9
@@ -35,6 +37,7 @@ static func ensure() -> void:
 	_add(TOGGLE_JOURNAL, [KEY_J])
 	_add(TOGGLE_STATUS, [KEY_C])
 	_add(TOGGLE_TORCH, [KEY_L])
+	_add(BACK, [KEY_0, KEY_KP_0, KEY_BACKSPACE])
 	for number: int in range(1, CHOICE_COUNT + 1):
 		_add(CHOICE_PREFIX + str(number), [KEY_0 + number, KEY_KP_0 + number])
 	PadInput.ensure()
