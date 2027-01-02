@@ -50,6 +50,18 @@ static func supports_quantity(item: Dictionary) -> bool:
 	return stack_count(item) > 1
 
 
+## 장착하지 않은 것 가운데 이 아이템과 한 칸으로 묶인 낱개 수
+static func grouped_count(item: Dictionary, items: Array) -> int:
+	var count := 0
+	var key := group_key_of(item)
+	if not key.is_empty() and not Protocol.as_bool(item.get("is_equipped")):
+		for value: Variant in items:
+			var other := Protocol.as_dict(value)
+			if not Protocol.as_bool(other.get("is_equipped")) and group_key_of(other) == key:
+				count += stack_count(other)
+	return maxi(count, stack_count(item))
+
+
 ## 서버의 묶음 열쇠(`group_key`, nethack-items design 4.2)가 같은 것끼리 묶는다. 묶음의
 ## 대표는 첫 항목이고 액션은 그 uuid 로 보낸다. 열쇠는 종류·등급·강화값(모르면 `?`)·
 ## 독·개인 이름·수치 앎이 모두 같을 때만 같으므로 강화값만 다른 개체는 따로 보인다.

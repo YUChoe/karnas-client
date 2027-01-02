@@ -170,16 +170,24 @@ func test_소지품_창은_켜기와_끄기와_남은_시간을_보인다() -> v
 	_carry([_torch("t1", 1500), {"id": "club", "name": {"ko": "곤봉"}, "equipment_slot": "right_hand"}])
 	modal._select_item("t1")
 	assert_eq(_verbs(modal), ["버리기", "켜기"] as Array[String])
-	assert_true((modal.get_node("%DetailName") as Label).text.ends_with("남은 시간 25분"))
+	assert_true(_card_texts(modal).has("남은 시간 25분"))
 	_carry([_torch("t1", 1500, true)])
 	_me(30)
 	modal._select_item("t1")
 	assert_true(_verbs(modal).has("끄기"))
-	assert_true((modal.get_node("%DetailName") as Label).text.ends_with("남은 시간 1분 미만"))
+	assert_true(_card_texts(modal).has("남은 시간 1분 미만"))
 	_carry([{"id": "club", "name": {"ko": "곤봉"}, "equipment_slot": "right_hand"}])
 	modal._select_item("club")
 	assert_true(_verbs(modal).has("장착"), "광원이 아니면 그대로다")
-	assert_eq((modal.get_node("%DetailName") as Label).text, "곤봉")
+	assert_eq(_card_texts(modal), ["가방", "곤봉", "기타 · 오른손"] as Array[String], "보내지 않은 값은 줄이 없다")
+
+
+func _card_texts(modal: InventoryScreen) -> Array[String]:
+	var out: Array[String] = []
+	for label: Label in modal.get_node("%DetailCards").find_children("*", "Label", true, false):
+		if not label.get_parent() is PanelContainer:
+			out.append(label.text)
+	return out
 
 
 func _verbs(modal: InventoryScreen) -> Array[String]:
