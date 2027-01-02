@@ -170,6 +170,12 @@ func test_server_closes_with_a_notice() -> void:
 	assert_false(_modal.visible)
 	assert_eq(_notices, ["ui.trade.closed.combat"] as Array[String])
 	assert_eq(_count("trade_close"), 0, "서버가 닫은 것은 알리지 않는다")
+	for reason: String in ["npc_gone", "refused", "moved", "dialogue"]:
+		_notices.clear()
+		_open()
+		_receive({"type": "trade_closed", "npc": NPC, "reason": reason})
+		assert_false(_modal.visible, reason)
+		assert_eq(_notices, ["ui.trade.closed." + reason] as Array[String])
 
 
 func test_combat_closes_the_window() -> void:
