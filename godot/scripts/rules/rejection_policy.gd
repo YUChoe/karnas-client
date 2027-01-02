@@ -96,14 +96,12 @@ const EFFECTS := {
 const NOTICE_PREFIX := "ui.rejection."
 
 ## 거절 안내를 그 화면이 직접 하는 verb. 이름 변경은 잔여 시간이 담겨 오고,
-## EoL 흡수는 버튼이 그 화면에 있어 안내도 그 자리에 둔다.
-const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb"]
+## EoL 흡수와 치장 입기는 버튼이 그 화면에 있어 안내도 그 자리에 둔다.
+const STATUS_SCREEN_VERBS: Array[String] = ["changename", "absorb", "skin_equip"]
 
 ## 거절 안내를 대화 모달이 직접 하는 verb. 모달 기록에 남고 끝나면 로그 "대화" 탭으로 간다.
 const DIALOGUE_MODAL_VERBS: Array[String] = ["dialogue_choice"]
 
-## 거절 안내를 상점 화면이 직접 하는 verb. 구매·장착 결과와 같은 상점 안내 줄에 남는다.
-const SHOP_SCREEN_VERBS: Array[String] = ["skin_buy", "skin_equip"]
 ## 외형 화면이 스스로 안내하는 verb(spec.client.char-appearance design 3.2)
 const LOOK_SCREEN_VERBS: Array[String] = ["look_set"]
 ## 거절 안내를 재물 바치기 모달이 직접 하는 verb(instance-dungeon C2). 모달 아래 안내 줄에 남는다
@@ -163,14 +161,9 @@ static func handled_by_dialogue(verb: String) -> bool:
 	return DIALOGUE_MODAL_VERBS.has(verb)
 
 
-## 상점 화면이 그 거절을 안내하는가. 상점이 떠 있을 때만 맡긴다.
-static func handled_by_shop(verb: String, shop_visible: bool) -> bool:
-	return shop_visible and SHOP_SCREEN_VERBS.has(verb)
-
-
-## 그 거절을 떠 있는 화면(대화 모달, 상점)이 직접 안내하는가. 그러면 공통 경로는 남기지 않는다.
-static func handled_by_screen(verb: String, shop_visible: bool) -> bool:
-	return handled_by_dialogue(verb) or handled_by_shop(verb, shop_visible) or LOOK_SCREEN_VERBS.has(verb)
+## 그 거절을 떠 있는 화면(대화 모달, 외형)이 직접 안내하는가. 그러면 공통 경로는 남기지 않는다.
+static func handled_by_screen(verb: String) -> bool:
+	return handled_by_dialogue(verb) or LOOK_SCREEN_VERBS.has(verb)
 
 
 ## 바치기 모달이 그 거절을 안내하는가. 모달이 열려 있을 때만 맡긴다.

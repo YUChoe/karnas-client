@@ -451,10 +451,6 @@
         "en": "A choose · LB/RB tab · B back",
         "ko": "A 고르기 · LB/RB 탭 · B 돌아가기"
     },
-    "ui.pad.hint.shop": {
-        "en": "A press · right stick scroll · B close",
-        "ko": "A 누르기 · 오른쪽 스틱 굴리기 · B 닫기"
-    },
     "ui.pad.hint.market_browse": {
         "en": "LB/RB tab · A details · LT/RT page · X filters · Y search · B back",
         "ko": "LB/RB 탭 · A 상세 · LT/RT 쪽 · X 거르기 · Y 검색 · B 뒤로"

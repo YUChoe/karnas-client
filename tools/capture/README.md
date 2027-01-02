@@ -190,7 +190,7 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 
 실패하면 그 화면을 `<out>/_fail-<단계 번호>.png` 로 남기고 실행 기록(`CAP` 줄: 단계(비밀번호는 가림), 받은 이벤트와 번역 문장)과 로그
 폴더를 보여 준다. 예시: `scenarios/tutorial-first-fight.json`(가입 → 마르쿠스 이름 입력 → 첫 전투),
-`scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/nell-ring.json`(넬 상점 반지 사기),
+`scenarios/inventory-equip.json`(인벤토리 모달 장착), `scenarios/status-cosmetics.json`(상태 창의 치장 입기·바꾸기·벗기), `scenarios/nell-ring.json`(넬 상점 반지 사기),
 `scenarios/look-tailor.json`(첫 로그인 외형 만들기 → 재단사 브리타에서 은화 내고 바꾸기),
 `scenarios/look-create.json`(외형 만들기 → 방 → 장비 가림 → 무료 바꾸기 → 전투. 두 번째 계정 capluxb 는 도구 밖에서
 외형을 정하고 방에 머물다가 내 감정 표현을 보면 작은 쥐를 공격하게 한다).

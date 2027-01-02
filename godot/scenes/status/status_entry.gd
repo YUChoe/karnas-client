@@ -14,10 +14,11 @@ const SCENE := preload("res://scenes/status/status.tscn")
 ## 머리줄 [상태] 단추와 `C` 로 연다.
 static func build(
 	root: Node, main: MainScreen, state: GameStateStore, translator: TranslatorService,
-	on_action: Callable, inventory: InventoryScreen, journal: JournalScreen
+	on_action: Callable, inventory: InventoryScreen, journal: JournalScreen,
+	config: ClientConfig
 ) -> StatusScreen:
 	var modal := create(root)
-	wire(modal, main, state, translator, on_action, inventory, journal)
+	wire(modal, main, state, translator, on_action, inventory, journal, config)
 	return modal
 
 
@@ -30,10 +31,14 @@ static func create(root: Node) -> StatusScreen:
 
 static func wire(
 	modal: StatusScreen, main: MainScreen, state: GameStateStore, translator: TranslatorService,
-	on_action: Callable, inventory: InventoryScreen, journal: JournalScreen
+	on_action: Callable, inventory: InventoryScreen, journal: JournalScreen,
+	config: ClientConfig = ClientConfig.new()
 ) -> void:
 	modal.bind(state, translator)
 	modal.action_requested.connect(on_action)
+	var cosmetics: StatusCosmetics = modal.get_node("%Cosmetics")
+	cosmetics.bind(state, translator, config)
+	cosmetics.action_requested.connect(on_action)
 	main.status_requested.connect(modal.open)
 	modal.open_changed.connect(func(open: bool) -> void:
 		main.status_open = open

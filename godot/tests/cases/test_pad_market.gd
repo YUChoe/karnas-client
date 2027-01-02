@@ -1,10 +1,9 @@
 extends TestCase
 
 ## 경매장의 패드 조작(게임패드 5단계): 탭, 줄·상세, 쪽, 거르기·검색 칸, 확인 창의 처음 포커스,
-## 다시 그려도 같은 경매에 남기, 사라진 경매 뒤 A 막기, 전투·대화로 닫힘. 치장 상점 확인 창 문구.
+## 다시 그려도 같은 경매에 남기, 사라진 경매 뒤 A 막기, 전투·대화로 닫힘.
 
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
-const SHOP_SCENE := preload("res://scenes/shop/shop.tscn")
 const ScreenCase := preload("res://tests/cases/test_market_screen.gd")
 const COMBAT_START := {"combat_id": "c-test", "is_over": false, "round": 1, "combatants": []}
 
@@ -209,18 +208,4 @@ func test_전투가_시작되면_확인_창을_누르지_않고_닫는다() -> v
 	assert_false(_modal.visible)
 	assert_false(_modal.overlay().is_active())
 	assert_false(_verbs().has("market_buy"))
-	PadInput.using_pad = false
-
-
-func test_치장_상점_확인_창_단추는_번역된다() -> void:
-	var shop: ShopScreen = SHOP_SCENE.instantiate()
-	_root.add_child(shop)
-	_notify_ready(shop)
-	shop.bind(_state, _translator, ClientConfig.new())
-	shop._ask_buy({"id": "s1", "name": {"en": "Ember", "ko": "잉걸불"}, "price": 300})
-	var confirm: ConfirmationDialog = null
-	for node: Node in shop.find_children("*", "ConfirmationDialog", true, false):
-		confirm = node as ConfirmationDialog
-	assert_eq(confirm.ok_button_text, "확인")
-	assert_eq(confirm.cancel_button_text, "취소")
 	PadInput.using_pad = false

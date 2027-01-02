@@ -3,121 +3,53 @@
         "en": "Karnas Coin",
         "ko": "카르나스 코인"
     },
-    "ui.shop.open": {
-        "en": "Shop",
-        "ko": "상점"
-    },
-    "ui.shop.title": {
+    "ui.cosmetics.title": {
         "en": "Cosmetics",
-        "ko": "치장 상점"
+        "ko": "치장"
     },
-    "ui.shop.close": {
-        "en": "Back",
-        "ko": "돌아가기"
-    },
-    "ui.shop.balance": {
-        "en": "Balance: {available} {currency} ({money})",
-        "ko": "잔액: {available} {currency} ({money})"
-    },
-    "ui.shop.balance_more": {
-        "en": "Pending {pending} · In bids {reserved}",
-        "ko": "보류 {pending} · 입찰 묶음 {reserved}"
-    },
-    "ui.shop.debt": {
-        "en": "Debt {negative}: spending is blocked until it is repaid. A top-up on the web repays it first.",
-        "ko": "빚 {negative}: 갚을 때까지 쓸 수 없습니다. 웹에서 충전하면 먼저 갚습니다."
-    },
-    "ui.shop.topup": {
-        "en": "Top up on the web",
-        "ko": "웹에서 충전"
-    },
-    "ui.shop.topup_note": {
-        "en": "Top-ups are only on the web account page. Log in there again; nothing is passed from the game.",
-        "ko": "충전은 웹 계정 페이지에서만 합니다. 게임 정보는 넘어가지 않으니 웹에서 다시 로그인하세요."
-    },
-    "ui.shop.hide_skins": {
+    "ui.cosmetics.hide_others": {
         "en": "Hide other players' cosmetics",
         "ko": "다른 플레이어 치장 숨기기"
     },
-    "ui.shop.slot.name_color": {
+    "ui.cosmetics.slot.name_color": {
         "en": "Name colour",
         "ko": "이름 색"
     },
-    "ui.shop.slot.title": {
+    "ui.cosmetics.slot.title": {
         "en": "Title",
         "ko": "칭호"
     },
-    "ui.shop.slot.arrive": {
+    "ui.cosmetics.slot.arrive": {
         "en": "Arrival and exit",
         "ko": "입장·퇴장 문구"
     },
-    "ui.shop.slot.tint": {
+    "ui.cosmetics.slot.tint": {
         "en": "Tint",
         "ko": "색조"
     },
-    "ui.shop.price": {
-        "en": "{price} {currency} ({money})",
-        "ko": "{price} {currency} ({money})"
+    "ui.cosmetics.listed": {
+        "en": "{name} (at auction)",
+        "ko": "{name} (경매 등록 중)"
     },
-    "ui.shop.free": {
-        "en": "Free",
-        "ko": "무료"
-    },
-    "ui.shop.swap_cost": {
-        "en": "Swap {cost}",
-        "ko": "교체 {cost}"
-    },
-    "ui.shop.buy": {
-        "en": "Buy",
-        "ko": "사기"
-    },
-    "ui.shop.equip": {
-        "en": "Equip",
-        "ko": "장착"
-    },
-    "ui.shop.unequip": {
-        "en": "Remove",
-        "ko": "해제"
-    },
-    "ui.shop.equipped": {
-        "en": "Equipped",
-        "ko": "장착 중"
-    },
-    "ui.shop.listed": {
-        "en": "Listed",
-        "ko": "경매 등록 중"
-    },
-    "ui.shop.not_on_sale": {
-        "en": "Not on sale",
-        "ko": "판매 안 함"
-    },
-    "ui.shop.creator": {
-        "en": "Creator item",
-        "ko": "제작 스킨"
-    },
-    "ui.shop.confirm_title": {
+    "ui.cosmetics.confirm_title": {
         "en": "Confirm",
         "ko": "확인"
     },
-    "ui.shop.confirm_ok": {
+    "ui.cosmetics.confirm_ok": {
         "en": "Confirm",
         "ko": "확인"
     },
-    "ui.shop.confirm_cancel": {
+    "ui.cosmetics.confirm_cancel": {
         "en": "Cancel",
         "ko": "취소"
     },
-    "ui.shop.confirm_buy": {
-        "en": "Buy {name} for {price} {currency} ({money})?",
-        "ko": "{name|을} {price} {currency} ({money}) 에 살까요?"
-    },
-    "ui.shop.confirm_swap": {
+    "ui.cosmetics.confirm_swap": {
         "en": "Swapping to {name} costs {cost} {currency} ({money}). Free swaps again for 5 minutes. Continue?",
         "ko": "{name} 으로 바꾸면 {cost} {currency} ({money}) 가 듭니다. 바꾼 뒤 5분 동안 다시 바꾸면 무료입니다. 바꿀까요?"
     },
-    "ui.shop.empty": {
-        "en": "The shop is loading.",
-        "ko": "상점을 불러오는 중입니다."
+    "ui.cosmetics.empty": {
+        "en": "None owned. Look in the web auction house.",
+        "ko": "가진 것이 없습니다. 웹 경매장에서 구할 수 있습니다."
     },
     "ui.room.player_custom": {
         "en": "{name} {text}",
