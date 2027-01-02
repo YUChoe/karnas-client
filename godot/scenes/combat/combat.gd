@@ -67,6 +67,7 @@ func bind(state: GameStateStore, translator: TranslatorService) -> void:
 
 	_state.account_changed.connect(_log.clear)
 	_state.combat_changed.connect(_on_combat_changed)
+	_state.player_changed.connect(_render)  # 전투 중에 바꾼 내 장비. 서버는 소지품 다음에 내 모습을 보낸다
 	_state.inventory_changed.connect(_refresh_items)
 	_state.event_received.connect(_on_event_received)
 	_translator.locale_changed.connect(_on_locale_changed)
@@ -434,9 +435,8 @@ func _entity_of(combatant: Dictionary, enemy: bool, is_me: bool) -> Dictionary:
 	if combatant.get("look") is Dictionary:
 		entity = entity.duplicate()
 		entity["look"] = combatant.get("look")
-	if combatant.get("gear_look") is Dictionary:
-		entity = entity.duplicate()
-		entity["gear_look"] = combatant.get("gear_look")
+		# 서버는 빈 `gear_look` 을 싣지 않는다. 전투 중에는 방 알림도 오지 않아 방 엔티티의 것은 벗기 전 모습이다
+		entity["gear_look"] = Protocol.as_dict(combatant.get("gear_look"))
 	return entity
 
 
