@@ -1183,6 +1183,18 @@
         "en": "▾ More below",
         "ko": "▾ 아래에 더 있습니다"
     },
+    "ui.dialogue.topic": {
+        "en": "{name} ({count}) ▸",
+        "ko": "{name} ({count}) ▸"
+    },
+    "ui.dialogue.back": {
+        "en": "Back",
+        "ko": "뒤로"
+    },
+    "ui.dialogue.speak": {
+        "en": "Chat",
+        "ko": "말하기"
+    },
     "ui.dialogue.voice_line": {
         "en": "[{name}] {text}",
         "ko": "[{name}] {text}"

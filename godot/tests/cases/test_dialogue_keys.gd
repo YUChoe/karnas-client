@@ -17,6 +17,9 @@ var _connection: LayoutCase.FakeConnection = null
 var _dispatcher: Dispatcher = null
 var _main: MainScreen = null
 var _modal: DialogueModal = null
+## 시각을 물을 때마다 흐르는 시간(ms). 화면이 바뀐 직후의 잠금에 걸리지 않게 넉넉히 둔다
+var tick_ms := 1000
+var _clock: Array[int] = [0]
 
 
 func before_each() -> void:
@@ -37,6 +40,9 @@ func before_each() -> void:
 	_root().add_child(_main)
 	_main.bind(_state, _translator, _sender)
 	_modal = _main.get_node("%DialogueModal")
+	_modal._topics.now_ms = func() -> int:
+		_clock[0] += tick_ms
+		return _clock[0]
 	var room := RoomCase.new()
 	_send(room._welcome(["room_cells"]))
 	_send(room._player_state([4, 1]))

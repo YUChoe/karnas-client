@@ -6,7 +6,7 @@
  "formats": {"webp": {"quality": 82}, "jpg": {"quality": 88}},
  "crops": {
   "iso": [111, 70, 937, 504],
-  "dialogue": [209, 84, 1071, 496],
+  "dialogue": [24, 72, 1256, 661],
   "combat": [24, 21, 1110, 496],
   "inventory": [62, 80, 700, 498]
  },

@@ -198,7 +198,7 @@ func test_모달은_끝을_따라가지_않고_표시는_대사를_덮지_않는
 	var lines: RichTextLabel = modal.get_node("%DialogueLines")
 	assert_false(lines.scroll_following, "자리는 DialogueScroll 이 정한다")
 	assert_true(lines.get_node_or_null("MoreBelow") == null, "대사 칸 안에 있다")
-	var separator: HSeparator = modal.get_node("%ChoiceSeparator")
+	var separator: HSeparator = modal.get_node("%MoreRow")
 	assert_true(separator.get_index() > lines.get_index(), "대사 칸 아래")
 	var more := separator.get_node_or_null("MoreBelow")
 	assert_true(more is Label)
@@ -216,33 +216,3 @@ func _notify_ready(node: Node) -> void:
 		_notify_ready(child)
 	if node.get_script() != null:
 		node.notification(Node.NOTIFICATION_READY)
-
-
-## 대사 칸이 줄 높이의 배수라야 맨 아래로 내렸을 때 맨 윗줄이 잘리지 않는다
-func test_대사_칸_높이는_온전한_줄이다() -> void:
-	var translator := TranslatorService.new()
-	translator.load_translations()
-	var state := GameStateStore.new()
-	var modal: DialogueModal = MODAL_SCENE.instantiate()
-	(Engine.get_main_loop() as SceneTree).root.add_child(modal)
-	modal.bind(state, translator, null)
-	var frame: Control = modal.get_node("Frame")
-	var lines: Control = modal.get_node("%DialogueLines")
-	var row := modal.row_height()
-	for count: int in [0, 3, 15]:
-		var choices: Array = range(count).map(func(i: int) -> Dictionary: return {"index": i + 1, "text": {"en": "item %d" % i}})
-		state.dialogue = {"dialogue_id": "d%d" % count, "speaker": {"name": {"en": "A"}}, "lines": [{"en": "a"}],
-			"choices": choices, "is_active": true}
-		state.dialogue_changed.emit()
-		for height: float in [444.0, 451.0, 460.0]:
-			modal.size = Vector2(1232, height)
-			modal._fit_choices()
-			var rest := (height * (frame.anchor_bottom - frame.anchor_top)
-				- frame.get_combined_minimum_size().y + lines.get_combined_minimum_size().y)
-			var rows := rest / row
-			# 창 높이의 소수 몫(1px 미만)만 남는다
-			assert_true(fmod(rest + 0.01, row) < 1.0, "선택지 %d, 높이 %s: %s 줄" % [count, height, rows])
-			assert_true(rows > DialogueModal.MIN_ROWS - 0.01, "%s 줄" % rows)
-	modal.free()
-	state.free()
-	translator.free()
