@@ -1,0 +1,61 @@
+{
+  "description": "패드로 동의 칸 오가기: 가입 화면의 포커스 차례, 로그인에서 물으면 동의 칸에 포커스, A 로 켜고 아래로 내려가 로그인",
+  "locale": "ko",
+  "timeout": 240,
+  "window": [
+    1280,
+    720
+  ],
+  "privacy": "on",
+  "cursor": true,
+  "setup": {
+    "accounts": [
+      {
+        "username": "capcon06",
+        "password": "capconpass01",
+        "display_name": "Keeper06",
+        "look": {
+          "body": "body_1"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {"wait_for": "login"},
+    {"press": "RegisterButton"},
+    {"fill": "UsernameEdit", "text": "capcon05"},
+    {"fill": "PasswordEdit", "text": "capconpass01"},
+    {"fill": "ConfirmEdit", "text": "capconpass01", "settle": 0.3},
+    {"key": "Pad:up", "settle": 0.4},
+    {"key": "Pad:down", "settle": 0.4},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-register-1"},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-register-2"},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-register-3"},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-register-4"},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-register-5"},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-register-6"},
+    {"press": "CancelButton"},
+    {"wait_for": "login"},
+    {"fill": "UsernameEdit", "text": "capcon06"},
+    {"fill": "PasswordEdit", "text": "capconpass01", "settle": 0.3},
+    {"press": "SubmitButton", "settle": 1.0},
+    {"wait": 1.0},
+    {"locale": "en", "settle": 0.5},
+    {"shot": "en-pad-login-asked"},
+    {"locale": "ko", "settle": 0.5},
+    {"shot": "ko-pad-login-asked"},
+    {"key": "Pad:a", "settle": 0.4},
+    {"shot": "pad-login-ticked"},
+    {"key": "Pad:down", "settle": 0.4},
+    {"shot": "pad-login-down"},
+    {"key": "Pad:a", "settle": 0.4},
+    {"wait": 3.0},
+    {"shot": "pad-login-signed-in"}
+  ]
+}

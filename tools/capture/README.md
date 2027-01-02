@@ -73,6 +73,7 @@ python tools/capture/run.py --scenario tools/capture/scenarios/nell-ring.json to
 - `timeout`: 전체 제한 초. 단계마다 `"timeout"`(기본 30초)
 - `time_of_day`: `day` 또는 `night` 면 서버 낮밤을 고정한다(local_up `--time-of-day`). 없으면 벽시계 낮밤
 - `radius`: `cell` 이면 방 안 거리 규칙(자동 접근·걸음 눈치챔)을 켠 서버, `room` 이면 끈 서버(local_up `--radius`). 없으면 서버 설정 그대로
+- `privacy`: `on` 이면 개인정보 보관 약관의 동의를 묻는 서버(local_up `--privacy`). 없으면 서버 설정 그대로
 
 `setup.accounts[]`(서버 기동 전에 시험 DB 에 넣는다)
 
@@ -222,6 +223,9 @@ Godot 편집기판의 `--write-movie <파일> --fixed-fps <fps>` 를 붙여 띄�
 `scenarios/dead-rat.json`(죽은 쥐, item 184: 소지품 죽은 쥐 아이콘 → 폐허 넝마주이 교환 대화 → 근처 방을 돌며 작은 쥐를 잡아
 바닥에 남은 죽은 쥐 → 골라 이름표 → 줍기 → 소지품. 서버는 1242d9c 이상).
 `scenarios/signup-age.json`(가입 화면의 만 14세 이상 확인 칸: 꺼진 채 누른 까닭(한·영) → 키보드·패드·마우스로 켜기 → 가입 → 로그인).
+`scenarios/privacy-consent.json`(개인정보 보관 약관의 동의 칸: 가입에서 켜지 않고 누른 까닭 → 켜고 가입 → 이미 있는 계정의 로그인에서 묻기 →
+자동 로그인에서 다시 묻기 → 켜고 들어가기, 한·영). 휴대폰 크기는 `privacy-consent-phone.json`, 패드는 `privacy-consent-pad.json`.
+셋 다 item 316 의 서버가 필요하다.
 `scenarios/combat-turn-timeout.json`(차례 제한 시간: 내 차례 남은 시간 칩 → 10초 이하 붉은 칩 → 30초 뒤 넘김 안내 줄 →
 다음 내 차례의 새 30초, item 170. 서버는 5b53b97 이상).
 

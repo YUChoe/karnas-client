@@ -14,7 +14,7 @@ extends VBoxContainer
 ## 안내 문구는 키와 params 로 들고 있는다. locale 이 바뀌면 같은 안내를 다른
 ## 언어로 다시 그려야 한다.
 
-signal submitted(username: String, password: String, remember: bool)
+signal submitted(username: String, password: String, remember: bool, privacy_agreed: bool)
 signal register_requested
 ## 언어 선택과 연결 상태가 설정 화면에 있다. 로그인 전에도 닿아야 한다
 signal settings_requested
@@ -34,6 +34,9 @@ const SUSPENDED_UNTIL_KEY := "account.suspended_until"
 ## 탈퇴를 신청해 지워질 계정. 웹 계정 화면에서 취소할 때까지 들어올 수 없다
 const ACCOUNT_LEAVING := "ACCOUNT_LEAVING"
 const LEAVING_KEY := "account.leaving"
+## 개인정보 보관 약관에 동의한 기록이 없는 계정. 동의 칸을 보이고 켜야 다시 보낸다
+const CONSENT_REQUIRED := "CONSENT_REQUIRED"
+const PRIVACY_KEY := "account.privacy_required"
 
 @onready var _title: Label = %TitleLabel
 @onready var _username_label: Label = %UsernameLabel
@@ -41,6 +44,7 @@ const LEAVING_KEY := "account.leaving"
 @onready var _username: LineEdit = %UsernameEdit
 @onready var _password: LineEdit = %PasswordEdit
 @onready var _remember: CheckBox = %RememberCheck
+@onready var _privacy: PrivacyConsent = %PrivacyConsent
 @onready var _submit: Button = %SubmitButton
 @onready var _message: Label = %MessageLabel
 @onready var _register: Button = %RegisterButton
@@ -67,6 +71,8 @@ func _ready() -> void:
 	_submit.pressed.connect(_on_submit_pressed)
 	_username.text_submitted.connect(_on_text_submitted)
 	_password.text_submitted.connect(_on_text_submitted)
+	_username.text_changed.connect(func(_text: String) -> void: hide_privacy())
+	_privacy.toggled.connect(func(_on: bool) -> void: _clear_privacy_message())
 	_register.pressed.connect(_on_register_pressed)
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_about.pressed.connect(func() -> void: about_requested.emit())
@@ -92,6 +98,7 @@ func apply_texts() -> void:
 	_username_label.text = _translator.t("ui.login.username")
 	_password_label.text = _translator.t("ui.login.password")
 	_remember.text = _translator.t("ui.login.remember")
+	_privacy.apply_texts(_translator)
 	_submit.text = _translator.t("ui.login.submit")
 	_register.text = _translator.t("ui.login.register")
 	_settings.text = _translator.t("ui.settings.title")
@@ -113,6 +120,28 @@ func prefill(username: String, password: String, remember: bool) -> void:
 	_username.text = username
 	_password.text = password
 	_remember.button_pressed = remember
+	hide_privacy()
+
+
+## 서버가 알린 `welcome.privacy`. 비었으면 묻지 않는 서버이므로 묻던 것도 거둔다.
+func set_privacy(privacy: Dictionary) -> void:
+	_privacy.set_terms(privacy)
+	if privacy.is_empty():
+		hide_privacy()
+
+
+## 이 계정의 동의를 묻는다. 비밀번호가 맞은 것이므로 적은 것을 그대로 둔다.
+func ask_privacy() -> void:
+	_privacy.visible = true
+	show_message(PRIVACY_KEY)
+	_privacy.focus_check()
+
+
+## 동의는 계정마다 묻는다. 아이디를 바꾸거나 로그인했으면 거둔다.
+func hide_privacy() -> void:
+	_privacy.visible = false
+	_privacy.clear()
+	_clear_privacy_message()
 
 
 ## 연결이 준비되지 않았으면 입력을 막는다.
@@ -209,7 +238,15 @@ func _on_submit_pressed() -> void:
 	if username.is_empty() or password.is_empty():
 		_set_message("ui.login.need_both")
 		return
-	submitted.emit(username, password, _remember.button_pressed)
+	if _privacy.visible and not _privacy.agreed():
+		_set_message(PRIVACY_KEY)
+		return
+	submitted.emit(username, password, _remember.button_pressed, _privacy.agreed())
+
+
+func _clear_privacy_message() -> void:
+	if _message_key == PRIVACY_KEY:
+		clear_message()
 
 
 func _on_register_pressed() -> void:
