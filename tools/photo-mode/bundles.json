@@ -1,5 +1,5 @@
 {
- "_comment": "한 번에 찍는 묶음. name 은 `장면` 이나 `장면/배치`, file 은 언어마다 저장할 이름, view 는 덮어쓸 화면 상태. crop 의 영역과 압축 값은 tools/landing-shots/scenes.json 의 것이다",
+ "_comment": "한 번에 찍는 묶음. name 은 `장면` 이나 `장면/배치`, file 은 언어마다 저장할 이름, view 는 덮어쓸 화면 상태. crop 의 자리와 압축 값은 tools/landing-shots 의 것이다",
  "itch": [
   {"name": "square", "file": {"en": "01-square-en.png"}},
   {"name": "osric", "file": {"en": "02-osric-en.png"}},
@@ -15,12 +15,17 @@
   {"name": "look", "file": {"en": "12-look-en.png"}}
  ],
  "website": [
-  {"name": "church", "crop": "iso", "file": {"ko": "key-church.webp", "en": "key-church-en.webp"}},
-  {"name": "church", "crop": "iso", "file": {"en": "og-church.jpg"}},
-  {"name": "dialogue", "crop": "dialogue", "file": {"ko": "world-dialogue.webp", "en": "world-dialogue-en.webp"}},
-  {"name": "square", "crop": "iso", "view": {"log": "all"}, "file": {"ko": "mmo-square.webp", "en": "mmo-square-en.webp"}},
-  {"name": "inventory", "crop": "inventory", "file": {"ko": "growth-inventory.webp", "en": "growth-inventory-en.webp"}},
-  {"name": "combat", "crop": "combat", "file": {"ko": "combat.webp", "en": "combat-en.webp"}},
-  {"name": "dungeon", "crop": "combat", "file": {"ko": "dungeon-duo.webp", "en": "dungeon-duo-en.webp"}}
+  {"name": "square", "crop": "hero", "view": {"log": "all"}, "file": {"en": "hero-square.webp"}},
+  {"name": "square", "crop": "iso", "view": {"log": "all"}, "file": {"en": "og-square.jpg"}},
+  {"name": "owin", "crop": "lodge", "file": {"en": "explore-lodge.webp"}},
+  {"name": "dialogue", "crop": "dialogue", "file": {"en": "talk-priest.webp"}},
+  {"name": "dialogue", "crop": "dialogue-speech", "file": {"en": "talk-priest-m.webp"}},
+  {"name": "dialogue", "crop": "dialogue-replies", "file": {"en": "talk-replies-m.webp"}},
+  {"name": "den-fight", "crop": "fight", "file": {"en": "combat-kobold.webp"}},
+  {"name": "den-fight", "crop": "fight-stage", "file": {"en": "combat-kobold-m.webp"}},
+  {"name": "den-fight", "crop": "fight-log", "file": {"en": "combat-log-m.webp"}},
+  {"name": "dungeon", "crop": "duo", "file": {"en": "together-lurker.webp"}},
+  {"name": "den", "crop": "den", "file": {"en": "den-entry.webp"}},
+  {"name": "church", "crop": "iso", "file": {"en": "story-church.webp"}}
  ]
 }
