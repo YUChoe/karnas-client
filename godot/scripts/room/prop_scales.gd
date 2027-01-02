@@ -213,6 +213,12 @@ const PROPS := {
 	"prop/ruin_arch_right": [KIND_EDGE, 1.0],
 	"prop/firewood": ["low", 1.0],
 	"prop/debris_heap": ["low", 1.0],
+	# 방 채우기에서 고른 사물 셋째 묶음(item 324). 목재 더미와 벽 밑동은 옆 칸과 이어져 배율을 바꾸면 틈이 생긴다
+	"prop/lumber_stack": ["low", 1.0],
+	"prop/dressed_stone": ["waist", 1.0],
+	"prop/wall_footing": ["ground", 1.0],
+	"prop/candle_shelf": ["low", 1.0],
+	"prop/stall_ruined": ["chest", 1.0],
 }
 
 
