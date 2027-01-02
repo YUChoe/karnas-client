@@ -2,7 +2,7 @@ class_name RoomView
 extends Control
 
 ## 방 안 9x9 아이소 화면(아이소 tasks 1.7, 2.12). `GameState` 만 읽는 표시 계층이다.
-## 엔티티를 누르면 목록 버튼과 같은 선택 신호를(더블클릭은 기본 동작 `entity_activated`), 빈 칸은 `move_to`, 출구·통로 칸은
+## 엔티티를 누르면 목록 버튼과 같은 선택 신호를(더블클릭과 경매인은 기본 동작 `entity_activated`), 빈 칸은 `move_to`, 출구·통로 칸은
 ## `move`·`enter` 를 보낸다(`move` 는 2단계 서버에서 출구 칸까지 걸어간다). 걸음은
 ## `entity_move` 를 `tick_ms` 동안 보간해 그린다. 방은 고정 배율이고 내 캐릭터를 늘
 ## 오른쪽 `right_inset` 을 뺀 영역의 가운데에 둔다(`RoomCamera`). 끌어 옮기지 않는다. `room_cells` 나
@@ -449,7 +449,7 @@ func _press(point: Vector2) -> void:
 	var me := _self_actor()
 	if not hit.is_empty():
 		if me.is_empty() or hit != Protocol.as_string(me.get("id")):
-			(entity_activated if _double_press else entity_selected).emit(hit)
+			(entity_activated if _double_press or MarketRules.is_auctioneer(_state, hit) else entity_selected).emit(hit)
 		elif _walker.destination != null or _state.approach.is_active():
 			_walker.request(me.get("cell"))
 		return
