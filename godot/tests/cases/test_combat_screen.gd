@@ -118,11 +118,11 @@ func test_먼저_전투에_든_동료는_참가자_look_으로_그린다() -> vo
 
 
 func test_참가자_look_이_방_엔티티_look_보다_먼저다() -> void:
-	var room := {"id": "p2", "kind": "player", "look": {"torso": "torso_robe"}, "gear_look": {"torso": "leather"}}
+	var room := {"id": "p2", "kind": "player", "look": {"torso": "torso_robe"}, "resting": true}
 	_state.entities["p2"] = room
 	var entity: Dictionary = _combat._entity_of(_ally(ALLY_LOOK), false, false)
 	assert_eq(entity.get("look"), ALLY_LOOK)
-	assert_eq(entity.get("gear_look"), {"torso": "leather"}, "방 엔티티의 다른 값은 그대로 쓴다")
+	assert_eq(entity.get("resting"), true, "방 엔티티의 다른 값은 그대로 쓴다")
 	assert_eq(room.get("look"), {"torso": "torso_robe"}, "방 엔티티 사본은 바꾸지 않는다")
 
 
@@ -133,6 +133,24 @@ func test_참가자_gear_look_으로_투구를_그린다() -> void:
 	var entity: Dictionary = _combat._entity_of(ally, false, false)
 	assert_eq(entity.get("gear_look"), {"head": "metal"}, "참가자 값이 먼저다")
 	assert_true(Protocol.as_dict(LookLayers.of_entity(entity).get("gear")).has("head"))
+
+
+func test_전투_중에_투구를_벗은_동료는_방_엔티티의_투구로_그리지_않는다() -> void:
+	# 모두 벗으면 참가자에 `gear_look` 이 없고, 방 엔티티는 전투 전 모습 그대로다
+	_state.entities["p2"] = {"id": "p2", "kind": "player", "look": ALLY_LOOK, "gear_look": {"head": "metal"}}
+	var figure := LookLayers.of_entity(_combat._entity_of(_ally(ALLY_LOOK), false, false))
+	assert_true(Protocol.as_dict(figure.get("gear")).is_empty())
+
+
+func test_전투_중에_바꾼_내_장비를_바로_그린다() -> void:
+	_apply("me")
+	_state.player["look"] = ALLY_LOOK
+	_state.player["gear_look"] = {"chest": "metal"}
+	_state.player_changed.emit()
+	var stage: CombatStage = _combat.get_node("%Stage")
+	var mine := stage._actors.filter(func(actor: Dictionary) -> bool: return Protocol.as_bool(actor.get("is_me")))
+	assert_eq(mine.map(func(actor: Dictionary) -> Variant: return Protocol.as_dict(actor["entity"]).get("gear_look")),
+		[{"chest": "metal"}])
 
 
 func test_내_참가자는_player_state_의_gear_look_이다() -> void:
