@@ -9,6 +9,8 @@ import secrets
 from pathlib import Path
 from typing import Any
 
+import crops
+
 PERSON_KEYS = ("room", "near_npc", "cell", "stats", "items", "flags", "market_units", "mfa_secret_env")
 TARGET = "@TARGET@"
 
@@ -20,14 +22,15 @@ def load(path: Path) -> dict[str, Any]:
         raise ValueError(f"장면 이름이 겹친다: {names}")
     for scene in conf["scenes"]:
         for out in scene.get("outputs", []):
-            if out["crop"] not in conf["crops"]:
+            if out["crop"] not in (*conf["crops"], *crops.PARTS):
                 raise ValueError(f"{scene['name']}: 모르는 자르기 영역 {out['crop']}")
     return conf
 
 
 def select(conf: dict[str, Any], only: list[str]) -> list[dict[str, Any]]:
+    """이름을 주지 않으면 웹사이트 그림(outputs)이 있는 장면만"""
     if not only:
-        return list(conf["scenes"])
+        return [scene for scene in conf["scenes"] if scene.get("outputs")]
     known = {scene["name"]: scene for scene in conf["scenes"]}
     missing = [name for name in only if name not in known]
     if missing:

@@ -94,7 +94,7 @@ func bind(state: GameStateStore, translator: TranslatorService, sender: ActionSe
 	_overlay.open_account_requested.connect(_open_account)
 	_flow.busy_changed.connect(func(_busy: bool) -> void: _refresh_header())
 
-	_browse.bind(_store, _translator, _flow)
+	_browse.bind(_store, _translator, _flow, _state)
 	_sell.bind(_state, _translator, _flow)
 	_mine.bind(_store, _translator, _flow)
 	_browse.search_requested.connect(func(params: Dictionary) -> void:

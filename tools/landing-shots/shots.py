@@ -3,12 +3,12 @@
 """랜딩페이지 게임 화면을 장면 선언(scenes.json)대로 다시 만든다.
 
     python tools/landing-shots/shots.py --site C:/path/to/karnas-website
-    python tools/landing-shots/shots.py --site <체크아웃> --only combat          # 장면 하나만
+    python tools/landing-shots/shots.py --site <체크아웃> --only church          # 장면 하나만
     python tools/landing-shots/shots.py --site <체크아웃> --client . --server C:/path/to/server-worktree
 
 1. 클라이언트·서버 작업 트리를 커밋별 캐시에서 고른다(trees.py). 같은 커밋이면 다시 빌드하지 않는다
 2. 고른 장면 전부의 계정·외형·장비·칸·몬스터 고정을 시험 DB 에 한 번에 넣고 로컬 서버(낮 고정)·게이트웨이를 띄운다
-3. 장면마다 봇을 붙이고 클라이언트를 띄워 장면을 세운 뒤, 같은 화면에서 언어만 바꿔 ko·en 을 찍는다
+3. 장면마다 봇을 붙이고 클라이언트를 띄워 장면을 세운 뒤, 장면의 언어(`locales`)마다 찍는다
 4. 장면이 실패하면 서버를 새 DB 로 다시 띄워 그 장면만 다시 한다(`--attempts`). 끝내 안 되면 한 줄로 남기고 계속한다
 5. 기존 이미지 관례(자르기, webp 82, og jpg)로 웹사이트 `public/img/` 에 쓰고 바뀐 파일 목록과 전후 대조표를 남긴다
 
@@ -138,9 +138,9 @@ def run_scene(stack: Stack, cast: scenes.Cast, project: Path, raw: Path, dir_nam
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="랜딩페이지 게임 화면(ko·en)을 장면 선언대로 다시 만든다")
+    parser = argparse.ArgumentParser(description="랜딩페이지 게임 화면을 장면 선언대로 다시 만든다")
     parser.add_argument("--site", required=True, type=Path, help="웹사이트 체크아웃(public/img 에 쓴다)")
-    parser.add_argument("--only", nargs="*", default=[], help="이 장면만(이름, scenes.json)")
+    parser.add_argument("--only", nargs="*", default=[], help="이 장면만(이름, scenes.json). 없으면 웹사이트 그림이 있는 장면 모두")
     parser.add_argument("--client", default="origin/mvp", help="클라이언트 커밋·브랜치 또는 저장소 폴더(기본 origin/mvp)")
     parser.add_argument("--server", default="origin/mvp", help="서버 커밋·브랜치 또는 작업 트리 폴더(기본 origin/mvp)")
     parser.add_argument("--scenes", type=Path, default=HERE / "scenes.json", help="장면 선언 파일")
@@ -212,7 +212,8 @@ def main() -> int:
         stack.stop()
         shutil.rmtree(run.user_dir(dir_name), ignore_errors=True)
 
-    files = images.build(conf, chosen, raw, done)
+    files, uncut = images.build(conf, chosen, raw, done)
+    failures += uncut
     changed, before = images.write(site_img, files)
     images.contact_sheet(out / "compare.png", files, before, changed)
     mark("이미지", t)

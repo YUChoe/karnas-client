@@ -273,6 +273,21 @@ func test_거르기_값이_검색에_실린다() -> void:
 
 # 개당 가격 사기
 
+func test_등록_상세는_정보_창에_힘과_장착한_것과의_차이를_적는다() -> void:
+	_opened(["favorites"], MarketFixtures.results())
+	_state.player = {"base_stats": {"strength": 1}}
+	_state.inventory = {"items": [{"id": "w", "is_equipped": true, "equipment_slot": "right_hand", "dice": "1d4"}]}
+	_browse().select(MarketFixtures.SWORD)
+	var payload := MarketFixtures.detail()
+	payload["item"]["equipment_slot"] = "right_hand"
+	_answer(payload)
+	var detail: MarketDetail = _browse().get("_detail")
+	var texts := _texts(detail)
+	for text: String in ["경비병의 검", "우수 기타 · 오른손", "2–7  (1d6+1)", "▲ 2", "2  (내 힘 1)", "1.5", "마을 경비병이 지급받는 표준 검입니다."]:
+		assert_true(texts.has(text), "%s: %s" % [text, texts])
+	assert_eq(texts.count("경비병의 검"), 1, "이름은 정보 창에만 있다")
+
+
 func _open_unit_detail() -> void:
 	_opened(ALL, MarketFixtures.unit_results())
 	_browse().select("unit:goblin_claw")

@@ -6,7 +6,8 @@ extends Control
 ## 흐른다. 머리줄 [인벤토리]·`I` 로 열고 닫으며 `Esc`·[닫기] 로도 닫는다(`InventoryEntry`).
 ##
 ## 왼쪽은 몸 모양 장착 판(`EquipmentPanel`), 가운데는 아이콘 칸 격자, 오른쪽은 고른
-## 아이템의 상세와 행동이다. 장착한 것은 격자에 두지 않고 판에서 고른다.
+## 아이템의 정보 창(`ItemCard`)과 행동이다. 같은 칸에 장착한 것이 있으면 그 정보 창을 나란히 두고 차이를 적는다.
+## 장착한 것은 격자에 두지 않고 판에서 고른다.
 ##
 ## 같은 `template_id` 아이템을 묶어 수량과 함께 보인다. 서버는 묶지 않고 개별
 ## 엔티티로 보내므로 묶음은 표시 규칙이다. 액션의 `target` 은 언제나 개별 uuid 다.
@@ -24,6 +25,10 @@ signal notice_requested(key: String, params: Dictionary)
 const FILTER_ALL := "all"
 ## 소지품 격자 칸 한 변
 const GRID_EDGE := 44
+## 정보 창 하나의 너비와, 정보 창을 하나 또는 둘 두는 오른쪽 열의 너비. 상자를 열면 하나만 둔다
+const CARD_WIDTH := 228.0
+const DETAIL_ONE := 236.0
+const DETAIL_TWO := 472.0
 
 @onready var _title: Label = %InventoryTitle
 @onready var _weight: Label = %WeightLabel
@@ -33,7 +38,8 @@ const GRID_EDGE := 44
 @onready var _filters: HFlowContainer = %FilterButtons
 @onready var _grid: HFlowContainer = %ItemGrid
 @onready var _empty: Label = %ItemsEmpty
-@onready var _detail: Label = %DetailName
+@onready var _detail: Control = %Detail
+@onready var _cards: HBoxContainer = %DetailCards
 @onready var _verbs: HFlowContainer = %DetailVerbs
 @onready var _quantity_row: HBoxContainer = %QuantityRow
 @onready var _quantity_label: Label = %QuantityLabel
@@ -62,7 +68,7 @@ func _ready() -> void:
 	_close.pressed.connect(close)
 	var clock := Timer.new()
 	clock.autostart = true  # 1초마다
-	clock.timeout.connect(_refresh_detail_text)
+	clock.timeout.connect(_on_clock)
 	add_child(clock)
 	# design.md 의 대상 없는 액션 표에 있다. 장착 중인 것이 있을 때만 보인다
 	_unequip_all.pressed.connect(
@@ -276,12 +282,12 @@ func _refresh_detail() -> void:
 	var item := _selected_item()
 	if item.is_empty():
 		_selected_id = ""
-		_detail.text = ""
+		MarketView.clear(_cards)
 		_quantity_row.visible = false
 		_give_row.visible = false
 		return
 
-	_refresh_detail_text()
+	_refresh_cards()
 
 	var verbs := ActionRules.for_inventory_item(item, _action_context())
 	if _container.is_open() and ActionRules.can_part_with(item):
@@ -310,18 +316,14 @@ func _refresh_detail() -> void:
 		_refresh_give_targets()
 
 
-## 고른 아이템의 이름, 수치, 광원의 남은 시간. 켜 둔 횃불은 시간이 줄어 `_ready` 의 타이머가 다시 부른다
-func _refresh_detail_text() -> void:
-	var item := _selected_item() if _state != null else {}
-	if item.is_empty():
-		return
-	var lines: Array[String] = [ItemQuality.display_name(item, _translator)]
-	var stats := ItemQuality.detail_text(item, _translator)
-	if not stats.is_empty():
-		lines.append(stats)
-	if TorchRules.is_light(item):
-		lines.append(TorchRules.left_text(TorchRules.seconds_left(item, _state, Time.get_ticks_msec()), _translator))
-	_detail.text = "\n".join(lines)
+## 켜 둔 횃불은 남은 시간이 줄어든다
+func _on_clock() -> void:
+	if visible and TorchRules.is_light(_selected_item()):
+		_refresh_cards()
+
+
+func _refresh_cards() -> void:
+	ItemCards.fill(_cards, _selected_item(), _state, _translator, CARD_WIDTH, not _container.is_open())
 
 
 func _action_context() -> Dictionary:
@@ -405,6 +407,7 @@ func _on_container_closed() -> void:
 ## 컨테이너가 열려 있는 동안만 장착 칸을 숨긴다
 func _apply_layout() -> void:
 	_equipment_column.visible = not _container.is_open()
+	_detail.custom_minimum_size.x = DETAIL_ONE if _container.is_open() else DETAIL_TWO
 
 
 func _on_filter_pressed(filter: String) -> void:
