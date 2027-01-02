@@ -58,12 +58,13 @@ func on_timed_out(label: String) -> void:
 
 
 func _on_submitted(
-	username: String, password: String, email: String, locale: String
+	username: String, password: String, email: String, locale: String, age_confirmed: bool
 ) -> void:
 	var fields: Dictionary = {
 		"username": username,
 		"password": password,
 		"preferred_locale": locale,
+		"age_confirmed": age_confirmed,
 	}
 	# 이메일은 선택 항목이다. 비었으면 필드 자체를 넣지 않는다
 	if not email.is_empty():

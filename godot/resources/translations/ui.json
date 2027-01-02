@@ -215,6 +215,10 @@
         "en": "Email (optional)",
         "ko": "이메일 (선택)"
     },
+    "ui.register.age": {
+        "en": "I am 14 or older",
+        "ko": "만 14세 이상입니다"
+    },
     "ui.register.username_rule": {
         "en": "{min} to {max} characters: English letters, digits and underscores, starting with a letter.",
         "ko": "{min}~{max}자. 영문, 숫자, 밑줄을 쓰고 영문으로 시작합니다."

@@ -63,6 +63,10 @@
         "en": "That name is already in use.",
         "ko": "이미 쓰이는 이름입니다."
     },
+    "account.rule.age_unconfirmed": {
+        "en": "You must be 14 or older to create an account.",
+        "ko": "만 14세 이상만 가입할 수 있습니다."
+    },
     "account.rule.password_same_as_username": {
         "en": "Passwords cannot be the same as the username.",
         "ko": "비밀번호는 사용자명과 같을 수 없습니다."
