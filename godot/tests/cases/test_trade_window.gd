@@ -176,6 +176,8 @@ func test_combat_closes_the_window() -> void:
 	_open()
 	_receive({"type": "combat_state", "combat_id": "c", "is_over": false, "combatants": []})
 	assert_false(_modal.visible)
+	_receive({"type": "trade_closed", "npc": NPC, "reason": "combat"})
+	assert_eq(_notices, ["ui.trade.closed.combat"] as Array[String], "창이 먼저 닫혀도 까닭은 알린다")
 
 
 # 사고팔기 -----------------------------------------------------------------------

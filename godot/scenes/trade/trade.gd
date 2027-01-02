@@ -17,6 +17,7 @@ signal notice_requested(key: String, params: Dictionary)
 const MAX_SIZE := Vector2(1248, 704)
 const FILL := 0.98
 const FACE := 40.0
+const PAD_NOTICE_HEIGHT := 52.0
 ## 창을 닫으며 로그에 까닭을 남기는 것
 const CLOSED_NOTICES: Array[String] = ["moved", "combat", "dialogue", "npc_gone", "refused"]
 
@@ -69,6 +70,8 @@ func _ready() -> void:
 	_face_slot.add_child(_face)
 	add_child(_confirm)
 	_confirm.confirmed.connect(_on_confirmed)
+	for button: Button in [_confirm.get_ok_button(), _confirm.get_cancel_button()]:
+		button.custom_minimum_size = Vector2(120, TradeDeal.TOUCH)
 	_confirm.canceled.connect(func() -> void: _asked = [])
 	TextSize.apply(_hint, 12)
 	_hint.add_theme_color_override("font_color", MarketView.MUTED)
@@ -193,6 +196,8 @@ func refresh() -> void:
 	_close.text = _translator.t("ui.market.close")
 	_hint.text = "" if PadInput.using_pad else _translator.t("ui.trade.hint_touch" if DisplayServer.is_touchscreen_available()
 		else "ui.trade.hint")
+	# 패드의 조작 안내가 창 아래에 겹쳐 뜨므로 결과 줄을 그 위로 올린다
+	_notice.custom_minimum_size.y = PAD_NOTICE_HEIGHT if PadInput.using_pad else 24.0
 	_stock.refresh(trade_state, TradeRules.stock_lots(trade_state), EolRules.base_value(_state.player, "strength"), _sold)
 	_bag.refresh(_state, TradeRules.bag_lots(_items(), _store.offers()))
 	_refresh_deal()
@@ -398,9 +403,8 @@ func _on_timed_out(seq: int, _label: String) -> void:
 		_refresh_deal()
 
 
+## 전투가 시작되면 화면이 먼저 바뀌어 창은 이미 닫혀 있다(`set_gate`). 그때도 까닭은 알린다
 func _on_closed_by_server(reason: String) -> void:
-	if not visible:
-		return
 	_shut(false)
 	if CLOSED_NOTICES.has(reason):
 		notice_requested.emit("ui.trade.closed." + reason, {"name": _npc_name})

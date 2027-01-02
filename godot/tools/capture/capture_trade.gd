@@ -5,7 +5,8 @@ extends RefCounted
 ## | op | 하는 일 |
 ## |---|---|
 ## | `watch` | 거절, 거래 결과, 창의 여닫기를 실행 기록(CAP 줄)에 남긴다. 처음에 한 번 |
-## | `pick` | `name`(한국어나 영어 이름), `side`: stock(기본), bag, worn. 그 물건을 누른다. `right` 면 오른쪽 단추, `shift` 면 Shift 와 함께 |
+## | `pick` | `name`(한국어나 영어 이름. 없으면 아무것이나), `side`: stock(기본), bag, worn. 그 물건을 누른다(같은 이름이 여럿이면 가장 많은 것). `right` 면 오른쪽 단추, `shift` 면 Shift 와 함께 |
+## | `focus` | `pick` 처럼 찾아 누르지 않고 포커스만 둔다(패드 장면에서 자리 잡기) |
 ## | `button` | `name`: less, more, one, ten, all, go, gear. 가운데의 단추를 누른다 |
 ## | `log` | 은화, 무게, 고른 것, 까닭, 단추의 글, 결과 줄, 가방의 종류 수, 누르는 곳의 크기를 실행 기록에 남긴다 |
 ##
@@ -26,7 +27,7 @@ static func _run(root: Node, translator: TranslatorService, step: Dictionary) ->
 		return "거래 창이 없다"
 	match str(step.get("op")):
 		"watch": _watch(root, screen)
-		"pick": return _pick(screen, step)
+		"pick", "focus": return _pick(screen, step)
 		"button":
 			var button: Button = screen.deal().get(str(BUTTONS.get(str(step.get("name")), "")))
 			if button == null or not button.is_visible_in_tree():
@@ -50,24 +51,30 @@ static func _watch(root: Node, screen: TradeScreen) -> void:
 
 
 static func _pick(screen: TradeScreen, step: Dictionary) -> String:
-	var name := str(step.get("name"))
+	var name := str(step.get("name", ""))
 	var side := str(step.get("side", TradeRules.STOCK))
 	if not screen.visible:
 		return "거래 창이 열려 있지 않다"
-	if side == TradeRules.WORN:
-		for control: Node in (screen.bag().get_node("Worn") as Node).find_children("*", "Button", true, false):
-			if (control as Button).tooltip_text.contains(name):
-				_click(control as Button)
-				return ""
-		return "장착한 %s 이 없다" % name
 	var lots := screen.stock().shown_lots() if side == TradeRules.STOCK else screen.bag().shown_lots()
+	var prefix := TradePad.STOCK if side == TradeRules.STOCK else TradePad.BAG
+	if side == TradeRules.WORN:
+		lots = []
+		prefix = TradePad.WORN
+		var store := screen.get_node("/root/GameState") as GameStateStore
+		for item: Dictionary in Protocol.as_array(store.inventory.get("items")):
+			if Protocol.as_bool(item.get("is_equipped")):
+				lots.append(TradeRules.worn_lot(item, store.trade.offers()))
+	lots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["count"]) > int(b["count"]))
 	for lot: Dictionary in lots:
 		var names := Protocol.as_dict(Protocol.as_dict(lot.get("item")).get("name"))
-		if names.get("en") != name and names.get("ko") != name:
+		# 강화한 것은 서버가 이름 앞에 수치를 붙인다("+1 경비병의 검")
+		if not (str(names.get("en")).ends_with(name) or str(names.get("ko")).ends_with(name)):
 			continue
-		var prefix := TradePad.STOCK if side == TradeRules.STOCK else TradePad.BAG
 		for node: Node in screen.find_children("*", "Button", true, false):
 			if node.get_meta("pad_key", "") == prefix + str(lot["key"]):
+				if step.get("op") == "focus":
+					(screen.find_child("TradePad", true, false) as TradePad).keeper.focus_to(node as Button)
+					return ""
 				_click(node as Button, Protocol.as_bool(step.get("right")), Protocol.as_bool(step.get("shift")))
 				return ""
 	return "%s 에 %s 이 없다" % [side, name]

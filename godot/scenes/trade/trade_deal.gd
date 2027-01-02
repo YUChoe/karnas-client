@@ -85,7 +85,7 @@ func refresh(lot: Dictionary, merchant: Variant, busy: bool) -> void:
 	_lot = lot
 	_merchant = merchant
 	_busy = busy
-	_empty.text = _translator.t("ui.trade.pick")
+	_empty.text = _translator.t("ui.trade.pick_mine" if _state.trade.state.get("mode") == TradeRules.BUY_ONLY else "ui.trade.pick")
 	_empty.visible = lot.is_empty()
 	_scroll.visible = not lot.is_empty()
 	_act.visible = not lot.is_empty()

@@ -3,6 +3,7 @@
     "ui.trade.you": {"en": "You", "ko": "나"},
     "ui.trade.no_limit": {"en": "Silver: no limit", "ko": "은화 제한 없음"},
     "ui.trade.pick": {"en": "Choose an item on either side.", "ko": "어느 쪽이든 물건을 고르세요."},
+    "ui.trade.pick_mine": {"en": "Choose an item from your bag.", "ko": "가방에서 팔 물건을 고르세요."},
     "ui.trade.stock_empty": {"en": "Nothing for sale.", "ko": "파는 물건이 없습니다."},
     "ui.trade.buy_only": {"en": "Buys only. Nothing here is for sale.", "ko": "사들이기만 합니다. 파는 물건은 없습니다."},
     "ui.trade.buy_only_note": {"en": "Anything with a price, as many as you like. You cannot get back what you sell.", "ko": "값이 있는 물건이면 몇 개든 삽니다. 판 물건은 되찾을 수 없습니다."},
