@@ -29,6 +29,9 @@ account.create
 account.delete
 account.display_name
 account.kick
+account.leave
+account.leave_cancel
+account.leave_request
 account.mfa_reset
 account.temp_password
 account.test_mark

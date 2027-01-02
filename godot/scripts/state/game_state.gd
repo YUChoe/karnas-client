@@ -104,6 +104,8 @@ var event_log: Array = []
 var wallet := WalletStore.new()
 ## 게임 안 경매장(`market_*`). 서버가 `market` 기능을 알릴 때만 화면이 쓴다
 var market := MarketStore.new()
+## 상인과의 거래(`trade_*`)
+var trade := TradeStore.new()
 ## 서버가 걷게 하는 접근(`approach`). 칸 반경을 켠 서버만 보낸다
 var approach := ApproachState.new()
 
@@ -139,6 +141,7 @@ func reset_session() -> void:
 	dialogue = {}
 	wallet.reset()
 	market.reset()
+	trade.reset()
 	approach.clear()
 	quests = []
 	quest_log_received = false
@@ -172,6 +175,11 @@ func has_feature(feature: String) -> bool:
 ## 게임 안 경매장을 쓸 수 있는가. 서버가 `market` 을 알리지 않으면 경매장에 관한 것은 아무것도 보이지 않는다
 func market_enabled() -> bool:
 	return has_feature(Protocol.FEATURE_MARKET)
+
+
+## 거래 창을 쓸 수 있는가. 아니면 상인과는 대화의 선택지로 거래한다
+func trade_enabled() -> bool:
+	return has_feature(Protocol.FEATURE_TRADE)
 
 
 ## `login.features` 에 담을 이름. 서버가 알린 것 중 이 클라이언트가 쓰는 것만.

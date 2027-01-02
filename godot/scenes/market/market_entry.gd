@@ -34,30 +34,6 @@ static func wire(
 	modal.bind(state, translator, sender)
 	MarketPad.attach(modal, translator)  # 게임패드(5단계)
 	modal.notice_requested.connect(on_notice)
-	var popover: ActionPopover = main.get_node("%ActionPopover")
-	var opener := MarketOpener.new(modal, state, translator, sender)
-	modal.opener = opener
-	popover.market_requested.connect(opener.request)
-	for path: String in ["%RoomView", "%CreatureZone", "%ObjectsZone"]:
-		main.get_node(path).connect("entity_selected", opener.on_entity_pressed)
-		main.get_node(path).connect("entity_activated", opener.on_entity_pressed)
-	modal.open_changed.connect(func(open: bool) -> void:
-		main.on_overlay_changed(open)
-		if open:
-			for node: Control in others:
-				node.call("close"))
-	for node: Control in others:
-		node.connect("open_changed", func(open: bool) -> void:
-			if open:
-				opener.cancel()
-				modal.close())
-	main.visibility_changed.connect(func() -> void:
-		modal.set_gate(main.is_visible_in_tree())
-		if not main.is_visible_in_tree():
-			opener.cancel())
-	state.combat_changed.connect(func() -> void:
-		if not state.combat.is_empty() and not Protocol.as_bool(state.combat.get("is_over")):
-			modal.close())
-	state.dialogue_changed.connect(func() -> void:
-		if not state.dialogue.is_empty():
-			modal.close())
+	modal.opener = MarketOpener.new(modal, state, translator, sender)
+	modal.opener.wire(main, others)
+	(main.get_node("%ActionPopover") as ActionPopover).market_requested.connect(modal.opener.request)

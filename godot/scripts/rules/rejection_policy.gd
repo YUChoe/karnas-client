@@ -91,6 +91,9 @@ const EFFECTS := {
 	Protocol.OVERWEIGHT: Effect.SHOW_NOTICE,
 	Protocol.INSUFFICIENT_SUPPLY: Effect.ADJUST_QUANTITY,
 	Protocol.FAVORITE_LIMIT: Effect.SHOW_NOTICE,
+	# 거래. 서버 문구(trade.reject.*)를 거래 창이 직접 보인다
+	Protocol.TRADE_STALE: Effect.SHOW_NOTICE,
+	Protocol.NPC_INSUFFICIENT_FUNDS: Effect.SHOW_NOTICE,
 }
 
 const NOTICE_PREFIX := "ui.rejection."
@@ -174,6 +177,11 @@ static func handled_by_offer(verb: String, offer_open: bool) -> bool:
 ## 경매장 창이 그 거절을 안내하는가. 창이 떠 있을 때만 맡긴다.
 static func handled_by_market(verb: String, market_open: bool) -> bool:
 	return verb == MarketRules.VERB_OPEN or (market_open and MARKET_SCREEN_VERBS.has(verb))
+
+
+## 거래 창이 그 거절을 안내하는가. 창이 떠 있을 때만 맡긴다. 여는 요청의 거절은 창이 없으므로 공통 경로가 안내한다.
+static func handled_by_trade(verb: String, trade_open: bool) -> bool:
+	return trade_open and TradeRules.SCREEN_VERBS.has(verb)
 
 
 ## 거절·안내를 떠 있는 화면의 로그에 남긴다. 알림 줄은 로그와 눈이 갈리고 다음 안내가

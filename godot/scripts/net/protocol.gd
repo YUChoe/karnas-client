@@ -42,12 +42,14 @@ const FEATURE_MONSTER_HOLDS_BACK := "monster_holds_back"
 const FEATURE_FOLLOW_LOST := "follow_lost"
 ## 밤과 지하의 어둠, 들고 다니는 광원(`room.light`, 엔티티 `light`). 서버가 알릴 때만 어둡게 그린다
 const FEATURE_LIGHT := "light"
+## 상인과의 거래 창. 선언해야 상인 NPC 에 `merchant` 가 오고, 상인의 대화에서 사기·팔기 선택지가 빠진다
+const FEATURE_TRADE := "trade"
 ## 웹 계정 화면에서 탈퇴할 수 있다. 설정 화면의 설명만 바뀌어 `login.features` 에는 싣지 않는다
 const FEATURE_ACCOUNT_LEAVE := "account_leave"
 ## 이 클라이언트가 쓸 줄 아는 선택 기능
 const CLIENT_FEATURES: Array[String] = [
 	FEATURE_ROOM_CELLS, FEATURE_MARKET, FEATURE_DIALOGUE_VOICE, FEATURE_MONSTER_HOLDS_BACK,
-	FEATURE_FOLLOW_LOST, FEATURE_LIGHT,
+	FEATURE_FOLLOW_LOST, FEATURE_LIGHT, FEATURE_TRADE,
 ]
 
 const CLIENT_TYPES: Array[String] = [
@@ -96,6 +98,10 @@ const MARKET_RESULT := "market_result"
 ## 2차 기능(`capabilities` 에 `price`). 템플릿별 최근 거래 시세
 const MARKET_PRICE := "market_price"
 const MARKET_CLOSED := "market_closed"
+## 거래 창 메시지(server-to-client.md "거래 창")
+const TRADE_STATE := "trade_state"
+const TRADE_RESULT := "trade_result"
+const TRADE_CLOSED := "trade_closed"
 ## 방 안 거리 규칙(칸 반경을 켠 서버). 곁에 없는 대상의 동작을 서버가 걸어가서 한다. 시작과 끝을 알린다
 const APPROACH := "approach"
 
@@ -110,7 +116,7 @@ const SERVER_TYPES: Array[String] = [
 	WALLET_STATE, SKIN_STATE, STORE_CATALOG,
 	QUEST_LOG, DIALOGUE_LOG,
 	MARKET_STATE, MARKET_RESULTS, MARKET_LISTING, MARKET_MINE, MARKET_RESULT, MARKET_PRICE,
-	MARKET_CLOSED, APPROACH,
+	MARKET_CLOSED, TRADE_STATE, TRADE_RESULT, TRADE_CLOSED, APPROACH,
 ]
 
 ## 게이트웨이가 자체 생성하는 프레임.
@@ -186,6 +192,10 @@ const INSUFFICIENT_SUPPLY := "INSUFFICIENT_SUPPLY"
 ## 즐겨찾기 템플릿 수 상한(2차 `market_favorite`)
 const FAVORITE_LIMIT := "FAVORITE_LIMIT"
 
+## 거래 창. 목록이 바뀐 뒤의 요청, 상인의 은화 모자람
+const TRADE_STALE := "TRADE_STALE"
+const NPC_INSUFFICIENT_FUNDS := "NPC_INSUFFICIENT_FUNDS"
+
 ## 경매장 거절 코드 전부. 코드마다 `market.reject.<소문자>` 문구가 있어야 한다
 const MARKET_REJECTION_CODES: Array[String] = [
 	MFA_REQUIRED, MFA_INVALID, MFA_NOT_ENROLLED, LOCKED, NOT_ELIGIBLE, SERVICE_UNAVAILABLE,
@@ -204,7 +214,7 @@ const REJECTION_CODES: Array[String] = [
 	MFA_REQUIRED, MFA_INVALID, MFA_NOT_ENROLLED, LOCKED, NOT_ELIGIBLE, SERVICE_UNAVAILABLE,
 	EQUIPPED, BOUND, NOT_TRADABLE, PRICE_TOO_LOW, BAD_DURATION, LISTING_LIMIT, NOT_OPEN, ENDED,
 	OWN_LISTING, WRONG_MODE, PRICE_CHANGED, BID_TOO_LOW, BID_LIMIT, HAS_BIDS, WEEKLY_BUY_LIMIT,
-	SELLER_WEEKLY_CAP, OVERWEIGHT, INSUFFICIENT_SUPPLY, FAVORITE_LIMIT,
+	SELLER_WEEKLY_CAP, OVERWEIGHT, INSUFFICIENT_SUPPLY, FAVORITE_LIMIT, TRADE_STALE, NPC_INSUFFICIENT_FUNDS,
 ]
 
 ## `error` 전용 코드. 계약 위반에만 쓰이며 게임 로직 거절과 구분된다.

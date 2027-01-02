@@ -40,6 +40,8 @@ const OFFER := OfferRules.VERB
 const DUNGEON_LEAVE := DungeonView.LEAVE_VERB
 ## 경매인의 경매장 열기. 경매장 창을 연다(`MarketEntry`)
 const MARKET_OPEN := MarketRules.VERB_OPEN
+## 상인과의 거래. 거래 창을 연다(`TradeEntry`)
+const TRADE_OPEN := TradeRules.VERB_OPEN
 
 ## 시체의 그림 열쇠(서버 `CORPSE_SPRITE`)
 const CORPSE_SPRITE := "object/corpse"
@@ -61,6 +63,7 @@ const WILDLIFE_FACTIONS: Array[String] = ["animals"]
 ##   `has_inventory_items` — 내 인벤토리에 아이템이 있는가(플레이어 대상 `give`)
 ##   `self_id` — 내 플레이어 id(본인 전용 시체 `open`)
 ##   `market_enabled` — 서버가 `market` 기능을 알렸는가(경매인의 `market_open`)
+##   `trade_enabled` — 서버가 `trade` 기능을 알렸는가(상인의 `trade_open`)
 static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Array[String]:
 	match Protocol.as_string(entity.get("kind")):
 		KIND_MONSTER:
@@ -80,7 +83,8 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 때문이다. `can_talk` 은 버튼 표시 조건이 아니라 우선순위 판단용이다. 보는
 ## 플레이어의 평판 단계로 바뀌며 `entity_update` 로 다시 온다.
 ##
-## 상인 구분이 없다. 거래는 대화 안에서 이루어지므로 `talk` 하나로 닿는다.
+## 상인(`merchant`)은 서버가 `trade` 기능을 알렸을 때만 [거래] 가 맨 앞이고 대화가 그다음이다(owner 2027-01-02).
+## 옛 서버의 상인은 일반 NPC 와 같고 거래는 대화 안에서 한다.
 ##
 ## 우호(`friendly`) 대상, 지금 대화할 수 있는(`can_talk`) 대상, 공격 전에 묻는 세력
 ## NPC(`needs_confirm`)는 대화를 앞에 둔다. 그 공격은 남기되 확인 창을 거쳐 보낸다.
@@ -97,6 +101,8 @@ static func for_monster(entity: Dictionary, context: Dictionary = {}) -> Array[S
 
 	if MarketRules.offers_market(entity, Protocol.as_bool(context.get("market_enabled"))):
 		return [MARKET_OPEN, EXAMINE, ATTACK]
+	if TradeRules.offers_trade(entity, Protocol.as_bool(context.get("trade_enabled"))):
+		return [TRADE_OPEN, TALK, EXAMINE, ATTACK]
 	var verbs: Array[String] = []
 	if (is_friendly(entity) or Protocol.as_bool(entity.get("can_talk"))
 			or needs_confirm(entity, ATTACK)):

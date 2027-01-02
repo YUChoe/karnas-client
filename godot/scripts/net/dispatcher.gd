@@ -146,6 +146,12 @@ func _route(message_type: String, payload: Dictionary) -> void:
 			state.market.apply_closed(payload)
 		Protocol.MARKET_PRICE:
 			state.market.apply_price(payload)
+		Protocol.TRADE_STATE:
+			state.trade.apply_state(payload)
+		Protocol.TRADE_RESULT:
+			state.trade.apply_result(payload)
+		Protocol.TRADE_CLOSED:
+			state.trade.apply_closed(payload)
 		Protocol.APPROACH:
 			state.approach.apply(payload)
 		Protocol.ACTION_REJECTED:
