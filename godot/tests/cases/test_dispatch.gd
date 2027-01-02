@@ -95,9 +95,9 @@ func test_player_state_가_플레이어를_채운다() -> void:
 		"type": "player_state",
 		"seq": null,
 		"player": {
-			"id": "cf65f7f3-0000-0000-0000-000000000003",
-			"username": "player5426",
-			"display_name": "SUPERADMIN",
+			"id": "a1a2a3a4-0000-0000-0000-000000000003",
+			"username": "tester01",
+			"display_name": "시험용사",
 			"faction_id": "ash_knights",
 			"hp": 42,
 			"max_hp": 50,
@@ -115,7 +115,7 @@ func test_player_state_가_플레이어를_채운다() -> void:
 			"following": null,
 		},
 	})
-	assert_eq(Protocol.as_string(_state.player.get("username")), "player5426")
+	assert_eq(Protocol.as_string(_state.player.get("username")), "tester01")
 	assert_eq(Protocol.as_int(
 		Protocol.as_dict(_state.player.get("stats")).get("dexterity")), 14)
 
@@ -141,9 +141,9 @@ func test_combat_state_를_그대로_보관한다() -> void:
 		"seq": null,
 		"combat_id": "7f3a9b21-0000-0000-0000-000000000006",
 		"round": 3,
-		"current_turn": "cf65f7f3-0000-0000-0000-000000000003",
+		"current_turn": "a1a2a3a4-0000-0000-0000-000000000003",
 		"is_my_turn": true,
-		"turn_order": ["cf65f7f3-0000-0000-0000-000000000003"],
+		"turn_order": ["a1a2a3a4-0000-0000-0000-000000000003"],
 		"allies": [],
 		"enemies": [],
 		"is_over": false,
@@ -232,15 +232,15 @@ func test_login_result_성공이_플레이어를_채운다() -> void:
 		"seq": 1,
 		"success": true,
 		"player": {
-			"id": "cf65f7f3-0000-0000-0000-000000000003",
-			"username": "player5426",
-			"display_name": "SUPERADMIN",
+			"id": "a1a2a3a4-0000-0000-0000-000000000003",
+			"username": "tester01",
+			"display_name": "시험용사",
 			"is_admin": true,
 			"faction_id": "ash_knights",
 		},
 	})
 	assert_true(_state.authenticated)
-	assert_eq(_state.player.get("username"), "player5426")
+	assert_eq(_state.player.get("username"), "tester01")
 
 
 func test_login_result_실패는_플레이어를_비운다() -> void:
@@ -285,7 +285,7 @@ func test_chat_을_로그에_쌓는다() -> void:
 	_send({
 		"type": "chat",
 		"channel": "room",
-		"from": {"id": "cf65f7f3-0000-0000-0000-000000000003",
+		"from": {"id": "a1a2a3a4-0000-0000-0000-000000000003",
 			"display_name": "나그네"},
 		"message": "안녕하세요",
 		"timestamp": "2026-08-08T16:45:11.652000",
@@ -326,9 +326,9 @@ func test_who_result_를_신호로_넘긴다() -> void:
 		"type": "who_result",
 		"seq": 52,
 		"players": [{
-			"id": "cf65f7f3-0000-0000-0000-000000000003",
-			"username": "player5426",
-			"display_name": "SUPERADMIN",
+			"id": "a1a2a3a4-0000-0000-0000-000000000003",
+			"username": "tester01",
+			"display_name": "시험용사",
 			"faction_id": "ash_knights",
 			"is_admin": true,
 		}],

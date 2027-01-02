@@ -6,7 +6,7 @@
 end-to-end 로 확인하는 과정에서 드러난 문제를 정리한다. 각 항목은 재현 경로와
 근거(로그·스크린샷)를 함께 적는다. 심각도는 사용자 영향과 수정 난도로 매겼다.
 
-확인에 쓴 계정은 `player5426`(SUPERADMIN, faction `ash_knights`)이다. 테스트는
+확인에 쓴 계정은 관리자 권한이 있는 시험용 계정(faction `ash_knights`)이다. 테스트는
 비파괴 범위를 지켰다. 공개 채팅 발화, 아이템 영구 소모, changename, 어드민
 쓰기(create/update/delete)는 보내지 않았다.
 
