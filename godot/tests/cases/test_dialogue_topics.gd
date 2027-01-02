@@ -44,7 +44,7 @@ func _texts() -> Array[String]:
 	return out
 
 
-const FIRST: Array[String] = ["1  의뢰1", "2  의뢰2", "3  chapel (3) ▸", "4  essence (2) ▸", "5  작별"]
+const FIRST: Array[String] = ["1  의뢰1", "2  의뢰2", "3  chapel (3) ▸", "4  essence (2) ▸"]
 const OPENED: Array[String] = ["1  예1", "2  예2", "3  예3", "0  뒤로"]
 
 
@@ -54,38 +54,37 @@ func _title() -> String:
 
 # 묶는 기준과 차례
 
-func test_일곱부터_묶고_첫_화면은_묶지_않은_답_주제_작별_순이다() -> void:
+func test_일곱부터_묶고_첫_화면은_묶지_않은_답_주제_순이다() -> void:
 	_keys._talk(_eight(), _topics())
 	assert_eq(_texts(), FIRST)
 	var six := _eight().slice(0, 6)
 	_keys._talk(six, _topics().merged({"dialogue_id": "other"}))
-	assert_eq(_texts(), ["1  예1", "2  예2", "3  예3", "4  의뢰1", "5  의뢰2", "6  작별"] as Array[String], "여섯이면 묶지 않는다")
+	assert_eq(_texts(), ["1  예1", "2  예2", "3  예3", "4  의뢰1", "5  의뢰2"] as Array[String], "여섯이면 묶지 않는다")
 
 
 func test_주제가_오지_않는_옛_서버의_대화는_묶지_않는다() -> void:
 	var plain := range(11).map(func(i: int) -> Dictionary: return _choice(i + 1, "답%d" % i))
 	plain.append({"index": 12, "text": {"key": "npc.dialogue.farewell", "params": {}}})
 	_keys._talk(plain)
-	assert_eq(_texts().size(), 12)
+	assert_eq(_texts().size(), 11, "공용 작별은 줄이 없다")
 	assert_eq(_texts()[10], "11  답10")
-	assert_eq(_texts()[11], "12  " + _keys._translator.t("npc.dialogue.farewell"))
 	_keys._talk(_eight(), {"dialogue_id": "named", "topics": null})
-	assert_eq(_texts().size(), 8, "이름이 오지 않은 주제는 묶지 않는다")
+	assert_eq(_texts().size(), 7, "이름이 오지 않은 주제는 묶지 않는다")
 
 
 func test_질문이_하나뿐인_주제는_그_질문을_바로_보인다() -> void:
 	var choices := _eight()
 	choices.remove_at(7)
 	_keys._talk(choices, _topics())
-	assert_eq(_texts(), ["1  의뢰1", "2  의뢰2", "3  정1", "4  chapel (3) ▸", "5  작별"] as Array[String])
+	assert_eq(_texts(), ["1  의뢰1", "2  의뢰2", "3  정1", "4  chapel (3) ▸"] as Array[String])
 
 
 func test_한_번_묶은_대화는_줄어도_묶고_새_대화는_새로_센다() -> void:
 	_keys._talk(_eight(), _topics())
 	_keys._talk(_eight().slice(0, 5), _topics())
-	assert_eq(_texts(), ["1  의뢰1", "2  chapel (3) ▸", "3  작별"] as Array[String])
+	assert_eq(_texts(), ["1  의뢰1", "2  chapel (3) ▸"] as Array[String])
 	_keys._talk(_eight().slice(0, 5), _topics().merged({"dialogue_id": "other"}))
-	assert_eq(_texts().size(), 5)
+	assert_eq(_texts().size(), 4)
 
 
 func test_작별은_표시나_공용_키로_가린다() -> void:
@@ -110,7 +109,7 @@ func test_숫자로_주제를_열고_질문은_원래_index_를_보낸다() -> v
 
 
 func test_첫_화면의_줄도_원래_index_를_보낸다() -> void:
-	for pair: Array in [[KEY_1, 5], [KEY_2, 7], [KEY_5, 4]]:
+	for pair: Array in [[KEY_1, 5], [KEY_2, 7]]:
 		_keys._talk(_eight(), _topics())
 		_keys._connection.sent.clear()
 		var key: Key = pair[0]
@@ -164,7 +163,7 @@ func test_의뢰_답이_새로_생기거나_주제가_없어지면_첫_화면으
 	_keys._talk(_eight() + [_choice(8, "새 의뢰")], _topics())
 	assert_eq(_texts(), OPENED, "이미 본 답이 다시 나오는 것도 괜찮다")
 	_keys._talk(_eight().slice(3), _topics())
-	assert_eq(_texts(), ["1  의뢰1", "2  의뢰2", "3  essence (2) ▸", "4  작별"] as Array[String])
+	assert_eq(_texts(), ["1  의뢰1", "2  의뢰2", "3  essence (2) ▸"] as Array[String])
 
 
 func test_언어를_바꾸거나_거절되어도_연_주제에_머문다() -> void:

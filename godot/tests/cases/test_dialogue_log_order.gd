@@ -53,6 +53,7 @@ func test_끝내기로_닫으면_대사_받은_것_마칩니다_순서다() -> v
 	_open()
 	_event("obj.get.success", {"name": "빵"})
 	assert_contains(_view(_log).get_parsed_text(), "빵", "열려 있는 동안 바로 보인다")
+	_explore._modal()._topics.now_ms = func() -> int: return Time.get_ticks_msec() + DialogueTopics.LOCK_MS
 	_explore._modal()._send_end()
 	_event("obj.get.success", {"name": "사과"})
 	_close()
@@ -62,6 +63,19 @@ func test_끝내기로_닫으면_대사_받은_것_마칩니다_순서다() -> v
 	assert_contains(lines[2], "빵")
 	assert_contains(lines[3], "사과")
 	assert_eq(lines[4], "밀수꾼과의 대화를 마칩니다.")
+
+
+func test_작별_선택지로_끝내도_끝에_마칩니다가_남는다() -> void:
+	_explore._send(_explore._dialogue([{"index": 9, "text": {"ko": "이만 가겠소."}, "farewell": true}]))
+	_explore._modal()._topics.now_ms = func() -> int: return Time.get_ticks_msec() + DialogueTopics.LOCK_MS
+	_explore._modal()._send_end()
+	assert_eq(Protocol.as_dict(_explore._connection.sent.back()).get("verb"), "dialogue_choice")
+	_event("obj.get.success", {"name": "빵"})
+	_close()
+	var lines := _lines()
+	assert_eq(lines.size(), 3, str(lines))
+	assert_contains(lines[1], "빵")
+	assert_eq(lines[2], "밀수꾼과의 대화를 마칩니다.")
 
 
 func test_선택지나_서버가_닫으면_마칩니다_없이_대사_다음에_온_줄이다() -> void:

@@ -133,8 +133,9 @@ func news(count: int) -> Array[String]:
 
 
 ## 끝난 대화의 기록을 "대화" 탭으로 옮긴다(UI/UX R3.4). 모달과 같은 모양으로 그린다. 순서는 대사, 대화하는
-## 동안 온 줄, "대화를 마칩니다" 다. 그래야 대화로 받은 것이 창을 닫은 뒤에도 끝에 보인다(item 271).
-func add_transcript(lines: Array[Dictionary], speaker: Variant) -> void:
+## 동안 온 줄, "대화를 마칩니다" 다. 그래야 대화로 받은 것이 창을 닫은 뒤에도 끝에 보인다(item 271). `left` 면 마지막
+## 줄을 여기서 남긴다. `dialogue_end` 로 끝냈으면 보낼 때 이미 남았다(`ActionLog`).
+func add_transcript(lines: Array[Dictionary], speaker: Variant, left: bool = false) -> void:
 	var during: Array[Dictionary] = []
 	if _dialogue_from >= 0:
 		during = _entries.slice(_dialogue_from)
@@ -146,6 +147,9 @@ func add_transcript(lines: Array[Dictionary], speaker: Variant) -> void:
 			"channel": CHANNEL_DIALOGUE, "kind": "transcript",
 			"line": line, "speaker": speaker,
 		})
+	if left and speaker != null:
+		during.append({"channel": ActionLog.CHANNEL, "kind": "event",
+			"message": {"key": ActionLog.KEY_DIALOGUE_END, "params": {"name": speaker}}})
 	if during.is_empty():
 		for entry: Dictionary in added:
 			_append(entry)

@@ -28,7 +28,7 @@ func before_each() -> void:
 	_notify_ready(_modal)
 	_modal.bind(_state, _translator, null)
 	_closed = []
-	_modal.transcript_closed.connect(func(lines: Array[Dictionary], speaker: Variant) -> void:
+	_modal.transcript_closed.connect(func(lines: Array[Dictionary], speaker: Variant, _left: bool) -> void:
 		_closed.append({"lines": lines, "speaker": speaker}))
 
 
