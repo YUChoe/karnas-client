@@ -7,7 +7,7 @@
 - kenney/<키트>/x/...  : OpenGameArt 의 Kenney 3D 키트 zip 을 푼 것
 - polyhaven/<모델>/... : Poly Haven 1k glTF
 - kaykit/<저장소>/...  : KayKit 공식 GitHub 저장소에서 받은 glb
-- oga/<페이지>/x/...   : OpenGameArt 팩을 푼 것(.blend 안의 물체 하나를 꺼내 굽는다)
+- oga/<페이지>/x/...   : OpenGameArt 팩을 푼 것(.blend 안의 물체 하나를 꺼내 굽는다. .dae 는 `dae_obj.py` 로 바꾼다)
 
 결과는 godot/assets/<폴더>/<이름>_<N|E|S|W>.png(192x384, 미니어처와 같은 규격)다.
 Kenney 3D 키트는 색표를 미니어처 색으로 바꾸고(`recolour.py`) 잔 무늬를 얹는다. 색표가 없는 Nature Kit 는
@@ -88,7 +88,7 @@ ITEMS = {
                   "wall": {"back": "y", "up": 0.45}},
     "fireplace": {"dir": "foolsfoundry", "file": "glTF/FF_Tavern_Fireplace.gltf", "scale": 0.4, "saturation": 0.8,
                   "turn": -90, "wall": {"back": "y", "gap": 0.12}},
-    # shape: `shapes.py`(와 `shapes_more.py`, `shapes_town.py`, `shapes_outdoor.py`)가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
+    # shape: `shapes.py`(와 `shapes_more.py`, `shapes_town.py`, `shapes_outdoor.py`, `shapes_yard.py`)가 화면 크기 그대로(칸 한 변 1) 만드는 모양. 앞면이 -y 라 turn -90. models: 그 모양이 쓰는 원본
     # join: 옆 칸에 이어 놓는 사물. 그림자가 옆 칸 그림을 덮지 않게 굽는다
     "counter": {"dir": "shapes", "shape": "counter", "scale": 1.0, "turn": -90, "join": True, "haze": 30},
     "coatRack": {"dir": "shapes", "shape": "coat_rack", "scale": 1.0, "turn": -90},
@@ -132,6 +132,15 @@ ITEMS = {
     "debrisHeap": {"dir": "kenney3d", "shape": "debris_heap", "scale": 1.0, "turn": -90,
                    "models": {"stone": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "debris"},
                               "wood": {"dir": "kenney3d", "kit": "graveyard-kit", "model": "debris-wood"}}},
+    "lumberStack": {"dir": "shapes", "shape": "lumber_stack", "scale": 1.0, "turn": -90, "join": True, "haze": 30},
+    "dressedStone": {"dir": "shapes", "shape": "dressed_stone", "scale": 1.0, "turn": -90},
+    "stallRuined": {"dir": "shapes", "shape": "stall_ruined", "scale": 1.0, "turn": -90, "fade": 30},
+    "wallFooting": {"dir": "oga3d", "shape": "wall_footing", "scale": 1.0, "turn": -90, "join": True, "haze": 30,
+                    "models": {"ruin": {"dir": "oga3d", "dae": "3td-fantasy-ruins-pack"}}},
+    "candleShelf": {"dir": "kaykit", "shape": "candle_shelf", "scale": 1.0, "turn": -90, "shadow": False,
+                    "saturation": 0.6, "brightness": 0.85, "wall": {"back": "y", "up": 0.5},
+                    "models": {name: {"dir": "kaykit", "repo": "KayKit-Dungeon-Remastered-1.0", "model": model} for name, model in
+                               (("shelf", "shelf_large"), ("candle", "candle"), ("thin", "candle_thin"), ("melted", "candle_melted"))}},
 }
 ITCH_ROOTS = {
     "avramania": "itch/avramania-free-collection/x/Avramania_Free_Collection",
@@ -144,6 +153,10 @@ OGA_BLENDS = {
     "cauldron": ("cauldron/cauldron.blend", "cauldron"),
 }
 OGA_TEXTURES = {"cauldron": "cauldron.png"}
+# OGA 팩의 .dae 와 그 안의 지오메트리 이름
+OGA_DAES = {
+    "3td-fantasy-ruins-pack": ("FantasyRuins_Ready/game/art/shapes/Ruins/FoundationRuin_01/foundationRuin_01.dae", "foundationRuinOne200"),
+}
 
 
 def source_of(item, src, tmp):
@@ -154,6 +167,12 @@ def source_of(item, src, tmp):
         return src / "polyhaven" / item["model"] / (item["model"] + ".gltf"), None, None
     if item["dir"] == "kaykit":
         return src / "kaykit" / item["repo"] / (item["model"] + ".glb"), None, None
+    if item.get("dae"):
+        dae, name = OGA_DAES[item["dae"]]
+        out = tmp / item["dae"] / (name + ".obj")
+        subprocess.run([sys.executable, str(HERE / "dae_obj.py"), str(src / "oga" / item["dae"] / "x" / dae), name, str(out)],
+                       check=True)
+        return out, None, None
     if item["dir"] == "oga3d":
         blend, textures = OGA_BLENDS[item["blend"]]
         base = src / "oga" / item["blend"] / "x"

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/status/status.gd" id="1_status"]
 [ext_resource type="Script" path="res://scripts/ui/stone_panel.gd" id="2_stone"]
+[ext_resource type="Script" path="res://scenes/status/status_cosmetics.gd" id="3_cosmetics"]
 
 [node name="Status" type="Control"]
 visible = false
@@ -103,6 +104,12 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 1
+
+[node name="Cosmetics" type="VBoxContainer" parent="Frame/Box/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("3_cosmetics")
 
 [node name="StatsTitle" type="Label" parent="Frame/Box/Scroll/Body"]
 unique_name_in_owner = true

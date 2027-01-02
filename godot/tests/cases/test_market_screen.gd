@@ -165,8 +165,10 @@ func test_market_기능이_있으면_로그인에_선언한다() -> void:
 
 func test_경매인_열기는_market_open_만_보낸다() -> void:
 	_request(MarketFixtures.NPC)
+	assert_eq(_verbs(), ["market_open"] as Array[String])
+	assert_false(_modal.visible, "답이 와야 연다(`MarketOpener`)")
+	_answer(MarketFixtures.state(true))
 	assert_true(_modal.visible)
-	assert_eq(_verbs()[0], "market_open")
 	assert_eq(_connection.sent[0].get("target"), MarketFixtures.NPC)
 
 
@@ -535,8 +537,9 @@ func test_팝오버의_경매장_열기_버튼이_창을_연다() -> void:
 	popover.show_target(npc, ActionRules.for_room_entity(npc, {"market_enabled": true}))
 	# 더블클릭은 첫 동사다. 경매인은 경매장 열기가 앞이다
 	popover.activate()
+	_answer(MarketFixtures.state(true))
 	assert_true(_modal.visible)
-	assert_eq(_verbs().count("market_open"), 1, "팝오버가 아니라 창이 보낸다")
+	assert_eq(_verbs().count("market_open"), 1, "한 번만 보낸다")
 	var name_label: Label = _modal.get_node("%NpcName")
 	assert_eq(name_label.text, "올드")
 	# 언어를 바꾸면 경매인 이름도 그 언어로 다시 그린다

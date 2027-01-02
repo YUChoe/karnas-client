@@ -3,12 +3,12 @@ extends RefCounted
 
 ## 선택지를 주제로 묶는 규칙(item 308). 씬 없이 시험한다. 서버가 `topics` 와 `choices[].topic` 을 보낸 대화만 묶는다.
 ##
-## - 선택지가 `GROUP_FROM` 개 이상일 때 묶는다. 한 번 묶은 대화는 끝날 때까지 묶는다(답마다 모양이 바뀌지 않게)
-## - 첫 화면은 묶지 않은 답(서버 순서), 주제(서버 순서), 작별 순이다. 질문이 하나뿐인 주제는 그 질문을 바로 보인다
+## - 선택지가 `GROUP_FROM` 개 이상일 때 묶는다(작별도 센다). 한 번 묶은 대화는 끝날 때까지 묶는다(답마다 모양이 바뀌지 않게)
+## - 첫 화면은 묶지 않은 답(서버 순서), 주제(서버 순서) 순이다. 질문이 하나뿐인 주제는 그 질문을 바로 보인다
 ## - 주제를 열면 그 질문들과 뒤로가 보인다. 여닫는 것은 서버에 보내지 않는다
 ## - 대답을 들은 뒤에도 연 주제에 머문다. 주제가 없어졌거나 이 대화에서 처음 보는 묶지 않은 답이 생기면 첫
 ##   화면으로 돌아간다. 새로 생긴 의뢰 답을 놓치지 않게 하려는 것이다
-## - 작별(`farewell` 이 참이거나 공용 "안녕히.")은 묶지 않은 대화에서도 맨 아래에 둔다
+## - 작별(`farewell` 이 참이거나 공용 "안녕히.")은 줄로 보이지 않는다. [대화 끝내기] 단추가 대신한다(`DialogueEnd`)
 ## - 화면이 바뀐 뒤 `LOCK_MS` 동안 고르기를 받지 않는다. 빠르게 두 번 누른 숫자가 새 화면의 답을 고르지 않게 한다
 
 const GROUP_FROM := 7
@@ -65,17 +65,18 @@ func rows() -> Array[Dictionary]:
 			out.append({"number": number})
 		out.append({"back": true})
 		return out
-	var farewells: Array[Dictionary] = []
 	for i: int in _choices.size():
-		if is_farewell(_choices[i]):
-			farewells.append({"number": i + 1})
-		elif not members.has(_topic_of(_choices[i])):
+		if not is_farewell(_choices[i]) and not members.has(_topic_of(_choices[i])):
 			out.append({"number": i + 1})
 	for id: String in members:
 		var numbers: Array = members[id]
 		out.append({"topic": id, "count": numbers.size()})
-	out.append_array(farewells)
 	return out
+
+
+## 작별 선택지의 서버 순번(1부터). 없으면 0
+func farewell() -> int:
+	return _choices.find_custom(is_farewell) + 1
 
 
 ## 주제의 이름(서버 값).

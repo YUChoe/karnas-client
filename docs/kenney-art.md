@@ -311,8 +311,13 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 | ruin_arch_left, ruin_arch_middle, ruin_arch_right | ruin/archLeft, archMiddle, archRight | Dungeon 벽 조각의 높이를 1.45배로 늘림(`tools/ruin-art.py`) | 양 끝이 무너진 돌 아치. 세 칸에 나란히 놓는다: _s 는 서쪽부터 left, middle, right. 가운데 칸만 비워 지나가게 한다 | edge 1 |
 | firewood | foolsfoundry/firewood | Fool's Foundry Woodpile | 쪼갠 장작과 통나무를 쌓은 더미 | low 1.0 |
 | debris_heap | kenney3d/debrisHeap | Graveyard Kit debris, debris-wood | 깨진 회색 돌과 부러진 널 | low 1.0 |
+| lumber_stack | shapes/lumberStack | 코드(`shapes_yard.py`) | 굄목 위에 각재 한 층과 널 세 층을 켜켜이 쌓은 목재 더미. 길이가 꼭 한 칸이라 한 줄로 이어진다(_s·_n 은 동서, _e·_w 는 남북) | low 1.0 |
+| dressed_stone | shapes/dressedStone | 코드 | 한쪽만 매끈하게 깎고 나머지는 거친 돌 넷을 쌓은 더미, 앞에 돌 부스러기와 나무망치. 앞면은 _s·_e | waist 1.0 |
+| wall_footing | oga3d/wallFooting | OGA 3TD Fantasy Ruins Pack foundationRuin_01 의 밑 두 켜 | 무릎보다 낮게 밑동만 남은 모랫빛 돌벽 한 줄. 폭이 꼭 한 칸이라 한 줄로 이어진다(_s·_n 은 동서, _e·_w 는 남북) | ground 1.0 |
+| candle_shelf | kaykit/candleShelf | KayKit Dungeon Remastered shelf_large 에 candle, candle_thin, candle_melted | 불을 붙이지 않은 흰 초 일곱 자루를 늘어놓은 나무 벽 선반. 벽에 붙여 굽는다 | low 1.0 |
+| stall_ruined | shapes/stallRuined | 코드 | 천막이 찢겨 나가고 틀만 남은 낡은 좌판. 기둥 하나가 부러지고 붉은 천 조각이 걸려 있다. 앞면은 _s·_e | chest 1.0 |
 
-- 벽에 붙는 다섯(hanging_banner, inn_sign, wall_torch, fireplace, hanging_herbs)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
+- 벽에 붙는 여섯(hanging_banner, inn_sign, wall_torch, fireplace, hanging_herbs, candle_shelf)은 뒷면이 칸 뒤 변(칸 중심에서 0.5 단위)에 닿고
   벽 높이에 맞게 올려 굽는다(`build.py` 의 `wall`). 북쪽 벽 바로 안쪽 칸(y 끝 행)에 `_s`, 서쪽 벽 바로 안쪽 칸(x=0 열)에
   `_e` 로 둘 때만 벽에 붙어 보인다. 다른 칸·다른 방향이면 공중에 뜬다. 벽이 없는 방(`walls.style` none)이나 북·서 벽이
   낮은 방에는 쓰지 않는다. 배율은 늘 1 이다.
@@ -323,6 +328,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 - 코드로 만든 모양(`shapes.py`)은 칸 한 변을 1 로 하고 화면 크기 그대로 구워 배율이 1 이다. 카운터처럼 이어 놓는
   사물은 `join` 을 켠다. 폭이 꼭 한 칸이고, 뒤쪽(먼저 그려지는) 옆 칸 자리를 비워 구워 그림자가 옆 칸의 앞면을 덮지 않는다.
   그래서 이어지는 줄에는 같은 방향(`_s` 는 동서로, `_e` 는 남북으로)만 쓴다. 배율을 바꾸면 틈이 생긴다.
+  구울 때 옆 칸 자리를 비우는 복제는 내 그림자를 가리기만 하고 자기 그림자는 만들지 않는다(`render.py` `neighbours`).
 - 이미 있는 그림에 물건을 얹을 때는 `under` 에 그 그림을 적는다(`tavern_table`). 밑의 사물은 그림자만 받게 굽고, 화면 배율은
   밑의 그림과 같게 둔다.
 - 키 큰 사물의 긴 그림자가 그림 끝에 닿으면 `fade` 로 흐려지는 폭을 넓힌다. 물체 자신이 8px 안에 닿으면 여전히 멈춘다.
@@ -332,6 +338,7 @@ python tools/prop-render/build.py --src <받은 팩 폴더> [--only bucket,cart]
 - KayKit 은 원색이 진해 채도 0.6·밝기 0.85 로 낮춘다. Nature Kit 은 색표가 없어 재질 색을 `recolour.py` 규칙으로 바꾼다(`tone`).
 - OGA 팩은 .blend 안의 물체 하나를 덧붙여 굽는다(`--factory-startup` 이라 파일 안 스크립트는 돌지 않는다). 옛 재질에
   텍스처가 이어져 있지 않아 팩의 텍스처를 바탕색으로 입힌다. 이 팩은 실제의 약 2.7배 크기라 0.15 배로 굽는다.
+- 3TD 팩은 .dae 라 Blender 5 가 읽지 못한다. `dae_obj.py` 가 OBJ 로 바꾸며 잿빛 벽돌 텍스처를 모랫빛으로 물들인다.
 
 ## 크기 배율(item 176)
 

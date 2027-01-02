@@ -298,11 +298,11 @@ func _poll_register(form: Dictionary) -> bool:
 			var edit := register.find_child(name, true, false) as LineEdit
 			edit.text = str(fields[name])
 			edit.text_changed.emit(edit.text)
+		(register.find_child("AgeCheck", true, false) as CheckBox).button_pressed = true
 		submit.pressed.emit()
 		_sub = 2
 	elif _sub == 2:
-		# 가입이 끝나면 로그인 화면으로 돌아간다
-		return login.is_visible_in_tree()
+		return login.is_visible_in_tree()  # 가입이 끝나면 로그인 화면으로 돌아간다
 	return false
 
 

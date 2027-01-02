@@ -11,10 +11,17 @@ extends VBoxContainer
 ## 보인다. 틀린 동안 가입 버튼은 꺼진다. 예약어와 중복은 서버만 판정하며, 그 거절
 ## 문구(`message`)도 해당 칸 아래에 띄운다.
 ##
+## 만 14세 이상 확인 칸은 꺼진 채 시작한다. 켜지 않고 누르면 비밀번호 확인이 다를
+## 때처럼 아래 줄에 까닭을 보이고 보내지 않는다.
+##
+## 이메일 칸(`EmailRow`)은 메일 기능이 생길 때까지 숨긴다. 숨긴 동안은 포커스를 받지 않고
+## 요청에도 싣지 않는다. 다시 켤 때는 씬에서 `EmailRow` 를 보이게만 하면 된다.
+##
 ## 안내 문구는 키와 params 로 들고 있는다. locale 이 바뀌면 같은 안내를 다른
 ## 언어로 다시 그려야 한다.
 
-signal submitted(username: String, password: String, email: String, locale: String)
+signal submitted(
+	username: String, password: String, email: String, locale: String, age_confirmed: bool)
 signal cancelled
 
 const MESSAGE_PREFIX := "ui.register."
@@ -35,9 +42,11 @@ const KNOWN_REASONS: Array[String] = [
 @onready var _username: LineEdit = %UsernameEdit
 @onready var _password: LineEdit = %PasswordEdit
 @onready var _confirm: LineEdit = %ConfirmEdit
+@onready var _email_row: Control = %EmailRow
 @onready var _email: LineEdit = %EmailEdit
 @onready var _username_note: Label = %UsernameNote
 @onready var _password_note: Label = %PasswordNote
+@onready var _age: CheckBox = %AgeCheck
 @onready var _submit: Button = %SubmitButton
 @onready var _cancel: Button = %CancelButton
 @onready var _message: Label = %MessageLabel
@@ -63,6 +72,7 @@ func _ready() -> void:
 	_email.text_submitted.connect(_on_text_submitted)
 	_username.text_changed.connect(_on_field_changed.bind("username"))
 	_password.text_changed.connect(_on_field_changed.bind("password"))
+	_age.toggled.connect(_on_age_toggled)
 
 
 func bind(translator: TranslatorService) -> void:
@@ -81,6 +91,7 @@ func apply_texts() -> void:
 	_password_label.text = _translator.t("ui.login.password")
 	_confirm_label.text = _translator.t("ui.register.confirm")
 	_email_label.text = _translator.t("ui.register.email")
+	_age.text = _translator.t("ui.register.age")
 	_submit.text = _translator.t("ui.register.submit")
 	_cancel.text = _translator.t("ui.register.cancel")
 	_message.text = ("" if _message_key.is_empty()
@@ -94,6 +105,7 @@ func reset() -> void:
 	_password.text = ""
 	_confirm.text = ""
 	_email.text = ""
+	_age.button_pressed = false
 	_server_keys = {}
 	clear_message()
 	set_busy(false)
@@ -106,6 +118,7 @@ func set_busy(busy: bool) -> void:
 	_password.editable = not busy
 	_confirm.editable = not busy
 	_email.editable = not busy
+	_age.disabled = busy
 	if busy:
 		_set_message("ui.register.sending")
 
@@ -124,7 +137,7 @@ func show_rejection(reason_code: String, message: Dictionary = {}) -> void:
 		return
 	set_busy(false)
 	if not field.is_empty():
-		# 비밀번호 칸은 방금 비웠으므로 사유를 아래 줄에 남긴다
+		# 비밀번호 칸은 방금 비웠고 나이 확인 칸에는 안내 줄이 없으므로 사유를 아래 줄에 남긴다
 		_set_message(key, AccountRules.params_for(key))
 		return
 	if KNOWN_REASONS.has(reason_code):
@@ -153,7 +166,7 @@ func focus_first() -> void:
 ## Returns:
 ##   안내 문구 키. 첫 위반만 돌려준다. 규칙 키의 치환 값은 `AccountRules.params_for`
 static func validation_key(
-	username: String, password: String, confirm: String, email: String
+	username: String, password: String, confirm: String, email: String, age_confirmed: bool
 ) -> String:
 	if username.is_empty() or password.is_empty():
 		return MESSAGE_PREFIX + "need_required"
@@ -167,6 +180,8 @@ static func validation_key(
 	if not email.is_empty():
 		if email.length() > EMAIL_MAX or not _is_email(email):
 			return MESSAGE_PREFIX + "email_format"
+	if not age_confirmed:
+		return AccountRules.AGE_UNCONFIRMED
 	return ""
 
 
@@ -213,6 +228,11 @@ func _on_field_changed(_text: String, field: String) -> void:
 	_refresh_rules()
 
 
+func _on_age_toggled(_on: bool) -> void:
+	if _message_key == AccountRules.AGE_UNCONFIRMED:
+		clear_message()
+
+
 func _set_message(key: String, params: Dictionary = {}) -> void:
 	_message_key = key
 	_message_params = params
@@ -233,17 +253,17 @@ func _on_submit_pressed() -> void:
 	var username := _username.text.strip_edges()
 	var password := _password.text
 	var confirm := _confirm.text
-	var email := _email.text.strip_edges()
+	var email := _email.text.strip_edges() if _email_row.visible else ""
 
 	if _busy:
 		return
-	var failure := validation_key(username, password, confirm, email)
+	var failure := validation_key(username, password, confirm, email, _age.button_pressed)
 	if not failure.is_empty():
 		_set_message(failure, AccountRules.params_for(failure))
 		return
 
 	set_busy(true)
-	submitted.emit(username, password, email, _locale)
+	submitted.emit(username, password, email, _locale, _age.button_pressed)
 
 
 func _on_cancel_pressed() -> void:

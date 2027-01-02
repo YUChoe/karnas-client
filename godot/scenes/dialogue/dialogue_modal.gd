@@ -16,26 +16,23 @@ extends Control
 ## 이 대화에서 이미 고른 답은 글자를 흐리게 한다. 차례와 번호는 바꾸지 않는다.
 ##
 ## 선택지가 많고 서버가 주제를 보낸 대화는 주제로 묶는다(`DialogueTopics`). 화면의 줄(`pick`)과 서버의 선택지
-## 순번(`choose`)은 다르다. 주제를 여닫는 것은 서버에 보내지 않는다.
-##
+## 순번(`choose`)은 다르다. 주제를 여닫는 것은 서버에 보내지 않는다. 작별은 [대화 끝내기]가 보낸다(`DialogueEnd`).
 ## 대사 칸 높이는 글줄 높이의 배수, 선택지 칸 높이는 온전한 줄까지다(`DialogueChoices`).
 ##
 ## 창 왼쪽에 화자의 얼굴과 수치를 둔다(`DialogueSide`). 목소리 줄은 화자의 말이 아니지만 얼굴은 창의 것이라
 ## 바뀌지 않는다.
 ##
-## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄
-## 입력칸과 확인 버튼을 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에
-## 쓰는 동안 숫자키는 선택지를 고르지 않는다.
+## 서버가 `input` 을 보내면(item 115, 마르쿠스 수도사가 이름을 묻는다) 대사 아래에 한 줄 입력칸과 확인 버튼을
+## 띄운다. Enter 나 확인으로 `dialogue_input` 을 보낸다. 입력칸에 쓰는 동안 숫자키는 선택지를 고르지 않는다.
 
 ## 열리거나 닫혔다
 signal open_changed(open: bool)
 ## 새 대화가 시작됐다. 앞 대화가 있었으면 그 `transcript_closed` 다음에 온다
 signal transcript_opened()
-## 대화가 끝났다. 기록을 로그 "대화" 탭에 옮긴다
-signal transcript_closed(lines: Array[Dictionary], speaker: Variant)
+## 대화가 끝났다. 기록을 로그 "대화" 탭에 옮긴다. `left` 는 내가 작별 선택지로 끝냈는가
+signal transcript_closed(lines: Array[Dictionary], speaker: Variant, left: bool)
 
-const VERB_CHOICE := "dialogue_choice"
-const VERB_END := "dialogue_end"
+const VERB_CHOICE := DialogueEnd.VERB_CHOICE
 const VERB_INPUT := "dialogue_input"
 ## 대사 칸에 늘 남기는 줄 수
 const MIN_ROWS := 2
@@ -72,8 +69,7 @@ var _topics := DialogueTopics.new()
 var _choice_seq := 0
 ## 지금 선택지가 물건 목록인가(`DialogueChoices.icons`)
 var _item_list := false
-## Esc 를 한 번 눌러 끝내기를 확인하는 중
-var _confirming_end := false
+var _leave := DialogueEnd.new(_transcript, _topics)
 ## 창의 아랫변이 되는 로그. 없으면 이 컨트롤의 아랫변이다
 var _floor: Control = null
 ## 다른 창이 위에 열려 숨어 있다
@@ -189,7 +185,7 @@ func close_topic() -> bool:
 func _show_topic(id: String) -> void:
 	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var keep := focus != null and is_ancestor_of(focus) and not _list.by_mouse
-	_confirming_end = false
+	_leave.confirming = false
 	_topics.open(id)
 	_render()
 	if keep:
@@ -206,7 +202,7 @@ func choose(number: int) -> void:
 	var index := _transcript.choose(number)
 	if index < 0:
 		return
-	_confirming_end = false
+	_leave.confirming = false
 	_choice_seq = _sender.send_action(VERB_CHOICE, "", {"choice": index}) if _sender != null else 0
 	if _sender != null and _choice_seq == 0:
 		_transcript.reject(null)
@@ -218,7 +214,7 @@ func submit_input() -> void:
 	var value := _transcript.submit(_input.text)
 	if value.is_empty():
 		return
-	_confirming_end = false
+	_leave.confirming = false
 	_input.clear()
 	_choice_seq = _sender.send_action(VERB_INPUT, "", {"text": value}) if _sender != null else 0
 	if _sender != null and _choice_seq == 0:
@@ -232,10 +228,10 @@ func handle_escape() -> bool:
 		return false
 	if close_topic():
 		return true
-	if _confirming_end:
+	if _leave.confirming:
 		_send_end()
 	else:
-		_confirming_end = true
+		_leave.confirming = true
 		if _end.is_inside_tree():
 			_end.grab_focus()
 		_render_end()
@@ -243,10 +239,9 @@ func handle_escape() -> bool:
 
 
 func _send_end() -> void:
-	_confirming_end = false
+	if _leave.send(_sender):
+		_render()
 	_render_end()
-	if _sender != null:
-		_sender.send_action(VERB_END)
 
 
 func _on_dialogue_changed() -> void:
@@ -254,13 +249,13 @@ func _on_dialogue_changed() -> void:
 	var before := _transcript.dialogue_id
 	var finished := _transcript.apply(_state.dialogue)
 	_topics.apply(_transcript, _translator)
+	var left := _leave.settle()
 	if not finished.is_empty():
-		transcript_closed.emit(finished, _transcript.finished_speaker)
+		transcript_closed.emit(finished, _transcript.finished_speaker, left)
 	var open := _transcript.is_open()
 	if open and (not was_open or before != _transcript.dialogue_id):
 		transcript_opened.emit()
-	if not open:
-		_confirming_end = false
+	_leave.confirming = _leave.confirming and open
 	_choice_seq = 0
 	_render(Scroll.RESPONSE)
 	if open != visible:
@@ -271,19 +266,19 @@ func _on_dialogue_changed() -> void:
 
 
 func _on_request_rejected(seq: int, payload: Dictionary) -> void:
-	if seq == 0 or seq != _choice_seq:
-		return
-	_choice_seq = 0
 	var notice := RejectionPolicy.notice_message(payload)
-	if _transcript.reject(notice if not notice.is_empty() else null):
-		_render(Scroll.BOTTOM)
+	_on_choice_failed(seq, notice if not notice.is_empty() else null)
 
 
 func _on_request_timed_out(seq: int, _label: String) -> void:
-	if seq == 0 or seq != _choice_seq:
+	_on_choice_failed(seq, {"key": "ui.notice.request_timeout", "params": {"label": VERB_CHOICE}})
+
+
+func _on_choice_failed(seq: int, reason: Variant) -> void:
+	if not _leave.failed(seq) and (seq == 0 or seq != _choice_seq):
 		return
 	_choice_seq = 0
-	if _transcript.reject({"key": "ui.notice.request_timeout", "params": {"label": VERB_CHOICE}}):
+	if _transcript.reject(reason):
 		_render(Scroll.BOTTOM)
 
 
@@ -301,6 +296,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif event.is_action(KeyBindings.BACK) and not _topics.opened.is_empty():
 		if event.is_action_pressed(KeyBindings.BACK) and not _topics.locked():
 			close_topic()
+		get_viewport().set_input_as_handled()
+	elif event.is_action("ui_accept") and focus != _end and _leave.only_way():
+		# [끝내기]에 포커스가 있으면 단추가 스스로 눌린다
+		if event.is_action_pressed("ui_accept"):
+			_send_end()
 		get_viewport().set_input_as_handled()
 	elif arrow or (event.is_action("ui_accept") and (inside or not _transcript.choices_enabled())):
 		# 버튼은 Enter 를 소비하지 않는다. 여기서 막아야 뒤의 말하기가 포커스를 가져가지 않는다
@@ -336,7 +336,7 @@ func _render(scroll: Scroll = Scroll.KEEP) -> void:
 
 	_render_input()
 	_no_choices.text = _translator.t("ui.dialogue.no_choices")
-	_no_choices.visible = _transcript.is_open() and _transcript.choices.is_empty()
+	_no_choices.visible = _leave.only_way()
 	_topic.text = _translator.text_of(_topics.name_of(_topics.opened)) if not _topics.opened.is_empty() else ""
 	_item_list = _list.render(_transcript, _topics, _translator, pick)
 	DialogueFocus.link(_choices, _choice_scroll, _input if _input_row.visible else null)
@@ -454,7 +454,7 @@ func _render_input() -> void:
 func _render_end() -> void:
 	if _translator != null:
 		_end.text = _translator.t(
-			"ui.dialogue.end_confirm" if _confirming_end else "ui.dialogue.end")
+			"ui.dialogue.end_confirm" if _leave.confirming else "ui.dialogue.end")
 
 
 func _render_numbers() -> void:

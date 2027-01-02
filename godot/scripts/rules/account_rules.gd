@@ -30,6 +30,8 @@ const PASSWORD_TOO_LONG := PREFIX + "password_too_long"
 const DISPLAY_NAME_TOO_SHORT := PREFIX + "display_name_too_short"
 const DISPLAY_NAME_TOO_LONG := PREFIX + "display_name_too_long"
 const DISPLAY_NAME_INVALID_CHARS := PREFIX + "display_name_invalid_chars"
+## 만 14세 이상 확인 칸을 켜지 않았다. 가입 화면과 서버가 같은 키를 쓴다
+const AGE_UNCONFIRMED := PREFIX + "age_unconfirmed"
 
 ## 한글 완성형 범위(가~힣)
 const HANGUL_FIRST := 0xAC00
@@ -88,11 +90,11 @@ static func params_for(key: String) -> Dictionary:
 	return {}
 
 
-## 서버 거절 키가 어느 칸의 것인가. `username`, `password`, `display_name` 또는 빈 문자열.
+## 서버 거절 키가 어느 칸의 것인가. `username`, `password`, `display_name`, `age` 또는 빈 문자열.
 static func field_of(key: String) -> String:
 	if not key.begins_with(PREFIX):
 		return ""
-	for field: String in ["username", "password", "display_name"]:
+	for field: String in ["username", "password", "display_name", "age"]:
 		if key.begins_with(PREFIX + field + "_"):
 			return field
 	return ""

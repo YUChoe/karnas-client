@@ -10,8 +10,8 @@ const PREFIX := "ui.register."
 
 
 func _key(username: String, password: String, confirm: String,
-		email: String = "") -> String:
-	return RegisterScreen.validation_key(username, password, confirm, email)
+		email: String = "", age_confirmed: bool = true) -> String:
+	return RegisterScreen.validation_key(username, password, confirm, email, age_confirmed)
 
 
 func test_올바른_입력은_빈_문자열이다() -> void:
@@ -56,6 +56,12 @@ func test_이메일_형식을_본다() -> void:
 		PREFIX + "email_format")
 	assert_eq(_key("harness01", "test1234", "test1234", "a b@c.co"),
 		PREFIX + "email_format")
+
+
+func test_나이_확인을_켜지_않으면_서버와_같은_키로_거절한다() -> void:
+	assert_eq(_key("harness01", "test1234", "test1234", "", false), AccountRules.AGE_UNCONFIRMED)
+	assert_eq(_key("harness01", "test1234", "test4321", "", false),
+		PREFIX + "password_mismatch", "화면의 위쪽 칸을 먼저 알린다")
 
 
 func test_계약이_정한_거절_사유가_모두_문구를_갖는다() -> void:

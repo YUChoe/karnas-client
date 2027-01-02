@@ -7,9 +7,9 @@ extends VBoxContainer
 ## 회원가입 화면이 맡는다. 여기서는 그 화면을 여는 신호만 낸다.
 ##
 ## 거절 사유 문구는 화면이 자체 보유한다. 서버가 `message.key` 를 함께 보내지만
-## 실패 사유가 셋뿐이고 화면 맥락에 맞는 안내가 필요하다. 계정 정지만 서버 키
-## `account.suspended` 와 정지 끝 시각을 쓴다. 어드민 패널도 같은
-## 방식이다(Task 11.1).
+## 실패 사유가 셋뿐이고 화면 맥락에 맞는 안내가 필요하다. 계정 정지와 탈퇴 예정만
+## 서버 키(`account.suspended` 와 정지 끝 시각, `account.leaving`)를 쓴다. 접속 중에
+## 끊길 때와 같은 문구다. 어드민 패널도 같은 방식이다(Task 11.1).
 ##
 ## 안내 문구는 키와 params 로 들고 있는다. locale 이 바뀌면 같은 안내를 다른
 ## 언어로 다시 그려야 한다.
@@ -31,6 +31,9 @@ const KNOWN_REASONS: Array[String] = [
 const ACCOUNT_SUSPENDED := "ACCOUNT_SUSPENDED"
 const SUSPENDED_KEY := "account.suspended"
 const SUSPENDED_UNTIL_KEY := "account.suspended_until"
+## 탈퇴를 신청해 지워질 계정. 웹 계정 화면에서 취소할 때까지 들어올 수 없다
+const ACCOUNT_LEAVING := "ACCOUNT_LEAVING"
+const LEAVING_KEY := "account.leaving"
 
 @onready var _title: Label = %TitleLabel
 @onready var _username_label: Label = %UsernameLabel
@@ -141,6 +144,8 @@ func show_rejection(reason_code: String, params: Dictionary = {}) -> void:
 	if reason_code == ACCOUNT_SUSPENDED:
 		var message := LoginScreen.suspended_message(params.get("until"))
 		_set_message(Protocol.as_string(message.get("key")), Protocol.as_dict(message.get("params")))
+	elif reason_code == ACCOUNT_LEAVING:
+		_set_message(LEAVING_KEY)
 	elif KNOWN_REASONS.has(reason_code):
 		_set_message(REJECTION_PREFIX + reason_code)
 	else:

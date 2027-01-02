@@ -88,20 +88,21 @@ static func for_room_entity(entity: Dictionary, context: Dictionary = {}) -> Arr
 ## 동물(`neutral`)과 적(`hostile`)은 사냥이 주 동작이라 공격이 앞이다. 살펴보기는
 ## 늘 둘째다.
 ##
-## 경매인(`auction_house`)은 서버가 `market` 기능을 알렸을 때만 [경매장 열기] 가 맨 앞에 붙는다.
+## 경매인(`auction_house`)은 서버가 `market` 기능을 알렸을 때만 대화 자리에 [경매장 열기] 가 온다. 말을 거는
+## 길도 경매장으로 이어진다. 왼쪽 누르기는 이 목록을 띄우지 않고 바로 연다(`MarketRules.offers_market`).
 ## 기능이 없으면 일반 NPC 와 같다(서버가 필드도 보내지 않는다).
 static func for_monster(entity: Dictionary, context: Dictionary = {}) -> Array[String]:
 	if not Protocol.as_bool(entity.get("is_alive"), true):
 		return []
 
+	if MarketRules.offers_market(entity, Protocol.as_bool(context.get("market_enabled"))):
+		return [MARKET_OPEN, EXAMINE, ATTACK]
 	var verbs: Array[String] = []
 	if (is_friendly(entity) or Protocol.as_bool(entity.get("can_talk"))
 			or needs_confirm(entity, ATTACK)):
 		verbs = [TALK, EXAMINE, ATTACK]
 	else:
 		verbs = [ATTACK, EXAMINE, TALK]
-	if MarketRules.offers_market(entity, Protocol.as_bool(context.get("market_enabled"))):
-		verbs.push_front(MARKET_OPEN)
 	return verbs
 
 

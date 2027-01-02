@@ -13,8 +13,6 @@ extends VBoxContainer
 signal settings_requested()
 signal inventory_requested()
 signal status_requested()
-## 치장 상점(서버 wallet spec)
-signal shop_requested()
 ## 조립 지점의 알림 영역에 문구를 띄운다
 signal notice_requested(key: String, params: Dictionary)
 ## 제단의 "재물 바치기" 를 눌렀다. 바치기 모달(`OfferEntry`)이 연다
@@ -35,7 +33,6 @@ const CHANNEL_MOVEMENT := "movement"
 @onready var _settings: Button = %SettingsButton
 @onready var _inventory: Button = %InventoryButton
 @onready var _status: Button = %StatusButton
-@onready var _shop: Button = %ShopButton
 @onready var _area: MainArea = %MainArea
 @onready var _minimap: Minimap = %Minimap
 @onready var _exits: ExitsPad = %ExitsPad
@@ -82,7 +79,6 @@ func _ready() -> void:
 	_settings.pressed.connect(func() -> void: settings_requested.emit())
 	_inventory.pressed.connect(func() -> void: inventory_requested.emit())
 	_status.pressed.connect(func() -> void: status_requested.emit())
-	_shop.pressed.connect(func() -> void: shop_requested.emit())
 	_exits.move_requested.connect(_send_move)
 	_wipe.target = _area
 	_rest.pressed.connect(func() -> void: _sender.send_action(RestRules.verb_for(_state.player)))
@@ -168,7 +164,6 @@ func apply_texts() -> void:
 	_settings.text = _translator.t("ui.settings.title")
 	_inventory.text = _translator.t("ui.inventory.open")
 	_status.text = _translator.t("ui.status.open")
-	_shop.text = _translator.t("ui.shop.open")
 	_exits.apply_texts(_translator)
 	_area.apply_texts()
 	_refresh_rest()
@@ -299,7 +294,7 @@ func _on_entities_changed() -> void:
 func _refresh_lists() -> void:
 	var seen := _room_view.sight.seen_entities()
 	var groups := EntityGroups.list_order(seen, _state.player)
-	_creatures.set_entities(groups["creatures"], Protocol.as_string(_state.player.get("id")))
+	_creatures.set_entities(groups["creatures"], Protocol.as_string(_state.player.get("id")), _state.market_enabled())
 	_objects.set_entities(groups["objects"])
 	# 두 묶음이 모두 보일 때만 구분선을 그린다. 한쪽이 비면 묶음째 숨어 선만 남는다
 	_group_separator.visible = _creatures.visible and _objects.visible

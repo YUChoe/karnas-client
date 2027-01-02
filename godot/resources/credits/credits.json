@@ -182,6 +182,21 @@
   },
   {
    "kind": "art",
+   "asset": "KayKit Dungeon Remastered 1.0 (shelf_large with candle, candle_thin and candle_melted)",
+   "author": "Kay Lousberg (www.kaylousberg.com)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0",
+   "changes": "Candles arranged on the wall shelf and rendered into four-direction isometric sprites; whites warmed, saturation and brightness lowered",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/kaykit/LICENSE.txt"
+   ],
+   "credits": "assets/kaykit/CREDITS.md"
+  },
+  {
+   "kind": "art",
    "asset": "Isometric Miniature Library 2.1",
    "author": "Kenney (www.kenney.nl)",
    "license": "CC0 1.0",
@@ -422,6 +437,21 @@
   },
   {
    "kind": "art",
+   "asset": "3TD Fantasy Ruins Pack (foundation ruin)",
+   "author": "Ron Kapaun (3TD Studios)",
+   "license": "CC0 1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "source": "https://opengameart.org/content/3td-fantasy-ruins-pack",
+   "changes": "Lowest courses cut to one tile and rendered into four-direction isometric sprites; brick texture tinted sand",
+   "ai": "",
+   "copyright": [],
+   "texts": [
+    "assets/oga3d/LICENSE.txt"
+   ],
+   "credits": "assets/oga3d/CREDITS.md"
+  },
+  {
+   "kind": "art",
    "asset": "Wooden Bucket 01",
    "author": "James Ray Cock (Poly Haven)",
    "license": "CC0 1.0",
@@ -511,6 +541,19 @@
   {
    "kind": "art",
    "asset": "Outdoor props modelled in code (cliff edge rocks, fallen log, wild flowers, reeds, bramble, hanging herbs)",
+   "author": "noizze games",
+   "license": "Own work",
+   "license_url": "",
+   "source": "https://github.com/YUChoe/karnas-client",
+   "changes": "",
+   "ai": "Models built by Blender scripts written with an AI coding assistant; no image or 3D generation tools used",
+   "copyright": [],
+   "texts": [],
+   "credits": "assets/shapes/CREDITS.md"
+  },
+  {
+   "kind": "art",
+   "asset": "Yard and ruin props modelled in code (stacked lumber, half-dressed stone, ruined market stall)",
    "author": "noizze games",
    "license": "Own work",
    "license_url": "",
@@ -753,7 +796,7 @@
   "assets/icons/shikashi/pack-readme.txt": "V.2: 19th April 2020 Update\n\nBest of luck with your game or project!\n\n~~~\n\nThis is an icon pack with 209 unique icons and 36 recolours, with 245 icons in total. The spritesheet and 32x32 icon size were designed with RPG Maker MV in mind, but these icons can be used for any project that can use 32x32 sprites. There are several icon backgrounds to choose from, along with the original transparent option.\n\nYou can use and remix these icons for commercial games and projects. Many of these icons were based on the designs over at game-icons.net which are CC BY 3.0.\n\n\nHere are all of the icons in the pack listed, in order:    \n\n11 STATUS EFFECTS. Skull and bones, poison, sleeping eye, silenced, cursed, dizzy, charmed, sleeping, paralysis, burned, sweat-drop.  \n\n5 BODY ICONS. Heart, lungs, stomach, brain, strong arm. \n\n7 BUFFS & DEBUFFS. x3 buff arrows, x3 debuff arrows, repeat arrow.  \n\n16 SPECIAL MOVES. Dripping blade, saber slash, lightning attack, headshot, raining arrows, healing, heal injury, battle gear, guard, ring of fire, disintegrate, fist hit, gust of air, tremor, psychic waves, sunrays.  \n\n9 NON COMBAT ACTIONS. Square speech bubble, round speech bubble, campfire, camping tent, blacksmith/forging, mining, woodcutting, spellbook, steal.  \n\n28 WEAPONS. Wooden waster, longsword, enchanted sword, katana, gladius, saber, dagger, broad dagger, sai, crossed/dual swords, war axe, battle axe, flail, spiked club, whip, fist, buckler shield, wooden shield, checkered shield, bow & arrow, crossbow, slingshot, boomerang, wizard staff, x4 magic gem staffs.  \n\n26 CLOTHING & ARMOUR. Robin hood hat, barbute helm, leather helm, cross helm, iron armour, steel armour, leather armour, layered plate armour, blue tunic, green tunic, trousers, shorts, heart boxers, dress, cloak, belt, leather gauntlet, metal gauntlet, leather boots, steeltoe boots, ring, diamond ring, gold necklace, prayer beads, tribal necklace, leather pouch.  \n\n16 HEALING ITEMS.  X4 Normal potions, x4 upgraded potions, x4 rare potions, x3 special brew potions, bandage. \n\n64 GENERAL ITEMS. Knapsack, axe, pickaxe, shovel, hammer, grappling hook, hookshot, telescope, magnifying glass, lantern, torch, candle, bomb, rope, bear trap, hourglass. Runestone, mirror, shackles, lyre, violin, ocarina, flute, panpipes, hunting/war horn, brass key, silver keyring, treasure chest, mortar and pestle, herb1, herb2, herb. Mushrooms, flower bulb, root tip, plant-pot seedling, plant-pot growing, plant-pot fully grown, money purse, crown coin, bronze coin stack, silver coin stack, gold coin stack, large gold coin stack, receive money, pay money, gems, rupee. x8 books, open book, letter, tied scroll, open scroll, old map, dice, card, bottle of wine. \n\n31 FOOD. Apple, banana, pear, lemon, strawberry, grapes, carrot, sweetcorn, garlic, tomato, eggplant/aubergine, red chili, mushroom, loaf of bread, baguette, whole chicken. Chicken leg, sirloin steak, ham, morsel, cooked fish, eggs, big egg, cheese, milk, honey, salt, spices, candy, cake, drink.  \n\n15 FISHING ITEMS. Fishing rod, fishing hook, worm bait, lake trout, brown trout, eel, tropical fish, clownfish, jellyfish, octopus, turtle, fish-bone, old boot, fossil, sunken chest.  \n\n11 RESOURCES. Wood, stone, ore, gold, gems, cotton, yarn, cloth, pelts, monster claw, feathers. \n\n6 ORBS. x6 Orbs of different colours.\n\n39 NEW ICONS. x4 empty flask variants, x4 full flask variants, cauldron on fire, cauldron, horse, wooden beam, wicker basket, x12 powder variants, hand casting magic, x6 magic scrolls, sunrise, sun, sunset, moon, snowflake, hot temperature, cold temperature.\n",
   "assets/kenney3d/LICENSE.txt": "Kenney Fantasy Town Kit 2.0, Survival Kit 2.0, Mini Dungeon 2.0, Graveyard Kit 5.0 and Nature Kit 2.1\nCreated/distributed by Kenney (www.kenney.nl), CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of models from these kits (Blender, tools/prop-render/build.py),\n192x384, four directions. The kit colour map was toned down to match the Isometric Miniature packs.\n\nLicense line in each kit's License.txt:\n\n\tLicense: (Creative Commons Zero, CC0)\n\thttp://creativecommons.org/publicdomain/zero/1.0/\n\n\tThis content is free to use in personal, educational and commercial projects.\n\n\tSupport us by crediting Kenney or www.kenney.nl (this is not mandatory)\n",
   "assets/oga/LICENSE.txt": "OpenGameArt packs by rubberduck (https://opengameart.org/users/rubberduck)\n\ngrassland/            grassland tileset             CC0 1.0 Universal\nstylized_grassland/   stylized grassland tileset    CC0 1.0 Universal\ncave_extras/          free isometric cave-extras    CC0 1.0 Universal\ntrees/                isometric trees               CC0 1.0 Universal for the trees used here\n                                                    (id 19 and id 83, see license.txt below)\n\nCC0 1.0 Universal: http://creativecommons.org/publicdomain/zero/1.0/\nThe pages above state CC0 for the first three packs. The trees pack page states\nCC-BY-SA 3.0 because trees 70-75 are derived from a CC-BY-SA model; its license\nfile dedicates the other trees to CC0. Trees 70-75 are not used.\n\nThe images here are cropped, resized and colour-adjusted copies of the originals.\nTool: tools/outdoor-resize.py\n\nOriginal license.txt of isometric_trees_pack.zip:\n\nCC-BY-SA 3.0\n\ntrees 0 - 14:\n\thttps://www.blendswap.com/blends/view/78148\n\tCC0, by RedFrost\n\ntrees 15 - 20:\n\n\thttps://www.blendswap.com/blends/view/59269\n\tCC0, by EugeneKiver\n\ntrees 21 - 29:\n\n\thttps://opengameart.org/content/freebies-mundo-commissions\n\tCC0, by yughues\n\ntrees 30 - 69 and trees 76 - 84:\n\tCC0, own creation\n\ntrees 70 - 75:\n\tfrom https://opengameart.org/content/grassland-tileset by, Clint Bellanger (CC-BY-SA 3.0) (models only)\n\toriginal from https://opengameart.org/content/3-dead-trees, p0ss\n\nall textures are own or from one of these that are CC0\n",
-  "assets/oga3d/LICENSE.txt": "OpenGameArt 3D packs, CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\n- Medieval Props Pack by System G6, https://opengameart.org/content/medieval-props-pack\n  Page licence: CC0. README.txt in the archive:\n  \"Copyright/Attribution Notice: You don't need to credit me, but if you like you can mention me as System G6 or Qoma.\"\n- Cauldron by JeremyWoods, https://opengameart.org/content/cauldron\n  Page licence: CC0. The archive has no licence file.\n\nThe images in this folder are renders of single objects from these packs (Blender, tools/prop-render/build.py),\n192x384, four directions.\n",
+  "assets/oga3d/LICENSE.txt": "OpenGameArt 3D packs, CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\n- Medieval Props Pack by System G6, https://opengameart.org/content/medieval-props-pack\n  Page licence: CC0. README.txt in the archive:\n  \"Copyright/Attribution Notice: You don't need to credit me, but if you like you can mention me as System G6 or Qoma.\"\n- Cauldron by JeremyWoods, https://opengameart.org/content/cauldron\n  Page licence: CC0. The archive has no licence file.\n- 3TD Fantasy Ruins Pack by Ron Kapaun (3TD Studios), https://opengameart.org/content/3td-fantasy-ruins-pack\n  Page licence: CC0. \"This is the 3 Tier Digital Studios Fantasy Ruins Pack which was released by Ron Kapaun as\n  CC0 - Public Domain.\" \"Copyright/Attribution Notice: None required but it would be nice if you could credit\n  Ron Kapaun/3TD Studios if you use any of these.\"\n  The archive holds the full CC0 1.0 Universal text in 3TD_CC0_License_EULA.pdf. Its section 2 reads:\n  \"To the greatest extent permitted by, but not in contravention of, applicable law, 3TD Studios (Affirmer) hereby\n  overtly, fully, permanently, irrevocably and unconditionally waives, abandons, and surrenders all of Affirmer's\n  Copyright and Related Rights and associated claims and causes of action, whether now known or unknown (including\n  existing as well as future claims and causes of action), in the Work (i) in all territories worldwide, (ii) for the\n  maximum duration provided by applicable law or treaty (including future time extensions), (iii) in any current or\n  future medium and for any number of copies, and (iv) for any purpose whatsoever, including without limitation\n  commercial, advertising or promotional purposes (the \"Waiver\").\"\n\nThe images in this folder are renders of single objects from these packs (Blender, tools/prop-render/build.py),\n192x384, four directions.\n",
   "assets/polyhaven/LICENSE.txt": "Poly Haven models: Wooden Bucket 01, Stone Fire Pit\nCC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of these models (Blender, tools/prop-render/build.py),\n192x384, four directions.\n\nFrom https://polyhaven.com/license :\n\"Our assets are all licensed as CC0, which is effectively Public Domain even in jurisdictions\nthat do not support the Public Domain.\"\n",
   "assets/quaternius/LICENSE.txt": "Quaternius, LowPoly Modular Dungeon Pack (Updated Modular Dungeon - May 2019)\nCC0 1.0 Universal\nhttps://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in this folder are renders of a model from this pack (Blender, tools/prop-render/build.py),\n192x384, four directions.\n\nThe download contains this License.txt:\n\n------------------------------------------------------\nLowPoly Models by @Quaternius\nConsider supporting me on Patreon, even $1 helps me a lot!\n\nhttps://www.patreon.com/quaternius\n-------------------------------------------------------\n\nLicense:\nCC0 1.0 Universal (CC0 1.0) \nPublic Domain Dedication\nhttps://creativecommons.org/publicdomain/zero/1.0/\n",
   "assets/road/LICENSE.txt": "Kenney Isometric Miniature Library 2.1, Isometric Miniature Farm and Isometric Miniature Dungeon 2.3\nCreated/distributed by Kenney (www.kenney.nl), CC0 1.0 Universal\nhttp://creativecommons.org/publicdomain/zero/1.0/\n\nThe images in library/, farm/ and dungeon/ are resized copies (192x384) of the originals (256x512).\nTool: tools/kenney-resize.py\n\nThe images in landscape/ are the top faces of Isometric Landscape tiles (132x99, top face 132x66)\nresized to 192x96: grass = landscapeTiles_075, dirt = 083, sand = 059, water = 066.\nTool: tools/outdoor-resize.py\n\nOriginal License.txt of Isometric Landscape:\n\n###############################################################################\n\n\n\tIsometric Landscape\n\tby Kenney Vleugels for Kenney (www.kenney.nl)\n\n\t\t\t------------------------------\n\n\tLicense (Creative Commons Zero, CC0)\n\thttp://creativecommons.org/publicdomain/zero/1.0/\n\n\tYou may use these graphics in personal and commercial projects.\n\tCredit (Kenney or www.kenney.nl) would be nice but is not mandatory.\n\n\t\t\t------------------------------\n\n\tDonate:   http://donate.kenney.nl/\n\tRequest:  http://request.kenney.nl/\n\n\n###############################################################################\n",

@@ -78,12 +78,12 @@ func test_동작_바퀴의_감정_표현_칸은_A_로_고르는_감정_바퀴를
 	var ids: Array[String] = []
 	for item: Dictionary in _wheel.items():
 		ids.append(str(item.get("id")))
-	assert_eq(ids, ["rest", "map", "status", "journal", "list", "shop", "unfollow", "emote"] as Array[String])
+	assert_eq(ids, ["rest", "map", "status", "journal", "list", "unfollow", "emote"] as Array[String])
 	var opened: Array[String] = []
 	_main.status_requested.connect(func() -> void: opened.append("status"))
 	_wheel.point(Vector2(1, 1))
 	assert_eq(_wheel.selected(), 3)
-	_wheel.point(Vector2(0, 1))
+	_wheel.point(Vector2(-0.3, 1))
 	assert_eq(_wheel.selected(), 4)
 	_wheel.point(Vector2(1, 0))
 	_wheel.activate()
@@ -102,7 +102,7 @@ func test_동작_바퀴의_감정_표현_칸은_A_로_고르는_감정_바퀴를
 
 func test_못_쓰는_칸은_실행하지_않는다() -> void:
 	_wheel.open(PadWheel.ACTION, PadInput.TRIGGER_LEFT)
-	var unfollow: Dictionary = _wheel.items()[6]
+	var unfollow: Dictionary = _wheel.items()[5]
 	assert_false(bool(unfollow.get("enabled")), "따라가지 않을 때 따라가기 중단")
 	PadInput.using_pad = false
 

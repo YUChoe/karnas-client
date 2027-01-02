@@ -71,6 +71,7 @@ func test_거절_키의_칸() -> void:
 	assert_eq(AccountRules.field_of("account.rule.username_taken"), "username")
 	assert_eq(AccountRules.field_of("account.rule.password_too_short"), "password")
 	assert_eq(AccountRules.field_of("account.rule.display_name_npc"), "display_name")
+	assert_eq(AccountRules.field_of(AccountRules.AGE_UNCONFIRMED), "age")
 	assert_eq(AccountRules.field_of("account.name_change_cooldown"), "")
 
 

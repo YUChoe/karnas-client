@@ -19,17 +19,19 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shapes  # noqa: E402
 import shapes_more  # noqa: E402
 import shapes_outdoor  # noqa: E402
 import shapes_town  # noqa: E402
+import shapes_yard  # noqa: E402
 
 shapes.SHAPES.update(shapes_more.SHAPES)
 shapes.SHAPES.update(shapes_town.SHAPES)
 shapes.SHAPES.update(shapes_outdoor.SHAPES)
+shapes.SHAPES.update(shapes_yard.SHAPES)
 
 W, H = 256, 512
 # 칸 중심이 그림 아래에서 64px 위(미니어처 원본 (128, 448))
@@ -213,9 +215,19 @@ def neighbours(objs):
     for side in (-1, 1):
         result[side] = []
         for o in objs:
+            if o.hide_render:
+                continue
+            top = o
+            while top.parent:
+                top = top.parent
+            # 배율이 걸린 부모 밑의 모형도 꼭 한 칸 옆으로 간다
             twin = o.copy()
-            twin.location.x += side
+            twin.parent = top
+            twin.matrix_parent_inverse = Matrix.Identity(4)
+            twin.matrix_basis = top.matrix_world.inverted() @ Matrix.Translation((side, 0, 0)) @ o.matrix_world
             twin.is_holdout = True
+            # 옆 칸 사물의 그림자는 옆 칸 그림이 그린다. 여기서도 만들면 줄 끝 칸 밖으로 검은 줄이 남는다
+            twin.visible_shadow = twin.visible_diffuse = False
             bpy.context.scene.collection.objects.link(twin)
             result[side].append(twin)
     return result
